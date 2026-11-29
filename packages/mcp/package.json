@@ -1,0 +1,7 @@
+{
+  "name": "@plopaton42/waypoint-mcp",
+  "version": "0.0.0",
+  "description": "Serveur MCP Roadtrip, généré depuis les contrats de composants et les tokens.",
+  "type": "module",
+  "private": true
+}

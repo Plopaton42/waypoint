@@ -1,0 +1,7 @@
+{
+  "name": "@plopaton42/waypoint-tokens",
+  "version": "0.0.0",
+  "description": "Tokens Roadtrip : variables CSS par marque et thème Tailwind v4, générés depuis les variables Figma.",
+  "type": "module",
+  "private": true
+}

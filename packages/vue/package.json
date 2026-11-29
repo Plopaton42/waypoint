@@ -1,0 +1,7 @@
+{
+  "name": "@plopaton42/waypoint-vue",
+  "version": "0.0.0",
+  "description": "Composants Vue 3 Roadtrip. Appliquent les classes du package css, ajoutent structure et comportement.",
+  "type": "module",
+  "private": true
+}

@@ -1,0 +1,44 @@
+# Waypoint
+
+Design system Roadtrip (marques Norauto et Auto5) en Vue 3, construit et contrôlé par des agents, consommable par des agents via un MCP. `waypoint` est le nom de code du repo et des packages ; le préfixe CSS est `rt-`.
+
+## Stack
+
+Vue 3, TypeScript strict, CSS natif avec variables de tokens, pnpm workspaces, Vitest, ESLint, Prettier, Changesets. Node 22.
+
+## Structure
+
+```
+components/<nom>/     un composant = un dossier (voir components/README.md)
+tokens/               JSON DTCG exporté de Figma + tokens de motion
+packages/tokens/      livrable : variables CSS par marque, thème Tailwind v4
+packages/css/         livrable : classes .rt-*, construit depuis components/
+packages/vue/         livrable : composants Vue, construit depuis components/
+packages/mcp/         livrable : serveur MCP généré depuis les contrats
+apps/docs/            vitrine générée depuis les contrats
+tools/                scripts de contrôle
+```
+
+## Commandes
+
+- `pnpm install`
+- `pnpm verify` : format, lint, types, structure, tests, build. C'est exactement ce que lance la CI.
+- `pnpm format` : corrige le formatage.
+- `pnpm changeset` : déclare un changement de version.
+
+## Règles
+
+1. Le contrat `components/<nom>/<nom>.contract.json` est la source d'un composant. Le Vue, le CSS, le composant Figma, la doc et le MCP en dérivent. On modifie le contrat d'abord.
+2. Un composant = un dossier. Rien de ce qui concerne un composant ne vit ailleurs.
+3. Aucune valeur en dur dans un composant : couleurs, dimensions, durées et courbes sont des `var(--rt-*)`.
+4. Tout le style est dans `<nom>.css`, en classes `.rt-<nom>`. Le `.vue` n'a pas de bloc `<style>`.
+5. API Vue : slots pour le contenu, `v-model` pour la valeur, attributs natifs (`disabled`). Pas de prop `state`. Les props qui n'existent que dans Figma sont déclarées dans le contrat et absentes du Vue.
+6. Clavier, focus, calques et groupes s'appuient sur Reka UI. Aucun composant ne réimplémente ces comportements.
+7. Accessibilité : WCAG 2.2 AA, bloquant.
+8. Ce qui peut être vérifié par un script l'est par un script dans `tools/`, lancé par `pnpm verify`.
+9. Tout changement passe par une branche et une PR. Jamais de push direct sur `main`. Une PR dont la CI est verte est fusionnée automatiquement.
+10. Les différences de marque vivent dans les tokens (`data-brand`), jamais dans les composants.
+
+## Langue
+
+Code, noms de props et de tokens en anglais. Documentation, commentaires et messages de commit en français.

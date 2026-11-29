@@ -1,0 +1,7 @@
+{
+  "name": "@plopaton42/waypoint-docs",
+  "version": "0.0.0",
+  "description": "Vitrine Roadtrip, générée depuis les contrats de composants.",
+  "type": "module",
+  "private": true
+}

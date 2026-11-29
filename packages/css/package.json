@@ -1,0 +1,7 @@
+{
+  "name": "@plopaton42/waypoint-css",
+  "version": "0.0.0",
+  "description": "Styles Roadtrip : classes .rt-* utilisables sans framework. Seule implémentation du style.",
+  "type": "module",
+  "private": true
+}
