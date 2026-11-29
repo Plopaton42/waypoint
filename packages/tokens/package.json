@@ -3,5 +3,16 @@
   "version": "0.0.0",
   "description": "Tokens Roadtrip : variables CSS par marque et thème Tailwind v4, générés depuis les variables Figma.",
   "type": "module",
-  "private": true
+  "private": true,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./tokens.css": "./dist/tokens.css",
+    "./primitives.css": "./dist/primitives.css",
+    "./semantic.norauto.css": "./dist/semantic.norauto.css"
+  },
+  "scripts": {
+    "build": "node ../../tools/tokens/build.mjs"
+  }
 }

@@ -1,0 +1,14 @@
+{
+  "primitives.tokens.json": {
+    "collection": "Primitives",
+    "mode": "Mode 1",
+    "count": 205,
+    "fnv1a": "fb2fea58"
+  },
+  "semantic.norauto.tokens.json": {
+    "collection": "Semantic",
+    "mode": "norauto",
+    "count": 249,
+    "fnv1a": "a77802c0"
+  }
+}

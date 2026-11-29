@@ -4,7 +4,15 @@ import tseslint from "typescript-eslint"
 import globals from "globals"
 
 export default tseslint.config(
-  { ignores: ["**/dist/**", "**/coverage/**", "**/node_modules/**"] },
+  {
+    ignores: [
+      "**/dist/**",
+      "**/coverage/**",
+      "**/node_modules/**",
+      // Script exécuté dans Figma, pas dans Node : `return` et `await` au premier niveau.
+      "tools/tokens/figma-export.js",
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   ...vue.configs["flat/recommended"],

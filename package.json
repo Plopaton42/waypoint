@@ -14,8 +14,9 @@
     "test": "vitest run",
     "check:structure": "node tools/check-structure.mjs",
     "build": "pnpm -r --if-present build",
-    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm check:structure && pnpm test && pnpm build",
-    "changeset": "changeset"
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm check:structure && pnpm check:tokens && pnpm test && pnpm build",
+    "changeset": "changeset",
+    "check:tokens": "node tools/tokens/check.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
@@ -25,6 +26,7 @@
     "eslint-plugin-vue": "^10.12.1",
     "globals": "^17.14.0",
     "prettier": "^3.10.1",
+    "style-dictionary": "^5.8.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2",
