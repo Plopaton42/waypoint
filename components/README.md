@@ -12,3 +12,28 @@ components/button/
 ```
 
 `pnpm check:structure` échoue si un fichier manque ou si un dossier est mal nommé.
+
+## Le contrat
+
+On écrit le contrat en premier, le reste en découle. Il déclare, dans cet ordre : l'identité (`name`, `title`, `status`, `category`, `summary`), les `props` avec leur plateforme (`both`, `vue` ou `figma`), les `slots`, les `events`, les `combinations` de props qui existent, les `tokens` consommés, l'accessibilité (`a11y` : élément, clavier, règles), le `motion` et le nœud `figma`.
+
+Avant, une prop d'état exposée au dev :
+
+```json
+{
+  "name": "state",
+  "category": "state",
+  "type": "enum",
+  "values": ["default", "hover"],
+  "platform": "both"
+}
+```
+
+Après, l'état de prévisualisation reste dans Figma et le Vue utilise l'attribut natif :
+
+```json
+{ "name": "state", "category": "state", "type": "enum", "values": ["default", "hover", "focus", "active", "disabled"], "default": "default", "platform": "figma", "description": "Prévisualise les états." },
+{ "name": "disabled", "category": "modifier", "type": "boolean", "default": false, "platform": "vue", "description": "Désactive l'action." }
+```
+
+`pnpm check:contracts` refuse la première forme. Le schéma complet est dans `tools/contract/contract.schema.json`.

@@ -10,25 +10,29 @@ Vue 3, TypeScript strict, CSS natif avec variables de tokens, pnpm workspaces, V
 
 ```
 components/<nom>/     un composant = un dossier (voir components/README.md)
-tokens/               JSON DTCG exporté de Figma + tokens de motion
+tokens/               JSON DTCG importé de Figma + tokens de motion (source : ce repo)
 packages/tokens/      livrable : variables CSS par marque, thème Tailwind v4
 packages/css/         livrable : classes .rt-*, construit depuis components/
 packages/vue/         livrable : composants Vue, construit depuis components/
 packages/mcp/         livrable : serveur MCP généré depuis les contrats
 apps/docs/            vitrine générée depuis les contrats
-tools/                scripts de contrôle et de build (tokens/, check-structure)
+tools/                scripts de contrôle et de build (tokens/, contract/, check-structure)
 ```
 
 ## Commandes
 
 - `pnpm install`
-- `pnpm verify` : format, lint, types, structure, tokens, tests, build. C'est exactement ce que lance la CI.
+- `pnpm verify` : format, lint, types, structure, tokens, contrats, tests, build. C'est exactement ce que lance la CI.
 - `pnpm format` : corrige le formatage.
 - `pnpm changeset` : déclare un changement de version.
 
 ## Tokens
 
 Figma est la source des tokens. `tokens/*.tokens.json` ne s'édite jamais à la main : on exporte depuis Figma avec `tools/tokens/figma-export.js`, on importe avec `tools/tokens/import.mjs`, et `pnpm check:tokens` fait échouer la CI si un fichier ne correspond plus à l'export (voir `tokens/README.md`). Les variables CSS générées s'appellent `--rt-<chemin-du-token>` : `color/action/primary/surface` donne `--rt-color-action-primary-surface`. Un composant consomme les tokens Semantic ou ses propres tokens de composant, jamais une primitive.
+
+## Contrat
+
+Le contrat suit `tools/contract/contract.schema.json`. `pnpm check:contracts` valide le schéma, puis les règles de props (ordre canonique intent, variant, size, state, modifier, content, behavior ; noms en camelCase ; valeurs permises pour `intent`, `size` et `state` ; props Figma-only limitées à `state`, `iconOnly` et `*Swap`) et l'existence de chaque token cité. Un contrat ne cite jamais une primitive. Les durées et les courbes viennent de `tokens/motion.tokens.json` : trois durées (150, 300, 450 ms), deux courbes (`standard`, `bounce`).
 
 ## Règles
 

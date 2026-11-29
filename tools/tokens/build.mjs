@@ -1,7 +1,8 @@
 // Construit les variables CSS du package tokens depuis les fichiers DTCG.
 //   primitives.css        valeurs brutes, sur :root
 //   semantic.norauto.css  tokens d'intention de la marque, sur :root et [data-brand="norauto"]
-//   tokens.css            les deux, dans l'ordre
+//   motion.css            durées et courbes, sur :root (source : le repo, pas Figma)
+//   tokens.css            les trois, dans l'ordre
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -37,6 +38,13 @@ StyleDictionary.registerTransform({
   transform: (token) => String(parseFloat(String(token.$value)) / 100),
 })
 
+StyleDictionary.registerTransform({
+  name: "rt/cubic-bezier",
+  type: "value",
+  filter: (token) => token.$type === "cubicBezier",
+  transform: (token) => `cubic-bezier(${/** @type {number[]} */ (token.$value).join(", ")})`,
+})
+
 /**
  * @param {string} tokensDir dossier des fichiers DTCG
  * @param {string} outDir dossier de sortie
@@ -67,13 +75,18 @@ export async function buildTokens(tokensDir, outDir) {
     outputs.push(`semantic.${brand}.css`)
   })
 
+  const motion = resolve(tokensDir, "motion.tokens.json")
+  sources.push(motion)
+  files.push(file("motion.css", ":root", motion))
+  outputs.push("motion.css")
+
   mkdirSync(outDir, { recursive: true })
   const dictionary = new StyleDictionary({
     source: sources,
     log: { verbosity: "silent" },
     platforms: {
       css: {
-        transforms: ["rt/name", "rt/px", "rt/opacity"],
+        transforms: ["rt/name", "rt/px", "rt/opacity", "rt/cubic-bezier"],
         buildPath: outDir.endsWith("/") ? outDir : `${outDir}/`,
         files,
       },

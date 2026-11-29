@@ -47,11 +47,19 @@ describe("tokens du repo", () => {
 describe("build CSS", () => {
   let primitives = ""
   let semantic = ""
+  let motion = ""
   beforeAll(async () => {
     const out = mkdtempSync(join(tmpdir(), "waypoint-tokens-"))
     await buildTokens(tokensDir, out)
     primitives = readFileSync(join(out, "primitives.css"), "utf8")
     semantic = readFileSync(join(out, "semantic.norauto.css"), "utf8")
+    motion = readFileSync(join(out, "motion.css"), "utf8")
+  })
+
+  it("émet les durées et les courbes de motion", () => {
+    expect(motion).toContain("--rt-motion-duration-150: 150ms;")
+    expect(motion).toContain("--rt-motion-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);")
+    expect(motion).toContain("--rt-motion-easing-bounce: cubic-bezier(0.34, 1.3, 0.64, 1);")
   })
 
   it("pose les primitives sur :root, en pixels pour l'échelle spacing", () => {

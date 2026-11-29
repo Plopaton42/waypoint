@@ -14,14 +14,16 @@
     "test": "vitest run",
     "check:structure": "node tools/check-structure.mjs",
     "build": "pnpm -r --if-present build",
-    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm check:structure && pnpm check:tokens && pnpm test && pnpm build",
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm check:structure && pnpm check:tokens && pnpm check:contracts && pnpm test && pnpm build",
     "changeset": "changeset",
-    "check:tokens": "node tools/tokens/check.mjs"
+    "check:tokens": "node tools/tokens/check.mjs",
+    "check:contracts": "node tools/contract/check.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
     "@eslint/js": "^10.0.1",
     "@types/node": "^22.20.7",
+    "ajv": "^8.20.0",
     "eslint": "^10.16.0",
     "eslint-plugin-vue": "^10.12.1",
     "globals": "^17.14.0",
