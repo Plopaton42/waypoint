@@ -16,15 +16,19 @@ packages/css/         livrable : classes .rt-*, construit depuis components/
 packages/vue/         livrable : composants Vue, construit depuis components/
 packages/mcp/         livrable : serveur MCP généré depuis les contrats
 apps/docs/            vitrine générée depuis les contrats
-tools/                scripts de contrôle
+tools/                scripts de contrôle et de build (tokens/, check-structure)
 ```
 
 ## Commandes
 
 - `pnpm install`
-- `pnpm verify` : format, lint, types, structure, tests, build. C'est exactement ce que lance la CI.
+- `pnpm verify` : format, lint, types, structure, tokens, tests, build. C'est exactement ce que lance la CI.
 - `pnpm format` : corrige le formatage.
 - `pnpm changeset` : déclare un changement de version.
+
+## Tokens
+
+Figma est la source des tokens. `tokens/*.tokens.json` ne s'édite jamais à la main : on exporte depuis Figma avec `tools/tokens/figma-export.js`, on importe avec `tools/tokens/import.mjs`, et `pnpm check:tokens` fait échouer la CI si un fichier ne correspond plus à l'export (voir `tokens/README.md`). Les variables CSS générées s'appellent `--rt-<chemin-du-token>` : `color/action/primary/surface` donne `--rt-color-action-primary-surface`. Un composant consomme les tokens Semantic ou ses propres tokens de composant, jamais une primitive.
 
 ## Règles
 

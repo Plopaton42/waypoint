@@ -14,5 +14,5 @@
     "types": ["node"]
   },
   "include": ["components/**/*", "packages/**/*", "apps/**/*", "tools/**/*", "*.config.*"],
-  "exclude": ["**/dist/**", "**/node_modules/**"]
+  "exclude": ["**/dist/**", "**/node_modules/**", "tools/tokens/figma-export.js"]
 }

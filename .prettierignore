@@ -1,5 +1,6 @@
 pnpm-lock.yaml
 dist/
 coverage/
-tokens/*.json
+tokens/*.tokens.json
 .changeset/*.md
+tools/tokens/figma-export.js
