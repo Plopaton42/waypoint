@@ -1,6 +1,6 @@
 # tokens
 
-Les tokens du design system au format DTCG. Figma est la source : ces fichiers ne s'éditent pas à la main.
+Les tokens du design system au format DTCG. Figma est la source des couleurs et des dimensions : ces fichiers-là ne s'éditent pas à la main.
 
 | Fichier                        | Collection Figma           | Rôle                                                           |
 | ------------------------------ | -------------------------- | -------------------------------------------------------------- |
@@ -22,6 +22,7 @@ Les tokens de niveau composant vivent avec leur composant, dans `components/<nom
 
 - `primitives.css` : `--rt-color-blue-700: #0055ff;` sur `:root`
 - `semantic.norauto.css` : `--rt-color-action-primary-surface: var(--rt-color-blue-700);` sur `:root, [data-brand="norauto"]`
-- `tokens.css` : les deux
+- `motion.css` : `--rt-motion-duration-150: 150ms;` sur `:root`
+- `tokens.css` : les trois
 
 L'échelle `spacing` sort en pixels, l'opacité est convertie de 0-100 vers 0-1, les tokens texte (variantes Figma) ne sortent pas en CSS.
