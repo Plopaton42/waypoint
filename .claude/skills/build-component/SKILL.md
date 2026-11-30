@@ -44,6 +44,10 @@ if (nameOf[variant.boundVariables?.itemSpacing?.id] !== "dimension/gap/8") {
 }
 ```
 
+## Montrer ce qui change
+
+Une correction qui change ce qu'on voit (couleur, dimension, forme, variante par défaut) se montre sur la page du composant, dans un cadre « Avant / Après · <composant> » posé sous la section : à gauche une copie détachée avec les valeurs d'origine, à droite l'instance actuelle, une paire par variante touchée, avec une phrase qui dit ce qui a changé et pourquoi. Simon valide sur ce cadre, puis le cadre est retiré avant la fusion de la branche. Une correction sans effet visible (liaison à un token de même valeur, renommage) n'a pas besoin de cadre : elle se liste dans le rapport.
+
 ## Règles
 
 - Rien ne s'affirme sans lecture : une valeur vient du relevé, pas d'un autre composant.
