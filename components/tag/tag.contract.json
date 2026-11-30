@@ -1,0 +1,82 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "tag",
+  "title": "Tag",
+  "status": "draft",
+  "category": "display",
+  "summary": "Étiquette courte qui qualifie un élément : un statut, une catégorie, un attribut.",
+  "props": [
+    {
+      "name": "intent",
+      "category": "intent",
+      "type": "enum",
+      "values": ["default", "info", "success", "warning", "danger"],
+      "default": "default",
+      "platform": "both",
+      "description": "Sens porté par la couleur : neutre, information, succès, avertissement, danger."
+    },
+    {
+      "name": "variant",
+      "category": "variant",
+      "type": "enum",
+      "values": ["soft", "outlined", "solid", "ghost"],
+      "default": "soft",
+      "platform": "both",
+      "description": "Emphase : `soft` teinté, `outlined` avec contour, `solid` plein, `ghost` sans fond."
+    },
+    {
+      "name": "size",
+      "category": "size",
+      "type": "enum",
+      "values": ["xs", "sm", "md"],
+      "default": "xs",
+      "platform": "both",
+      "description": "Hauteur de l'étiquette : 20, 24 ou 28 px."
+    },
+    {
+      "name": "label",
+      "category": "content",
+      "type": "string",
+      "required": true,
+      "platform": "both",
+      "figma": {
+        "type": "TEXT"
+      },
+      "description": "Texte de l'étiquette, un à trois mots."
+    },
+    {
+      "name": "leadingIcon",
+      "category": "content",
+      "type": "component",
+      "platform": "both",
+      "figma": {
+        "type": "BOOLEAN"
+      },
+      "description": "Icône avant le texte. Dans Figma : booléen de visibilité, l'icône se choisit avec `iconSwap`."
+    },
+    {
+      "name": "iconSwap",
+      "category": "content",
+      "type": "component",
+      "platform": "figma",
+      "figma": {
+        "type": "INSTANCE_SWAP"
+      },
+      "description": "Choix de l'icône dans Figma. En code, c'est la valeur de `leadingIcon`."
+    }
+  ],
+  "a11y": {
+    "element": "span",
+    "keyboard": [],
+    "rules": [
+      "Le tag n'est pas interactif : il ne reçoit pas le focus et ne se clique pas. Un filtre cliquable est un Chip.",
+      "Le sens ne repose pas sur la couleur seule : le texte dit le statut (« En retard », pas un tag rouge vide) (WCAG 1.4.1).",
+      "L'icône est décorative et masquée aux lecteurs d'écran (aria-hidden).",
+      "Le texte a un contraste d'au moins 4,5:1 sur son fond (WCAG 1.4.3)."
+    ]
+  },
+  "figma": {
+    "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+    "nodeId": "21563:572"
+  }
+}

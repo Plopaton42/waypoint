@@ -1,0 +1,304 @@
+{
+  "tag": {
+    "[control]": {
+      "border-width": {
+        "md": {
+          "$type": "number",
+          "$value": "{dimension.stroke.1}"
+        }
+      },
+      "gap": {
+        "md": {
+          "$type": "number",
+          "$value": "{dimension.gap.4}"
+        }
+      },
+      "min-height": {
+        "md": {
+          "$type": "number",
+          "$value": "{dimension.height.content.h-28}"
+        },
+        "sm": {
+          "$type": "number",
+          "$value": "{dimension.height.content.h-24}"
+        },
+        "xs": {
+          "$type": "number",
+          "$value": "{dimension.height.content.h-20}"
+        }
+      },
+      "px": {
+        "md": {
+          "$type": "number",
+          "$value": "{dimension.padding-x.10}"
+        },
+        "sm": {
+          "$type": "number",
+          "$value": "{dimension.padding-x.8}"
+        },
+        "xs": {
+          "$type": "number",
+          "$value": "{dimension.padding-x.6}"
+        }
+      },
+      "py": {
+        "md": {
+          "$type": "number",
+          "$value": "{dimension.padding-y.4}"
+        },
+        "sm": {
+          "$type": "number",
+          "$value": "{dimension.padding-y.4}"
+        },
+        "xs": {
+          "$type": "number",
+          "$value": "{dimension.padding-y.2}"
+        }
+      },
+      "radius": {
+        "md": {
+          "$type": "number",
+          "$value": "{dimension.radius.6}"
+        },
+        "sm": {
+          "$type": "number",
+          "$value": "{dimension.radius.6}"
+        },
+        "xs": {
+          "$type": "number",
+          "$value": "{dimension.radius.4}"
+        }
+      }
+    },
+    "danger": {
+      "ghost": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.red.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.surface}"
+        }
+      },
+      "outlined": {
+        "border": {
+          "$type": "color",
+          "$value": "{color.feedback.red.on-surface}"
+        },
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.red.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.surface}"
+        }
+      },
+      "soft": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.red.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.feedback.red.surface}"
+        }
+      },
+      "solid": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.red.on-surface-alt}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.feedback.red.surface-alt}"
+        }
+      }
+    },
+    "default": {
+      "ghost": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.on-surface-subtle}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.surface}"
+        }
+      },
+      "outlined": {
+        "border": {
+          "$type": "color",
+          "$value": "{color.scene.default.on-surface-subtle}"
+        },
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.on-surface-subtle}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.surface}"
+        }
+      },
+      "soft": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.on-surface-subtle}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.surface-inverse}"
+        }
+      },
+      "solid": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.on-surface-subtle}"
+        }
+      }
+    },
+    "info": {
+      "ghost": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.blue.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.surface}"
+        }
+      },
+      "outlined": {
+        "border": {
+          "$type": "color",
+          "$value": "{color.feedback.blue.on-surface}"
+        },
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.blue.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.surface}"
+        }
+      },
+      "soft": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.blue.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.feedback.blue.surface}"
+        }
+      },
+      "solid": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.blue.on-surface-alt}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.feedback.blue.surface-alt}"
+        }
+      }
+    },
+    "success": {
+      "ghost": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.green.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.surface}"
+        }
+      },
+      "outlined": {
+        "border": {
+          "$type": "color",
+          "$value": "{color.feedback.green.on-surface}"
+        },
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.green.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.surface}"
+        }
+      },
+      "soft": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.green.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.feedback.green.surface}"
+        }
+      },
+      "solid": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.green.on-surface-alt}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.feedback.green.surface-alt}"
+        }
+      }
+    },
+    "warning": {
+      "ghost": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.orange.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.surface}"
+        }
+      },
+      "outlined": {
+        "border": {
+          "$type": "color",
+          "$value": "{color.feedback.orange.on-surface}"
+        },
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.orange.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.surface}"
+        }
+      },
+      "soft": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.orange.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.feedback.orange.surface}"
+        }
+      },
+      "solid": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.orange.on-surface-alt}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.feedback.orange.surface-alt}"
+        }
+      }
+    }
+  }
+}

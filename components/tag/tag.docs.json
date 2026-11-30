@@ -1,0 +1,39 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "doDont": [
+    {
+      "title": "Le texte dit le statut",
+      "do": {
+        "caption": "Le sens se lit sans la couleur.",
+        "examples": [
+          { "label": "Confirmé", "intent": "success" },
+          { "label": "En retard", "intent": "danger" }
+        ]
+      },
+      "dont": {
+        "caption": "Deux tags au même texte : seule la couleur les distingue.",
+        "examples": [
+          { "label": "Statut", "intent": "success" },
+          { "label": "Statut", "intent": "danger" }
+        ]
+      }
+    },
+    {
+      "title": "Un seul tag plein par zone",
+      "do": {
+        "caption": "Le statut qui compte en solid, les autres en soft.",
+        "examples": [
+          { "label": "Urgent", "intent": "danger", "variant": "solid" },
+          { "label": "Pneus", "variant": "soft" }
+        ]
+      },
+      "dont": {
+        "caption": "Tout en solid : plus rien ne ressort.",
+        "examples": [
+          { "label": "Urgent", "intent": "danger", "variant": "solid" },
+          { "label": "Pneus", "variant": "solid" }
+        ]
+      }
+    }
+  ]
+}
