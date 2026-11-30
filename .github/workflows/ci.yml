@@ -87,6 +87,9 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
     steps:
       - run: gh pr merge "$PR" --repo "$REPO" --squash --delete-branch --match-head-commit "$SHA"
         env:
@@ -94,3 +97,23 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
           SHA: ${{ github.event.pull_request.head.sha }}
+      # Une fusion faite par le jeton du workflow ne déclenche pas de nouveau workflow sur main :
+      # la vitrine de main est donc publiée ici, juste après la fusion.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Construire la vitrine de main
+        run: pnpm --filter @plopaton42/waypoint-docs build
+        env:
+          DOCS_BASE: /${{ github.event.repository.name }}/
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ github.token }}
+          publish_dir: apps/docs/dist
+          keep_files: true
