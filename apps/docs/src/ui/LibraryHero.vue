@@ -11,8 +11,8 @@ defineProps<{
 }>()
 const tabs = [
   { id: "components", label: "Composants", href: "#/", ready: true },
-  { id: "tokens", label: "Tokens", ready: false },
-  { id: "icons", label: "Icônes", ready: false },
+  { id: "tokens", label: "Tokens", href: "#/tokens", ready: true },
+  { id: "icons", label: "Icônes", href: "#/icons", ready: true },
   { id: "assets", label: "Assets", ready: false },
 ] as { id: string; label: string; href?: string; ready: boolean }[]
 </script>
