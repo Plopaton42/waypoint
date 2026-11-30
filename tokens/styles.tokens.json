@@ -1,0 +1,68 @@
+{
+  "effect": {
+    "focus": {
+      "md": {
+        "$type": "shadow",
+        "$description": "Anneau de focus des contrôles jusqu'à la taille md. Style Figma focus/md.",
+        "$value": [
+          { "color": "{color.scene.default.surface}", "offsetX": "0", "offsetY": "0", "blur": "0", "spread": "2px" },
+          { "color": "{color.focus.ring}", "offsetX": "0", "offsetY": "0", "blur": "0", "spread": "4px" },
+          { "color": "#0a0d120d", "offsetX": "0", "offsetY": "1px", "blur": "2px", "spread": "0" },
+          { "inset": true, "color": "#0a0d122e", "offsetX": "0", "offsetY": "0", "blur": "0", "spread": "1px" }
+        ]
+      },
+      "lg": {
+        "$type": "shadow",
+        "$description": "Anneau de focus des contrôles à partir de la taille lg. Style Figma focus/lg.",
+        "$value": [
+          { "color": "{color.scene.default.surface}", "offsetX": "0", "offsetY": "0", "blur": "0", "spread": "3px" },
+          { "color": "{color.focus.ring}", "offsetX": "0", "offsetY": "0", "blur": "0", "spread": "6px" },
+          { "color": "#0a0d120d", "offsetX": "0", "offsetY": "1px", "blur": "2px", "spread": "0" },
+          { "inset": true, "color": "#0a0d122e", "offsetX": "0", "offsetY": "0", "blur": "0", "spread": "1px" },
+          { "inset": true, "color": "#0a0d120d", "offsetX": "0", "offsetY": "-2px", "blur": "0", "spread": "0" }
+        ]
+      }
+    },
+    "utilities-style": {
+      "button": {
+        "$type": "shadow",
+        "$description": "Relief des boutons pleins. Style Figma utilities-style/button.",
+        "$value": [
+          { "color": "#0a0d120d", "offsetX": "0", "offsetY": "1px", "blur": "2px", "spread": "0" },
+          { "inset": true, "color": "#0a0d122e", "offsetX": "0", "offsetY": "0", "blur": "0", "spread": "1px" },
+          { "inset": true, "color": "#0a0d120d", "offsetX": "0", "offsetY": "-2px", "blur": "0", "spread": "0" }
+        ]
+      }
+    }
+  },
+  "typography": {
+    "font-family": {
+      "base": { "$type": "fontFamily", "$value": "DM Sans" }
+    },
+    "font-weight": {
+      "bold": { "$type": "fontWeight", "$value": 700 }
+    },
+    "button": {
+      "sm": {
+        "font-size": { "$type": "dimension", "$value": "14px" },
+        "line-height": { "$type": "dimension", "$value": "20px" }
+      },
+      "md": {
+        "font-size": { "$type": "dimension", "$value": "14px" },
+        "line-height": { "$type": "dimension", "$value": "20px" }
+      },
+      "lg": {
+        "font-size": { "$type": "dimension", "$value": "16px" },
+        "line-height": { "$type": "dimension", "$value": "24px" }
+      },
+      "xl": {
+        "font-size": { "$type": "dimension", "$value": "18px" },
+        "line-height": { "$type": "dimension", "$value": "24px" }
+      },
+      "xxl": {
+        "font-size": { "$type": "dimension", "$value": "20px" },
+        "line-height": { "$type": "dimension", "$value": "26px" }
+      }
+    }
+  }
+}

@@ -5,6 +5,8 @@ import { join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import Ajv from "ajv"
 import { pascal } from "../check-structure.mjs"
+import { componentTokenFiles } from "../tokens/build.mjs"
+import { cssVarName } from "../tokens/lines.mjs"
 
 const here = fileURLToPath(new URL(".", import.meta.url))
 const schema = JSON.parse(readFileSync(join(here, "contract.schema.json"), "utf8"))
@@ -134,25 +136,32 @@ export function checkContract(contract, folder, tokens) {
 /** @param {unknown} node @param {string[]} path @param {Set<string>} out */
 function collect(node, path, out) {
   if (typeof node !== "object" || node === null) return
-  if ("$value" in node) out.add(["--rt", ...path].join("-"))
+  if ("$value" in node) out.add(cssVarName(path))
   else for (const [key, child] of Object.entries(node)) collect(child, [...path, key], out)
 }
 
-/** @param {string} tokensDir @returns {KnownTokens} */
-export function loadTokens(tokensDir) {
+/**
+ * @param {string} tokensDir
+ * @param {string} [componentsDir]
+ * @returns {KnownTokens}
+ */
+export function loadTokens(tokensDir, componentsDir) {
   const all = new Set()
   const primitives = new Set()
-  for (const file of readdirSync(tokensDir).filter((name) => name.endsWith(".tokens.json"))) {
-    const tree = JSON.parse(readFileSync(join(tokensDir, file), "utf8"))
+  const files = readdirSync(tokensDir)
+    .filter((name) => name.endsWith(".tokens.json"))
+    .map((name) => join(tokensDir, name))
+  for (const file of [...files, ...(componentsDir ? componentTokenFiles(componentsDir) : [])]) {
+    const tree = JSON.parse(readFileSync(file, "utf8"))
     collect(tree, [], all)
-    if (file === "primitives.tokens.json") collect(tree, [], primitives)
+    if (file.endsWith("primitives.tokens.json")) collect(tree, [], primitives)
   }
   return { all, primitives }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = resolve("components")
-  const tokens = loadTokens(resolve("tokens"))
+  const tokens = loadTokens(resolve("tokens"), root)
   let failed = 0
   let count = 0
   for (const name of existsSync(root) ? readdirSync(root).sort() : []) {

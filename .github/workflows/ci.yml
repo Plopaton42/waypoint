@@ -2,6 +2,7 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 
@@ -26,8 +27,53 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
 
+  # Publie la vitrine sur GitHub Pages : à la racine pour main, sous /pr-<numéro>/ pour une PR.
+  docs:
+    name: docs
+    needs: verify
+    if: >-
+      github.event_name == 'push' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      DIR: ${{ github.event_name == 'push' && '.' || format('pr-{0}', github.event.pull_request.number) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Construire la vitrine
+        run: pnpm --filter @plopaton42/waypoint-docs build
+        env:
+          DOCS_BASE: ${{ github.event_name == 'push' && format('/{0}/', github.event.repository.name) || format('/{0}/pr-{1}/', github.event.repository.name, github.event.pull_request.number) }}
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ github.token }}
+          publish_dir: apps/docs/dist
+          destination_dir: ${{ env.DIR }}
+          keep_files: true
+      - name: Poster le lien de l'aperçu
+        if: github.event_name == 'pull_request' && github.event.action == 'opened'
+        run: gh pr comment "$PR" --repo "$REPO" --body "Aperçu de la vitrine pour cette PR : https://${OWNER,,}.github.io/${NAME}/pr-${PR}/"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          NAME: ${{ github.event.repository.name }}
+
   # Fusionne la PR quand `verify` est vert. Limité aux branches du repo (pas de fork)
-  # et aux PR qui ne sont pas en brouillon.
+  # et aux PR qui ne sont pas en brouillon : une PR de composant reste en brouillon
+  # jusqu'à ce que Simon l'ait jugée sur l'aperçu.
   automerge:
     name: automerge
     needs: verify

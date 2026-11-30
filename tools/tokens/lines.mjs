@@ -8,6 +8,14 @@
 const TYPES = /** @type {const} */ ({ C: "color", F: "number", S: "string" })
 const LETTERS = /** @type {Record<string, string>} */ ({ color: "C", number: "F", string: "S" })
 
+/**
+ * Nom de la variable CSS d'un token. Les marqueurs Figma `[control]` et `(atome)`
+ * perdent leurs crochets et parenthèses, interdits dans un identifiant CSS.
+ * @param {string[]} path
+ */
+export const cssVarName = (path) =>
+  "--" + ["rt", ...path.map((segment) => segment.replace(/[[\]()]/g, ""))].join("-")
+
 /** @param {string} text */
 export function fnv1a(text) {
   let hash = 0x811c9dc5
