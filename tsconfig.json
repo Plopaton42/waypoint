@@ -15,5 +15,10 @@
     "resolveJsonModule": true
   },
   "include": ["components/**/*", "packages/**/*", "apps/**/*", "tools/**/*", "*.config.*"],
-  "exclude": ["**/dist/**", "**/node_modules/**", "tools/tokens/figma-export.js"]
+  "exclude": [
+    "**/dist/**",
+    "**/node_modules/**",
+    "tools/tokens/figma-export.js",
+    "components/*/*.figma*.js"
+  ]
 }

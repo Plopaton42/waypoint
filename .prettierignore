@@ -4,3 +4,4 @@ coverage/
 tokens/*.tokens.json
 .changeset/*.md
 tools/tokens/figma-export.js
+components/*/*.figma*.js

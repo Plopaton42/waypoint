@@ -43,14 +43,6 @@
       "description": "Prévisualise les états. En code : `:hover`, `:active`, `:focus-visible` et la prop `disabled`."
     },
     {
-      "name": "iconOnly",
-      "category": "modifier",
-      "type": "boolean",
-      "default": false,
-      "platform": "figma",
-      "description": "Bouton sans libellé. En code, c'est le composant IconButton."
-    },
-    {
       "name": "disabled",
       "category": "modifier",
       "type": "boolean",
@@ -158,7 +150,7 @@
       }
     ],
     "rules": [
-      "Le libellé est toujours présent et décrit l'action : pas de bouton sans texte, c'est le rôle d'IconButton.",
+      "Le libellé est toujours présent et décrit l'action : un bouton sans texte est un autre composant, IconButton.",
       "Les icônes sont décoratives et masquées aux lecteurs d'écran (aria-hidden).",
       "Le focus clavier est visible sur toutes les variantes (anneau de focus, WCAG 2.4.7).",
       "La cible fait au moins 24 par 24 px : la plus petite taille, sm, mesure 32 px de haut (WCAG 2.5.8).",
@@ -185,5 +177,9 @@
       "duration": "--rt-motion-duration-300",
       "easing": "--rt-motion-easing-bounce"
     }
-  ]
+  ],
+  "figma": {
+    "fileKey": "cJIAVenQu95hhQhboiXRQk",
+    "nodeId": "4:2010"
+  }
 }
