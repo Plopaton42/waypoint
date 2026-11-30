@@ -1,5 +1,6 @@
 // Tout le contenu de la vitrine vient des dossiers de composants : rien n'est écrit ici à la main.
-import type { Component } from "vue"
+import { Component } from "lucide-vue-next"
+import type { Component as VueComponent } from "vue"
 
 export type Prop = {
   name: string
@@ -31,14 +32,14 @@ export type Contract = {
   figma?: { fileKey: string; nodeId: string }
 }
 
-export type Entry = { contract: Contract; component: Component; usage: string; css: string }
+export type Entry = { contract: Contract; component: VueComponent; usage: string; css: string }
 
 const root = "../../../components"
 const contracts = import.meta.glob<Contract>("../../../components/*/*.contract.json", {
   eager: true,
   import: "default",
 })
-const components = import.meta.glob<Component>("../../../components/*/*.vue", {
+const components = import.meta.glob<VueComponent>("../../../components/*/*.vue", {
   eager: true,
   import: "default",
 })
@@ -60,12 +61,33 @@ export const entries: Entry[] = Object.values(contracts)
     const dir = `${root}/${contract.name}`
     return {
       contract,
-      component: components[`${dir}/${contract.title}.vue`] as Component,
+      component: components[`${dir}/${contract.title}.vue`] as VueComponent,
       usage: usages[`${dir}/${contract.name}.usage.md`] ?? "",
       css: sources[`${dir}/${contract.name}.css`] ?? "",
     }
   })
   .sort((a, b) => a.contract.title.localeCompare(b.contract.title))
+
+export const CATEGORY_LABEL: Record<string, string> = {
+  action: "Actions",
+  form: "Formulaire",
+  navigation: "Navigation",
+  feedback: "Feedback",
+  overlay: "Calques",
+  layout: "Mise en page",
+  display: "Affichage",
+}
+
+// Vue à plat pour la recherche et le catalogue.
+export const catalog = entries.map((entry) => ({
+  id: entry.contract.name,
+  label: entry.contract.title,
+  category: CATEGORY_LABEL[entry.contract.category] ?? entry.contract.category,
+  description: entry.contract.summary,
+  tags: entry.contract.props.map((prop) => prop.name),
+  icon: Component,
+  entry,
+}))
 
 export const STATUS_LABEL = {
   draft: "Brouillon",
