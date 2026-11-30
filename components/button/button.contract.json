@@ -64,7 +64,9 @@
       "type": "string",
       "required": true,
       "platform": "both",
-      "figma": { "type": "TEXT" },
+      "figma": {
+        "type": "TEXT"
+      },
       "description": "Libellé du bouton, un verbe d'action."
     },
     {
@@ -72,7 +74,9 @@
       "category": "content",
       "type": "component",
       "platform": "both",
-      "figma": { "type": "BOOLEAN" },
+      "figma": {
+        "type": "BOOLEAN"
+      },
       "description": "Icône avant le libellé. Dans Figma : booléen de visibilité, l'icône se choisit avec `iconSwap`."
     },
     {
@@ -80,7 +84,9 @@
       "category": "content",
       "type": "component",
       "platform": "both",
-      "figma": { "type": "BOOLEAN" },
+      "figma": {
+        "type": "BOOLEAN"
+      },
       "description": "Icône après le libellé. Dans Figma : booléen de visibilité, l'icône se choisit avec `iconSwap`."
     },
     {
@@ -88,7 +94,9 @@
       "category": "content",
       "type": "component",
       "platform": "figma",
-      "figma": { "type": "INSTANCE_SWAP" },
+      "figma": {
+        "type": "INSTANCE_SWAP"
+      },
       "description": "Choix de l'icône dans Figma. En code, c'est la valeur de `leadingIcon` ou `trailingIcon`."
     },
     {
@@ -116,18 +124,38 @@
     }
   ],
   "combinations": [
-    { "when": { "intent": "destructive" }, "allow": { "variant": ["primary", "secondary"] } },
     {
-      "when": { "intent": "alternative" },
-      "allow": { "variant": ["primary", "secondary", "tertiary"] }
+      "when": {
+        "intent": "destructive"
+      },
+      "allow": {
+        "variant": ["primary", "secondary"]
+      }
+    },
+    {
+      "when": {
+        "intent": "alternative"
+      },
+      "allow": {
+        "variant": ["primary", "secondary", "tertiary"]
+      }
     }
   ],
   "a11y": {
     "element": "button, ou a quand href est fourni",
     "keyboard": [
-      { "keys": "Tab", "action": "Donne le focus au bouton." },
-      { "keys": "Entrée", "action": "Déclenche l'action ou suit le lien." },
-      { "keys": "Espace", "action": "Déclenche l'action (bouton natif uniquement)." }
+      {
+        "keys": "Tab",
+        "action": "Donne le focus au bouton."
+      },
+      {
+        "keys": "Entrée",
+        "action": "Déclenche l'action ou suit le lien."
+      },
+      {
+        "keys": "Espace",
+        "action": "Déclenche l'action (bouton natif uniquement)."
+      }
     ],
     "rules": [
       "Le libellé est toujours présent et décrit l'action : pas de bouton sans texte, c'est le rôle d'IconButton.",
@@ -144,6 +172,18 @@
       "property": "background-color, color, box-shadow",
       "duration": "--rt-motion-duration-150",
       "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "pression",
+      "property": "transform : compression à 96 %, l'icône de fin glisse de 2 px",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "relâchement",
+      "property": "transform : retour à la taille d'origine avec un léger rebond",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-bounce"
     }
   ]
 }
