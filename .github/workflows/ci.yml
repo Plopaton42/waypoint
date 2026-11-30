@@ -63,7 +63,9 @@ jobs:
           keep_files: true
       - name: Poster le lien de l'aperçu
         if: github.event_name == 'pull_request' && github.event.action == 'opened'
-        run: gh pr comment "$PR" --repo "$REPO" --body "Aperçu de la vitrine pour cette PR : https://${OWNER,,}.github.io/${NAME}/pr-${PR}/"
+        run: |
+          gh pr comment "$PR" --repo "$REPO" \
+            --body "Aperçu de la vitrine pour cette PR : https://${OWNER,,}.github.io/${NAME}/pr-${PR}/"
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
