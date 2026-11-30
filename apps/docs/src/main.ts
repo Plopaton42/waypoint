@@ -1,6 +1,6 @@
-import "@fontsource-variable/dm-sans"
 import "../../../packages/tokens/dist/tokens.css"
-import "./docs.css"
+import "./showcase.css"
+import "./showcase-pages.css"
 import { createApp } from "vue"
 import App from "./App.vue"
 

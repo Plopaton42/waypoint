@@ -1,272 +1,357 @@
 <script setup lang="ts">
-import { ArrowRight, Calendar, Check, Download, Plus, Trash2 } from "lucide-vue-next"
+import { ArrowRight, Circle } from "lucide-vue-next"
 import { marked } from "marked"
-import { computed, onMounted, reactive, ref, type Component } from "vue"
+import { computed, onMounted, reactive, ref } from "vue"
 import { STATUS_LABEL, type Entry, type Prop } from "./registry"
+import DocNav from "./ui/DocNav.vue"
+import DocSection from "./ui/DocSection.vue"
+import DocTabs from "./ui/DocTabs.vue"
+import DocTag from "./ui/DocTag.vue"
+import FigmaLink from "./ui/FigmaLink.vue"
+import SpecTable from "./ui/SpecTable.vue"
 
 const props = defineProps<{ entry: Entry }>()
 const contract = props.entry.contract
 
-const ICONS: Record<string, Component> = { ArrowRight, Calendar, Check, Download, Plus, Trash2 }
-const TABS = ["Aperçu", "Usage", "Props", "Accessibilité", "Tokens"] as const
-const tab = ref<(typeof TABS)[number]>("Aperçu")
-const background = ref<"Blanc" | "Gris" | "Sombre">("Blanc")
-
+// Icône de démonstration par prop d'icône : les props `component` se pilotent en bascule, comme dans Figma.
+const DEMO_ICON = { leadingIcon: Circle, trailingIcon: ArrowRight } as Record<string, unknown>
 const vueProps = contract.props.filter((prop) => prop.platform !== "figma")
+// Le playground ne pilote que ce qui se voit : les props de comportement (type, href, ariaLabel)
+// sont documentées dans le tableau des props.
+const playable = vueProps.filter((prop) => prop.category !== "behavior")
 const stateProp = contract.props.find((prop) => prop.name === "state" && prop.platform === "figma")
-const forcedState = ref("default")
+const states = stateProp?.values ?? ["default"]
+const state = ref("default")
 
 const initial = (prop: Prop) => {
   if (prop.default !== undefined) return prop.default
   if (prop.type === "enum") return prop.values?.[0] ?? ""
-  if (prop.type === "boolean") return false
-  if (prop.name === "label") return "Enregistrer"
-  return ""
+  if (prop.type === "boolean" || prop.type === "component") return false
+  return prop.name === "label" ? "Label" : ""
 }
-const values = reactive<Record<string, string | boolean | number>>(
-  Object.fromEntries(vueProps.map((prop) => [prop.name, initial(prop)])),
-)
+const defaults = () => Object.fromEntries(vueProps.map((prop) => [prop.name, initial(prop)]))
+const values = reactive<Record<string, string | boolean | number>>(defaults())
+const reset = () => {
+  Object.assign(values, defaults())
+  state.value = "default"
+}
 
-const bind = (overrides: Record<string, string> = {}) => {
+type Overrides = Record<string, string | boolean>
+const bind = (overrides: Overrides = {}, forced = state.value) => {
   const bound: Record<string, unknown> = {}
   for (const prop of vueProps) {
     const value = overrides[prop.name] ?? values[prop.name]
     if (value === "" || value === undefined) continue
-    bound[prop.name] = prop.type === "component" ? ICONS[String(value)] : value
+    if (prop.type === "component") {
+      if (value) bound[prop.name] = DEMO_ICON[prop.name] ?? Circle
+    } else bound[prop.name] = value
   }
-  const state = forcedState.value
-  if (state === "disabled" && "disabled" in values) bound.disabled = true
-  else if (state !== "default") bound["data-rt-state"] = state
+  if (forced === "disabled" && "disabled" in values) bound.disabled = true
+  else if (forced !== "default") bound["data-rt-state"] = forced
   return bound
 }
 
+const enumProp = (name: string) =>
+  vueProps.find((prop) => prop.name === name && prop.type === "enum")
 const allowed = (candidate: Record<string, unknown>) =>
   (contract.combinations ?? []).every(
     (rule) =>
       !Object.entries(rule.when).every(([name, value]) => candidate[name] === value) ||
       Object.entries(rule.allow).every(([name, list]) => list.includes(String(candidate[name]))),
   )
-const valid = computed(() => allowed(values))
+// Valeurs proposées pour un enum, compte tenu des autres props : une combinaison absente ne se choisit pas.
+const options = (prop: Prop) =>
+  (prop.values ?? []).filter((value) => allowed({ ...values, [prop.name]: value }))
+const pick = (prop: Prop, value: string) => {
+  values[prop.name] = value
+  for (const other of vueProps) {
+    if (other.type !== "enum" || other === prop) continue
+    const possible = options(other)
+    if (!possible.includes(String(values[other.name])) && possible[0])
+      values[other.name] = possible[0]
+  }
+}
+
+const enums = playable.filter((prop) => prop.type === "enum")
+const texts = playable.filter((prop) => prop.type === "string" || prop.type === "number")
+const toggles = playable.filter((prop) => prop.type === "boolean" || prop.type === "component")
 
 const snippet = computed(() => {
   const attributes = vueProps.flatMap((prop) => {
     const value = values[prop.name]
-    if (value === "" || value === prop.default) return []
+    if (value === "" || value === prop.default || value === false) return []
     const name = prop.name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
-    if (prop.type === "boolean") return value ? [name] : []
-    if (prop.type === "component") return [`:${name}="${value}"`]
+    if (prop.type === "boolean") return [name]
+    if (prop.type === "component") return [`:${name}="MonIcone"`]
     return [`${name}="${value}"`]
   })
   return `<${contract.title}${attributes.map((attribute) => `\n  ${attribute}`).join("")}\n/>`
 })
+const copied = ref(false)
+const copy = async () => {
+  await navigator.clipboard.writeText(snippet.value)
+  copied.value = true
+  window.setTimeout(() => (copied.value = false), 1600)
+}
 
-const enumProp = (name: string) =>
-  vueProps.find((prop) => prop.name === name && prop.type === "enum")
-const rows = computed(() => {
+const combos = computed(() => {
   const intents = enumProp("intent")?.values ?? [""]
   const variants = enumProp("variant")?.values ?? [""]
   return intents
     .flatMap((intent) => variants.map((variant) => ({ intent, variant })))
-    .filter((row) => allowed(row))
+    .filter((combo) => allowed(combo))
+    .map((combo) =>
+      Object.fromEntries(Object.entries(combo).filter(([, value]) => value)),
+    ) as Overrides[]
 })
-const sizes = enumProp("size")?.values ?? [""]
-const rowProps = (row: { intent: string; variant: string }, size: string) =>
-  bind(
-    Object.fromEntries(
-      Object.entries({ ...row, size }).filter(([name, value]) => value && enumProp(name)),
-    ),
-  )
+const sizes = enumProp("size")?.values ?? []
+const sizeColumns = [
+  { title: "Libellé", overrides: { leadingIcon: false, trailingIcon: false } },
+  { title: "Icône + libellé", overrides: { leadingIcon: true, trailingIcon: false } },
+  { title: "Libellé + icône", overrides: { leadingIcon: false, trailingIcon: true } },
+].filter((column) => column.title === "Libellé" || toggles.some((prop) => prop.name in DEMO_ICON))
 
-const usage = computed(() => marked.parse(props.entry.usage, { async: false }))
-
-const tokens = ref<{ name: string; value: string; color: boolean }[]>([])
+const PLATFORM = { both: "Vue + Figma", vue: "Vue", figma: "Figma" } as const
+const propRows = contract.props.map((prop) => [
+  prop.name + (prop.required ? " *" : ""),
+  prop.type === "enum" ? (prop.values ?? []) : [prop.type],
+  prop.default === undefined ? "" : [String(prop.default)],
+  {
+    tag: PLATFORM[prop.platform],
+    tone: prop.platform === "figma" ? ("violet" as const) : ("green" as const),
+  },
+  prop.description.replace(/`/g, ""),
+])
+const tokenRows = ref<(string | { tag: string; swatch?: string })[][]>([])
 onMounted(() => {
   const style = getComputedStyle(document.documentElement)
   const names = [...new Set(props.entry.css.match(/--rt-[\w-]+/g) ?? [])].sort()
-  tokens.value = names.map((name) => {
+  tokenRows.value = names.map((name) => {
     const value = style.getPropertyValue(name).trim()
-    return { name, value, color: CSS.supports("color", value) }
+    return [name, { tag: value, swatch: CSS.supports("color", value) ? value : undefined }]
   })
 })
+const specTab = ref("props")
+const specTabs = [
+  { id: "props", label: "Props" },
+  { id: "tokens", label: "Tokens" },
+  { id: "code", label: "Intégration" },
+]
+
+const usage = computed(() => marked.parse(props.entry.usage, { async: false }))
+const docItems = [
+  { id: "playground", label: "Playground" },
+  { id: "specs", label: "Props" },
+  { id: "usage", label: "Usage" },
+  { id: "variantes", label: "Variantes" },
+  { id: "comportement", label: "Comportement" },
+]
 </script>
 
 <template>
-  <header class="docs-header">
-    <div>
-      <h1>{{ contract.title }}</h1>
-      <p class="docs-lead">{{ contract.summary }}</p>
-    </div>
-    <em class="docs-badge" :data-status="contract.status">{{ STATUS_LABEL[contract.status] }}</em>
-  </header>
-
-  <nav class="docs-tabs" aria-label="Sections">
-    <button
-      v-for="name in TABS"
-      :key="name"
-      type="button"
-      :class="{ 'is-current': tab === name }"
-      @click="tab = name"
-    >
-      {{ name }}
-    </button>
-  </nav>
-
-  <section v-if="tab === 'Aperçu'">
-    <div class="docs-playground">
-      <div class="docs-stage" :data-background="background">
-        <component :is="entry.component" v-bind="bind()" />
+  <main class="showcase">
+    <header class="showcase-header showcase-header--doc">
+      <div>
+        <span class="eyebrow">COMPOSANT · {{ contract.title.toUpperCase() }}</span>
+        <h1>{{ contract.title }}</h1>
+        <p>{{ contract.summary }}</p>
       </div>
-      <form class="docs-controls" @submit.prevent>
-        <label v-for="prop in vueProps" :key="prop.name">
-          <span>{{ prop.name }}</span>
-          <select v-if="prop.type === 'enum'" v-model="values[prop.name]">
-            <option v-for="value in prop.values" :key="value">{{ value }}</option>
-          </select>
-          <select v-else-if="prop.type === 'component'" v-model="values[prop.name]">
-            <option value="">Aucune</option>
-            <option v-for="(_, name) in ICONS" :key="name">{{ name }}</option>
-          </select>
-          <input v-else-if="prop.type === 'boolean'" v-model="values[prop.name]" type="checkbox" />
-          <input v-else v-model="values[prop.name]" type="text" />
-        </label>
-        <label v-if="stateProp">
-          <span>état forcé</span>
-          <select v-model="forcedState">
-            <option v-for="value in stateProp.values" :key="value">{{ value }}</option>
-          </select>
-        </label>
-        <label>
-          <span>fond</span>
-          <select v-model="background">
-            <option>Blanc</option>
-            <option>Gris</option>
-            <option>Sombre</option>
-          </select>
-        </label>
-      </form>
+      <div class="header-side">
+        <span class="status" :class="`status--${contract.status}`">
+          {{ STATUS_LABEL[contract.status] }}
+        </span>
+        <FigmaLink :node="contract.figma" />
+      </div>
+    </header>
+
+    <DocNav :items="docItems" />
+
+    <div id="playground" class="workspace doc-section">
+      <section class="preview-card">
+        <div class="section-heading playground-heading">
+          <div>
+            <span class="section-kicker">PLAYGROUND</span>
+            <h2>Aperçu interactif</h2>
+          </div>
+        </div>
+        <div class="preview-stage" data-context="isolated">
+          <div class="stage-grid" />
+          <component :is="entry.component" v-bind="bind()" />
+        </div>
+      </section>
+
+      <aside class="controls-card">
+        <div class="section-heading compact">
+          <div>
+            <span class="section-kicker">PROPS</span>
+            <h2>Configuration</h2>
+          </div>
+          <button class="reset-button" type="button" @click="reset">Réinitialiser</button>
+        </div>
+        <div class="controls-list">
+          <fieldset v-for="prop in enums" :key="prop.name" class="control">
+            <legend>{{ prop.name }}</legend>
+            <div class="segmented" :class="{ 'segmented--wrap': options(prop).length > 3 }">
+              <button
+                v-for="option in options(prop)"
+                :key="option"
+                type="button"
+                :class="{ 'is-selected': values[prop.name] === option }"
+                @click="pick(prop, option)"
+              >
+                {{ option }}
+              </button>
+            </div>
+          </fieldset>
+          <fieldset v-if="stateProp" class="control">
+            <legend>state</legend>
+            <div class="segmented segmented--wrap">
+              <button
+                v-for="option in states"
+                :key="option"
+                type="button"
+                :class="{ 'is-selected': state === option }"
+                @click="state = option"
+              >
+                {{ option }}
+              </button>
+            </div>
+          </fieldset>
+          <fieldset v-for="prop in texts" :key="prop.name" class="control">
+            <legend>{{ prop.name }}</legend>
+            <input v-model="values[prop.name]" class="text-field" type="text" />
+          </fieldset>
+          <div class="toggle-group">
+            <label v-for="prop in toggles" :key="prop.name" class="toggle-row">
+              <span>{{ prop.name }}</span>
+              <button
+                type="button"
+                class="toggle"
+                :data-checked="Boolean(values[prop.name])"
+                :aria-pressed="Boolean(values[prop.name])"
+                @click="values[prop.name] = !values[prop.name]"
+              >
+                <span />
+              </button>
+            </label>
+          </div>
+        </div>
+      </aside>
     </div>
-    <p v-if="!valid" class="docs-warning">
-      Cette combinaison n'existe pas dans le design system : le contrat ne l'autorise pas.
-    </p>
-    <pre class="docs-code"><code>{{ snippet }}</code></pre>
 
-    <h2>Toutes les variantes</h2>
-    <p class="docs-hint">
-      Le libellé, les icônes et l'état forcé du playground s'appliquent à toute la grille.
-    </p>
-    <div class="docs-matrix" :data-background="background">
-      <table>
-        <thead>
-          <tr>
-            <th></th>
-            <th v-for="size in sizes" :key="size">{{ size }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="row in rows" :key="row.intent + row.variant">
-            <th>{{ [row.intent, row.variant].filter(Boolean).join(" / ") }}</th>
-            <td v-for="size in sizes" :key="size">
-              <component :is="entry.component" v-bind="rowProps(row, size)" />
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
+    <DocSection id="specs" kicker="SPÉCIFICATIONS" title="Props, tokens et intégration">
+      <div class="specs">
+        <div class="specs__meta">
+          <DocTag tone="green">Contrat · {{ contract.name }}.contract.json</DocTag>
+          <DocTag v-if="contract.figma" tone="blue" mono>{{ contract.figma.nodeId }}</DocTag>
+          <DocTag tone="violet">{{ tokenRows.length }} tokens</DocTag>
+        </div>
+        <DocTabs v-model="specTab" :items="specTabs" />
+        <SpecTable
+          v-if="specTab === 'props'"
+          :columns="['Prop', 'Valeurs', 'Défaut', 'Où', 'Rôle']"
+          :rows="propRows"
+        />
+        <SpecTable
+          v-else-if="specTab === 'tokens'"
+          :columns="['Token', 'Valeur résolue']"
+          :rows="tokenRows"
+        />
+        <div v-else class="specs__code">
+          <button type="button" class="specs__copy" @click="copy">
+            {{ copied ? "Copié" : "Copier" }}
+          </button>
+          <pre><code>{{ snippet }}</code></pre>
+        </div>
+      </div>
+    </DocSection>
 
-  <!-- eslint-disable-next-line vue/no-v-html : contenu du repo, pas une saisie utilisateur -->
-  <section v-else-if="tab === 'Usage'" class="docs-prose" v-html="usage" />
+    <DocSection id="usage" kicker="USAGE" title="Quand et comment l’utiliser">
+      <!-- eslint-disable-next-line vue/no-v-html : contenu du repo, pas une saisie utilisateur -->
+      <div class="doc-prose" v-html="usage" />
+    </DocSection>
 
-  <section v-else-if="tab === 'Props'">
-    <table class="docs-table">
-      <thead>
-        <tr>
-          <th>Prop</th>
-          <th>Type</th>
-          <th>Défaut</th>
-          <th>Où</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="prop in contract.props" :key="prop.name">
-          <td>
-            <code>{{ prop.name }}</code><span v-if="prop.required" title="Obligatoire"> *</span>
-          </td>
-          <td>
-            <code>{{ prop.type === "enum" ? prop.values?.join(" | ") : prop.type }}</code>
-          </td>
-          <td>
-            <code v-if="prop.default !== undefined">{{ prop.default }}</code>
-          </td>
-          <td>{{ { both: "Vue + Figma", vue: "Vue", figma: "Figma" }[prop.platform] }}</td>
-          <td>{{ prop.description }}</td>
-        </tr>
-      </tbody>
-    </table>
-    <template v-if="contract.combinations?.length">
-      <h2>Combinaisons</h2>
-      <ul>
-        <li v-for="(rule, index) in contract.combinations" :key="index">
-          <code>{{ JSON.stringify(rule.when) }}</code> existe seulement avec
-          <code>{{ JSON.stringify(rule.allow) }}</code>
+    <section v-if="sizes.length" id="variantes" class="variants doc-section">
+      <div class="section-heading">
+        <div>
+          <span class="section-kicker">TAILLES</span>
+          <h2>{{ sizes.length }} tailles</h2>
+        </div>
+      </div>
+      <div
+        class="size-table"
+        :style="{
+          gridTemplateColumns: `130px repeat(${sizeColumns.length}, minmax(0, 1fr))`,
+        }"
+      >
+        <span />
+        <span v-for="column in sizeColumns" :key="column.title" class="switch-matrix__head">
+          {{ column.title }}
+        </span>
+        <template v-for="size in sizes" :key="size">
+          <span class="size-table__name">
+            <DocTag tone="blue" mono>{{ size }}</DocTag>
+          </span>
+          <div v-for="column in sizeColumns" :key="column.title" class="size-table__cell">
+            <component
+              :is="entry.component"
+              v-bind="bind({ ...column.overrides, size }, 'default')"
+            />
+          </div>
+        </template>
+      </div>
+    </section>
+
+    <section class="variants">
+      <div class="section-heading">
+        <div>
+          <span class="section-kicker">VARIANTES</span>
+          <h2>Variantes et états</h2>
+        </div>
+      </div>
+      <div
+        class="button-matrix"
+        :style="{ gridTemplateColumns: `170px repeat(${states.length}, minmax(0, 1fr))` }"
+      >
+        <span />
+        <span v-for="name in states" :key="name" class="switch-matrix__head">{{ name }}</span>
+        <template v-for="combo in combos" :key="JSON.stringify(combo)">
+          <span class="button-matrix__name">{{ Object.values(combo).join(" · ") }}</span>
+          <div v-for="name in states" :key="name" class="button-matrix__cell">
+            <component :is="entry.component" v-bind="bind(combo, name)" />
+          </div>
+        </template>
+      </div>
+    </section>
+
+    <DocSection
+      id="comportement"
+      kicker="COMPORTEMENT"
+      title="États, clavier et accessibilité"
+      lead="Chaque état est rendu en direct. Les interactions réelles fonctionnent aussi : souris, toucher et clavier."
+    >
+      <div class="behave">
+        <article v-for="name in states" :key="name" class="behave__card">
+          <div class="behave__demo">
+            <component :is="entry.component" v-bind="bind({}, name)" />
+          </div>
+          <strong>{{ name }}</strong>
+        </article>
+      </div>
+      <ul class="behave__notes">
+        <li>
+          <b>Élément</b> : <code>{{ contract.a11y.element }}</code>
+        </li>
+        <li v-for="item in contract.a11y.keyboard" :key="item.keys">
+          <b>{{ item.keys }}</b> : {{ item.action }}
+        </li>
+        <li v-for="rule in contract.a11y.rules" :key="rule">{{ rule }}</li>
+        <li v-for="item in contract.motion ?? []" :key="item.trigger">
+          <b>Mouvement</b> : {{ item.property }} sur {{ item.trigger }},
+          <code>{{ item.duration }}</code>, <code>{{ item.easing }}</code>. Désactivé avec
+          <code>prefers-reduced-motion</code>.
         </li>
       </ul>
-    </template>
-  </section>
-
-  <section v-else-if="tab === 'Accessibilité'">
-    <p>
-      Élément : <code>{{ contract.a11y.element }}</code>
-    </p>
-    <h2>Clavier</h2>
-    <table class="docs-table">
-      <tbody>
-        <tr v-for="item in contract.a11y.keyboard" :key="item.keys">
-          <td>
-            <kbd>{{ item.keys }}</kbd>
-          </td>
-          <td>{{ item.action }}</td>
-        </tr>
-      </tbody>
-    </table>
-    <h2>Règles</h2>
-    <ul>
-      <li v-for="rule in contract.a11y.rules" :key="rule">{{ rule }}</li>
-    </ul>
-    <template v-if="contract.motion?.length">
-      <h2>Motion</h2>
-      <table class="docs-table">
-        <tbody>
-          <tr v-for="item in contract.motion" :key="item.trigger">
-            <td>{{ item.trigger }}</td>
-            <td>{{ item.property }}</td>
-            <td>
-              <code>{{ item.duration }}</code>
-            </td>
-            <td>
-              <code>{{ item.easing }}</code>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </template>
-  </section>
-
-  <section v-else>
-    <p class="docs-hint">Les {{ tokens.length }} tokens lus dans le CSS du composant.</p>
-    <table class="docs-table">
-      <tbody>
-        <tr v-for="token in tokens" :key="token.name">
-          <td>
-            <code>{{ token.name }}</code>
-          </td>
-          <td>
-            <span v-if="token.color" class="docs-swatch" :style="{ background: token.value }" />
-            <code>{{ token.value }}</code>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </section>
+    </DocSection>
+  </main>
 </template>

@@ -1,56 +1,51 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from "vue"
+import { ChevronRight } from "lucide-vue-next"
+import { computed, onBeforeUnmount, onMounted, ref } from "vue"
 import ComponentPage from "./ComponentPage.vue"
-import { entries, STATUS_LABEL } from "./registry"
+import IndexPage from "./IndexPage.vue"
+import { entries } from "./registry"
+import logo from "./ui/logo.svg"
+import SearchBox from "./ui/SearchBox.vue"
 
-const hash = ref(window.location.hash)
-const onHash = () => (hash.value = window.location.hash)
-onMounted(() => window.addEventListener("hashchange", onHash))
-onUnmounted(() => window.removeEventListener("hashchange", onHash))
-
-const current = computed(() => {
-  const name = hash.value.match(/^#\/c\/([\w-]+)/)?.[1]
-  return entries.find((entry) => entry.contract.name === name)
-})
+const route = ref(window.location.hash.replace(/^#\//, ""))
+const query = ref("")
+const sync = () => {
+  route.value = window.location.hash.replace(/^#\//, "")
+  window.scrollTo(0, 0)
+}
+onMounted(() => window.addEventListener("hashchange", sync))
+onBeforeUnmount(() => window.removeEventListener("hashchange", sync))
+const current = computed(() => entries.find((entry) => entry.contract.name === route.value))
+const go = (id: string) => {
+  query.value = ""
+  window.location.hash = `#/${id}`
+}
 </script>
 
 <template>
-  <div class="docs">
-    <aside class="docs-nav">
-      <a class="docs-brand" href="#/">Roadtrip</a>
-      <p class="docs-nav-title">Composants</p>
-      <a
-        v-for="entry in entries"
-        :key="entry.contract.name"
-        class="docs-nav-link"
-        :class="{ 'is-current': entry === current }"
-        :href="`#/c/${entry.contract.name}`"
-      >
-        {{ entry.contract.title }}
-      </a>
-    </aside>
-    <main class="docs-main">
-      <ComponentPage v-if="current" :key="current.contract.name" :entry="current" />
-      <template v-else>
-        <h1>Roadtrip</h1>
-        <p class="docs-lead">
-          Design system Norauto et Auto5. Chaque page est générée depuis le contrat du composant.
-        </p>
-        <div class="docs-cards">
-          <a
-            v-for="entry in entries"
-            :key="entry.contract.name"
-            class="docs-card"
-            :href="`#/c/${entry.contract.name}`"
-          >
-            <strong>{{ entry.contract.title }}</strong>
-            <span>{{ entry.contract.summary }}</span>
-            <em class="docs-badge" :data-status="entry.contract.status">
-              {{ STATUS_LABEL[entry.contract.status] }}
-            </em>
-          </a>
-        </div>
-      </template>
-    </main>
+  <div class="dev-shell">
+    <header class="dev-header">
+      <div class="dev-header__inner">
+        <a href="#/" class="dev-brand" aria-label="Roadtrip, bibliothèque de composants">
+          <span class="dev-logo"><img :src="logo" alt="" /></span>
+        </a>
+        <a
+          href="#/"
+          class="dev-header__crumb dev-header__crumb--brand"
+          :aria-current="current ? undefined : 'page'"
+        >
+          Roadtrip Librairies
+        </a>
+        <template v-if="current">
+          <ChevronRight class="dev-header__sep" aria-hidden="true" />
+          <span class="dev-header__crumb is-current" aria-current="page">
+            {{ current.contract.title }}
+          </span>
+        </template>
+        <SearchBox v-model:query="query" class="dev-header__search" @select="go" />
+      </div>
+    </header>
+    <ComponentPage v-if="current" :key="current.contract.name" :entry="current" />
+    <IndexPage v-else :query="query" />
   </div>
 </template>
