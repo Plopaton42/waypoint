@@ -39,6 +39,10 @@ Le contrat suit `tools/contract/contract.schema.json`. `pnpm check:contracts` va
 
 `<nom>.usage.md` porte la prose : quand utiliser le composant, règles d'ergonomie. `<nom>.docs.json` (schéma `tools/contract/docs.schema.json`) porte ce qui se rend avec le composant réel : le guide de choix (`chooser` : des étapes, des options qui posent des props, un repli quand la combinaison n'existe pas) et les paires à faire / à éviter (`doDont` : des exemples sous forme de props). `pnpm check:contracts` vérifie que chaque exemple et chaque issue du guide de choix est une combinaison du contrat. Une information d'usage ne s'écrit qu'à un seul de ces deux endroits.
 
+## Figma
+
+Les agents écrivent les composants dans le fichier labo `Roadtrip - Agentic` (fileKey `cJIAVenQu95hhQhboiXRQk`), jamais dans `Roadtrip - Components`. `<nom>.figma.js` construit le component set par le MCP Figma : mêmes props que le contrat, variables importées de la librairie publiée `Roadtrip - Components`, aucune variable locale. Après écriture, l'agent relit les props du set et les enregistre dans `<nom>.figma.json`. Le test de parité (`tools/contract/figma-parity.test.ts`) fait échouer la CI si cet instantané et le contrat divergent : noms, types, valeurs, défauts, combinaisons, identifiant du nœud. Un changement de props dans le contrat impose donc de réécrire le composant Figma et de mettre l'instantané à jour.
+
 ## CSS et vitrine
 
 `pnpm check:css` refuse dans `<nom>.css` toute couleur, dimension, durée ou courbe en dur, tout token inexistant, toute primitive et toute classe hors du préfixe `.rt-<nom>`. Les variables privées d'un composant commencent par `--_`. Chaque état interactif a un double forcé par attribut, pour la vitrine et la QA visuelle : `.rt-button:hover, .rt-button[data-rt-state="hover"]`. Les valeurs de `data-rt-state` sont celles de la prop `state` du contrat.
