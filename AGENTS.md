@@ -33,7 +33,7 @@ Figma est la source des tokens. `tokens/*.tokens.json` ne s'édite jamais à la 
 
 ## Contrat
 
-Le contrat suit `tools/contract/contract.schema.json`. `pnpm check:contracts` valide le schéma, puis les règles de props (ordre canonique intent, variant, size, state, modifier, content, behavior ; noms en camelCase ; valeurs permises pour `intent`, `size` et `state` ; props Figma-only limitées à `state`, `iconOnly` et `*Swap`) et l'existence de chaque token cité. Un contrat ne cite jamais une primitive. Les durées et les courbes viennent de `tokens/motion.tokens.json` : trois durées (150, 300, 450 ms), deux courbes (`standard`, `bounce`).
+Le contrat suit `tools/contract/contract.schema.json`. `pnpm check:contracts` valide le schéma, puis les règles de props (ordre canonique intent, variant, size, state, modifier, content, behavior ; noms en camelCase ; valeurs permises pour `intent`, `size` et `state` ; props Figma-only limitées à `state`, `iconOnly` et `*Swap`) et l'existence de chaque token cité. Un contrat ne cite jamais une primitive. Les durées et les courbes viennent de `tokens/motion.tokens.json` : trois durées (150, 300, 450 ms), deux courbes (`standard`, `bounce`), et la pression d'un contrôle (`scale/press`, `shift/press`) : compression rapide en `standard`, retour en `bounce`.
 
 ## Documentation d'usage
 
