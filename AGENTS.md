@@ -41,7 +41,18 @@ Le contrat suit `tools/contract/contract.schema.json`. `pnpm check:contracts` va
 
 ## Figma
 
-Les agents écrivent les composants dans le fichier labo `Roadtrip - Agentic` (fileKey `cJIAVenQu95hhQhboiXRQk`), jamais dans `Roadtrip - Components`. `<nom>.figma.js` construit le component set par le MCP Figma : mêmes props que le contrat, variables importées de la librairie publiée `Roadtrip - Components`, aucune variable locale. Après écriture, l'agent relit les props du set et les enregistre dans `<nom>.figma.json`. Le test de parité (`tools/contract/figma-parity.test.ts`) fait échouer la CI si cet instantané et le contrat divergent : noms, types, valeurs, défauts, combinaisons, identifiant du nœud. Un changement de props dans le contrat impose donc de réécrire le composant Figma et de mettre l'instantané à jour.
+Les composants vivent dans le fichier officiel `Roadtrip - Components` (fileKey `zTOrsaTZ0I7JHoBg7bC46z`), une page par composant. Un agent n'écrit jamais dans le fichier principal : chaque ajout ou modification se fait sur une **branche Figma** créée pour l'occasion, nommée `<composant>/<objet>` (`button/parite-contrat`, `radio/creation`). Simon relit la branche dans Figma et la fusionne lui-même.
+
+Une page composant suit la convention du fichier (modèle : la page `switch`) :
+
+- une SECTION `<nom> component`, fond `#444444`, rayon 64, qui contient un conteneur par composant ;
+- le conteneur du composant public : frame en rayon 48, avec une instance `_Header` (`Type=Composant`, pictogramme ❖, nom, description, badge de version) puis une zone de fond `#eaeeff` (padding 32) qui contient un `Slot` blanc en rayon 32 où est posé le component set ;
+- un conteneur par atome privé, même structure, `_Header` en `Type=Atoms` (pictogramme ◇), composant nommé `.<nom>` ;
+- à côté de la section : la frame `Documentation` et le widget Jira.
+
+Les gabarits sont sur la page `⏺️ Components template` : on les clone, on ne redessine pas la structure.
+
+`<nom>.figma.js` est le script, idempotent, qui aligne le component set sur le contrat. Après l'avoir exécuté sur la branche, l'agent enregistre dans `<nom>.figma.json` les props relues dans Figma et la branche concernée. Le test de parité (`tools/contract/figma-parity.test.ts`) fait échouer la CI si cet instantané et le contrat divergent : noms, types, valeurs, défauts, combinaisons, nombre de variantes, identifiant du nœud. Un écart assumé entre Figma et le Vue se déclare dans le contrat (`figma.default`, `figma.type`) : il ne se cache pas.
 
 ## CSS et vitrine
 

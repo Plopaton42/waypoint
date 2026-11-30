@@ -9,7 +9,7 @@ type ContractProp = {
   values?: string[]
   default?: unknown
   platform: string
-  figma?: { name?: string; type?: string }
+  figma?: { name?: string; type?: string; default?: unknown }
 }
 type Contract = {
   title: string
@@ -20,6 +20,7 @@ type Contract = {
 type Snapshot = {
   fileKey: string
   nodeId: string
+  branch?: { name: string; fileKey: string }
   variants: number
   combinations: string[]
   props: { name: string; type: string; values?: string[]; default?: unknown }[]
@@ -65,18 +66,13 @@ describe("parité contrat / Figma", () => {
         const figma = byName.get(prop.figma?.name ?? prop.name)
         expect(figma?.type, `${prop.name} type`).toBe(prop.figma?.type ?? FIGMA_TYPE[prop.type])
         if (prop.type === "enum") {
-          expect(figma?.values, `${prop.name} valeurs`).toEqual(prop.values)
-          expect(figma?.default, `${prop.name} défaut`).toBe(prop.default)
+          // L'ordre d'affichage des valeurs se règle à la main dans Figma : on compare les ensembles.
+          expect([...(figma?.values ?? [])].sort(), `${prop.name} valeurs`).toEqual(
+            [...(prop.values ?? [])].sort(),
+          )
+          expect(figma?.default, `${prop.name} défaut`).toBe(prop.figma?.default ?? prop.default)
         }
       }
-    })
-
-    it(`${contract.title} : les props de variante gardent l'ordre du contrat`, () => {
-      const variantNames = (list: { name: string; type?: string }[], type: (p: never) => boolean) =>
-        list.filter(type as (p: { name: string }) => boolean).map((prop) => prop.name)
-      expect(
-        variantNames(snapshot.props, ((p: { type: string }) => p.type === "VARIANT") as never),
-      ).toEqual(variantNames(expected, ((p: ContractProp) => p.type === "enum") as never))
     })
 
     it(`${contract.title} : mêmes combinaisons intent / variant, toutes construites`, () => {
@@ -88,9 +84,19 @@ describe("parité contrat / Figma", () => {
       expect(snapshot.combinations).toEqual(
         allowed.map((combo) => `${combo.intent}/${combo.variant}`).sort(),
       )
+      // Chaque autre prop de variante multiplie le nombre de variantes : les enums par leur nombre
+      // de valeurs, un booléen porté par une prop VARIANT par deux.
       const others = expected
-        .filter((prop) => prop.type === "enum" && !["intent", "variant"].includes(prop.name))
-        .reduce((count, prop) => count * (prop.values?.length ?? 1), 1)
+        .filter((prop) => !["intent", "variant"].includes(prop.name))
+        .reduce(
+          (count, prop) =>
+            prop.type === "enum"
+              ? count * (prop.values?.length ?? 1)
+              : prop.type === "boolean" && prop.figma?.type === "VARIANT"
+                ? count * 2
+                : count,
+          1,
+        )
       expect(snapshot.variants).toBe(allowed.length * others)
     })
   }

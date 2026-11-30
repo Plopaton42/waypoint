@@ -31,7 +31,10 @@
       "values": ["sm", "md", "lg", "xl", "xxl"],
       "default": "md",
       "platform": "both",
-      "description": "Taille du bouton."
+      "description": "Taille du bouton.",
+      "figma": {
+        "default": "xxl"
+      }
     },
     {
       "name": "state",
@@ -41,6 +44,17 @@
       "default": "default",
       "platform": "figma",
       "description": "Prévisualise les états. En code : `:hover`, `:active`, `:focus-visible` et la prop `disabled`."
+    },
+    {
+      "name": "iconOnly",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "figma": {
+        "type": "VARIANT"
+      },
+      "description": "Bouton sans libellé. En code, c'est le composant IconButton."
     },
     {
       "name": "disabled",
@@ -179,7 +193,7 @@
     }
   ],
   "figma": {
-    "fileKey": "cJIAVenQu95hhQhboiXRQk",
-    "nodeId": "4:2010"
+    "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+    "nodeId": "17187:1090"
   }
 }
