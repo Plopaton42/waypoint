@@ -43,7 +43,7 @@ Le contrat suit `tools/contract/contract.schema.json`. `pnpm check:contracts` va
 
 `pnpm check:css` refuse dans `<nom>.css` toute couleur, dimension, durée ou courbe en dur, tout token inexistant, toute primitive et toute classe hors du préfixe `.rt-<nom>`. Les variables privées d'un composant commencent par `--_`. Chaque état interactif a un double forcé par attribut, pour la vitrine et la QA visuelle : `.rt-button:hover, .rt-button[data-rt-state="hover"]`. Les valeurs de `data-rt-state` sont celles de la prop `state` du contrat.
 
-La vitrine (`apps/docs`) est générée depuis les dossiers de composants : ajouter un composant ajoute sa page, sans rien écrire dans `apps/docs`. Son habillage (`apps/docs/src/showcase*.css`, `apps/docs/src/ui/`) est celui de la vitrine d'origine de Simon : on ne le redessine pas, on y branche le contenu des contrats. Elle est publiée sur GitHub Pages à chaque fusion, et sous `/pr-<numéro>/` pour chaque PR.
+La vitrine (`apps/docs`) est générée depuis les dossiers de composants : ajouter un composant ajoute sa page, sans rien écrire dans `apps/docs`. Son habillage (`apps/docs/src/showcase*.css`, `apps/docs/src/ui/`) est celui de la vitrine d'origine de Simon : on ne le redessine pas, on y branche le contenu des contrats. Les pages Tokens et Icônes (`apps/docs/src/pages/`) viennent aussi de la vitrine d'origine : la page Tokens calcule ses données depuis les vrais fichiers de tokens (`apps/docs/src/data/tokens.ts`), les icônes sont les SVG exportés du fichier Figma `Roadtrip - Icons` (`apps/docs/public/icons`). Elle est publiée sur GitHub Pages à chaque fusion, et sous `/pr-<numéro>/` pour chaque PR.
 
 ## Règles
 
