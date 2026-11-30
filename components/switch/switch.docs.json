@@ -1,0 +1,33 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "doDont": [
+    {
+      "title": "Le libellé nomme le réglage",
+      "do": {
+        "caption": "Un nom qui reste vrai activé comme désactivé.",
+        "examples": [{ "label": "Notifications par e-mail", "modelValue": true }]
+      },
+      "dont": {
+        "caption": "Un verbe : activé, le libellé dit encore « Activer ».",
+        "examples": [{ "label": "Activer les notifications", "modelValue": true }]
+      }
+    },
+    {
+      "title": "L'icône double la couleur",
+      "do": {
+        "caption": "La coche et la croix disent l'état sans la couleur.",
+        "examples": [
+          { "label": "Prix TTC", "modelValue": true },
+          { "label": "Prix TTC", "modelValue": false }
+        ]
+      },
+      "dont": {
+        "caption": "Sans icône, l'état ne tient qu'à la couleur et à la position.",
+        "examples": [
+          { "label": "Prix TTC", "modelValue": true, "showIcon": false },
+          { "label": "Prix TTC", "modelValue": false, "showIcon": false }
+        ]
+      }
+    }
+  ]
+}

@@ -28,6 +28,8 @@ export type Contract = {
     keyboard: { keys: string; action: string }[]
     rules: string[]
   }
+  slots?: { name: string; description: string; demo?: string }[]
+  events?: { name: string; payload?: string; description: string }[]
   motion?: { trigger: string; property: string; duration: string; easing: string }[]
   figma?: { fileKey: string; nodeId: string }
 }

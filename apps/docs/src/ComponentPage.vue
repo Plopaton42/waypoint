@@ -48,6 +48,12 @@ const bind = (overrides: Overrides = {}, forced = state.value) => {
       if (value) bound[prop.name] = DEMO_ICON[prop.name] ?? Circle
     } else bound[prop.name] = value
   }
+  // Un événement `update:<prop>` du contrat rend la prop pilotable depuis le composant (v-model).
+  for (const event of contract.events ?? []) {
+    const [kind, name] = event.name.split(":")
+    if (kind === "update" && name && !(name in overrides))
+      bound[`onUpdate:${name}`] = (value: string | boolean | number) => (values[name] = value)
+  }
   if (forced === "disabled" && "disabled" in values) bound.disabled = true
   else if (forced !== "default") bound["data-rt-state"] = forced
   return bound

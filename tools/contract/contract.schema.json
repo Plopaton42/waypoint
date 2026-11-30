@@ -180,7 +180,7 @@
       }
     },
     "figma": {
-      "description": "Composant dans le fichier Figma labo, renseigné par l'agent Figma.",
+      "description": "Composant dans le fichier Figma officiel, renseigné par l'agent Figma.",
       "type": "object",
       "additionalProperties": false,
       "required": ["fileKey", "nodeId"],
@@ -191,6 +191,34 @@
         "nodeId": {
           "type": "string",
           "pattern": "^[0-9]+:[0-9]+$"
+        },
+        "variants": {
+          "description": "Nombre de variantes du component set, quand toutes les combinaisons de props n'existent pas.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "atoms": {
+          "description": "Atomes privés qui portent une partie des props (préfixe « . » dans Figma).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "nodeId"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^\\."
+              },
+              "nodeId": {
+                "type": "string",
+                "pattern": "^[0-9]+:[0-9]+$"
+              },
+              "variants": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
         }
       }
     }
@@ -245,6 +273,11 @@
             "default": {
               "description": "Défaut du composant Figma quand il diffère de celui du Vue. Un écart déclaré, à résorber.",
               "type": ["string", "boolean", "number"]
+            },
+            "atom": {
+              "description": "Atome privé qui porte la prop dans Figma, quand ce n'est pas le composant public.",
+              "type": "string",
+              "pattern": "^\\."
             }
           }
         },

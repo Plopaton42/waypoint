@@ -1,0 +1,137 @@
+@layer rt.components {
+  .rt-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--rt-dimension-gap-8);
+    color: var(--rt-color-scene-default-on-surface);
+    font-family: var(--rt-typography-font-family-base), sans-serif;
+    font-size: var(--rt-typography-body-md-font-size);
+    font-weight: var(--rt-typography-font-weight-regular);
+    line-height: var(--rt-typography-body-md-line-height);
+    cursor: pointer;
+  }
+
+  .rt-switch--start {
+    flex-direction: row-reverse;
+  }
+
+  .rt-switch--bold {
+    font-weight: var(--rt-typography-font-weight-bold);
+  }
+
+  .rt-switch--disabled {
+    cursor: not-allowed;
+  }
+
+  /* Le contrôle. Le curseur est en retrait de l'épaisseur du contour plus --_inset. */
+  .rt-switch__control {
+    --_surface: var(--rt-toggle-default-surface);
+    --_surface-hover: var(--rt-toggle-default-surface-hover);
+    --_border: var(--rt-toggle-default-border);
+    --_icon: var(--rt-toggle-default-on-surface);
+    --_knob: var(--rt-toggle-knob-surface);
+    --_knob-effect: var(--rt-effect-toggle-knob-off);
+    --_inset: var(--rt-dimension-padding-x-4);
+    --_stroke: var(--rt-dimension-stroke-1);
+    --_travel: calc(
+      var(--rt-toggle-control-width-md) - var(--rt-toggle-control-knob-width-md) - 2 *
+        var(--_inset) - 2 * var(--_stroke)
+    );
+
+    display: inline-flex;
+    box-sizing: border-box;
+    flex: none;
+    width: var(--rt-toggle-control-width-md);
+    height: var(--_height);
+    margin: 0;
+    padding: var(--_inset);
+    border: var(--_stroke) solid var(--_border);
+    border-radius: var(--rt-toggle-control-radius-md);
+    background-color: var(--_surface);
+    box-shadow: var(--rt-effect-utilities-style-button-alt);
+    color: var(--_icon);
+    cursor: inherit;
+    transition:
+      background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      border-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      box-shadow var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  .rt-switch__knob {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--rt-toggle-control-knob-width-md);
+    border-radius: var(--rt-toggle-control-knob-radius-md);
+    background-color: var(--_knob);
+    box-shadow: var(--_knob-effect);
+    transition:
+      transform var(--rt-motion-duration-300) var(--rt-motion-easing-bounce),
+      box-shadow var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  .rt-switch__icon {
+    width: var(--_icon-size);
+    height: var(--_icon-size);
+    stroke-width: var(--rt-icon-stroke-lg);
+  }
+
+  /* Tailles : seule la hauteur change. */
+  .rt-switch--xxs {
+    --_height: var(--rt-toggle-control-min-height-xxs);
+    --_icon-size: var(--rt-dimension-icon-size-12);
+  }
+
+  .rt-switch--xs {
+    --_height: var(--rt-toggle-control-min-height-xs);
+    --_icon-size: var(--rt-dimension-icon-size-16);
+  }
+
+  .rt-switch--sm {
+    --_height: var(--rt-toggle-control-min-height-sm);
+    --_icon-size: var(--rt-dimension-icon-size-16);
+  }
+
+  /* Valeur activée. */
+  .rt-switch__control[aria-checked="true"] {
+    --_surface: var(--rt-toggle-active-surface);
+    --_surface-hover: var(--rt-toggle-active-surface-hover);
+    --_border: var(--rt-toggle-active-border);
+    --_icon: var(--rt-toggle-active-on-surface);
+    --_knob-effect: var(--rt-effect-toggle-knob-on);
+  }
+
+  .rt-switch__control[aria-checked="true"] .rt-switch__knob {
+    transform: translateX(var(--_travel));
+  }
+
+  /* États. `data-rt-state` force un état pour la doc et la QA visuelle,
+     comme la prop `state` du composant Figma. */
+  .rt-switch:hover .rt-switch__control,
+  .rt-switch[data-rt-state="hover"] .rt-switch__control {
+    background-color: var(--_surface-hover);
+  }
+
+  .rt-switch__control:focus-visible,
+  .rt-switch[data-rt-state="focus"] .rt-switch__control {
+    outline: none;
+    box-shadow: var(--rt-effect-focus-md);
+  }
+
+  .rt-switch__control:disabled,
+  .rt-switch[data-rt-state="disabled"] .rt-switch__control {
+    --_surface: var(--rt-color-scene-default-surface-disabled);
+    --_surface-hover: var(--rt-color-scene-default-surface-disabled);
+    --_border: var(--rt-color-scene-default-border-disabled);
+    --_icon: var(--rt-color-scene-default-border-disabled);
+    --_knob: var(--rt-color-scene-default-surface-disabled);
+    --_knob-effect: var(--rt-effect-toggle-knob-off);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rt-switch__control,
+    .rt-switch__knob {
+      transition: none;
+    }
+  }
+}
