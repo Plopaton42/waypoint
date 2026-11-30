@@ -273,6 +273,11 @@
     --_line-height: var(--rt-typography-button-xxl-line-height);
   }
 
+  /* L'intent alternative a la forme pilule, à toutes les tailles. Placé après les tailles. */
+  .rt-button--alternative {
+    --_radius: var(--rt-button-control-radius-rounded);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .rt-button,
     .rt-button__icon {

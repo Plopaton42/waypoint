@@ -13,7 +13,7 @@
       "values": ["default", "destructive", "alternative"],
       "default": "default",
       "platform": "both",
-      "description": "Coloration sémantique. `destructive` pour une action risquée ou irréversible, `alternative` pour une mise en avant de marque."
+      "description": "Coloration sémantique. `destructive` pour une action risquée ou irréversible, `alternative` pour une mise en avant, en forme de pilule."
     },
     {
       "name": "variant",
@@ -22,7 +22,7 @@
       "values": ["primary", "secondary", "tertiary", "outlined", "ghost", "inverted"],
       "default": "primary",
       "platform": "both",
-      "description": "Niveau d'emphase visuelle."
+      "description": "Niveau d'emphase visuelle. `inverted` est la variante pleine et sombre, pour un bouton posé sur une image ou une carte."
     },
     {
       "name": "size",

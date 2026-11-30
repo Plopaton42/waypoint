@@ -16,14 +16,15 @@ describe("documentation structurée", () => {
   it("résout le guide de choix et applique le repli quand la combinaison n'existe pas", () => {
     const { steps } = docs().chooser
     expect(
-      resolveChooser(steps, ["primary", "standard", "form"], contract.combinations).props,
+      resolveChooser(steps, ["primary", "standard", "fields"], contract.combinations).props,
     ).toEqual({ variant: "primary", size: "md" })
     const result = resolveChooser(steps, ["quiet", "destructive", "dense"], contract.combinations)
     expect(result.props).toEqual({ variant: "secondary", intent: "destructive", size: "sm" })
     expect(result.why.at(-1)).toMatch(/ramenée à « secondary »/)
-    expect(resolveChooser(steps, ["quiet", "dark", "form"], contract.combinations)).toMatchObject({
+    expect(
+      resolveChooser(steps, ["quiet", "visual", "fields"], contract.combinations),
+    ).toMatchObject({
       props: { variant: "inverted" },
-      dark: true,
     })
   })
 
