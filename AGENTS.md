@@ -10,29 +10,36 @@ Vue 3, TypeScript strict, CSS natif avec variables de tokens, pnpm workspaces, V
 
 ```
 components/<nom>/     un composant = un dossier (voir components/README.md)
-tokens/               JSON DTCG importé de Figma + tokens de motion (source : ce repo)
+tokens/               JSON DTCG importé de Figma, styles (effets, typo), motion (source : ce repo)
 packages/tokens/      livrable : variables CSS par marque, thème Tailwind v4
 packages/css/         livrable : classes .rt-*, construit depuis components/
 packages/vue/         livrable : composants Vue, construit depuis components/
 packages/mcp/         livrable : serveur MCP généré depuis les contrats
 apps/docs/            vitrine générée depuis les contrats
-tools/                scripts de contrôle et de build (tokens/, contract/, check-structure)
+tools/                scripts de contrôle et de build (tokens/, contract/, css/, check-structure)
 ```
 
 ## Commandes
 
 - `pnpm install`
-- `pnpm verify` : format, lint, types, structure, tokens, contrats, tests, build. C'est exactement ce que lance la CI.
+- `pnpm verify` : format, lint, types, structure, tokens, contrats, CSS, tests, build. C'est exactement ce que lance la CI.
 - `pnpm format` : corrige le formatage.
+- `pnpm --filter @plopaton42/waypoint-docs dev` : la vitrine en local.
 - `pnpm changeset` : déclare un changement de version.
 
 ## Tokens
 
-Figma est la source des tokens. `tokens/*.tokens.json` ne s'édite jamais à la main : on exporte depuis Figma avec `tools/tokens/figma-export.js`, on importe avec `tools/tokens/import.mjs`, et `pnpm check:tokens` fait échouer la CI si un fichier ne correspond plus à l'export (voir `tokens/README.md`). Les variables CSS générées s'appellent `--rt-<chemin-du-token>` : `color/action/primary/surface` donne `--rt-color-action-primary-surface`. Un composant consomme les tokens Semantic ou ses propres tokens de composant, jamais une primitive.
+Figma est la source des tokens. `tokens/*.tokens.json` ne s'édite jamais à la main : on exporte depuis Figma avec `tools/tokens/figma-export.js`, on importe avec `tools/tokens/import.mjs`, et `pnpm check:tokens` fait échouer la CI si un fichier ne correspond plus à l'export (voir `tokens/README.md`). Les variables CSS générées s'appellent `--rt-<chemin-du-token>` : `color/action/primary/surface` donne `--rt-color-action-primary-surface`. Un composant consomme les tokens Semantic ou ses propres tokens de composant (`components/<nom>/<nom>.tokens.json`, importés de la collection Figma `Components`), jamais une primitive. Dans un nom de variable CSS, les marqueurs `[control]` et `(atome)` perdent leurs crochets et parenthèses : `button/[control]/radius/md` donne `--rt-button-control-radius-md`.
 
 ## Contrat
 
 Le contrat suit `tools/contract/contract.schema.json`. `pnpm check:contracts` valide le schéma, puis les règles de props (ordre canonique intent, variant, size, state, modifier, content, behavior ; noms en camelCase ; valeurs permises pour `intent`, `size` et `state` ; props Figma-only limitées à `state`, `iconOnly` et `*Swap`) et l'existence de chaque token cité. Un contrat ne cite jamais une primitive. Les durées et les courbes viennent de `tokens/motion.tokens.json` : trois durées (150, 300, 450 ms), deux courbes (`standard`, `bounce`).
+
+## CSS et vitrine
+
+`pnpm check:css` refuse dans `<nom>.css` toute couleur, dimension, durée ou courbe en dur, tout token inexistant, toute primitive et toute classe hors du préfixe `.rt-<nom>`. Les variables privées d'un composant commencent par `--_`. Chaque état interactif a un double forcé par attribut, pour la vitrine et la QA visuelle : `.rt-button:hover, .rt-button[data-rt-state="hover"]`. Les valeurs de `data-rt-state` sont celles de la prop `state` du contrat.
+
+La vitrine (`apps/docs`) est générée depuis les dossiers de composants : ajouter un composant ajoute sa page, sans rien écrire dans `apps/docs`. Elle est publiée sur GitHub Pages à chaque fusion, et sous `/pr-<numéro>/` pour chaque PR.
 
 ## Règles
 
@@ -40,11 +47,11 @@ Le contrat suit `tools/contract/contract.schema.json`. `pnpm check:contracts` va
 2. Un composant = un dossier. Rien de ce qui concerne un composant ne vit ailleurs.
 3. Aucune valeur en dur dans un composant : couleurs, dimensions, durées et courbes sont des `var(--rt-*)`.
 4. Tout le style est dans `<nom>.css`, en classes `.rt-<nom>`. Le `.vue` n'a pas de bloc `<style>`.
-5. API Vue : slots pour le contenu, `v-model` pour la valeur, attributs natifs (`disabled`). Pas de prop `state`. Les props qui n'existent que dans Figma sont déclarées dans le contrat et absentes du Vue.
+5. API Vue : contenu court en props, comme dans Figma (`label`, `leadingIcon`, `trailingIcon`) ; slot réservé au contenu libre (corps d'Accordion, de Card). `v-model` pour la valeur, `disabled` en booléen. Pas de prop `state`. Les props qui n'existent que dans Figma sont déclarées dans le contrat (`platform: figma`) et absentes du Vue.
 6. Clavier, focus, calques et groupes s'appuient sur Reka UI. Aucun composant ne réimplémente ces comportements.
 7. Accessibilité : WCAG 2.2 AA, bloquant.
 8. Ce qui peut être vérifié par un script l'est par un script dans `tools/`, lancé par `pnpm verify`.
-9. Tout changement passe par une branche et une PR. Jamais de push direct sur `main`. Une PR dont la CI est verte est fusionnée automatiquement.
+9. Tout changement passe par une branche et une PR. Jamais de push direct sur `main`. Une PR dont la CI est verte est fusionnée automatiquement. Une PR qui crée ou modifie l'apparence d'un composant s'ouvre en brouillon : Simon la juge sur l'aperçu, puis elle passe en prête et se fusionne.
 10. Les différences de marque vivent dans les tokens (`data-brand`), jamais dans les composants.
 
 ## Langue

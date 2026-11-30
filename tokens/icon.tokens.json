@@ -1,0 +1,26 @@
+{
+  "icon": {
+    "stroke": {
+      "lg": {
+        "$type": "number",
+        "$value": "{dimension.stroke.2}"
+      },
+      "md": {
+        "$type": "number",
+        "$value": "{dimension.stroke.1_65}"
+      },
+      "sm": {
+        "$type": "number",
+        "$value": "{dimension.stroke.1_35}"
+      },
+      "xl": {
+        "$type": "number",
+        "$value": "{dimension.stroke.2_15}"
+      },
+      "xxl": {
+        "$type": "number",
+        "$value": "{dimension.stroke.2_35}"
+      }
+    }
+  }
+}

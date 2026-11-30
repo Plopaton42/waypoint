@@ -15,13 +15,20 @@ export default tseslint.config(
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
-  ...vue.configs["flat/recommended"],
+  // Niveau « essential » : les règles de mise en forme sont laissées à Prettier.
+  ...vue.configs["flat/essential"],
   {
     files: ["**/*.vue"],
     languageOptions: { parserOptions: { parser: tseslint.parser } },
+    // Les composants portent le nom du contrat (Button, Radio), en un seul mot.
+    rules: { "vue/multi-word-component-names": "off" },
   },
   {
-    files: ["tools/**", "*.config.*"],
+    files: ["apps/**", "components/**"],
+    languageOptions: { globals: globals.browser },
+  },
+  {
+    files: ["tools/**", "*.config.*", "**/vite.config.ts"],
     languageOptions: { globals: globals.node },
   },
 )

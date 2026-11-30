@@ -1,0 +1,74 @@
+// Tout le contenu de la vitrine vient des dossiers de composants : rien n'est écrit ici à la main.
+import type { Component } from "vue"
+
+export type Prop = {
+  name: string
+  category: string
+  type: "enum" | "boolean" | "string" | "number" | "component"
+  values?: string[]
+  default?: string | boolean | number
+  required?: boolean
+  platform: "both" | "vue" | "figma"
+  figma?: { name?: string; type?: string }
+  description: string
+}
+
+export type Contract = {
+  name: string
+  title: string
+  status: "draft" | "stable" | "deprecated"
+  category: string
+  summary: string
+  props: Prop[]
+  combinations?: { when: Record<string, string>; allow: Record<string, string[]> }[]
+  a11y: {
+    element: string
+    role?: string
+    keyboard: { keys: string; action: string }[]
+    rules: string[]
+  }
+  motion?: { trigger: string; property: string; duration: string; easing: string }[]
+  figma?: { fileKey: string; nodeId: string }
+}
+
+export type Entry = { contract: Contract; component: Component; usage: string; css: string }
+
+const root = "../../../components"
+const contracts = import.meta.glob<Contract>("../../../components/*/*.contract.json", {
+  eager: true,
+  import: "default",
+})
+const components = import.meta.glob<Component>("../../../components/*/*.vue", {
+  eager: true,
+  import: "default",
+})
+const usages = import.meta.glob<string>("../../../components/*/*.usage.md", {
+  eager: true,
+  query: "?raw",
+  import: "default",
+})
+const sources = import.meta.glob<string>("../../../components/*/*.css", {
+  eager: true,
+  query: "?raw",
+  import: "default",
+})
+// Charge les feuilles de style des composants dans la page.
+import.meta.glob("../../../components/*/*.css", { eager: true })
+
+export const entries: Entry[] = Object.values(contracts)
+  .map((contract) => {
+    const dir = `${root}/${contract.name}`
+    return {
+      contract,
+      component: components[`${dir}/${contract.title}.vue`] as Component,
+      usage: usages[`${dir}/${contract.name}.usage.md`] ?? "",
+      css: sources[`${dir}/${contract.name}.css`] ?? "",
+    }
+  })
+  .sort((a, b) => a.contract.title.localeCompare(b.contract.title))
+
+export const STATUS_LABEL = {
+  draft: "Brouillon",
+  stable: "Stable",
+  deprecated: "Déprécié",
+} as const

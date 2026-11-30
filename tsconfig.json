@@ -11,7 +11,8 @@
     "noEmit": true,
     "allowJs": true,
     "checkJs": true,
-    "types": ["node"]
+    "types": ["node", "vite/client"],
+    "resolveJsonModule": true
   },
   "include": ["components/**/*", "packages/**/*", "apps/**/*", "tools/**/*", "*.config.*"],
   "exclude": ["**/dist/**", "**/node_modules/**", "tools/tokens/figma-export.js"]

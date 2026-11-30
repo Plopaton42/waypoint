@@ -1,0 +1,149 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "button",
+  "title": "Button",
+  "status": "draft",
+  "category": "action",
+  "summary": "Déclenche une action ou navigue vers une page.",
+  "props": [
+    {
+      "name": "intent",
+      "category": "intent",
+      "type": "enum",
+      "values": ["default", "destructive", "alternative"],
+      "default": "default",
+      "platform": "both",
+      "description": "Coloration sémantique. `destructive` pour une action risquée ou irréversible, `alternative` pour une mise en avant de marque."
+    },
+    {
+      "name": "variant",
+      "category": "variant",
+      "type": "enum",
+      "values": ["primary", "secondary", "tertiary", "outlined", "ghost", "inverted"],
+      "default": "primary",
+      "platform": "both",
+      "description": "Niveau d'emphase visuelle."
+    },
+    {
+      "name": "size",
+      "category": "size",
+      "type": "enum",
+      "values": ["sm", "md", "lg", "xl", "xxl"],
+      "default": "md",
+      "platform": "both",
+      "description": "Taille du bouton."
+    },
+    {
+      "name": "state",
+      "category": "state",
+      "type": "enum",
+      "values": ["default", "hover", "active", "focus", "disabled"],
+      "default": "default",
+      "platform": "figma",
+      "description": "Prévisualise les états. En code : `:hover`, `:active`, `:focus-visible` et la prop `disabled`."
+    },
+    {
+      "name": "iconOnly",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "description": "Bouton sans libellé. En code, c'est le composant IconButton."
+    },
+    {
+      "name": "disabled",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Désactive le bouton. Dans Figma : `state=disabled`."
+    },
+    {
+      "name": "label",
+      "category": "content",
+      "type": "string",
+      "required": true,
+      "platform": "both",
+      "figma": { "type": "TEXT" },
+      "description": "Libellé du bouton, un verbe d'action."
+    },
+    {
+      "name": "leadingIcon",
+      "category": "content",
+      "type": "component",
+      "platform": "both",
+      "figma": { "type": "BOOLEAN" },
+      "description": "Icône avant le libellé. Dans Figma : booléen de visibilité, l'icône se choisit avec `iconSwap`."
+    },
+    {
+      "name": "trailingIcon",
+      "category": "content",
+      "type": "component",
+      "platform": "both",
+      "figma": { "type": "BOOLEAN" },
+      "description": "Icône après le libellé. Dans Figma : booléen de visibilité, l'icône se choisit avec `iconSwap`."
+    },
+    {
+      "name": "iconSwap",
+      "category": "content",
+      "type": "component",
+      "platform": "figma",
+      "figma": { "type": "INSTANCE_SWAP" },
+      "description": "Choix de l'icône dans Figma. En code, c'est la valeur de `leadingIcon` ou `trailingIcon`."
+    },
+    {
+      "name": "type",
+      "category": "behavior",
+      "type": "enum",
+      "values": ["button", "submit", "reset"],
+      "default": "button",
+      "platform": "vue",
+      "description": "Attribut `type` du bouton natif. Ignoré quand `href` est fourni."
+    },
+    {
+      "name": "href",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Rend un lien `<a>` au lieu d'un `<button>`."
+    },
+    {
+      "name": "ariaLabel",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Nom accessible, quand le libellé seul ne suffit pas hors contexte."
+    }
+  ],
+  "combinations": [
+    { "when": { "intent": "destructive" }, "allow": { "variant": ["primary", "secondary"] } },
+    {
+      "when": { "intent": "alternative" },
+      "allow": { "variant": ["primary", "secondary", "tertiary"] }
+    }
+  ],
+  "a11y": {
+    "element": "button, ou a quand href est fourni",
+    "keyboard": [
+      { "keys": "Tab", "action": "Donne le focus au bouton." },
+      { "keys": "Entrée", "action": "Déclenche l'action ou suit le lien." },
+      { "keys": "Espace", "action": "Déclenche l'action (bouton natif uniquement)." }
+    ],
+    "rules": [
+      "Le libellé est toujours présent et décrit l'action : pas de bouton sans texte, c'est le rôle d'IconButton.",
+      "Les icônes sont décoratives et masquées aux lecteurs d'écran (aria-hidden).",
+      "Le focus clavier est visible sur toutes les variantes (anneau de focus, WCAG 2.4.7).",
+      "La cible fait au moins 24 par 24 px : la plus petite taille, sm, mesure 32 px de haut (WCAG 2.5.8).",
+      "Le libellé a un contraste d'au moins 4,5:1 sur sa surface, sauf à l'état désactivé (WCAG 1.4.3).",
+      "L'état désactivé utilise l'attribut natif disabled : le bouton sort de l'ordre de tabulation."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "hover, active, focus",
+      "property": "background-color, color, box-shadow",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    }
+  ]
+}

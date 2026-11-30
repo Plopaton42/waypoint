@@ -2,11 +2,13 @@
 
 Les tokens du design system au format DTCG. Figma est la source des couleurs et des dimensions : ces fichiers-là ne s'éditent pas à la main.
 
-| Fichier                        | Collection Figma           | Rôle                                                           |
-| ------------------------------ | -------------------------- | -------------------------------------------------------------- |
-| `primitives.tokens.json`       | `Primitives`               | Valeurs brutes. Jamais utilisées directement dans un composant |
-| `semantic.norauto.tokens.json` | `Semantic`, mode `norauto` | Tokens d'intention de la marque, alias vers les primitives     |
-| `figma.lock.json`              |                            | Nombre de tokens et empreinte de chaque export Figma           |
+| Fichier                        | Collection Figma                 | Rôle                                                                                                                                          |
+| ------------------------------ | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `primitives.tokens.json`       | `Primitives`                     | Valeurs brutes. Jamais utilisées directement dans un composant                                                                                |
+| `semantic.norauto.tokens.json` | `Semantic`, mode `norauto`       | Tokens d'intention de la marque, alias vers les primitives                                                                                    |
+| `icon.tokens.json`             | `Components`, variables `icon/*` | Épaisseurs de trait des icônes par taille                                                                                                     |
+| `styles.tokens.json`           | Styles Figma (effets, texte)     | Anneaux de focus, relief des boutons, typographie. Les styles Figma ne sont pas des variables : ce fichier est recopié et n'a pas d'empreinte |
+| `figma.lock.json`              |                                  | Nombre de tokens et empreinte de chaque export Figma                                                                                          |
 
 Les tokens de niveau composant vivent avec leur composant, dans `components/<nom>/`.
 

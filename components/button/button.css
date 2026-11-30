@@ -1,0 +1,263 @@
+@layer rt.components {
+  .rt-button {
+    /* Variables privées, réglées par les classes de variante, d'intent et de taille. */
+    --_surface: var(--rt-button-primary-surface);
+    --_surface-hover: var(--rt-button-primary-surface-hover);
+    --_surface-active: var(--rt-button-primary-surface-active);
+    --_on-surface: var(--rt-button-primary-on-surface);
+    --_relief: linear-gradient(to bottom, var(--rt-button-primary-border), transparent);
+    --_border: var(--_relief);
+    --_border-pressed: var(--_border);
+    --_border-width: var(--rt-button-control-border-size-style-md);
+    --_border-width-pressed: var(--rt-button-control-border-size-pressed-md);
+    --_effect: var(--rt-effect-utilities-style-button);
+    --_effect-pressed: var(--_effect);
+
+    position: relative;
+    display: inline-flex;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    gap: var(--_gap);
+    min-height: var(--_min-height);
+    padding: var(--_py) var(--_px);
+    border: 0;
+    border-radius: var(--_radius);
+    background-color: var(--_surface);
+    box-shadow: var(--_effect);
+    color: var(--_on-surface);
+    font-family: var(--rt-typography-font-family-base), sans-serif;
+    font-size: var(--_font-size);
+    font-weight: var(--rt-typography-font-weight-bold);
+    line-height: var(--_line-height);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      box-shadow var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  /* Contour intérieur : un anneau de l'épaisseur du contour, peint par --_border. */
+  .rt-button::before {
+    position: absolute;
+    inset: 0;
+    padding: var(--_border-width);
+    border-radius: inherit;
+    background: var(--_border);
+    content: "";
+    mask:
+      linear-gradient(black, black) content-box exclude,
+      linear-gradient(black, black);
+    pointer-events: none;
+  }
+
+  .rt-button__icon {
+    flex: none;
+    width: var(--_icon-size);
+    height: var(--_icon-size);
+    stroke-width: var(--_icon-stroke);
+  }
+
+  /* États. `data-rt-state` force un état pour la doc et la QA visuelle,
+     comme la prop `state` du composant Figma. */
+  .rt-button:hover,
+  .rt-button[data-rt-state="hover"] {
+    --_border-width: var(--_border-width-pressed);
+    background-color: var(--_surface-hover);
+  }
+
+  .rt-button:active,
+  .rt-button:focus-visible,
+  .rt-button[data-rt-state="active"],
+  .rt-button[data-rt-state="focus"] {
+    --_border: var(--_border-pressed);
+    --_border-width: var(--_border-width-pressed);
+    background-color: var(--_surface-active);
+    box-shadow: var(--_effect-pressed);
+  }
+
+  .rt-button:focus-visible,
+  .rt-button[data-rt-state="focus"] {
+    outline: none;
+    box-shadow: var(--rt-effect-focus-lg);
+  }
+
+  .rt-button:disabled,
+  .rt-button[data-rt-state="disabled"] {
+    --_border: transparent;
+    background-color: var(--rt-color-scene-default-surface-disabled);
+    box-shadow: none;
+    color: var(--rt-color-scene-default-on-surface-disabled);
+    cursor: not-allowed;
+  }
+
+  /* Variantes, intent default. */
+  .rt-button--secondary {
+    --_surface: var(--rt-button-secondary-surface);
+    --_surface-hover: var(--rt-button-secondary-surface-hover);
+    --_surface-active: var(--rt-button-secondary-surface-hover);
+    --_on-surface: var(--rt-button-secondary-on-surface);
+    --_border: transparent;
+    --_border-pressed: var(--rt-button-secondary-border-pressed);
+    --_effect: none;
+  }
+
+  .rt-button--tertiary {
+    --_surface: var(--rt-button-tertiary-surface);
+    --_surface-hover: var(--rt-button-tertiary-surface-hover);
+    --_surface-active: var(--rt-button-tertiary-surface-hover);
+    --_on-surface: var(--rt-button-tertiary-on-surface);
+    --_border: transparent;
+    --_border-pressed: var(--rt-button-tertiary-border-pressed);
+    --_effect: none;
+  }
+
+  .rt-button--outlined {
+    --_surface: var(--rt-button-outlined-surface);
+    --_surface-hover: var(--rt-button-outlined-surface-hover);
+    --_surface-active: var(--rt-button-outlined-surface-hover);
+    --_on-surface: var(--rt-button-outlined-on-surface);
+    --_border: var(--rt-button-outlined-border);
+    --_effect: none;
+  }
+
+  .rt-button--outlined:not(:hover, :active, :focus-visible, [data-rt-state]) {
+    --_border-width: var(--rt-button-control-border-size-default-md);
+  }
+
+  .rt-button--ghost {
+    --_surface: var(--rt-button-ghost-surface);
+    --_surface-hover: var(--rt-button-ghost-surface-hover);
+    --_surface-active: var(--rt-button-ghost-surface-hover);
+    --_on-surface: var(--rt-button-ghost-on-surface);
+    --_border: transparent;
+    --_border-pressed: var(--rt-button-ghost-border-pressed);
+    --_effect: none;
+  }
+
+  .rt-button--inverted {
+    --_surface: var(--rt-button-inverted-surface);
+    --_surface-hover: var(--rt-button-inverted-surface-hover);
+    --_surface-active: var(--rt-button-inverted-surface-hover);
+    --_on-surface: var(--rt-button-inverted-on-surface);
+    --_border-pressed: var(--rt-button-inverted-border-active);
+    --_effect-pressed: none;
+  }
+
+  /* Intent destructive : primary et secondary. */
+  .rt-button--destructive.rt-button--primary {
+    --_surface: var(--rt-button-destructive-primary-surface);
+    --_surface-hover: var(--rt-button-destructive-primary-surface-hover);
+    --_surface-active: var(--rt-button-destructive-primary-surface-active);
+    --_on-surface: var(--rt-button-destructive-primary-on-surface);
+  }
+
+  .rt-button--destructive.rt-button--secondary {
+    --_surface: var(--rt-button-destructive-secondary-surface);
+    --_surface-hover: var(--rt-button-destructive-secondary-surface-hover);
+    --_surface-active: var(--rt-button-destructive-secondary-surface-hover);
+    --_on-surface: var(--rt-button-destructive-secondary-on-surface);
+    --_border-pressed: var(--rt-button-destructive-secondary-border-active);
+  }
+
+  /* Intent alternative : primary, secondary et tertiary. */
+  .rt-button--alternative.rt-button--primary {
+    --_surface: var(--rt-button-alternative-primary-surface);
+    --_on-surface: var(--rt-button-alternative-primary-on-surface);
+  }
+
+  .rt-button--alternative.rt-button--secondary {
+    --_surface: var(--rt-button-alternative-secondary-surface);
+    --_surface-hover: var(--rt-button-alternative-secondary-surface-hover);
+    --_surface-active: var(--rt-button-alternative-secondary-surface-hover);
+    --_on-surface: var(--rt-button-alternative-secondary-on-surface);
+    --_border-pressed: var(--rt-button-alternative-secondary-border-active);
+  }
+
+  .rt-button--alternative.rt-button--tertiary {
+    --_surface: var(--rt-button-alternative-brand-surface);
+    --_surface-hover: var(--rt-button-alternative-brand-surface-hover);
+    --_surface-active: var(--rt-button-alternative-brand-surface-hover);
+    --_on-surface: var(--rt-button-alternative-brand-on-surface);
+    --_border: var(--_relief);
+    --_border-pressed: var(--rt-button-alternative-brand-border-active);
+  }
+
+  /* Tailles. */
+  .rt-button--sm {
+    --_px: var(--rt-button-control-padding-default-px-sm);
+    --_py: var(--rt-button-control-padding-default-py-sm);
+    --_gap: var(--rt-button-control-space-between-sm);
+    --_radius: var(--rt-button-control-radius-sm);
+    --_min-height: var(--rt-button-control-min-height-sm);
+    --_border-width: var(--rt-button-control-border-size-style-sm);
+    --_border-width-pressed: var(--rt-button-control-border-size-pressed-sm);
+    --_icon-size: var(--rt-button-control-icon-number-sm);
+    --_icon-stroke: var(--rt-icon-stroke-sm);
+    --_font-size: var(--rt-typography-button-sm-font-size);
+    --_line-height: var(--rt-typography-button-sm-line-height);
+  }
+
+  .rt-button--md {
+    --_px: var(--rt-button-control-padding-default-px-md);
+    --_py: var(--rt-button-control-padding-default-py-md);
+    --_gap: var(--rt-button-control-space-between-md);
+    --_radius: var(--rt-button-control-radius-md);
+    --_min-height: var(--rt-button-control-min-height-md);
+    --_icon-size: var(--rt-button-control-icon-number-md);
+    --_icon-stroke: var(--rt-icon-stroke-md);
+    --_font-size: var(--rt-typography-button-md-font-size);
+    --_line-height: var(--rt-typography-button-md-line-height);
+  }
+
+  .rt-button--lg {
+    --_px: var(--rt-button-control-padding-default-px-lg);
+    --_py: var(--rt-button-control-padding-default-py-lg);
+    --_gap: var(--rt-button-control-space-between-lg);
+    --_radius: var(--rt-button-control-radius-lg);
+    --_min-height: var(--rt-button-control-min-height-lg);
+    --_border-width: var(--rt-button-control-border-size-style-lg);
+    --_border-width-pressed: var(--rt-button-control-border-size-pressed-lg);
+    --_icon-size: var(--rt-button-control-icon-number-lg);
+    --_icon-stroke: var(--rt-icon-stroke-lg);
+    --_font-size: var(--rt-typography-button-lg-font-size);
+    --_line-height: var(--rt-typography-button-lg-line-height);
+  }
+
+  .rt-button--xl {
+    --_px: var(--rt-button-control-padding-default-px-xl);
+    --_py: var(--rt-button-control-padding-default-py-xl);
+    --_gap: var(--rt-button-control-space-between-xl);
+    --_radius: var(--rt-button-control-radius-xl);
+    --_min-height: var(--rt-button-control-min-height-xl);
+    --_border-width: var(--rt-button-control-border-size-style-xl);
+    --_border-width-pressed: var(--rt-button-control-border-size-pressed-xl);
+    --_icon-size: var(--rt-button-control-icon-number-xl);
+    --_icon-stroke: var(--rt-icon-stroke-xl);
+    --_font-size: var(--rt-typography-button-xl-font-size);
+    --_line-height: var(--rt-typography-button-xl-line-height);
+  }
+
+  .rt-button--xxl {
+    --_px: var(--rt-button-control-padding-default-px-xxl);
+    --_py: var(--rt-button-control-padding-default-py-xxl);
+    --_gap: var(--rt-button-control-space-between-xxl);
+    --_radius: var(--rt-button-control-radius-xxl);
+    --_min-height: var(--rt-button-control-min-height-xxl);
+    --_border-width: var(--rt-button-control-border-size-style-xxl);
+    --_border-width-pressed: var(--rt-button-control-border-size-pressed-xxl);
+    --_icon-size: var(--rt-button-control-icon-number-xxl);
+    --_icon-stroke: var(--rt-icon-stroke-xxl);
+    --_font-size: var(--rt-typography-button-xxl-font-size);
+    --_line-height: var(--rt-typography-button-xxl-line-height);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rt-button {
+      transition: none;
+    }
+  }
+}

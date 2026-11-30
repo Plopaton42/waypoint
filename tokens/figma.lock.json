@@ -10,5 +10,17 @@
     "mode": "norauto",
     "count": 249,
     "fnv1a": "a77802c0"
+  },
+  "icon.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre icon/",
+    "count": 5,
+    "fnv1a": "15eef345"
+  },
+  "../components/button/button.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre button/",
+    "count": 110,
+    "fnv1a": "8e8d6376"
   }
 }

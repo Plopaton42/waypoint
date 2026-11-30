@@ -50,7 +50,7 @@ describe("build CSS", () => {
   let motion = ""
   beforeAll(async () => {
     const out = mkdtempSync(join(tmpdir(), "waypoint-tokens-"))
-    await buildTokens(tokensDir, out)
+    await buildTokens(tokensDir, resolve(tokensDir, "../components"), out)
     primitives = readFileSync(join(out, "primitives.css"), "utf8")
     semantic = readFileSync(join(out, "semantic.norauto.css"), "utf8")
     motion = readFileSync(join(out, "motion.css"), "utf8")
