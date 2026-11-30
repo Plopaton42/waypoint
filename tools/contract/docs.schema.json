@@ -1,0 +1,89 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Documentation structurée d'un composant Roadtrip",
+  "description": "Guide de choix et paires à faire / à éviter. Affichés par la vitrine, servis par le MCP.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "chooser": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["steps"],
+      "properties": {
+        "lead": { "type": "string" },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "options"],
+            "properties": {
+              "title": { "type": "string" },
+              "options": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["id", "label", "hint"],
+                  "properties": {
+                    "id": { "type": "string" },
+                    "label": { "type": "string" },
+                    "hint": { "type": "string" },
+                    "set": { "$ref": "#/definitions/props" },
+                    "why": { "type": "string" },
+                    "dark": {
+                      "description": "Affiche la démonstration sur un fond sombre.",
+                      "type": "boolean"
+                    },
+                    "fallback": {
+                      "description": "Appliqué quand le résultat n'est pas une combinaison du contrat.",
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["set", "why"],
+                      "properties": {
+                        "set": { "$ref": "#/definitions/props" },
+                        "why": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "doDont": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "do", "dont"],
+        "properties": {
+          "title": { "type": "string" },
+          "do": { "$ref": "#/definitions/case" },
+          "dont": { "$ref": "#/definitions/case" }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "props": {
+      "description": "Props du composant. Une prop d'icône vaut true pour afficher une icône de démonstration.",
+      "type": "object",
+      "additionalProperties": { "type": ["string", "boolean", "number"] }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["caption", "examples"],
+      "properties": {
+        "caption": { "type": "string" },
+        "examples": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/props" } }
+      }
+    }
+  }
+}

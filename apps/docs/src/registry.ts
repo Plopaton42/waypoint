@@ -32,7 +32,36 @@ export type Contract = {
   figma?: { fileKey: string; nodeId: string }
 }
 
-export type Entry = { contract: Contract; component: VueComponent; usage: string; css: string }
+export type DocProps = Record<string, string | boolean | number>
+export type Chooser = {
+  lead?: string
+  steps: {
+    title: string
+    options: {
+      id: string
+      label: string
+      hint: string
+      set?: DocProps
+      why?: string
+      dark?: boolean
+      fallback?: { set: DocProps; why: string }
+    }[]
+  }[]
+}
+export type DoDontPair = {
+  title: string
+  do: { caption: string; examples: DocProps[] }
+  dont: { caption: string; examples: DocProps[] }
+}
+export type Docs = { chooser?: Chooser; doDont?: DoDontPair[] }
+
+export type Entry = {
+  contract: Contract
+  component: VueComponent
+  usage: string
+  css: string
+  docs: Docs
+}
 
 const root = "../../../components"
 const contracts = import.meta.glob<Contract>("../../../components/*/*.contract.json", {
@@ -53,6 +82,10 @@ const sources = import.meta.glob<string>("../../../components/*/*.css", {
   query: "?raw",
   import: "default",
 })
+const docs = import.meta.glob<Docs>("../../../components/*/*.docs.json", {
+  eager: true,
+  import: "default",
+})
 // Charge les feuilles de style des composants dans la page.
 import.meta.glob("../../../components/*/*.css", { eager: true })
 
@@ -64,6 +97,7 @@ export const entries: Entry[] = Object.values(contracts)
       component: components[`${dir}/${contract.title}.vue`] as VueComponent,
       usage: usages[`${dir}/${contract.name}.usage.md`] ?? "",
       css: sources[`${dir}/${contract.name}.css`] ?? "",
+      docs: docs[`${dir}/${contract.name}.docs.json`] ?? {},
     }
   })
   .sort((a, b) => a.contract.title.localeCompare(b.contract.title))

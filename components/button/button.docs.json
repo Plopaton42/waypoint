@@ -1,0 +1,160 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "chooser": {
+    "lead": "Répondez aux trois questions : le guide propose l'intent, la variante et la taille, avec la justification.",
+    "steps": [
+      {
+        "title": "Importance",
+        "options": [
+          {
+            "id": "primary",
+            "label": "Action principale",
+            "hint": "La seule chose que l'utilisateur doit faire ici.",
+            "set": { "variant": "primary" },
+            "why": "La variante « primary » est pleine et saturée : elle porte l'action principale. Une seule par vue."
+          },
+          {
+            "id": "secondary",
+            "label": "Action secondaire",
+            "hint": "Une alternative utile, au même niveau de page.",
+            "set": { "variant": "secondary" },
+            "why": "La variante « secondary » reste visible sans concurrencer l'action principale."
+          },
+          {
+            "id": "quiet",
+            "label": "Action discrète",
+            "hint": "Annuler, retour, actions de barre d'outils.",
+            "set": { "variant": "ghost" },
+            "why": "La variante « ghost » n'a ni fond ni contour : elle s'efface devant le contenu."
+          }
+        ]
+      },
+      {
+        "title": "Contexte",
+        "options": [
+          {
+            "id": "standard",
+            "label": "Standard",
+            "hint": "Aucun risque particulier."
+          },
+          {
+            "id": "destructive",
+            "label": "Irréversible",
+            "hint": "Suppression, désabonnement, perte de données.",
+            "set": { "intent": "destructive" },
+            "why": "L'intent « destructive » (rouge) signale une action irréversible.",
+            "fallback": {
+              "set": { "variant": "secondary" },
+              "why": "« destructive » n'existe qu'en primary et secondary : une action discrète est ramenée à « secondary »."
+            }
+          },
+          {
+            "id": "promo",
+            "label": "Mise en avant",
+            "hint": "Offre, découverte, appel commercial.",
+            "set": { "intent": "alternative" },
+            "why": "L'intent « alternative » est réservé aux mises en avant commerciales ou de marque.",
+            "fallback": {
+              "set": { "variant": "tertiary" },
+              "why": "« alternative » n'existe qu'en primary, secondary et tertiary : une action discrète devient « tertiary »."
+            }
+          },
+          {
+            "id": "dark",
+            "label": "Sur fond sombre",
+            "hint": "Bandeau ou carte foncée.",
+            "set": { "variant": "inverted" },
+            "why": "La variante « inverted » est conçue pour trancher ; les autres variantes manquent de contraste sur un fond sombre.",
+            "dark": true
+          }
+        ]
+      },
+      {
+        "title": "Espace",
+        "options": [
+          {
+            "id": "form",
+            "label": "Formulaire",
+            "hint": "Contexte courant sur ordinateur.",
+            "set": { "size": "md" },
+            "why": "La taille « md » convient au contexte courant sur ordinateur."
+          },
+          {
+            "id": "hero",
+            "label": "Hero / landing",
+            "hint": "Zone très aérée, un seul appel à l'action.",
+            "set": { "size": "xxl" },
+            "why": "La taille « xxl » est réservée aux zones très aérées avec un seul appel à l'action."
+          },
+          {
+            "id": "large",
+            "label": "Page ou carte",
+            "hint": "Section de contenu, écran confortable.",
+            "set": { "size": "xl" },
+            "why": "La taille « xl » convient à une section de contenu sur un écran confortable."
+          },
+          {
+            "id": "mobile",
+            "label": "Mobile",
+            "hint": "Cible tactile de 48 px minimum.",
+            "set": { "size": "lg" },
+            "why": "La taille « lg » mesure 48 px de haut, le minimum confortable pour une cible tactile."
+          },
+          {
+            "id": "dense",
+            "label": "Interface dense",
+            "hint": "Barres d'outils, tableaux, filtres.",
+            "set": { "size": "sm" },
+            "why": "La taille « sm » est faite pour les barres d'outils, les tableaux et les filtres."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Une seule action principale par vue",
+      "do": {
+        "caption": "Un bouton « primary » et une alternative « secondary » : la hiérarchie est évidente.",
+        "examples": [{ "label": "Enregistrer" }, { "label": "Annuler", "variant": "secondary" }]
+      },
+      "dont": {
+        "caption": "Plusieurs « primary » côte à côte : plus rien ne se détache.",
+        "examples": [{ "label": "Enregistrer" }, { "label": "Publier" }, { "label": "Envoyer" }]
+      }
+    },
+    {
+      "title": "Un libellé court, à l'infinitif",
+      "do": {
+        "caption": "Un verbe d'action clair, compris en un coup d'œil.",
+        "examples": [{ "label": "Réserver" }]
+      },
+      "dont": {
+        "caption": "Une phrase entière : le bouton s'étire et perd son rôle d'action.",
+        "examples": [{ "label": "Cliquez ici pour réserver" }]
+      }
+    },
+    {
+      "title": "« destructive » réservé aux actions irréversibles",
+      "do": {
+        "caption": "Le rouge est réservé à ce qui ne se rattrape pas.",
+        "examples": [{ "label": "Supprimer le compte", "intent": "destructive" }]
+      },
+      "dont": {
+        "caption": "Rouge pour une action réversible : l'alerte perd son sens.",
+        "examples": [{ "label": "Annuler", "intent": "destructive" }]
+      }
+    },
+    {
+      "title": "Une icône au plus, qui renforce le libellé",
+      "do": {
+        "caption": "Une icône de fin qui indique la progression.",
+        "examples": [{ "label": "Continuer", "trailingIcon": true }]
+      },
+      "dont": {
+        "caption": "Deux icônes autour d'un libellé : du bruit visuel, aucun gain de sens.",
+        "examples": [{ "label": "Réserver", "leadingIcon": true, "trailingIcon": true }]
+      }
+    }
+  ]
+}
