@@ -2,7 +2,9 @@
 import { ArrowRight, Circle } from "lucide-vue-next"
 import { marked } from "marked"
 import { computed, onMounted, reactive, ref } from "vue"
-import { STATUS_LABEL, type Entry, type Prop } from "./registry"
+import { STATUS_LABEL, type DocProps, type Entry, type Prop } from "./registry"
+import DocChooser from "./ui/DocChooser.vue"
+import DoDont from "./ui/DoDont.vue"
 import DocNav from "./ui/DocNav.vue"
 import DocSection from "./ui/DocSection.vue"
 import DocTabs from "./ui/DocTabs.vue"
@@ -50,6 +52,19 @@ const bind = (overrides: Overrides = {}, forced = state.value) => {
   else if (forced !== "default") bound["data-rt-state"] = forced
   return bound
 }
+
+// Props d'un exemple de documentation : une prop d'icône à true reçoit l'icône de démonstration.
+const toProps = (example: DocProps) => {
+  const bound: Record<string, unknown> = {}
+  for (const [name, value] of Object.entries(example)) {
+    const prop = vueProps.find((candidate) => candidate.name === name)
+    if (prop?.type === "component") {
+      if (value) bound[name] = DEMO_ICON[name] ?? Circle
+    } else bound[name] = value
+  }
+  return bound
+}
+const docs = props.entry.docs
 
 const enumProp = (name: string) =>
   vueProps.find((prop) => prop.name === name && prop.type === "enum")
@@ -142,6 +157,8 @@ const usage = computed(() => marked.parse(props.entry.usage, { async: false }))
 const docItems = [
   { id: "playground", label: "Playground" },
   { id: "specs", label: "Props" },
+  ...(docs.chooser ? [{ id: "choisir", label: "Comment choisir" }] : []),
+  ...(docs.doDont?.length ? [{ id: "do-dont", label: "Do & Don’t" }] : []),
   { id: "usage", label: "Usage" },
   { id: "variantes", label: "Variantes" },
   { id: "comportement", label: "Comportement" },
@@ -266,7 +283,31 @@ const docItems = [
       </div>
     </DocSection>
 
-    <DocSection id="usage" kicker="USAGE" title="Quand et comment l’utiliser">
+    <DocSection
+      v-if="docs.chooser"
+      id="choisir"
+      kicker="COMMENT CHOISIR"
+      :title="`Quel ${contract.title} pour quelle situation ?`"
+      :lead="docs.chooser.lead"
+    >
+      <DocChooser
+        :chooser="docs.chooser"
+        :contract="contract"
+        :component="entry.component"
+        :to-props="toProps"
+      />
+    </DocSection>
+
+    <DocSection
+      v-if="docs.doDont?.length"
+      id="do-dont"
+      kicker="DO &amp; DON’T"
+      title="Bonnes pratiques"
+    >
+      <DoDont :pairs="docs.doDont" :component="entry.component" :to-props="toProps" />
+    </DocSection>
+
+    <DocSection id="usage" kicker="USAGE" title="Quand l’utiliser, et où">
       <!-- eslint-disable-next-line vue/no-v-html : contenu du repo, pas une saisie utilisateur -->
       <div class="doc-prose" v-html="usage" />
     </DocSection>

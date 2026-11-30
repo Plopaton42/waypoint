@@ -9,6 +9,7 @@ components/button/
   Button.vue             structure et comportement, applique les classes du CSS
   button.test.ts         tests de rendu, clavier, accessibilité
   button.usage.md        règles d'usage, Do & Don't
+  button.docs.json       guide de choix et paires à faire / à éviter (facultatif)
   button.tokens.json     tokens de composant importés de Figma (si le composant en a)
 ```
 

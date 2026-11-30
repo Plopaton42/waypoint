@@ -35,6 +35,10 @@ Figma est la source des tokens. `tokens/*.tokens.json` ne s'édite jamais à la 
 
 Le contrat suit `tools/contract/contract.schema.json`. `pnpm check:contracts` valide le schéma, puis les règles de props (ordre canonique intent, variant, size, state, modifier, content, behavior ; noms en camelCase ; valeurs permises pour `intent`, `size` et `state` ; props Figma-only limitées à `state`, `iconOnly` et `*Swap`) et l'existence de chaque token cité. Un contrat ne cite jamais une primitive. Les durées et les courbes viennent de `tokens/motion.tokens.json` : trois durées (150, 300, 450 ms), deux courbes (`standard`, `bounce`), et la pression d'un contrôle (`scale/press`, `shift/press`) : compression rapide en `standard`, retour en `bounce`.
 
+## Documentation d'usage
+
+`<nom>.usage.md` porte la prose : quand utiliser le composant, règles d'ergonomie. `<nom>.docs.json` (schéma `tools/contract/docs.schema.json`) porte ce qui se rend avec le composant réel : le guide de choix (`chooser` : des étapes, des options qui posent des props, un repli quand la combinaison n'existe pas) et les paires à faire / à éviter (`doDont` : des exemples sous forme de props). `pnpm check:contracts` vérifie que chaque exemple et chaque issue du guide de choix est une combinaison du contrat. Une information d'usage ne s'écrit qu'à un seul de ces deux endroits.
+
 ## CSS et vitrine
 
 `pnpm check:css` refuse dans `<nom>.css` toute couleur, dimension, durée ou courbe en dur, tout token inexistant, toute primitive et toute classe hors du préfixe `.rt-<nom>`. Les variables privées d'un composant commencent par `--_`. Chaque état interactif a un double forcé par attribut, pour la vitrine et la QA visuelle : `.rt-button:hover, .rt-button[data-rt-state="hover"]`. Les valeurs de `data-rt-state` sont celles de la prop `state` du contrat.
