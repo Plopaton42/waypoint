@@ -7,10 +7,13 @@ import Ajv from "ajv"
 import { pascal } from "../check-structure.mjs"
 import { componentTokenFiles } from "../tokens/build.mjs"
 import { cssVarName } from "../tokens/lines.mjs"
+import { allSelections, isAllowed, resolveChooser } from "./docs.mjs"
 
 const here = fileURLToPath(new URL(".", import.meta.url))
 const schema = JSON.parse(readFileSync(join(here, "contract.schema.json"), "utf8"))
 const validate = new Ajv({ allErrors: true }).compile(schema)
+const docsSchema = JSON.parse(readFileSync(join(here, "docs.schema.json"), "utf8"))
+const validateDocs = new Ajv({ allErrors: true }).compile(docsSchema)
 
 const CATEGORY_ORDER = ["intent", "variant", "size", "state", "modifier", "content", "behavior"]
 const SIZE_SCALE = ["xxs", "xs", "sm", "md", "lg", "xl", "xxl"]
@@ -133,6 +136,61 @@ export function checkContract(contract, folder, tokens) {
   return errors
 }
 
+/**
+ * Valide la documentation structurée d'un composant contre son contrat.
+ * @param {unknown} docs contenu de `<nom>.docs.json`
+ * @param {unknown} contract contrat du même composant, déjà valide
+ * @returns {string[]} une ligne par erreur
+ */
+export function checkDocs(docs, contract) {
+  if (!validateDocs(docs)) {
+    return (validateDocs.errors ?? []).map(
+      (error) => `docs, schéma : ${error.instancePath || "/"} ${error.message}`,
+    )
+  }
+  const d = /** @type {Record<string, any>} */ (docs)
+  const c = /** @type {Record<string, any>} */ (contract)
+  /** @type {Map<string, Prop>} */
+  const props = new Map(
+    c.props
+      .filter((/** @type {Prop} */ p) => p.platform !== "figma")
+      .map((/** @type {Prop} */ p) => [p.name, p]),
+  )
+  /** @type {string[]} */
+  const errors = []
+  /** @param {Record<string, unknown>} values @param {string} at */
+  const checkProps = (values, at) => {
+    for (const [name, value] of Object.entries(values)) {
+      const prop = props.get(name)
+      if (!prop) errors.push(`docs, ${at} : prop « ${name} » absente du contrat`)
+      else if (prop.type === "enum" && !(prop.values ?? []).includes(String(value)))
+        errors.push(`docs, ${at} : « ${value} » n'est pas une valeur de ${name}`)
+    }
+    if (!isAllowed(c.combinations, values))
+      errors.push(`docs, ${at} : combinaison absente du contrat (${JSON.stringify(values)})`)
+  }
+
+  for (const pair of d.doDont ?? [])
+    for (const side of ["do", "dont"])
+      for (const example of pair[side].examples) checkProps(example, `« ${pair.title} »`)
+
+  const steps = d.chooser?.steps ?? []
+  for (const step of steps) {
+    const ids = step.options.map((/** @type {{ id: string }} */ option) => option.id)
+    if (new Set(ids).size !== ids.length)
+      errors.push(`docs, guide de choix « ${step.title} » : identifiants en double`)
+  }
+  if (steps.length > 0) {
+    for (const selection of allSelections(steps)) {
+      const result = resolveChooser(steps, selection, c.combinations)
+      const before = errors.length
+      checkProps(result.props, `guide de choix [${selection.join(", ")}]`)
+      if (errors.length > before) break
+    }
+  }
+  return errors
+}
+
 /** @param {unknown} node @param {string[]} path @param {Set<string>} out */
 function collect(node, path, out) {
   if (typeof node !== "object" || node === null) return
@@ -168,7 +226,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const file = join(root, name, `${name}.contract.json`)
     if (!statSync(join(root, name)).isDirectory() || !existsSync(file)) continue
     count++
-    for (const error of checkContract(JSON.parse(readFileSync(file, "utf8")), name, tokens)) {
+    const contract = JSON.parse(readFileSync(file, "utf8"))
+    const errors = checkContract(contract, name, tokens)
+    const docsFile = join(root, name, `${name}.docs.json`)
+    if (errors.length === 0 && existsSync(docsFile))
+      errors.push(...checkDocs(JSON.parse(readFileSync(docsFile, "utf8")), contract))
+    for (const error of errors) {
       console.error(`components/${name} : ${error}`)
       failed++
     }
