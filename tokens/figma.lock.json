@@ -28,5 +28,17 @@
     "mode": "Value, filtre toggle/",
     "count": 16,
     "fnv1a": "b546b4e8"
+  },
+  "../components/tooltip/tooltip.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre tooltip/",
+    "count": 6,
+    "fnv1a": "49f91523"
+  },
+  "../components/popover/popover.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre popover/",
+    "count": 8,
+    "fnv1a": "e757a74e"
   }
 }

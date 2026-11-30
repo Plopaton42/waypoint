@@ -141,6 +141,8 @@ for (const id of NODES) {
           .join("; "),
     )
   for (const [path, d] of Object.entries(base)) lines.push(`${path || "."} :: ${line(d)}`)
+  // Les variantes qui diffèrent de la référence de la même façon sont regroupées.
+  const groups = new Map()
   for (const variant of variants) {
     if (variant === reference) continue
     const other = {}
@@ -159,7 +161,12 @@ for (const id of NODES) {
           diff.push(`  ~ ${path || "."} :: ${changed.map((k) => `${k}=${b[k]}`).join(" | ")}`)
       }
     }
-    lines.push(`## ${variant.name} (${variant.width}x${variant.height})`, ...diff)
+    const key = diff.join("\n")
+    groups.set(key, [
+      ...(groups.get(key) ?? []),
+      `${variant.name} (${variant.width}x${variant.height})`,
+    ])
   }
+  for (const [diff, names] of groups) lines.push(`## ${names.join(" ; ")}`, diff)
 }
 return lines.join("\n")

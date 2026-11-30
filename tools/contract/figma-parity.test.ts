@@ -16,6 +16,7 @@ type Node = { nodeId: string; variants?: number }
 type Contract = {
   title: string
   props: ContractProp[]
+  slots?: { name: string; figma?: string; atom?: string }[]
   combinations?: { when: Record<string, string>; allow: Record<string, string[]> }[]
   figma?: Node & { fileKey: string; atoms?: (Node & { name: string })[] }
 }
@@ -54,7 +55,16 @@ describe("parité contrat / Figma", () => {
 
   for (const [path, snapshot] of Object.entries(snapshots)) {
     const contract = contracts[path.replace(".figma.json", ".contract.json")] as Contract
-    const inFigma = contract.props.filter((prop) => prop.platform !== "vue")
+    // Un slot que Figma représente par une prop SLOT se compare comme une prop.
+    const slots: ContractProp[] = (contract.slots ?? [])
+      .filter((slot) => slot.figma)
+      .map((slot) => ({
+        name: slot.figma!,
+        type: "slot",
+        platform: "figma",
+        figma: { type: "SLOT", atom: slot.atom },
+      }))
+    const inFigma = [...contract.props.filter((prop) => prop.platform !== "vue"), ...slots]
     const nodes = [
       { label: contract.title, declared: contract.figma as Node, read: snapshot as SnapshotNode },
       ...(contract.figma?.atoms ?? []).map((atom) => ({

@@ -1,0 +1,138 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "tooltip",
+  "title": "Tooltip",
+  "status": "draft",
+  "category": "overlay",
+  "summary": "Donne le nom ou une précision courte sur un élément, au survol et au focus.",
+  "props": [
+    {
+      "name": "side",
+      "category": "modifier",
+      "type": "enum",
+      "values": ["top", "right", "bottom", "left"],
+      "default": "top",
+      "platform": "both",
+      "figma": {
+        "default": "left"
+      },
+      "description": "Côté du déclencheur où la bulle s'ouvre. Elle bascule du côté opposé si la place manque."
+    },
+    {
+      "name": "align",
+      "category": "modifier",
+      "type": "enum",
+      "values": ["start", "center", "end"],
+      "default": "center",
+      "platform": "both",
+      "description": "Alignement de la bulle le long du déclencheur."
+    },
+    {
+      "name": "open",
+      "category": "modifier",
+      "type": "boolean",
+      "platform": "vue",
+      "description": "Pilote l'ouverture depuis le parent, en `v-model:open`. Sans cette prop, le composant gère son ouverture seul."
+    },
+    {
+      "name": "disabled",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Empêche la bulle de s'ouvrir."
+    },
+    {
+      "name": "label",
+      "category": "content",
+      "type": "string",
+      "required": true,
+      "platform": "both",
+      "description": "Texte de la bulle, une phrase courte.",
+      "figma": {
+        "type": "TEXT",
+        "atom": ".type_content"
+      }
+    },
+    {
+      "name": "contentType",
+      "category": "content",
+      "type": "enum",
+      "values": ["text", "slot"],
+      "default": "text",
+      "platform": "figma",
+      "figma": {
+        "atom": ".type_content"
+      },
+      "description": "Dans Figma, choisit entre le texte et le slot de contenu riche. En code : le slot `content` remplace `label`."
+    },
+    {
+      "name": "delayDuration",
+      "category": "behavior",
+      "type": "number",
+      "default": 300,
+      "platform": "vue",
+      "description": "Délai avant ouverture au survol, en millisecondes."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "description": "L'élément décrit : il déclenche la bulle au survol et au focus.",
+      "demo": "trigger"
+    },
+    {
+      "name": "content",
+      "description": "Contenu riche à la place de `label`, sans élément interactif.",
+      "figma": "content",
+      "atom": ".type_content"
+    }
+  ],
+  "events": [
+    {
+      "name": "update:open",
+      "payload": "boolean",
+      "description": "Émis quand la bulle s'ouvre ou se ferme."
+    }
+  ],
+  "a11y": {
+    "element": "div ajouté en fin de body",
+    "role": "tooltip",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Le focus sur le déclencheur ouvre la bulle, sans délai."
+      },
+      {
+        "keys": "Échap",
+        "action": "Ferme la bulle."
+      }
+    ],
+    "rules": [
+      "La bulle est reliée au déclencheur par aria-describedby : son texte est lu après le nom de l'élément.",
+      "Elle s'ouvre au survol et au focus clavier, jamais au survol seul (WCAG 1.4.13).",
+      "Elle reste ouverte tant que le pointeur est sur elle et se ferme avec Échap (WCAG 1.4.13).",
+      "Elle ne contient aucun élément interactif : un contenu cliquable relève du Popover.",
+      "Le déclencheur est un élément focalisable (bouton, lien, champ).",
+      "Le texte a un contraste d'au moins 4,5:1 sur la surface de la bulle (WCAG 1.4.3)."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "ouverture, fermeture",
+      "property": "opacity, transform : la bulle apparaît en fondu depuis le déclencheur",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    }
+  ],
+  "figma": {
+    "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+    "nodeId": "17770:24249",
+    "atoms": [
+      {
+        "name": ".type_content",
+        "nodeId": "17770:25893"
+      }
+    ]
+  }
+}

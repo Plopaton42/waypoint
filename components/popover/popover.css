@@ -1,0 +1,70 @@
+@layer rt.components {
+  .rt-popover {
+    --_surface: var(--rt-popover-surface);
+    --_border: var(--rt-popover-border);
+    --_stroke: var(--rt-popover-control-border-width-md);
+    --_pointer: var(--rt-popover-control-pointer-size-md);
+
+    box-sizing: border-box;
+    padding: var(--rt-popover-control-py-md) var(--rt-popover-control-px-md);
+    border: var(--_stroke) solid var(--_border);
+    border-radius: var(--rt-popover-control-radius-md);
+    background-color: var(--_surface);
+    box-shadow: var(--rt-effect-elevation-tooltip);
+    color: var(--rt-color-scene-default-on-surface);
+    font-family: var(--rt-typography-font-family-base), sans-serif;
+    font-size: var(--rt-typography-body-sm-font-size);
+    font-weight: var(--rt-typography-font-weight-regular);
+    line-height: var(--rt-typography-body-sm-line-height);
+    animation: rt-popover-in var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  .rt-popover[data-state="closed"] {
+    animation: rt-popover-out var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  /* Le pointeur : la moitié d'un carré tourné, qui recouvre le contour de la bulle. */
+  .rt-popover__pointer {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    width: calc(2 * var(--_pointer));
+    height: var(--_pointer);
+    margin-top: calc(-1 * var(--_stroke));
+  }
+
+  .rt-popover__pointer::before {
+    position: absolute;
+    top: calc(var(--_pointer) / -2);
+    left: calc(var(--_pointer) / 2);
+    box-sizing: border-box;
+    width: var(--_pointer);
+    height: var(--_pointer);
+    border: var(--_stroke) solid var(--_border);
+    border-radius: var(--rt-dimension-radius-2);
+    background-color: var(--_surface);
+    content: "";
+    rotate: 45deg;
+  }
+
+  @keyframes rt-popover-in {
+    from {
+      opacity: 0;
+      scale: var(--rt-motion-scale-press);
+    }
+  }
+
+  @keyframes rt-popover-out {
+    to {
+      opacity: 0;
+      scale: var(--rt-motion-scale-press);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rt-popover,
+    .rt-popover[data-state="closed"] {
+      animation: none;
+    }
+  }
+}

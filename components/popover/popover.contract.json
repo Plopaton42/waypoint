@@ -1,0 +1,102 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "popover",
+  "title": "Popover",
+  "status": "draft",
+  "category": "overlay",
+  "summary": "Ouvre au clic un panneau flottant de contenu libre, ancré à son déclencheur.",
+  "props": [
+    {
+      "name": "side",
+      "category": "modifier",
+      "type": "enum",
+      "values": ["top", "right", "bottom", "left"],
+      "default": "bottom",
+      "platform": "both",
+      "figma": {
+        "default": "left"
+      },
+      "description": "Côté du déclencheur où le panneau s'ouvre. Il bascule du côté opposé si la place manque."
+    },
+    {
+      "name": "align",
+      "category": "modifier",
+      "type": "enum",
+      "values": ["start", "center", "end"],
+      "default": "center",
+      "platform": "both",
+      "description": "Alignement du panneau le long du déclencheur."
+    },
+    {
+      "name": "open",
+      "category": "modifier",
+      "type": "boolean",
+      "platform": "vue",
+      "description": "Pilote l'ouverture depuis le parent, en `v-model:open`. Sans cette prop, le composant gère son ouverture seul."
+    },
+    {
+      "name": "ariaLabel",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Nom accessible du panneau, quand son contenu n'a pas de titre."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "description": "Le déclencheur : un bouton qui ouvre et ferme le panneau.",
+      "demo": "trigger"
+    },
+    {
+      "name": "content",
+      "description": "Contenu du panneau : texte, formulaire court, liste d'actions.",
+      "figma": "content",
+      "demo": "text"
+    }
+  ],
+  "events": [
+    {
+      "name": "update:open",
+      "payload": "boolean",
+      "description": "Émis quand le panneau s'ouvre ou se ferme."
+    }
+  ],
+  "a11y": {
+    "element": "div ajouté en fin de body",
+    "role": "dialog",
+    "keyboard": [
+      {
+        "keys": "Entrée, Espace",
+        "action": "Sur le déclencheur : ouvre ou ferme le panneau."
+      },
+      {
+        "keys": "Tab",
+        "action": "Parcourt les éléments du panneau, puis revient au reste de la page."
+      },
+      {
+        "keys": "Échap",
+        "action": "Ferme le panneau et rend le focus au déclencheur."
+      }
+    ],
+    "rules": [
+      "Le déclencheur porte aria-expanded et aria-controls : l'état du panneau est annoncé.",
+      "À l'ouverture, le focus entre dans le panneau ; à la fermeture, il revient au déclencheur (WCAG 2.4.3).",
+      "Le panneau se ferme avec Échap et au clic en dehors.",
+      "Le panneau a un nom accessible : un titre dans son contenu, ou la prop ariaLabel.",
+      "Le déclencheur est un bouton, pas un élément survolé : le panneau ne s'ouvre jamais au survol."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "ouverture, fermeture",
+      "property": "opacity, transform : la bulle apparaît en fondu depuis le déclencheur",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    }
+  ],
+  "figma": {
+    "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+    "nodeId": "17805:10329"
+  }
+}

@@ -108,8 +108,17 @@ export function checkContract(contract, folder, tokens) {
       if (!values.includes("default")) errors.push(`${at} : la valeur de repos est « default »`)
       if (!subset(values, allowed)) errors.push(`${at} : valeurs permises : ${allowed.join(", ")}`)
     }
-    if (prop.platform === "figma" && !FIGMA_ONLY.includes(prop.name) && !prop.name.endsWith("Swap"))
-      errors.push(`${at} : prop Figma-only non autorisée (${FIGMA_ONLY.join(", ")}, *Swap)`)
+    // Une prop interne à un atome privé (`figma.atom`) reste dans Figma : elle n'a pas d'équivalent Vue.
+    const internal = Boolean(/** @type {any} */ (prop).figma?.atom)
+    if (
+      prop.platform === "figma" &&
+      !internal &&
+      !FIGMA_ONLY.includes(prop.name) &&
+      !prop.name.endsWith("Swap")
+    )
+      errors.push(
+        `${at} : prop Figma-only non autorisée (${FIGMA_ONLY.join(", ")}, *Swap, prop d'atome)`,
+      )
     if (prop.name === "iconOnly" && prop.platform !== "figma")
       errors.push(`${at} : toujours Figma-only`)
   }

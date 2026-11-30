@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ArrowRight, Circle } from "lucide-vue-next"
 import { marked } from "marked"
-import { computed, onMounted, reactive, ref } from "vue"
-import { STATUS_LABEL, type DocProps, type Entry, type Prop } from "./registry"
+import { computed, h, onMounted, reactive, ref, type FunctionalComponent } from "vue"
+import { STATUS_LABEL, entries, type DocProps, type Entry, type Prop } from "./registry"
 import DocChooser from "./ui/DocChooser.vue"
 import DoDont from "./ui/DoDont.vue"
 import DocNav from "./ui/DocNav.vue"
@@ -14,6 +14,24 @@ import SpecTable from "./ui/SpecTable.vue"
 
 const props = defineProps<{ entry: Entry }>()
 const contract = props.entry.contract
+
+// Un composant qui a des slots se montre avec un contenu de démonstration, déclaré dans le contrat
+// (`slots[].demo`) : un bouton déclencheur ou un texte. Sans slot, on rend le composant tel quel.
+const button = entries.find((candidate) => candidate.contract.name === "button")?.component
+const DEMO_SLOT = {
+  trigger: () =>
+    button
+      ? h(button, { label: "Déclencheur", variant: "tertiary" })
+      : h("button", { type: "button" }, "Déclencheur"),
+  text: () => h("p", { class: "demo-slot-text" }, "Contenu libre du composant."),
+}
+const demoSlots = Object.fromEntries(
+  (contract.slots ?? [])
+    .filter((slot) => slot.demo)
+    .map((slot) => [slot.name, DEMO_SLOT[slot.demo as keyof typeof DEMO_SLOT]]),
+)
+const Demo: FunctionalComponent = (attrs) => h(props.entry.component, attrs, demoSlots)
+Demo.inheritAttrs = false
 
 // Icône de démonstration par prop d'icône : les props `component` se pilotent en bascule, comme dans Figma.
 const DEMO_ICON = { leadingIcon: Circle, trailingIcon: ArrowRight } as Record<string, unknown>
@@ -44,6 +62,8 @@ const bind = (overrides: Overrides = {}, forced = state.value) => {
   for (const prop of vueProps) {
     const value = overrides[prop.name] ?? values[prop.name]
     if (value === "" || value === undefined) continue
+    // Un booléen sans défaut (ex. `open`) n'est transmis que coché : décoché, le composant reste libre.
+    if (prop.type === "boolean" && prop.default === undefined && value === false) continue
     if (prop.type === "component") {
       if (value) bound[prop.name] = DEMO_ICON[prop.name] ?? Circle
     } else bound[prop.name] = value
@@ -199,7 +219,7 @@ const docItems = [
         </div>
         <div class="preview-stage" data-context="isolated">
           <div class="stage-grid" />
-          <component :is="entry.component" v-bind="bind()" />
+          <component :is="Demo" v-bind="bind()" />
         </div>
       </section>
 
@@ -299,7 +319,7 @@ const docItems = [
       <DocChooser
         :chooser="docs.chooser"
         :contract="contract"
-        :component="entry.component"
+        :component="Demo"
         :to-props="toProps"
       />
     </DocSection>
@@ -310,7 +330,7 @@ const docItems = [
       kicker="DO &amp; DON’T"
       title="Bonnes pratiques"
     >
-      <DoDont :pairs="docs.doDont" :component="entry.component" :to-props="toProps" />
+      <DoDont :pairs="docs.doDont" :component="Demo" :to-props="toProps" />
     </DocSection>
 
     <DocSection id="usage" kicker="USAGE" title="Quand l’utiliser, et où">
@@ -340,10 +360,7 @@ const docItems = [
             <DocTag tone="blue" mono>{{ size }}</DocTag>
           </span>
           <div v-for="column in sizeColumns" :key="column.title" class="size-table__cell">
-            <component
-              :is="entry.component"
-              v-bind="bind({ ...column.overrides, size }, 'default')"
-            />
+            <component :is="Demo" v-bind="bind({ ...column.overrides, size }, 'default')" />
           </div>
         </template>
       </div>
@@ -365,7 +382,7 @@ const docItems = [
         <template v-for="combo in combos" :key="JSON.stringify(combo)">
           <span class="button-matrix__name">{{ Object.values(combo).join(" · ") }}</span>
           <div v-for="name in states" :key="name" class="button-matrix__cell">
-            <component :is="entry.component" v-bind="bind(combo, name)" />
+            <component :is="Demo" v-bind="bind(combo, name)" />
           </div>
         </template>
       </div>
@@ -380,7 +397,7 @@ const docItems = [
       <div class="behave">
         <article v-for="name in states" :key="name" class="behave__card">
           <div class="behave__demo">
-            <component :is="entry.component" v-bind="bind({}, name)" />
+            <component :is="Demo" v-bind="bind({}, name)" />
           </div>
           <strong>{{ name }}</strong>
         </article>

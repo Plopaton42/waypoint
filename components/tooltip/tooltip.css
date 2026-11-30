@@ -1,0 +1,70 @@
+@layer rt.components {
+  .rt-tooltip {
+    --_surface: var(--rt-tooltip-default-surface);
+    --_border: var(--rt-tooltip-default-border);
+    --_stroke: var(--rt-dimension-stroke-1);
+    --_pointer: var(--rt-dimension-gap-8);
+
+    box-sizing: border-box;
+    padding: var(--rt-tooltip-control-py-md) var(--rt-tooltip-control-px-md);
+    border: var(--_stroke) solid var(--_border);
+    border-radius: var(--rt-tooltip-control-radius-md);
+    background-color: var(--_surface);
+    box-shadow: var(--rt-effect-elevation-tooltip);
+    color: var(--rt-tooltip-default-on-surface);
+    font-family: var(--rt-typography-font-family-base), sans-serif;
+    font-size: var(--rt-typography-body-sm-font-size);
+    font-weight: var(--rt-typography-font-weight-regular);
+    line-height: var(--rt-typography-body-sm-line-height);
+    animation: rt-tooltip-in var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  .rt-tooltip[data-state="closed"] {
+    animation: rt-tooltip-out var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  /* Le pointeur : la moitié d'un carré tourné, qui recouvre le contour de la bulle. */
+  .rt-tooltip__pointer {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    width: calc(2 * var(--_pointer));
+    height: var(--_pointer);
+    margin-top: calc(-1 * var(--_stroke));
+  }
+
+  .rt-tooltip__pointer::before {
+    position: absolute;
+    top: calc(var(--_pointer) / -2);
+    left: calc(var(--_pointer) / 2);
+    box-sizing: border-box;
+    width: var(--_pointer);
+    height: var(--_pointer);
+    border: var(--_stroke) solid var(--_border);
+    border-radius: var(--rt-dimension-radius-2);
+    background-color: var(--_surface);
+    content: "";
+    rotate: 45deg;
+  }
+
+  @keyframes rt-tooltip-in {
+    from {
+      opacity: 0;
+      scale: var(--rt-motion-scale-press);
+    }
+  }
+
+  @keyframes rt-tooltip-out {
+    to {
+      opacity: 0;
+      scale: var(--rt-motion-scale-press);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rt-tooltip,
+    .rt-tooltip[data-state="closed"] {
+      animation: none;
+    }
+  }
+}

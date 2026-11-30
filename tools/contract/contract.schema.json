@@ -56,6 +56,15 @@
           "figma": {
             "description": "Prop Figma qui représente ce slot.",
             "type": "string"
+          },
+          "demo": {
+            "description": "Contenu de démonstration que la vitrine pose dans ce slot : un bouton déclencheur ou un texte.",
+            "enum": ["trigger", "text"]
+          },
+          "atom": {
+            "description": "Atome privé qui porte ce slot dans Figma.",
+            "type": "string",
+            "pattern": "^\\."
           }
         }
       }
