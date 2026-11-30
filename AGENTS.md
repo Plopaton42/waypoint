@@ -35,6 +35,8 @@ Figma est la source des tokens. `tokens/*.tokens.json` ne s'édite jamais à la 
 
 Le contrat suit `tools/contract/contract.schema.json`. `pnpm check:contracts` valide le schéma, puis les règles de props (ordre canonique intent, variant, size, state, modifier, content, behavior ; noms en camelCase ; valeurs permises pour `intent`, `size` et `state` ; props Figma-only limitées à `state`, `iconOnly` et `*Swap`) et l'existence de chaque token cité. Un contrat ne cite jamais une primitive. Les durées et les courbes viennent de `tokens/motion.tokens.json` : trois durées (150, 300, 450 ms), deux courbes (`standard`, `bounce`), et la pression d'un contrôle (`scale/press`, `shift/press`) : compression rapide en `standard`, retour en `bounce`.
 
+Un composant Figma répartit parfois ses props entre le component set public et un atome privé (`.toggle` pour Switch). Le contrat le dit : `figma.atoms` liste les atomes et leur nœud, et chaque prop portée par un atome le déclare (`figma.atom`). Une prop qui n'existe que dans un atome reste Figma-only. Un slot que Figma représente par une prop SLOT le déclare aussi (`slots[].figma`). Un slot peut porter un contenu de démonstration pour la vitrine (`slots[].demo` : `trigger` ou `text`), et un événement `update:<prop>` rend la prop pilotable dans le playground.
+
 ## Documentation d'usage
 
 `<nom>.usage.md` porte la prose : quand utiliser le composant, règles d'ergonomie. `<nom>.docs.json` (schéma `tools/contract/docs.schema.json`) porte ce qui se rend avec le composant réel : le guide de choix (`chooser` : des étapes, des options qui posent des props, un repli quand la combinaison n'existe pas) et les paires à faire / à éviter (`doDont` : des exemples sous forme de props). `pnpm check:contracts` vérifie que chaque exemple et chaque issue du guide de choix est une combinaison du contrat. Une information d'usage ne s'écrit qu'à un seul de ces deux endroits.
@@ -51,6 +53,8 @@ Une page composant suit la convention du fichier (modèle : la page `switch`) :
 - à côté de la section : la frame `Documentation` et le widget Jira.
 
 Les gabarits sont sur la page `⏺️ Components template` : on les clone, on ne redessine pas la structure.
+
+Avant d'écrire un contrat ou un CSS, l'agent relève la construction du composant avec `tools/figma/spec.js` (lecture seule) : arbre de la variante de référence, variables et styles liés, différences des autres variantes regroupées. Une variable signalée `STALE` vient d'une ancienne collection : elle se relie à la variable Semantic du même nom. La procédure complète est dans `.claude/skills/build-component/SKILL.md`.
 
 `<nom>.figma.js` est le script, idempotent, qui aligne le component set sur le contrat. Après l'avoir exécuté sur la branche, l'agent enregistre dans `<nom>.figma.json` les props relues dans Figma et la branche concernée. Le test de parité (`tools/contract/figma-parity.test.ts`) fait échouer la CI si cet instantané et le contrat divergent : noms, types, valeurs, défauts, combinaisons, nombre de variantes, identifiant du nœud. Un écart assumé entre Figma et le Vue se déclare dans le contrat (`figma.default`, `figma.type`) : il ne se cache pas.
 
