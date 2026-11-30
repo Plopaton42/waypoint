@@ -82,6 +82,13 @@ export function checkContract(contract, folder, tokens) {
       if (prop.default !== undefined && !values.includes(String(prop.default)))
         errors.push(`${at} : défaut « ${prop.default} » absent des valeurs`)
     } else if (values.length > 0) errors.push(`${at} : seules les props enum ont des valeurs`)
+    const list = /** @type {any} */ (prop)
+    if (prop.type === "list") {
+      if (!list.item) errors.push(`${at} : une liste décrit ses éléments (item)`)
+      if (prop.platform !== "vue")
+        errors.push(`${at} : une liste est une prop Vue, Figma la représente par un atome`)
+    } else if (list.item || list.demo)
+      errors.push(`${at} : item et demo sont réservés au type list`)
     if (prop.type === "boolean" && prop.default !== undefined && typeof prop.default !== "boolean")
       errors.push(`${at} : le défaut d'un booléen est true ou false`)
 
@@ -109,7 +116,10 @@ export function checkContract(contract, folder, tokens) {
       if (!subset(values, allowed)) errors.push(`${at} : valeurs permises : ${allowed.join(", ")}`)
     }
     // Une prop interne à un atome privé (`figma.atom`) reste dans Figma : elle n'a pas d'équivalent Vue.
-    const internal = Boolean(/** @type {any} */ (prop).figma?.atom)
+    // Sur un composant composé (prop de type list), les `showX` du component set racine
+    // prévisualisent les éléments : en code, ils se pilotent élément par élément.
+    const preview = /^show[A-Z]/.test(prop.name) && props.some((other) => other.type === "list")
+    const internal = Boolean(/** @type {any} */ (prop).figma?.atom) || preview
     if (
       prop.platform === "figma" &&
       !internal &&

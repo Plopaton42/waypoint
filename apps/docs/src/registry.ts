@@ -5,7 +5,9 @@ import type { Component as VueComponent } from "vue"
 export type Prop = {
   name: string
   category: string
-  type: "enum" | "boolean" | "string" | "number" | "component"
+  type: "enum" | "boolean" | "string" | "number" | "component" | "list"
+  item?: { name: string; type: string; required?: boolean; description: string }[]
+  demo?: Record<string, unknown>[]
   values?: string[]
   default?: string | boolean | number
   required?: boolean

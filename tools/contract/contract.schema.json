@@ -245,7 +245,7 @@
           "enum": ["intent", "variant", "size", "state", "modifier", "content", "behavior"]
         },
         "type": {
-          "enum": ["enum", "boolean", "string", "number", "component"]
+          "enum": ["enum", "boolean", "string", "number", "component", "list"]
         },
         "values": {
           "type": "array",
@@ -293,6 +293,39 @@
         "description": {
           "type": "string",
           "minLength": 3
+        },
+        "item": {
+          "description": "Champs d'un élément, pour une prop de type list (ex. les onglets d'une barre).",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "type", "description"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*$"
+              },
+              "type": {
+                "enum": ["string", "number", "boolean", "component", "list"]
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 3
+              }
+            }
+          }
+        },
+        "demo": {
+          "description": "Valeur de démonstration d'une prop de type list, utilisée par la vitrine. Un champ de type component à true reçoit une icône de démonstration.",
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
         }
       }
     }

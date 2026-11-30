@@ -46,6 +46,7 @@ const FIGMA_TYPE: Record<string, string> = {
   string: "TEXT",
   component: "INSTANCE_SWAP",
 }
+const nameInFigma = (prop: ContractProp) => prop.figma?.name ?? prop.name
 const figmaType = (prop: ContractProp) => prop.figma?.type ?? FIGMA_TYPE[prop.type]
 
 describe("parité contrat / Figma", () => {
@@ -88,8 +89,11 @@ describe("parité contrat / Figma", () => {
 
       it(`${label} : nœud relu, mêmes props, ni plus ni moins`, () => {
         expect(read?.nodeId).toBe(declared.nodeId)
-        expect([...byName.keys()].sort()).toEqual(
-          expected.map((prop) => prop.figma?.name ?? prop.name).sort(),
+        // Un atome peut répéter une prop du composant public (un `showX` de prévisualisation) :
+        // elle est déclarée une fois, sur le composant public.
+        const repeated = atom ? inFigma.filter((prop) => !prop.figma?.atom).map(nameInFigma) : []
+        expect([...byName.keys()].filter((name) => !repeated.includes(name)).sort()).toEqual(
+          expected.map(nameInFigma).sort(),
         )
       })
 

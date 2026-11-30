@@ -1,0 +1,238 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "tab-bar",
+  "title": "TabBar",
+  "status": "draft",
+  "category": "navigation",
+  "summary": "Bascule entre des vues de même niveau, une seule visible à la fois.",
+  "props": [
+    {
+      "name": "variant",
+      "category": "variant",
+      "type": "enum",
+      "values": ["primary", "secondary"],
+      "default": "primary",
+      "platform": "both",
+      "figma": {
+        "atom": ".TabBarItem"
+      },
+      "description": "Couleur de l'onglet actif : `primary` en couleur de marque, `secondary` en neutre foncé, pour une barre de second niveau."
+    },
+    {
+      "name": "state",
+      "category": "state",
+      "type": "enum",
+      "values": ["default", "hover", "focus", "disabled"],
+      "default": "default",
+      "platform": "figma",
+      "figma": {
+        "atom": ".TabBarItem"
+      },
+      "description": "Prévisualise les états d'un onglet. En code : `:hover`, `:focus-visible` et `disabled` sur l'élément."
+    },
+    {
+      "name": "active",
+      "category": "modifier",
+      "type": "boolean",
+      "default": true,
+      "platform": "figma",
+      "figma": {
+        "type": "VARIANT",
+        "atom": ".TabBarItem"
+      },
+      "description": "Onglet actif, dans Figma. En code : l'onglet dont la `value` est celle du `v-model`."
+    },
+    {
+      "name": "modelValue",
+      "category": "modifier",
+      "type": "string",
+      "platform": "vue",
+      "description": "`value` de l'onglet actif, pilotée en `v-model`."
+    },
+    {
+      "name": "showIcon",
+      "category": "content",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "figma": {
+        "type": "VARIANT"
+      },
+      "description": "Prévisualise les icônes. En code : champ `icon` de chaque élément."
+    },
+    {
+      "name": "showBadge",
+      "category": "content",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "figma": {
+        "type": "VARIANT"
+      },
+      "description": "Prévisualise les compteurs. En code : champ `badge` de chaque élément."
+    },
+    {
+      "name": "showSublabel",
+      "category": "content",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "figma": {
+        "type": "VARIANT"
+      },
+      "description": "Prévisualise les sous-libellés. En code : champ `sublabel` de chaque élément."
+    },
+    {
+      "name": "label",
+      "category": "content",
+      "type": "string",
+      "platform": "figma",
+      "figma": {
+        "type": "TEXT",
+        "atom": ".TabBarItem"
+      },
+      "description": "Libellé d'un onglet, dans Figma. En code : champ `label` de chaque élément."
+    },
+    {
+      "name": "sublabel",
+      "category": "content",
+      "type": "string",
+      "platform": "figma",
+      "figma": {
+        "type": "TEXT",
+        "atom": ".TabBarItem"
+      },
+      "description": "Sous-libellé d'un onglet, dans Figma. En code : champ `sublabel` de chaque élément."
+    },
+    {
+      "name": "items",
+      "category": "content",
+      "type": "list",
+      "required": true,
+      "platform": "vue",
+      "description": "Les onglets, dans l'ordre d'affichage.",
+      "item": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "Identifiant de l'onglet, renvoyé par le `v-model`."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Libellé, un ou deux mots."
+        },
+        {
+          "name": "sublabel",
+          "type": "string",
+          "description": "Précision sous le libellé."
+        },
+        {
+          "name": "icon",
+          "type": "component",
+          "description": "Icône avant le libellé."
+        },
+        {
+          "name": "badge",
+          "type": "string",
+          "description": "Compteur après le libellé. Accepte aussi un nombre."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "description": "Onglet indisponible."
+        }
+      ],
+      "demo": [
+        {
+          "value": "jour",
+          "label": "Jour",
+          "sublabel": "Aujourd'hui",
+          "icon": true,
+          "badge": 4
+        },
+        {
+          "value": "semaine",
+          "label": "Semaine",
+          "sublabel": "S. 49",
+          "icon": true
+        },
+        {
+          "value": "mois",
+          "label": "Mois",
+          "sublabel": "Décembre",
+          "icon": true,
+          "badge": 12
+        },
+        {
+          "value": "annee",
+          "label": "Année",
+          "sublabel": "2026",
+          "icon": true,
+          "disabled": true
+        }
+      ]
+    },
+    {
+      "name": "ariaLabel",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Nom accessible de la barre, quand aucun titre visible ne la nomme."
+    }
+  ],
+  "events": [
+    {
+      "name": "update:modelValue",
+      "payload": "string",
+      "description": "Émis quand un onglet devient actif, avec sa `value`."
+    }
+  ],
+  "a11y": {
+    "element": "div",
+    "role": "tablist, chaque onglet en role=tab",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Entre dans la barre sur l'onglet actif, puis en sort."
+      },
+      {
+        "keys": "Flèche droite, Flèche gauche",
+        "action": "Passe à l'onglet suivant ou précédent, en boucle, et l'active."
+      },
+      {
+        "keys": "Début, Fin",
+        "action": "Va au premier ou au dernier onglet."
+      }
+    ],
+    "rules": [
+      "La barre porte role=tablist, chaque onglet role=tab et aria-selected.",
+      "Un seul onglet est dans l'ordre de tabulation : les flèches parcourent les autres.",
+      "L'onglet actif ne repose pas sur la couleur seule : son soulignement est plus épais (WCAG 1.4.1).",
+      "Un onglet indisponible porte disabled et sort du parcours clavier.",
+      "Les icônes sont décoratives (aria-hidden). Le compteur est lu avec le libellé.",
+      "Le focus clavier est visible (anneau de focus, WCAG 2.4.7)."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "hover, focus, changement d'onglet",
+      "property": "background-color, color, box-shadow",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    }
+  ],
+  "figma": {
+    "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+    "nodeId": "21334:54551",
+    "atoms": [
+      {
+        "name": ".TabBarItem",
+        "nodeId": "21334:54604",
+        "variants": 14
+      }
+    ]
+  }
+}

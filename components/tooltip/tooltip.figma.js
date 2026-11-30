@@ -53,6 +53,21 @@ const read = (node) => ({
     default: ["INSTANCE_SWAP", "SLOT"].includes(definition.type) ? undefined : definition.defaultValue,
   })),
 })
+// Convention de page : le conteneur en rayon 48 est posé directement dans la section, et le
+// cadre blanc qui porte le component set s'appelle « Slot ».
+const flatten = async (wrapperId, slotId) => {
+  rename(await figma.getNodeByIdAsync(slotId), "Slot")
+  const wrapper = await figma.getNodeByIdAsync(wrapperId)
+  if (!wrapper || wrapper.children.length !== 1 || wrapper.children[0].cornerRadius !== 48) return
+  const [container] = wrapper.children
+  const { x, y, name, parent } = wrapper
+  parent.insertChild(parent.children.indexOf(wrapper), container)
+  container.x = x
+  container.y = y
+  container.name = name
+  wrapper.remove()
+  count("flattened")
+}
 
 await figma.setCurrentPageAsync(await figma.getNodeByIdAsync("17770:24353"))
 const set = await figma.getNodeByIdAsync("17770:24249")
@@ -77,6 +92,6 @@ for (const variant of set.children) {
   bind(variant, "itemSpacing", "dimension/gap/8")
   bind(variant, "strokeWeight", "dimension/stroke/1")
 }
-rename(await figma.getNodeByIdAsync("17787:23256"), "Slot")
+await flatten("17787:23241", "17787:23256")
 
 return JSON.stringify({ report, snapshot: { ...read(set), atoms: { [atom.name]: read(atom) } } })

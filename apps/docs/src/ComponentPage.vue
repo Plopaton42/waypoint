@@ -43,10 +43,26 @@ const stateProp = contract.props.find((prop) => prop.name === "state" && prop.pl
 const states = stateProp?.values ?? ["default"]
 const state = ref("default")
 
+// Une prop de type list se montre avec la valeur de démonstration du contrat. Un champ déclaré
+// `component` et mis à true y reçoit l'icône de démonstration.
+const demoList = (prop: Prop) =>
+  (prop.demo ?? []).map((item) =>
+    Object.fromEntries(
+      Object.entries(item).map(([key, value]) => [
+        key,
+        prop.item?.find((field) => field.name === key)?.type === "component" && value
+          ? Circle
+          : value,
+      ]),
+    ),
+  )
 const initial = (prop: Prop) => {
   if (prop.default !== undefined) return prop.default
   if (prop.type === "enum") return prop.values?.[0] ?? ""
   if (prop.type === "boolean" || prop.type === "component") return false
+  // La valeur d'un composant à liste part du premier élément de démonstration.
+  if (prop.name === "modelValue" && prop.type === "string")
+    return String(vueProps.find((other) => other.type === "list")?.demo?.[0]?.value ?? "")
   return prop.name === "label" ? "Label" : ""
 }
 const defaults = () => Object.fromEntries(vueProps.map((prop) => [prop.name, initial(prop)]))
@@ -68,6 +84,7 @@ const bind = (overrides: Overrides = {}, forced = state.value) => {
       if (value) bound[prop.name] = DEMO_ICON[prop.name] ?? Circle
     } else bound[prop.name] = value
   }
+  for (const prop of vueProps) if (prop.type === "list") bound[prop.name] = demoList(prop)
   // Un événement `update:<prop>` du contrat rend la prop pilotable depuis le composant (v-model).
   for (const event of contract.events ?? []) {
     const [kind, name] = event.name.split(":")
@@ -120,6 +137,7 @@ const toggles = playable.filter((prop) => prop.type === "boolean" || prop.type =
 const snippet = computed(() => {
   const attributes = vueProps.flatMap((prop) => {
     const value = values[prop.name]
+    if (prop.type === "list") return [`:${prop.name}="${prop.name}"`]
     if (value === "" || value === prop.default || value === false) return []
     const name = prop.name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
     if (prop.type === "boolean") return [name]

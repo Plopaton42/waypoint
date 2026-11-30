@@ -40,5 +40,11 @@
     "mode": "Value, filtre popover/",
     "count": 8,
     "fnv1a": "e757a74e"
+  },
+  "../components/tab-bar/tab-bar.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre tab-bar/",
+    "count": 16,
+    "fnv1a": "92524c71"
   }
 }
