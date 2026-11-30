@@ -114,7 +114,7 @@ describe("contrat de composant", () => {
     expect(
       check((c) => void (prop(c, "intent").values = ["default", "danger", "destructive"])).join(),
     ).toMatch(/une seule famille/)
-    expect(check((c) => void (prop(c, "size").values = ["sm", "lg"])).join()).toMatch(/contigu/)
+    expect(check((c) => void (prop(c, "size").values = ["lg", "sm"])).join()).toMatch(/croissant/)
     expect(check((c) => void (prop(c, "state").platform = "both")).join()).toMatch(
       /valeurs permises/,
     )

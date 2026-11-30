@@ -1,0 +1,172 @@
+{
+  "accordion": {
+    "[control]": {
+      "border-width": {
+        "default": {
+          "$type": "number",
+          "$value": "{dimension.stroke.1}"
+        },
+        "divider": {
+          "$type": "number",
+          "$value": "{dimension.stroke.1}"
+        }
+      },
+      "gap": {
+        "body": {
+          "$type": "number",
+          "$value": "{dimension.gap.8}"
+        },
+        "header": {
+          "lg": {
+            "$type": "number",
+            "$value": "{dimension.gap.6}"
+          },
+          "sm": {
+            "$type": "number",
+            "$value": "{dimension.gap.4}"
+          }
+        },
+        "label": {
+          "$type": "number",
+          "$value": "{dimension.gap.2}"
+        }
+      },
+      "icon-size": {
+        "chevron": {
+          "$type": "number",
+          "$value": "{dimension.icon-size.20}"
+        },
+        "leading": {
+          "lg": {
+            "$type": "number",
+            "$value": "{dimension.icon-size.24}"
+          },
+          "sm": {
+            "$type": "number",
+            "$value": "{dimension.icon-size.20}"
+          }
+        }
+      },
+      "padding": {
+        "body": {
+          "px": {
+            "lg": {
+              "$type": "number",
+              "$value": "{dimension.padding-x.16}"
+            },
+            "sm": {
+              "$type": "number",
+              "$value": "{dimension.padding-x.12}"
+            }
+          },
+          "py": {
+            "lg": {
+              "$type": "number",
+              "$value": "{dimension.padding-y.16}"
+            },
+            "sm": {
+              "$type": "number",
+              "$value": "{dimension.padding-y.12}"
+            }
+          }
+        },
+        "header": {
+          "px": {
+            "lg": {
+              "$type": "number",
+              "$value": "{dimension.padding-x.16}"
+            },
+            "sm": {
+              "$type": "number",
+              "$value": "{dimension.padding-x.12}"
+            }
+          }
+        },
+        "label": {
+          "py": {
+            "lg": {
+              "$type": "number",
+              "$value": "{dimension.padding-y.12}"
+            },
+            "sm": {
+              "$type": "number",
+              "$value": "{dimension.padding-y.10}"
+            }
+          }
+        }
+      },
+      "radius": {
+        "lg": {
+          "$type": "number",
+          "$value": "{dimension.radius.14}"
+        },
+        "sm": {
+          "$type": "number",
+          "$value": "{dimension.radius.12}"
+        }
+      }
+    },
+    "ghost": {
+      "default": {
+        "surface": {
+          "$type": "color",
+          "$value": "{color.action.ghost.surface}"
+        }
+      },
+      "hover": {
+        "surface": {
+          "$type": "color",
+          "$value": "{color.action.ghost.surface-hover}"
+        }
+      },
+      "on-surface": {
+        "$type": "color",
+        "$value": "{color.action.ghost.on-surface}"
+      }
+    },
+    "outlined": {
+      "border": {
+        "$type": "color",
+        "$value": "{color.action.outlined.border}"
+      },
+      "default": {
+        "surface": {
+          "$type": "color",
+          "$value": "{color.action.outlined.surface}"
+        }
+      },
+      "hover": {
+        "surface": {
+          "$type": "color",
+          "$value": "{color.action.outlined.surface-hover}"
+        }
+      },
+      "on-surface": {
+        "$type": "color",
+        "$value": "{color.action.outlined.on-surface}"
+      }
+    },
+    "secondary": {
+      "border": {
+        "$type": "color",
+        "$value": "{color.scene.ambient.border}"
+      },
+      "default": {
+        "surface": {
+          "$type": "color",
+          "$value": "{color.action.secondary.surface}"
+        }
+      },
+      "hover": {
+        "surface": {
+          "$type": "color",
+          "$value": "{color.action.secondary.surface-hover}"
+        }
+      },
+      "on-surface": {
+        "$type": "color",
+        "$value": "{color.action.secondary.on-surface}"
+      }
+    }
+  }
+}

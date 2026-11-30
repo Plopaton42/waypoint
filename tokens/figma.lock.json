@@ -46,5 +46,11 @@
     "mode": "Value, filtre tab-bar/",
     "count": 16,
     "fnv1a": "92524c71"
+  },
+  "../components/accordion/accordion.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre accordion/",
+    "count": 30,
+    "fnv1a": "42bfd562"
   }
 }

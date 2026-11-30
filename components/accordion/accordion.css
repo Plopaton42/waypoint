@@ -1,0 +1,164 @@
+@layer rt.components {
+  .rt-accordion {
+    --_surface: var(--rt-accordion-outlined-default-surface);
+    --_surface-hover: var(--rt-accordion-outlined-hover-surface);
+    --_on-surface: var(--rt-accordion-outlined-on-surface);
+    --_border: var(--rt-accordion-outlined-border);
+
+    display: flex;
+    box-sizing: border-box;
+    flex-direction: column;
+    overflow: hidden;
+    border: var(--rt-accordion-control-border-width-default) solid var(--_border);
+    border-radius: var(--_radius);
+    font-family: var(--rt-typography-font-family-base), sans-serif;
+    transition: box-shadow var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  /* L'en-tête est le bouton qui déplie. */
+  .rt-accordion__header {
+    display: flex;
+    align-items: center;
+    gap: var(--_gap);
+    width: 100%;
+    margin: 0;
+    padding: 0 var(--_px);
+    border: 0;
+    background-color: var(--_surface);
+    color: var(--_on-surface);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  .rt-accordion__icon {
+    flex: none;
+    width: var(--_icon-size);
+    height: var(--_icon-size);
+    stroke-width: var(--rt-icon-stroke-md);
+  }
+
+  .rt-accordion__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--rt-accordion-control-gap-label);
+    min-width: 0;
+    padding: var(--_label-py) 0;
+  }
+
+  .rt-accordion__label {
+    font-size: var(--_font-size);
+    font-weight: var(--rt-typography-font-weight-bold);
+    line-height: var(--_line-height);
+  }
+
+  .rt-accordion__description {
+    color: var(--rt-color-scene-ambient-on-surface-subtle);
+    font-size: var(--rt-typography-caption-md-font-size);
+    font-weight: var(--rt-typography-font-weight-regular);
+    line-height: var(--rt-typography-caption-md-line-height);
+  }
+
+  .rt-accordion__chevron {
+    flex: none;
+    width: var(--rt-accordion-control-icon-size-chevron);
+    height: var(--rt-accordion-control-icon-size-chevron);
+    stroke-width: var(--rt-icon-stroke-md);
+    transition: rotate var(--rt-motion-duration-300) var(--rt-motion-easing-standard);
+  }
+
+  .rt-accordion__header[aria-expanded="true"] .rt-accordion__chevron {
+    rotate: 180deg;
+  }
+
+  .rt-accordion__divider {
+    height: var(--rt-accordion-control-border-width-divider);
+    background-color: var(--rt-color-scene-ambient-border-subtle);
+  }
+
+  .rt-accordion__body {
+    padding: var(--_body-py) var(--_body-px);
+    background-color: var(--rt-color-scene-default-surface);
+    color: var(--rt-color-scene-default-on-surface);
+    font-size: var(--rt-typography-body-sm-font-size);
+    font-weight: var(--rt-typography-font-weight-regular);
+    line-height: var(--rt-typography-body-sm-line-height);
+    animation: rt-accordion-in var(--rt-motion-duration-300) var(--rt-motion-easing-standard);
+  }
+
+  .rt-accordion--tinted .rt-accordion__body {
+    background-color: var(--rt-color-scene-ambient-surface-alt);
+  }
+
+  /* Tailles. */
+  .rt-accordion--sm {
+    --_radius: var(--rt-accordion-control-radius-sm);
+    --_gap: var(--rt-accordion-control-gap-header-sm);
+    --_px: var(--rt-accordion-control-padding-header-px-sm);
+    --_label-py: var(--rt-accordion-control-padding-label-py-sm);
+    --_icon-size: var(--rt-accordion-control-icon-size-leading-sm);
+    --_body-px: var(--rt-accordion-control-padding-body-px-sm);
+    --_body-py: var(--rt-accordion-control-padding-body-py-sm);
+    --_font-size: var(--rt-typography-body-sm-font-size);
+    --_line-height: var(--rt-typography-body-sm-line-height);
+  }
+
+  .rt-accordion--lg {
+    --_radius: var(--rt-accordion-control-radius-lg);
+    --_gap: var(--rt-accordion-control-gap-header-lg);
+    --_px: var(--rt-accordion-control-padding-header-px-lg);
+    --_label-py: var(--rt-accordion-control-padding-label-py-lg);
+    --_icon-size: var(--rt-accordion-control-icon-size-leading-lg);
+    --_body-px: var(--rt-accordion-control-padding-body-px-lg);
+    --_body-py: var(--rt-accordion-control-padding-body-py-lg);
+    --_font-size: var(--rt-typography-body-lg-font-size);
+    --_line-height: var(--rt-typography-body-lg-line-height);
+  }
+
+  /* Variantes. */
+  .rt-accordion--secondary {
+    --_surface: var(--rt-accordion-secondary-default-surface);
+    --_surface-hover: var(--rt-accordion-secondary-hover-surface);
+    --_on-surface: var(--rt-accordion-secondary-on-surface);
+    --_border: var(--rt-accordion-secondary-border);
+  }
+
+  .rt-accordion--ghost {
+    --_surface: var(--rt-accordion-ghost-default-surface);
+    --_surface-hover: var(--rt-accordion-ghost-hover-surface);
+    --_on-surface: var(--rt-accordion-ghost-on-surface);
+    --_border: transparent;
+  }
+
+  /* États. `data-rt-state` force un état pour la doc et la QA visuelle. */
+  .rt-accordion__header:hover,
+  .rt-accordion[data-rt-state="hover"] .rt-accordion__header {
+    background-color: var(--_surface-hover);
+  }
+
+  .rt-accordion__header:focus-visible {
+    outline: none;
+  }
+
+  .rt-accordion:has(.rt-accordion__header:focus-visible) {
+    box-shadow: var(--rt-effect-focus-md);
+  }
+
+  @keyframes rt-accordion-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rt-accordion__body {
+      animation: none;
+    }
+
+    .rt-accordion__chevron {
+      transition: none;
+    }
+  }
+}

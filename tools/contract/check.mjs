@@ -104,10 +104,10 @@ export function checkContract(contract, folder, tokens) {
         errors.push(`${at} : valeurs d'une seule famille, action ou feedback`)
     }
     if (prop.category === "size") {
-      const start = SIZE_SCALE.indexOf(values[0] ?? "")
-      const expected = SIZE_SCALE.slice(start, start + values.length)
-      if (start < 0 || expected.join() !== values.join())
-        errors.push(`${at} : sous-ensemble contigu et croissant de ${SIZE_SCALE.join(" ")}`)
+      // Ordre croissant dans l'échelle. La contiguïté n'est pas exigée : Accordion a sm et lg.
+      const ranks = values.map((value) => SIZE_SCALE.indexOf(value))
+      if (ranks.some((rank, index) => rank < 0 || (index > 0 && rank <= (ranks[index - 1] ?? -1))))
+        errors.push(`${at} : valeurs de ${SIZE_SCALE.join(" ")}, en ordre croissant`)
     }
     if (prop.category === "state") {
       if (prop.platform === "vue") errors.push(`${at} : jamais Vue-only`)
@@ -118,7 +118,11 @@ export function checkContract(contract, folder, tokens) {
     // Une prop interne à un atome privé (`figma.atom`) reste dans Figma : elle n'a pas d'équivalent Vue.
     // Sur un composant composé (prop de type list), les `showX` du component set racine
     // prévisualisent les éléments : en code, ils se pilotent élément par élément.
-    const preview = /^show[A-Z]/.test(prop.name) && props.some((other) => other.type === "list")
+    // Un `showX` reste aussi dans Figma quand le Vue a la prop de contenu `x` : son absence vaut false.
+    const content = prop.name.slice(4, 5).toLowerCase() + prop.name.slice(5)
+    const preview =
+      /^show[A-Z]/.test(prop.name) &&
+      props.some((other) => other.type === "list" || (other.name === content && other !== prop))
     const internal = Boolean(/** @type {any} */ (prop).figma?.atom) || preview
     if (
       prop.platform === "figma" &&
