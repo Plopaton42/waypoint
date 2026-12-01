@@ -155,5 +155,10 @@
         ]
       }
     }
-  ]
+  ],
+  "context": {
+    "props": {
+      "showBadge": true
+    }
+  }
 }

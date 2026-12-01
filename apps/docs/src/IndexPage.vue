@@ -2,7 +2,6 @@
 import { computed, ref } from "vue"
 import { demoOf, demoProps } from "./demo"
 import { catalog } from "./registry"
-import DemoScope from "./ui/DemoScope.vue"
 import FitPreview from "./ui/FitPreview.vue"
 import LibraryHero from "./ui/LibraryHero.vue"
 
@@ -27,12 +26,9 @@ const previews = new Map(
   catalog.map((item) => [
     item.id,
     {
-      component: demoOf(item.entry),
+      component: demoOf(item.entry, item.entry.docs.thumbnail?.slots),
       props: demoProps(item.entry, item.entry.docs.thumbnail?.props),
       width: item.entry.docs.thumbnail?.width,
-      overlay: item.entry.contract.props.some(
-        (prop) => prop.name === "open" && prop.default === undefined,
-      ),
     },
   ]),
 )
@@ -79,22 +75,19 @@ const previews = new Map(
           <div class="catalog-card__preview">
             <div class="catalog-card__inert">
               <FitPreview>
-                <DemoScope>
-                  <div
-                    class="demo-inline"
-                    :class="{ 'demo-inline--overlay': previews.get(item.id)?.overlay }"
-                    :style="
-                      previews.get(item.id)?.width
-                        ? { width: `${previews.get(item.id)?.width}px` }
-                        : undefined
-                    "
-                  >
-                    <component
-                      :is="previews.get(item.id)?.component"
-                      v-bind="previews.get(item.id)?.props"
-                    />
-                  </div>
-                </DemoScope>
+                <div
+                  class="demo-inline"
+                  :style="
+                    previews.get(item.id)?.width
+                      ? { width: `${previews.get(item.id)?.width}px` }
+                      : undefined
+                  "
+                >
+                  <component
+                    :is="previews.get(item.id)?.component"
+                    v-bind="previews.get(item.id)?.props"
+                  />
+                </div>
               </FitPreview>
             </div>
           </div>

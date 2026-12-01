@@ -14,11 +14,23 @@ Après, le même bouton avec un tooltip « Dupliquer la ligne » : le nom appara
 
 Le tooltip ne porte jamais une information nécessaire pour agir : il est invisible sur un écran tactile et tant qu'on ne survole rien. Une consigne de saisie va sous le champ, une erreur va dans le message d'erreur. Un contenu avec un lien ou un bouton relève du Popover : on ne peut pas cliquer dans un tooltip.
 
+## Seule ou ancrée
+
+Le composant est la bulle, comme dans Figma. Avec un élément dans le slot `trigger`, la bulle s'ancre à lui et s'ouvre au survol et au focus : c'est l'usage courant.
+
+```vue
+<Tooltip label="Dupliquer la ligne">
+  <template #trigger><IconButton :icon="Copy" aria-label="Dupliquer" /></template>
+</Tooltip>
+```
+
+Sans `trigger`, la bulle est rendue seule, là où on la pose : pour une maquette, une capture ou un placement géré à la main.
+
 ## Le texte
 
 Une phrase courte, sans point final, qui ne répète pas le libellé visible. Avant : un bouton « Enregistrer » avec le tooltip « Enregistrer ». Après : pas de tooltip, ou « Enregistre le brouillon sans l'envoyer ».
 
-Le slot `content` sert à mettre en forme ce texte (un raccourci en gras, deux lignes), pas à y loger une interface.
+Le slot par défaut sert à mettre en forme ce texte (un raccourci en gras, deux lignes), pas à y loger une interface.
 
 ## Le placement
 

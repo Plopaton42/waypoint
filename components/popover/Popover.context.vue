@@ -1,10 +1,13 @@
 <script setup lang="ts">
 // Scène « En contexte » de la vitrine : le composant dans un écran réaliste, avec les props du
 // playground. Ce fichier ne fait pas partie du composant livré.
+import { ref, type Component } from "vue"
 import MobileFrame from "../../apps/docs/src/ui/MobileFrame.vue"
 import Popover from "./Popover.vue"
 
-defineProps<{ bound: Record<string, unknown> }>()
+defineProps<{ bound: Record<string, unknown>; slots: Record<string, Component> }>()
+// Le panneau est ouvert à l'arrivée, pour montrer le composant sans clic.
+const open = ref(true)
 </script>
 
 <template>
@@ -16,33 +19,34 @@ defineProps<{ bound: Record<string, unknown> }>()
           <strong>Atelier planification</strong>
         </div>
         <Popover
+          v-model:open="open"
           :side="bound.side as 'top'"
-          :align="(bound.align as 'end') ?? 'end'"
+          :align="bound.align as 'end'"
           aria-label="Actions sur l’événement"
         >
-          <button type="button" class="pop-header__more" aria-label="Plus d’actions">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
+          <template #trigger>
+            <button
+              type="button"
+              class="pop-header__more"
+              :class="{ 'is-open': open }"
+              aria-label="Plus d’actions"
             >
-              <circle cx="12" cy="12" r="1" />
-              <circle cx="19" cy="12" r="1" />
-              <circle cx="5" cy="12" r="1" />
-            </svg>
-          </button>
-          <template #content>
-            <ul class="context-menu">
-              <li><button type="button">Modifier</button></li>
-              <li><button type="button">Dupliquer</button></li>
-              <li><button type="button">Partager</button></li>
-              <li class="is-separated"><button type="button">Supprimer</button></li>
-            </ul>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="1" />
+                <circle cx="19" cy="12" r="1" />
+                <circle cx="5" cy="12" r="1" />
+              </svg>
+            </button>
           </template>
+          <component :is="slots.default" />
         </Popover>
       </div>
       <p>Jeudi 13 août · 14:30, Paris</p>

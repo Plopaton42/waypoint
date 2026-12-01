@@ -30,7 +30,7 @@ export type Contract = {
     keyboard: { keys: string; action: string }[]
     rules: string[]
   }
-  slots?: { name: string; description: string; demo?: string }[]
+  slots?: { name: string; description: string; demo?: string | string[] }[]
   events?: { name: string; payload?: string; description: string }[]
   motion?: { trigger: string; property: string; duration: string; easing: string }[]
   figma?: { fileKey: string; nodeId: string }
@@ -60,7 +60,9 @@ export type DoDontPair = {
 export type Docs = {
   chooser?: Chooser
   doDont?: DoDontPair[]
-  thumbnail?: { width?: number; props?: Record<string, unknown> }
+  thumbnail?: { width?: number; props?: Record<string, unknown>; slots?: Record<string, string> }
+  icon?: string
+  context?: { props?: Record<string, string | boolean | number>; slots?: Record<string, string> }
   stage?: { width?: number }
 }
 

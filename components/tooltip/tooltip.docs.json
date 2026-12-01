@@ -2,7 +2,8 @@
   "$schema": "../../tools/contract/docs.schema.json",
   "thumbnail": {
     "props": {
-      "label": "Label explicatif"
+      "label": "Label explicatif",
+      "side": "bottom"
     }
   },
   "chooser": {

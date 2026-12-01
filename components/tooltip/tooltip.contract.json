@@ -4,7 +4,7 @@
   "title": "Tooltip",
   "status": "draft",
   "category": "overlay",
-  "summary": "Donne le nom ou une précision courte sur un élément, au survol et au focus.",
+  "summary": "Bulle courte qui nomme ou précise un élément, au survol et au focus.",
   "props": [
     {
       "name": "side",
@@ -16,7 +16,7 @@
       "figma": {
         "default": "left"
       },
-      "description": "Côté de la bulle qui porte le pointeur, face au déclencheur : `bottom` ouvre la bulle au-dessus du déclencheur. Elle bascule si la place manque."
+      "description": "Côté de la bulle qui porte le pointeur, face au déclencheur : `bottom` place la bulle au-dessus de lui."
     },
     {
       "name": "align",
@@ -32,7 +32,7 @@
       "category": "modifier",
       "type": "boolean",
       "platform": "vue",
-      "description": "Pilote l'ouverture depuis le parent, en `v-model:open`. Sans cette prop, le composant gère son ouverture seul."
+      "description": "Avec un déclencheur : pilote l'ouverture depuis le parent, en `v-model:open`. Sans cette prop, le composant gère son ouverture seul."
     },
     {
       "name": "disabled",
@@ -40,7 +40,7 @@
       "type": "boolean",
       "default": false,
       "platform": "vue",
-      "description": "Empêche la bulle de s'ouvrir."
+      "description": "Avec un déclencheur : empêche la bulle de s'ouvrir."
     },
     {
       "name": "label",
@@ -72,20 +72,19 @@
       "type": "number",
       "default": 300,
       "platform": "vue",
-      "description": "Délai avant ouverture au survol, en millisecondes."
+      "description": "Avec un déclencheur : délai avant ouverture au survol, en millisecondes."
     }
   ],
   "slots": [
     {
       "name": "default",
-      "description": "L'élément décrit : il déclenche la bulle au survol et au focus.",
-      "demo": "trigger"
-    },
-    {
-      "name": "content",
       "description": "Contenu riche à la place de `label`, sans élément interactif.",
       "figma": "content",
       "atom": ".type_content"
+    },
+    {
+      "name": "trigger",
+      "description": "L'élément décrit. Présent, la bulle s'ancre à lui et s'ouvre au survol et au focus ; absent, la bulle est rendue seule, comme dans Figma."
     }
   ],
   "events": [
@@ -96,7 +95,7 @@
     }
   ],
   "a11y": {
-    "element": "div ajouté en fin de body",
+    "element": "div, ajouté en fin de body quand la bulle est ancrée à un déclencheur",
     "role": "tooltip",
     "keyboard": [
       {

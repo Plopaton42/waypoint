@@ -4,7 +4,7 @@
   "title": "Popover",
   "status": "draft",
   "category": "overlay",
-  "summary": "Ouvre au clic un panneau flottant de contenu libre, ancré à son déclencheur.",
+  "summary": "Panneau flottant de contenu libre, avec un pointeur vers son déclencheur.",
   "props": [
     {
       "name": "side",
@@ -16,7 +16,7 @@
       "figma": {
         "default": "left"
       },
-      "description": "Côté de la bulle qui porte le pointeur, face au déclencheur : `bottom` ouvre la bulle au-dessus du déclencheur. Elle bascule si la place manque."
+      "description": "Côté du panneau qui porte le pointeur, face au déclencheur : `top` place le panneau sous lui."
     },
     {
       "name": "align",
@@ -32,7 +32,7 @@
       "category": "modifier",
       "type": "boolean",
       "platform": "vue",
-      "description": "Pilote l'ouverture depuis le parent, en `v-model:open`. Sans cette prop, le composant gère son ouverture seul."
+      "description": "Avec un déclencheur : pilote l'ouverture depuis le parent, en `v-model:open`. Sans cette prop, le composant gère son ouverture seul."
     },
     {
       "name": "ariaLabel",
@@ -45,14 +45,13 @@
   "slots": [
     {
       "name": "default",
-      "description": "Le déclencheur : un bouton qui ouvre et ferme le panneau.",
-      "demo": "trigger"
+      "description": "Contenu du panneau : menu d'actions, réglages, texte.",
+      "figma": "content",
+      "demo": ["settings", "menu", "text", "empty"]
     },
     {
-      "name": "content",
-      "description": "Contenu du panneau : texte, formulaire court, liste d'actions.",
-      "figma": "content",
-      "demo": "text"
+      "name": "trigger",
+      "description": "Le bouton qui ouvre le panneau. Présent, le panneau s'ancre à lui et s'ouvre au clic ; absent, le panneau est rendu seul, comme dans Figma."
     }
   ],
   "events": [
@@ -63,7 +62,7 @@
     }
   ],
   "a11y": {
-    "element": "div ajouté en fin de body",
+    "element": "div, ajouté en fin de body quand le panneau est ancré à un déclencheur",
     "role": "dialog",
     "keyboard": [
       {

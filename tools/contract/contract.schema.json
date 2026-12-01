@@ -58,8 +58,19 @@
             "type": "string"
           },
           "demo": {
-            "description": "Contenu de démonstration que la vitrine pose dans ce slot : un bouton déclencheur ou un texte.",
-            "enum": ["trigger", "text"]
+            "description": "Contenu de démonstration que la vitrine pose dans ce slot. Une liste propose le choix dans le playground, la première valeur est celle par défaut.",
+            "oneOf": [
+              {
+                "enum": ["trigger", "text", "settings", "menu", "empty"]
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": ["trigger", "text", "settings", "menu", "empty"]
+                }
+              }
+            ]
           },
           "atom": {
             "description": "Atome privé qui porte ce slot dans Figma.",

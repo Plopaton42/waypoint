@@ -14,13 +14,22 @@ Après, un bouton « Filtrer » qui ouvre les filtres dans un popover : la liste
 
 Pour une précision d'une phrase, prendre un Tooltip. Pour une décision qui bloque la suite (confirmer une suppression), prendre une fenêtre modale : un popover se ferme au premier clic en dehors, la décision serait perdue. Pour un contenu long ou qui demande de la concentration, prendre une page ou un panneau latéral.
 
-## Le déclencheur
+## Seul ou ancré
 
-Le déclencheur est un bouton, et son libellé dit ce qui va s'ouvrir : « Filtrer », « Changer la date ». Le popover ne s'ouvre jamais au survol.
+Le composant est le panneau, comme dans Figma. Avec un bouton dans le slot `trigger`, le panneau s'ancre à lui et s'ouvre au clic : c'est l'usage courant. Le libellé du bouton dit ce qui va s'ouvrir, « Filtrer », « Changer la date », et le panneau ne s'ouvre jamais au survol.
+
+```vue
+<Popover aria-label="Actions sur l'événement">
+  <template #trigger><Button label="Actions" variant="tertiary" /></template>
+  <MenuActions />
+</Popover>
+```
+
+Sans `trigger`, le panneau est rendu seul, là où on le pose : pour une maquette, une capture ou un placement géré à la main.
 
 ## Le contenu
 
-Le slot `content` reçoit le contenu. Il reste court : au-delà d'une dizaine de lignes ou de quatre champs, le panneau déborde sur mobile. Un titre en tête du contenu nomme le panneau ; sans titre, renseigner `ariaLabel`.
+Le slot par défaut reçoit le contenu : un menu d'actions (cinq entrées au plus, l'action destructive en dernier, séparée par un filet) ou quelques réglages appliqués tout de suite. Au-delà d'une dizaine de lignes ou de quatre champs, le panneau déborde sur mobile : prendre une page ou une fenêtre modale. Un titre en tête du contenu nomme le panneau ; sans titre, renseigner `ariaLabel`.
 
 ## Le placement
 

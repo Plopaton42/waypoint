@@ -24,12 +24,20 @@ const trigger = () => h("button", { type: "button" }, "Enregistrer")
 const mountTooltip = (props: Record<string, unknown> = {}) =>
   mount(Tooltip, {
     props: { label: "Enregistre le brouillon", ...props },
-    slots: { default: trigger },
+    slots: { trigger },
     attachTo: document.body,
   })
 const bubble = () => document.body.querySelector<HTMLElement>(".rt-tooltip")
 
 describe("Tooltip", () => {
+  it("sans déclencheur : la bulle seule, avec son pointeur placé par side et align", () => {
+    const tip = mount(Tooltip, { props: { label: "Supprimer", side: "left", align: "start" } })
+    expect(tip.classes()).toEqual(["rt-tooltip", "rt-tooltip--left", "rt-tooltip--start"])
+    expect(tip.attributes("role")).toBe("tooltip")
+    expect(tip.text()).toBe("Supprimer")
+    expect(tip.get(".rt-tooltip__tip").attributes("aria-hidden")).toBe("true")
+  })
+
   it("fermé par défaut : seul le déclencheur est rendu", () => {
     const wrapper = mountTooltip()
     expect(wrapper.get("button").text()).toBe("Enregistrer")
@@ -71,10 +79,10 @@ describe("Tooltip", () => {
     expect(bubble()).toBeNull()
   })
 
-  it("le slot content remplace le texte", async () => {
+  it("le slot par défaut remplace le texte", async () => {
     mount(Tooltip, {
       props: { label: "Raccourci", open: true },
-      slots: { default: trigger, content: () => h("strong", "Ctrl + S") },
+      slots: { trigger, default: () => h("strong", "Ctrl + S") },
       attachTo: document.body,
     })
     await flush()

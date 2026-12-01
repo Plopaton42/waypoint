@@ -2,6 +2,8 @@
 // icône, slots, éléments d'une liste, et props d'une miniature.
 import { h, type Component, type FunctionalComponent } from "vue"
 import { entries, type Entry, type Prop } from "./registry"
+import SlotMenu from "./ui/demo/SlotMenu.vue"
+import SlotSettings from "./ui/demo/SlotSettings.vue"
 
 // L'icône de démonstration est l'icône « wireframe » de Roadtrip - Icons : elle prend la taille
 // et la couleur que le composant lui donne.
@@ -15,6 +17,14 @@ export const Wireframe: FunctionalComponent<{ class?: unknown }> = (attrs) =>
 Wireframe.inheritAttrs = false
 
 const button = () => entries.find((entry) => entry.contract.name === "button")?.component
+/** Contenus de démonstration d'un slot, par nom (`slots[].demo` du contrat). */
+export const SLOT_LABEL: Record<string, string> = {
+  settings: "Réglages",
+  menu: "Menu",
+  text: "Texte",
+  empty: "Vide",
+  trigger: "Déclencheur",
+}
 const DEMO_SLOT: Record<string, () => unknown> = {
   trigger: () => {
     const Button = button()
@@ -23,13 +33,25 @@ const DEMO_SLOT: Record<string, () => unknown> = {
       : h("button", { type: "button" }, "Déclencheur")
   },
   text: () => h("p", { class: "demo-slot-text" }, "Contenu libre du composant."),
+  settings: () => h(SlotSettings),
+  menu: () => h(SlotMenu),
+  // Le slot vide se montre comme dans Figma : un emplacement à remplir.
+  empty: () => h("div", { class: "demo-slot-empty" }, "slot"),
 }
-/** Slots de démonstration déclarés dans le contrat (`slots[].demo`). */
-export const demoSlots = (entry: Entry) =>
+/** Choix par défaut de chaque slot : la première valeur d'une liste. */
+export const slotDefaults = (entry: Entry) =>
   Object.fromEntries(
     (entry.contract.slots ?? [])
       .filter((slot) => slot.demo)
-      .map((slot) => [slot.name, DEMO_SLOT[slot.demo as string]]),
+      .map((slot) => [slot.name, Array.isArray(slot.demo) ? slot.demo[0]! : (slot.demo as string)]),
+  )
+/** Slots de démonstration : le contenu choisi pour chaque slot, ou son défaut. */
+export const demoSlots = (entry: Entry, choice: Record<string, string> = {}) =>
+  Object.fromEntries(
+    Object.entries({ ...slotDefaults(entry), ...choice }).map(([name, kind]) => [
+      name,
+      DEMO_SLOT[kind] ?? DEMO_SLOT.text!,
+    ]),
   )
 
 /** Valeur de démonstration d'une prop de type list : un champ `component` à true reçoit l'icône. */
@@ -56,8 +78,6 @@ export const demoProps = (entry: Entry, example: Record<string, unknown> = {}) =
       bound.modelValue = String(
         props.find((other) => other.type === "list")?.demo?.[0]?.value ?? "",
       )
-    // Une bulle se montre ouverte : hors du playground, personne ne survole le déclencheur.
-    if (prop.name === "open" && prop.default === undefined) bound.open = true
   }
   for (const [name, value] of Object.entries(example)) {
     const prop = props.find((candidate) => candidate.name === name)
@@ -69,10 +89,10 @@ export const demoProps = (entry: Entry, example: Record<string, unknown> = {}) =
   return bound
 }
 
-/** Le composant d'une entrée, rendu avec ses slots de démonstration. */
-export const demoOf = (entry: Entry): FunctionalComponent => {
-  const slots = demoSlots(entry)
-  const Demo: FunctionalComponent = (attrs) => h(entry.component as Component, attrs, slots)
+/** Le composant d'une entrée, rendu avec ses slots de démonstration (`choice` : contenu par slot). */
+export const demoOf = (entry: Entry, choice: Record<string, string> = {}): FunctionalComponent => {
+  const Demo: FunctionalComponent = (attrs) =>
+    h(entry.component as Component, attrs, demoSlots(entry, choice))
   Demo.inheritAttrs = false
   return Demo
 }

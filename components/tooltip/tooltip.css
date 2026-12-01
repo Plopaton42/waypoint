@@ -4,8 +4,14 @@
     --_border: var(--rt-tooltip-default-border);
     --_stroke: var(--rt-dimension-stroke-1);
     --_pointer: var(--rt-dimension-gap-8);
+    --_pointer-inset: calc(2 * var(--_pointer));
 
+    position: relative;
+    display: inline-block;
     box-sizing: border-box;
+    /* 240 px : la bulle passe à la ligne au-delà. Figma n'a pas de token pour cette largeur. */
+    max-width: calc(10 * var(--rt-dimension-height-content-h-24));
+    overflow-wrap: anywhere;
     padding: var(--rt-tooltip-control-py-md) var(--rt-tooltip-control-px-md);
     border: var(--_stroke) solid var(--_border);
     border-radius: var(--rt-tooltip-control-radius-md);
@@ -16,6 +22,12 @@
     font-size: var(--rt-typography-body-sm-font-size);
     font-weight: var(--rt-typography-font-weight-regular);
     line-height: var(--rt-typography-body-sm-line-height);
+  }
+
+  /* Bulle ancrée à un déclencheur : elle grandit depuis lui avec un léger rebond. */
+  .rt-tooltip[data-state] {
+    /* Au-dessus de la page : le calque d'une bulle ancrée, sorti du flux en fin de body. */
+    z-index: 50;
     animation: rt-tooltip-in var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
   }
 
@@ -23,7 +35,71 @@
     animation: rt-tooltip-out var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
   }
 
-  /* Le pointeur : la moitié d'un carré tourné, qui recouvre le contour de la bulle. */
+  /* Le pointeur d'une bulle seule : un carré tourné, centré sur le bord que nomme `side`,
+     placé au début, au centre ou à la fin de ce bord par `align`. */
+  .rt-tooltip__tip {
+    position: absolute;
+    box-sizing: border-box;
+    width: var(--_pointer);
+    height: var(--_pointer);
+    border-right: var(--_stroke) solid var(--_border);
+    border-bottom: var(--_stroke) solid var(--_border);
+    border-bottom-right-radius: var(--rt-dimension-radius-2);
+    background-color: var(--_surface);
+    translate: -50% -50%;
+  }
+
+  .rt-tooltip--bottom > .rt-tooltip__tip {
+    top: 100%;
+    rotate: 45deg;
+  }
+
+  .rt-tooltip--top > .rt-tooltip__tip {
+    top: 0;
+    rotate: -135deg;
+  }
+
+  .rt-tooltip--right > .rt-tooltip__tip {
+    left: 100%;
+    rotate: -45deg;
+  }
+
+  .rt-tooltip--left > .rt-tooltip__tip {
+    left: 0;
+    rotate: 135deg;
+  }
+
+  .rt-tooltip--top.rt-tooltip--start > .rt-tooltip__tip,
+  .rt-tooltip--bottom.rt-tooltip--start > .rt-tooltip__tip {
+    left: var(--_pointer-inset);
+  }
+
+  .rt-tooltip--top.rt-tooltip--center > .rt-tooltip__tip,
+  .rt-tooltip--bottom.rt-tooltip--center > .rt-tooltip__tip {
+    left: 50%;
+  }
+
+  .rt-tooltip--top.rt-tooltip--end > .rt-tooltip__tip,
+  .rt-tooltip--bottom.rt-tooltip--end > .rt-tooltip__tip {
+    left: calc(100% - var(--_pointer-inset));
+  }
+
+  .rt-tooltip--left.rt-tooltip--start > .rt-tooltip__tip,
+  .rt-tooltip--right.rt-tooltip--start > .rt-tooltip__tip {
+    top: var(--_pointer-inset);
+  }
+
+  .rt-tooltip--left.rt-tooltip--center > .rt-tooltip__tip,
+  .rt-tooltip--right.rt-tooltip--center > .rt-tooltip__tip {
+    top: 50%;
+  }
+
+  .rt-tooltip--left.rt-tooltip--end > .rt-tooltip__tip,
+  .rt-tooltip--right.rt-tooltip--end > .rt-tooltip__tip {
+    top: calc(100% - var(--_pointer-inset));
+  }
+
+  /* Le pointeur d'une bulle ancrée : la moitié d'un carré tourné, qui vise le déclencheur. */
   .rt-tooltip__pointer {
     position: relative;
     display: block;
@@ -62,7 +138,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .rt-tooltip,
+    .rt-tooltip[data-state],
     .rt-tooltip[data-state="closed"] {
       animation: none;
     }

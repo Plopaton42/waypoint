@@ -3,6 +3,9 @@
   "thumbnail": {
     "props": {
       "side": "bottom"
+    },
+    "slots": {
+      "default": "empty"
     }
   },
   "chooser": {
@@ -105,5 +108,14 @@
         ]
       }
     }
-  ]
+  ],
+  "context": {
+    "props": {
+      "side": "top",
+      "align": "end"
+    },
+    "slots": {
+      "default": "menu"
+    }
+  }
 }

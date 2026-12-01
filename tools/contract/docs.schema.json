@@ -106,6 +106,10 @@
         },
         "props": {
           "type": "object"
+        },
+        "slots": {
+          "description": "Contenu de démonstration par slot.",
+          "type": "object"
         }
       }
     },
@@ -117,6 +121,23 @@
         "width": {
           "type": "integer",
           "minimum": 40
+        }
+      }
+    },
+    "icon": {
+      "description": "Icône du composant dans la recherche, parmi celles de apps/docs/src/icons.ts.",
+      "type": "string"
+    },
+    "context": {
+      "description": "Réglages posés en passant sur « En contexte » : props et contenu des slots.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "props": {
+          "type": "object"
+        },
+        "slots": {
+          "type": "object"
         }
       }
     }

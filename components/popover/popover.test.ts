@@ -24,14 +24,24 @@ const mountPopover = (props: Record<string, unknown> = {}) =>
   mount(Popover, {
     props: { ariaLabel: "Filtres", ...props },
     slots: {
-      default: () => h("button", { type: "button" }, "Filtrer"),
-      content: () => h("p", "Contenu du panneau"),
+      trigger: () => h("button", { type: "button" }, "Filtrer"),
+      default: () => h("p", "Contenu du panneau"),
     },
     attachTo: document.body,
   })
 const panel = () => document.body.querySelector<HTMLElement>(".rt-popover")
 
 describe("Popover", () => {
+  it("sans déclencheur : le panneau seul, avec son pointeur placé par side et align", () => {
+    const panel = mount(Popover, {
+      props: { side: "bottom", align: "end" },
+      slots: { default: () => h("p", "Contenu") },
+    })
+    expect(panel.classes()).toEqual(["rt-popover", "rt-popover--bottom", "rt-popover--end"])
+    expect(panel.get(".rt-popover__content").text()).toBe("Contenu")
+    expect(panel.get(".rt-popover__tip").attributes("aria-hidden")).toBe("true")
+  })
+
   it("fermé par défaut : le déclencheur annonce aria-expanded=false", () => {
     const wrapper = mountPopover()
     expect(wrapper.get("button").attributes("aria-expanded")).toBe("false")
