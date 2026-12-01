@@ -20,7 +20,7 @@ Le composant est la bulle, comme dans Figma. Avec un élément dans le slot `tri
 
 ```vue
 <Tooltip label="Dupliquer la ligne">
-  <template #trigger><IconButton :icon="Copy" aria-label="Dupliquer" /></template>
+  <template #trigger><Button icon-only :leading-icon="Copy" label="Dupliquer" /></template>
 </Tooltip>
 ```
 

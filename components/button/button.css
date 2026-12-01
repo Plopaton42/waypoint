@@ -205,10 +205,17 @@
   }
 
   /* Tailles. */
+  /* Sans libellé : le retrait est celui de l'icône seule, le bouton reste carré. */
+  .rt-button--icon-only {
+    padding: var(--_icon-py) var(--_icon-px);
+  }
+
   .rt-button--sm {
     --_px: var(--rt-button-control-padding-default-px-sm);
     --_py: var(--rt-button-control-padding-default-py-sm);
     --_gap: var(--rt-button-control-space-between-sm);
+    --_icon-px: var(--rt-button-control-padding-icon-only-px-sm);
+    --_icon-py: var(--rt-button-control-padding-icon-only-py-sm);
     --_radius: var(--rt-button-control-radius-sm);
     --_min-height: var(--rt-button-control-min-height-sm);
     --_border-width: var(--rt-button-control-border-size-style-sm);
@@ -223,6 +230,8 @@
     --_px: var(--rt-button-control-padding-default-px-md);
     --_py: var(--rt-button-control-padding-default-py-md);
     --_gap: var(--rt-button-control-space-between-md);
+    --_icon-px: var(--rt-button-control-padding-icon-only-px-md);
+    --_icon-py: var(--rt-button-control-padding-icon-only-py-md);
     --_radius: var(--rt-button-control-radius-md);
     --_min-height: var(--rt-button-control-min-height-md);
     --_icon-size: var(--rt-button-control-icon-number-md);
@@ -235,6 +244,8 @@
     --_px: var(--rt-button-control-padding-default-px-lg);
     --_py: var(--rt-button-control-padding-default-py-lg);
     --_gap: var(--rt-button-control-space-between-lg);
+    --_icon-px: var(--rt-button-control-padding-icon-only-px-lg);
+    --_icon-py: var(--rt-button-control-padding-icon-only-py-lg);
     --_radius: var(--rt-button-control-radius-lg);
     --_min-height: var(--rt-button-control-min-height-lg);
     --_border-width: var(--rt-button-control-border-size-style-lg);
@@ -249,6 +260,8 @@
     --_px: var(--rt-button-control-padding-default-px-xl);
     --_py: var(--rt-button-control-padding-default-py-xl);
     --_gap: var(--rt-button-control-space-between-xl);
+    --_icon-px: var(--rt-button-control-padding-icon-only-px-xl);
+    --_icon-py: var(--rt-button-control-padding-icon-only-py-xl);
     --_radius: var(--rt-button-control-radius-xl);
     --_min-height: var(--rt-button-control-min-height-xl);
     --_border-width: var(--rt-button-control-border-size-style-xl);
@@ -263,6 +276,8 @@
     --_px: var(--rt-button-control-padding-default-px-xxl);
     --_py: var(--rt-button-control-padding-default-py-xxl);
     --_gap: var(--rt-button-control-space-between-xxl);
+    --_icon-px: var(--rt-button-control-padding-icon-only-px-xxl);
+    --_icon-py: var(--rt-button-control-padding-icon-only-py-xxl);
     --_radius: var(--rt-button-control-radius-xxl);
     --_min-height: var(--rt-button-control-min-height-xxl);
     --_border-width: var(--rt-button-control-border-size-style-xxl);

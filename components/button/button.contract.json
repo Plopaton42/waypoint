@@ -50,11 +50,11 @@
       "category": "modifier",
       "type": "boolean",
       "default": false,
-      "platform": "figma",
+      "platform": "both",
       "figma": {
         "type": "VARIANT"
       },
-      "description": "Bouton sans libellé. En code, c'est le composant IconButton."
+      "description": "Bouton sans libellé visible : seule l'icône de `leadingIcon` s'affiche, et `label` devient le nom accessible."
     },
     {
       "name": "disabled",
@@ -73,7 +73,7 @@
       "figma": {
         "type": "TEXT"
       },
-      "description": "Libellé du bouton, un verbe d'action."
+      "description": "Libellé du bouton, un verbe d'action. Avec `iconOnly`, il n'est pas affiché mais reste lu par les lecteurs d'écran."
     },
     {
       "name": "leadingIcon",
@@ -164,7 +164,7 @@
       }
     ],
     "rules": [
-      "Le libellé est toujours présent et décrit l'action : un bouton sans texte est un autre composant, IconButton.",
+      "Le libellé est toujours renseigné et décrit l'action : avec `iconOnly`, il n'est plus affiché mais reste le nom accessible du bouton.",
       "Les icônes sont décoratives et masquées aux lecteurs d'écran (aria-hidden).",
       "Le focus clavier est visible sur toutes les variantes (anneau de focus, WCAG 2.4.7).",
       "La cible fait au moins 24 par 24 px : la plus petite taille, sm, mesure 32 px de haut (WCAG 2.5.8).",

@@ -22,6 +22,34 @@ describe("Button", () => {
     expect(button.text()).toBe("Enregistrer")
   })
 
+  it("en iconOnly, ne montre que l'icône et garde le libellé comme nom accessible", () => {
+    const button = mount(Button, {
+      props: { label: "Fermer", iconOnly: true, leadingIcon: Icon, variant: "ghost", size: "sm" },
+    })
+    expect(button.classes()).toContain("rt-button--icon-only")
+    expect(button.text()).toBe("")
+    expect(button.attributes("aria-label")).toBe("Fermer")
+    expect(button.findAll("svg")).toHaveLength(1)
+    expect(button.find("svg").attributes("aria-hidden")).toBe("true")
+  })
+
+  it("en iconOnly sans icône, garde le libellé visible", () => {
+    const button = mount(Button, { props: { label: "Fermer", iconOnly: true } })
+    expect(button.classes()).not.toContain("rt-button--icon-only")
+    expect(button.text()).toBe("Fermer")
+    expect(button.attributes("aria-label")).toBeUndefined()
+  })
+
+  it("en iconOnly, n'a pas de violation axe", async () => {
+    const button = mount(Button, {
+      props: { label: "Fermer", iconOnly: true, leadingIcon: Icon },
+      attachTo: document.body,
+    })
+    const results = await axe.run(button.element, { rules: { region: { enabled: false } } })
+    expect(results.violations).toEqual([])
+    button.unmount()
+  })
+
   it("applique intent, variant et size", () => {
     const button = mount(Button, {
       props: { label: "Supprimer", intent: "destructive", variant: "secondary", size: "lg" },

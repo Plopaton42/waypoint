@@ -13,7 +13,7 @@
       "values": ["outlined", "secondary", "tertiary", "ghost"],
       "default": "outlined",
       "platform": "both",
-      "description": "Variante des deux flèches, qui sont des IconButton : `outlined` cerclé, `secondary` teinté, `tertiary` neutre, `ghost` sans fond."
+      "description": "Variante des deux flèches, qui sont des Button en `iconOnly` : `outlined` cerclé, `secondary` teinté, `tertiary` neutre, `ghost` sans fond."
     },
     {
       "name": "bordered",

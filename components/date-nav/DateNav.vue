@@ -2,7 +2,7 @@
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot } from "reka-ui"
 import { computed, h, ref, watch, type FunctionalComponent } from "vue"
 import Calendar from "../calendar/Calendar.vue"
-import IconButton from "../icon-button/IconButton.vue"
+import Button from "../button/Button.vue"
 import Tag from "../tag/Tag.vue"
 
 type Granularity = "day" | "month" | "year"
@@ -256,13 +256,14 @@ const pickEnd = (value: string | undefined) => {
     ]"
     role="group"
   >
-    <IconButton
+    <Button
       class="rt-date-nav__button"
       :variant="variant"
       size="sm"
-      :icon="Previous"
+      icon-only
+      :leading-icon="Previous"
       :disabled="!canPrevious"
-      :ariaLabel="previousLabel"
+      :label="previousLabel"
       @click="move(-1)"
     />
     <PopoverRoot v-model:open="picking">
@@ -331,13 +332,14 @@ const pickEnd = (value: string | undefined) => {
         </PopoverContent>
       </PopoverPortal>
     </PopoverRoot>
-    <IconButton
+    <Button
       class="rt-date-nav__button"
       :variant="variant"
       size="sm"
-      :icon="Next"
+      icon-only
+      :leading-icon="Next"
       :disabled="!canNext"
-      :ariaLabel="nextLabel"
+      :label="nextLabel"
       @click="move(1)"
     />
   </div>

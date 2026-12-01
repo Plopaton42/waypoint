@@ -133,8 +133,6 @@ export function checkContract(contract, folder, tokens) {
       errors.push(
         `${at} : prop Figma-only non autorisée (${FIGMA_ONLY.join(", ")}, *Swap, prop d'atome)`,
       )
-    if (prop.name === "iconOnly" && prop.platform !== "figma")
-      errors.push(`${at} : toujours Figma-only`)
   }
 
   const byName = new Map(props.map((prop) => [prop.name, prop]))
