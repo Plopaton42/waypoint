@@ -7,12 +7,24 @@
   "summary": "Choisit une date ou une période dans une grille : des jours, des mois ou des années.",
   "props": [
     {
+      "name": "state",
+      "category": "state",
+      "type": "enum",
+      "values": ["default", "hover", "focus", "disabled"],
+      "default": "default",
+      "platform": "figma",
+      "figma": {
+        "atom": ".calendar_cell"
+      },
+      "description": "Prévisualise les états d'une date. En code : `:hover`, `:focus-visible`, et `disabled` pour une date hors bornes."
+    },
+    {
       "name": "selection",
       "category": "modifier",
       "type": "enum",
       "values": ["single", "range"],
       "default": "single",
-      "platform": "vue",
+      "platform": "both",
       "description": "Ce qu'on choisit : une date seule, ou une période avec son début et sa fin."
     },
     {
@@ -21,8 +33,44 @@
       "type": "enum",
       "values": ["day", "month", "year"],
       "default": "day",
-      "platform": "vue",
+      "platform": "both",
       "description": "L'unité choisie : un jour, un mois ou une année. Le titre remonte aux panneaux supérieurs pour sauter loin."
+    },
+    {
+      "name": "selected",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "figma": {
+        "type": "VARIANT",
+        "atom": ".calendar_cell"
+      },
+      "description": "Date choisie, ou borne d'une période, dans Figma. En code : la date du `v-model` ou de `end`."
+    },
+    {
+      "name": "inRange",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "figma": {
+        "type": "VARIANT",
+        "atom": ".calendar_cell"
+      },
+      "description": "Date entre les deux bornes d'une période, dans Figma. En code : calculé depuis `v-model` et `end`."
+    },
+    {
+      "name": "outside",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "figma": {
+        "type": "VARIANT",
+        "atom": ".calendar_cell"
+      },
+      "description": "Jour d'un mois voisin, dans Figma. En code : calculé depuis le mois affiché."
     },
     {
       "name": "modelValue",
@@ -46,6 +94,28 @@
       "platform": "vue",
       "example": "2026-08-13",
       "description": "Date du jour, au format ISO, marquée d'un point. Absente : la date du navigateur."
+    },
+    {
+      "name": "label",
+      "category": "content",
+      "type": "string",
+      "platform": "figma",
+      "figma": {
+        "type": "TEXT",
+        "atom": ".calendar_cell"
+      },
+      "description": "Texte d'une date, dans Figma. En code : calculé depuis la date et `locale`."
+    },
+    {
+      "name": "showToday",
+      "category": "content",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "figma": {
+        "atom": ".calendar_cell"
+      },
+      "description": "Affiche le point de la date du jour, dans Figma. En code : la date égale à `today`."
     },
     {
       "name": "min",
@@ -128,5 +198,16 @@
       "duration": "--rt-motion-duration-300",
       "easing": "--rt-motion-easing-bounce"
     }
-  ]
+  ],
+  "figma": {
+    "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+    "nodeId": "22249:10971",
+    "atoms": [
+      {
+        "name": ".calendar_cell",
+        "nodeId": "22249:10405",
+        "variants": 13
+      }
+    ]
+  }
 }

@@ -19,6 +19,8 @@ Le design vient de Figma, les props suivent les règles de `tools/contract/check
 7. **Alignement Figma.** `<nom>.figma.js`, idempotent, corrige sur la branche ce qui s'écarte du contrat et renvoie l'instantané, enregistré dans `<nom>.figma.json`.
 8. **Contrôle.** `pnpm verify`, puis une capture de la page de la vitrine comparée à une capture du component set.
 
+Quand le composant n'a pas de component set propre dans Figma (né en code, ou page d'essais sans statut), il se construit depuis le contrat avec le skill `figma-from-code`.
+
 ## Ce qui se corrige dans Figma, ce qui se liste
 
 | Constat                                                                                   | Action                                        |

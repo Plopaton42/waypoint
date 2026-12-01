@@ -1,23 +1,23 @@
 @layer rt.components {
   .rt-calendar {
-    --_cell: var(--rt-dimension-height-content-h-32);
+    --_cell: var(--rt-calendar-control-size-cell);
 
     display: inline-flex;
     box-sizing: border-box;
     flex-direction: column;
-    gap: var(--rt-dimension-gap-4);
-    padding: var(--rt-dimension-padding-y-20) var(--rt-dimension-padding-x-16);
-    border: var(--rt-dimension-stroke-1) solid var(--rt-color-scene-default-border);
-    border-radius: var(--rt-dimension-radius-20);
-    background-color: var(--rt-color-scene-default-surface);
+    gap: var(--rt-calendar-control-gap-default);
+    padding: var(--rt-calendar-control-padding-py) var(--rt-calendar-control-padding-px);
+    border: var(--rt-calendar-control-border-width) solid var(--rt-calendar-default-border);
+    border-radius: var(--rt-calendar-control-radius-default);
+    background-color: var(--rt-calendar-default-surface);
     font-family: var(--rt-typography-font-family-base), sans-serif;
   }
 
   /* Vue jour : un tableau de sept colonnes de la taille d'une cellule, qui fixe la largeur. */
   .rt-calendar__table {
-    margin: calc(-1 * var(--rt-dimension-gap-2));
+    margin: calc(-1 * var(--rt-calendar-control-gap-grid));
     border-collapse: separate;
-    border-spacing: var(--rt-dimension-gap-2);
+    border-spacing: var(--rt-calendar-control-gap-grid);
   }
 
   .rt-calendar__table td,
@@ -28,7 +28,7 @@
   .rt-calendar__weekday {
     width: var(--_cell);
     height: var(--_cell);
-    color: var(--rt-color-scene-default-on-surface-extra-subtle);
+    color: var(--rt-calendar-weekday-on-surface);
     font-size: var(--rt-typography-body-md-font-size);
     font-weight: var(--rt-typography-font-weight-regular);
     text-align: center;
@@ -42,15 +42,15 @@
   .rt-calendar__grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: var(--rt-dimension-gap-8);
-    width: calc(7 * var(--_cell) + 6 * var(--rt-dimension-gap-2));
+    gap: var(--rt-calendar-control-gap-period);
+    width: calc(7 * var(--_cell) + 6 * var(--rt-calendar-control-gap-grid));
     padding: var(--rt-dimension-padding-y-8) 0;
   }
 
   .rt-calendar__cell {
     --_surface: transparent;
-    --_surface-hover: var(--rt-color-scene-ambient-surface-alt);
-    --_on-surface: var(--rt-color-scene-default-on-surface);
+    --_surface-hover: var(--rt-calendar-cell-hover-surface);
+    --_on-surface: var(--rt-calendar-cell-default-on-surface);
     --_focus: 0 0 transparent;
 
     position: relative;
@@ -63,7 +63,7 @@
     margin: 0;
     padding: 0;
     border: 0;
-    border-radius: var(--rt-dimension-radius-8);
+    border-radius: var(--rt-calendar-control-radius-cell);
     background-color: var(--_surface);
     box-shadow: var(--_focus);
     color: var(--_on-surface);
@@ -81,30 +81,29 @@
   }
 
   .rt-calendar__grid .rt-calendar__cell {
-    height: var(--rt-dimension-height-content-h-40);
-    font-size: var(--rt-typography-body-sm-font-size);
+    height: var(--rt-calendar-control-height-period);
   }
 
   /* Jour d'un mois voisin : atténué, toujours cliquable. */
   .rt-calendar__cell--outside {
-    --_on-surface: var(--rt-color-scene-ambient-on-surface-extra-subtle);
+    --_on-surface: var(--rt-calendar-cell-outside-on-surface);
   }
 
   /* Entre les deux bornes d'une période. */
   .rt-calendar__cell--in-range,
   .rt-calendar__cell[data-highlighted]:not(.rt-calendar__cell--selected) {
-    --_surface: var(--rt-color-action-secondary-surface);
-    --_surface-hover: var(--rt-color-action-secondary-surface-hover);
-    --_on-surface: var(--rt-color-action-primary-surface);
+    --_surface: var(--rt-calendar-cell-in-range-surface);
+    --_surface-hover: var(--rt-calendar-cell-in-range-hover-surface);
+    --_on-surface: var(--rt-calendar-cell-in-range-on-surface);
 
     font-weight: var(--rt-typography-font-weight-bold);
   }
 
   /* Date choisie, ou borne d'une période. */
   .rt-calendar__cell--selected {
-    --_surface: var(--rt-color-action-primary-surface);
-    --_surface-hover: var(--rt-color-action-primary-surface-hover);
-    --_on-surface: var(--rt-color-action-primary-on-surface);
+    --_surface: var(--rt-calendar-cell-selected-surface);
+    --_surface-hover: var(--rt-calendar-cell-selected-hover-surface);
+    --_on-surface: var(--rt-calendar-cell-selected-on-surface);
 
     font-weight: var(--rt-typography-font-weight-bold);
   }
@@ -117,14 +116,15 @@
     width: var(--rt-dimension-stroke-3);
     height: var(--rt-dimension-stroke-3);
     border-radius: var(--rt-dimension-radius-full);
-    background-color: var(--rt-color-action-primary-surface);
+    background-color: var(--rt-calendar-cell-today-surface);
   }
 
   .rt-calendar__cell--selected .rt-calendar__today {
-    background-color: var(--rt-color-action-primary-on-surface);
+    background-color: var(--rt-calendar-cell-selected-on-surface);
   }
 
-  .rt-calendar__cell:hover:not(:disabled, [data-disabled]) {
+  .rt-calendar__cell:hover:not(:disabled, [data-disabled]),
+  .rt-calendar[data-rt-state="hover"] .rt-calendar__cell:not(:disabled, [data-disabled]) {
     background-color: var(--_surface-hover);
   }
 
@@ -134,7 +134,8 @@
     transition-timing-function: var(--rt-motion-easing-standard);
   }
 
-  .rt-calendar__cell:focus-visible {
+  .rt-calendar__cell:focus-visible,
+  .rt-calendar[data-rt-state="focus"] .rt-calendar__cell--selected {
     --_focus: var(--rt-effect-focus-md);
 
     z-index: 1;
@@ -142,9 +143,10 @@
   }
 
   .rt-calendar__cell:disabled,
-  .rt-calendar__cell[data-disabled] {
-    --_surface: var(--rt-color-scene-default-surface-inverse);
-    --_on-surface: var(--rt-color-scene-default-on-surface-disabled);
+  .rt-calendar__cell[data-disabled],
+  .rt-calendar[data-rt-state="disabled"] .rt-calendar__cell {
+    --_surface: var(--rt-calendar-cell-disabled-surface);
+    --_on-surface: var(--rt-calendar-cell-disabled-on-surface);
 
     cursor: not-allowed;
   }

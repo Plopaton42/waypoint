@@ -64,5 +64,11 @@
     "mode": "Value, filtre date-nav/",
     "count": 13,
     "fnv1a": "21f383eb"
+  },
+  "../components/calendar/calendar.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre calendar/",
+    "count": 25,
+    "fnv1a": "7b6a6f26"
   }
 }

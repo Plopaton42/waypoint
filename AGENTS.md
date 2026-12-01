@@ -58,7 +58,7 @@ Une page composant suit la convention du fichier (modèle : la page `switch`) :
 
 Les gabarits sont sur la page `⏺️ Components template` : on les clone, on ne redessine pas la structure.
 
-Avant d'écrire un contrat ou un CSS, l'agent relève la construction du composant avec `tools/figma/spec.js` (lecture seule) : arbre de la variante de référence, variables et styles liés, différences des autres variantes regroupées. Une variable signalée `STALE` vient d'une ancienne collection : elle se relie à la variable Semantic du même nom. La procédure complète est dans `.claude/skills/build-component/SKILL.md`.
+Avant d'écrire un contrat ou un CSS, l'agent relève la construction du composant avec `tools/figma/spec.js` (lecture seule) : arbre de la variante de référence, variables et styles liés, différences des autres variantes regroupées. Une variable signalée `STALE` vient d'une ancienne collection : elle se relie à la variable Semantic du même nom. La procédure complète est dans `.claude/skills/build-component/SKILL.md`. Dans l'autre sens, un composant né en code, ou resté à l'état d'essai dans Figma, se construit dans Figma depuis son contrat : `.claude/skills/figma-from-code/SKILL.md`.
 
 `<nom>.figma.js` est le script, idempotent, qui aligne le component set sur le contrat. Après l'avoir exécuté sur la branche, l'agent enregistre dans `<nom>.figma.json` les props relues dans Figma et la branche concernée. Le test de parité (`tools/contract/figma-parity.test.ts`) fait échouer la CI si cet instantané et le contrat divergent : noms, types, valeurs, défauts, combinaisons, nombre de variantes, identifiant du nœud. Un écart assumé entre Figma et le Vue se déclare dans le contrat (`figma.default`, `figma.type`) : il ne se cache pas.
 
