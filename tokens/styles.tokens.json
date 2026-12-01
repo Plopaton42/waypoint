@@ -1,19 +1,146 @@
 {
   "effect": {
-    "focus": {
-      "md": {
+    "calendar": {
+      "surface": {
         "$type": "shadow",
-        "$description": "Anneau de focus des contrôles jusqu'à la taille md. Style Figma focus/md.",
         "$value": [
           {
-            "color": "{color.scene.default.surface}",
+            "color": "#1a44a20a",
+            "offsetX": "0",
+            "offsetY": "0",
+            "blur": "21.3px",
+            "spread": "2px"
+          },
+          {
+            "color": "#101a3005",
+            "offsetX": "0",
+            "offsetY": "0",
+            "blur": "15px",
+            "spread": "3px"
+          },
+          {
+            "color": "#00000008",
+            "offsetX": "0",
+            "offsetY": "0",
+            "blur": "7.3px",
+            "spread": "0"
+          }
+        ],
+        "$description": "Style Figma Calendar / Surface."
+      }
+    },
+    "elevation": {
+      "tooltip": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "color": "#00000005",
+            "offsetX": "0",
+            "offsetY": "2px",
+            "blur": "4px",
+            "spread": "0"
+          },
+          {
+            "color": "#0000000d",
+            "offsetX": "0",
+            "offsetY": "0",
+            "blur": "2px",
+            "spread": "0"
+          },
+          {
+            "color": "#0000000a",
+            "offsetX": "0",
+            "offsetY": "2px",
+            "blur": "3px",
+            "spread": "0"
+          }
+        ],
+        "$description": "Style Figma elevation/tooltip."
+      }
+    },
+    "focus": {
+      "lg-alt": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "color": "#ffffffff",
+            "offsetX": "0",
+            "offsetY": "0",
+            "blur": "0",
+            "spread": "3px"
+          },
+          {
+            "color": "#9fbfffff",
+            "offsetX": "0",
+            "offsetY": "0",
+            "blur": "0",
+            "spread": "6px"
+          },
+          {
+            "color": "#0a0d1205",
+            "offsetX": "0",
+            "offsetY": "1px",
+            "blur": "2px",
+            "spread": "0"
+          }
+        ],
+        "$description": "Style Figma focus/lg-alt."
+      },
+      "lg": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "color": "#ffffffff",
+            "offsetX": "0",
+            "offsetY": "0",
+            "blur": "0",
+            "spread": "3px"
+          },
+          {
+            "color": "#9fbfffff",
+            "offsetX": "0",
+            "offsetY": "0",
+            "blur": "0",
+            "spread": "6px"
+          },
+          {
+            "color": "#0a0d120d",
+            "offsetX": "0",
+            "offsetY": "1px",
+            "blur": "2px",
+            "spread": "0"
+          },
+          {
+            "color": "#0a0d122e",
+            "offsetX": "0",
+            "offsetY": "0",
+            "blur": "0",
+            "spread": "1px",
+            "inset": true
+          },
+          {
+            "color": "#0a0d120d",
+            "offsetX": "0",
+            "offsetY": "-2px",
+            "blur": "0",
+            "spread": "0",
+            "inset": true
+          }
+        ],
+        "$description": "Style Figma focus/lg."
+      },
+      "md": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "color": "#ffffffff",
             "offsetX": "0",
             "offsetY": "0",
             "blur": "0",
             "spread": "2px"
           },
           {
-            "color": "{color.focus.ring}",
+            "color": "#9fbfffff",
             "offsetX": "0",
             "offsetY": "0",
             "blur": "0",
@@ -27,208 +154,20 @@
             "spread": "0"
           },
           {
-            "inset": true,
             "color": "#0a0d122e",
             "offsetX": "0",
             "offsetY": "0",
             "blur": "0",
-            "spread": "1px"
+            "spread": "1px",
+            "inset": true
           }
-        ]
-      },
-      "lg": {
-        "$type": "shadow",
-        "$description": "Anneau de focus des contrôles à partir de la taille lg. Style Figma focus/lg.",
-        "$value": [
-          {
-            "color": "{color.scene.default.surface}",
-            "offsetX": "0",
-            "offsetY": "0",
-            "blur": "0",
-            "spread": "3px"
-          },
-          {
-            "color": "{color.focus.ring}",
-            "offsetX": "0",
-            "offsetY": "0",
-            "blur": "0",
-            "spread": "6px"
-          },
-          {
-            "color": "#0a0d120d",
-            "offsetX": "0",
-            "offsetY": "1px",
-            "blur": "2px",
-            "spread": "0"
-          },
-          {
-            "inset": true,
-            "color": "#0a0d122e",
-            "offsetX": "0",
-            "offsetY": "0",
-            "blur": "0",
-            "spread": "1px"
-          },
-          {
-            "inset": true,
-            "color": "#0a0d120d",
-            "offsetX": "0",
-            "offsetY": "-2px",
-            "blur": "0",
-            "spread": "0"
-          }
-        ]
-      },
-      "lg-alt": {
-        "$type": "shadow",
-        "$description": "Anneau de focus des contrôles clairs ou sans fond. Style Figma focus/lg-alt.",
-        "$value": [
-          {
-            "color": "{color.scene.default.surface}",
-            "offsetX": "0",
-            "offsetY": "0",
-            "blur": "0",
-            "spread": "3px"
-          },
-          {
-            "color": "{color.focus.ring}",
-            "offsetX": "0",
-            "offsetY": "0",
-            "blur": "0",
-            "spread": "6px"
-          },
-          {
-            "color": "#0a0d1205",
-            "offsetX": "0",
-            "offsetY": "1px",
-            "blur": "2px",
-            "spread": "0"
-          },
-          {
-            "inset": true,
-            "color": "#0a0d120d",
-            "offsetX": "0",
-            "offsetY": "0",
-            "blur": "0",
-            "spread": "1px"
-          },
-          {
-            "inset": true,
-            "color": "#0a0d1205",
-            "offsetX": "0",
-            "offsetY": "-2px",
-            "blur": "0",
-            "spread": "0"
-          }
-        ]
-      }
-    },
-    "utilities-style": {
-      "button": {
-        "$type": "shadow",
-        "$description": "Relief des boutons pleins. Style Figma utilities-style/button.",
-        "$value": [
-          {
-            "color": "#0a0d120d",
-            "offsetX": "0",
-            "offsetY": "1px",
-            "blur": "2px",
-            "spread": "0"
-          },
-          {
-            "inset": true,
-            "color": "#0a0d122e",
-            "offsetX": "0",
-            "offsetY": "0",
-            "blur": "0",
-            "spread": "1px"
-          },
-          {
-            "inset": true,
-            "color": "#0a0d120d",
-            "offsetX": "0",
-            "offsetY": "-2px",
-            "blur": "0",
-            "spread": "0"
-          }
-        ]
-      },
-      "button-alt": {
-        "$type": "shadow",
-        "$description": "Relief léger des contrôles clairs. Style Figma utilities-style/button-alt.",
-        "$value": [
-          {
-            "color": "#0a0d1203",
-            "offsetX": "0",
-            "offsetY": "1px",
-            "blur": "2px",
-            "spread": "0"
-          },
-          {
-            "inset": true,
-            "color": "#0a0d1205",
-            "offsetX": "0",
-            "offsetY": "0",
-            "blur": "0",
-            "spread": "1px"
-          },
-          {
-            "inset": true,
-            "color": "#0a0d1203",
-            "offsetX": "0",
-            "offsetY": "-2px",
-            "blur": "0",
-            "spread": "0"
-          }
-        ]
-      }
-    },
-    "elevation": {
-      "tooltip": {
-        "$type": "shadow",
-        "$description": "Ombre des bulles (tooltip, popover). Style Figma elevation/tooltip.",
-        "$value": [
-          {
-            "color": "#0000000a",
-            "offsetX": "0",
-            "offsetY": "2px",
-            "blur": "3px",
-            "spread": "0"
-          },
-          {
-            "color": "#0000000d",
-            "offsetX": "0",
-            "offsetY": "0",
-            "blur": "2px",
-            "spread": "0"
-          },
-          {
-            "color": "#00000005",
-            "offsetX": "0",
-            "offsetY": "2px",
-            "blur": "4px",
-            "spread": "0"
-          }
-        ]
+        ],
+        "$description": "Style Figma focus/md."
       }
     },
     "toggle": {
-      "knob-on": {
-        "$type": "shadow",
-        "$description": "Ombre du curseur d'un switch activé. Style Figma toggle/knob-on.",
-        "$value": [
-          {
-            "color": "#001f5d40",
-            "offsetX": "0",
-            "offsetY": "0",
-            "blur": "5px",
-            "spread": "1px"
-          }
-        ]
-      },
       "knob-off": {
         "$type": "shadow",
-        "$description": "Ombre du curseur d'un switch désactivé. Style Figma toggle/knob-off.",
         "$value": [
           {
             "color": "#0001171a",
@@ -237,7 +176,65 @@
             "blur": "5px",
             "spread": "0.5px"
           }
-        ]
+        ],
+        "$description": "Style Figma toggle/knob-off."
+      },
+      "knob-on": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "color": "#001f5d40",
+            "offsetX": "0",
+            "offsetY": "0",
+            "blur": "5px",
+            "spread": "1px"
+          }
+        ],
+        "$description": "Style Figma toggle/knob-on."
+      }
+    },
+    "utilities-style": {
+      "button-alt": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "color": "transparent",
+            "offsetX": "0",
+            "offsetY": "0",
+            "blur": "0",
+            "spread": "0"
+          }
+        ],
+        "$description": "Style Figma utilities-style/button-alt."
+      },
+      "button": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "color": "#0a0d120d",
+            "offsetX": "0",
+            "offsetY": "1px",
+            "blur": "2px",
+            "spread": "0"
+          },
+          {
+            "color": "#0a0d122e",
+            "offsetX": "0",
+            "offsetY": "0",
+            "blur": "0",
+            "spread": "1px",
+            "inset": true
+          },
+          {
+            "color": "#0a0d120d",
+            "offsetX": "0",
+            "offsetY": "-2px",
+            "blur": "0",
+            "spread": "0",
+            "inset": true
+          }
+        ],
+        "$description": "Style Figma utilities-style/button."
       }
     }
   },

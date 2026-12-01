@@ -3,12 +3,14 @@
 //   semantic.<marque>.css  tokens d'intention, sur [data-brand] (et :root pour la marque par défaut)
 //   <nom>.css              un fichier par autre source de tokens/ (motion, styles, icon), sur :root
 //   components.css         tokens de composant, lus dans components/<nom>/<nom>.tokens.json
+//   text-styles.css        styles de texte de Figma : variables `--rt-text-*` et classes `.rt-text-*`
 //   tokens.css             tout, dans l'ordre
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import StyleDictionary from "style-dictionary"
 import { cssVarName } from "./lines.mjs"
+import { stylesCss } from "./styles.mjs"
 
 // La première marque est aussi celle par défaut, appliquée sur :root.
 const BRANDS = ["norauto"]
@@ -142,6 +144,13 @@ export async function buildTokens(tokensDir, componentsDir, outDir) {
   })
   await dictionary.buildAllPlatforms()
 
+  // Les styles de texte de Figma : une variable `font` et une classe par style.
+  const figmaStyles = resolve(tokensDir, "figma-styles.txt")
+  if (existsSync(figmaStyles)) {
+    const css = stylesCss(readFileSync(figmaStyles, "utf8"), { effects: false })
+    writeFileSync(resolve(outDir, "text-styles.css"), css)
+    outputs.push({ destination: "text-styles.css", sources: [], selector: ":root" })
+  }
   const names = outputs.map((output) => output.destination)
   const bundle = names.map((name) => readFileSync(resolve(outDir, name), "utf8")).join("\n")
   writeFileSync(resolve(outDir, "tokens.css"), bundle)
