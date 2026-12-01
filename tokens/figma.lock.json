@@ -70,5 +70,11 @@
     "mode": "Value, filtre calendar/",
     "count": 29,
     "fnv1a": "1385eeff"
+  },
+  "../components/tree-view/tree-view.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre tree-item/",
+    "count": 29,
+    "fnv1a": "4eca8964"
   }
 }

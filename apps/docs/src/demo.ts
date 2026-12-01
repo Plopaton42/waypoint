@@ -55,17 +55,22 @@ export const demoSlots = (entry: Entry, choice: Record<string, string> = {}) =>
   )
 
 /** Valeur de démonstration d'une prop de type list : un champ `component` à true reçoit l'icône. */
-export const demoList = (prop: Prop) =>
-  (prop.demo ?? []).map((item) =>
-    Object.fromEntries(
-      Object.entries(item).map(([key, value]) => [
-        key,
-        prop.item?.find((field) => field.name === key)?.type === "component" && value
-          ? Wireframe
-          : value,
-      ]),
-    ),
-  )
+export const demoList = (prop: Prop) => {
+  const fields = prop.item ?? []
+  // Un champ `list` d'un élément (les enfants d'un nœud) reprend la forme de l'élément.
+  const fill = (items: Record<string, unknown>[]): Record<string, unknown>[] =>
+    items.map((item) =>
+      Object.fromEntries(
+        Object.entries(item).map(([key, value]) => {
+          const type = fields.find((field) => field.name === key)?.type
+          if (type === "component" && value) return [key, Wireframe]
+          if (type === "list" && Array.isArray(value)) return [key, fill(value)]
+          return [key, value]
+        }),
+      ),
+    )
+  return fill((prop.demo ?? []) as Record<string, unknown>[])
+}
 
 /** Props d'un exemple : libellé générique, listes de démonstration, bulle ouverte, icônes. */
 export const demoProps = (entry: Entry, example: Record<string, unknown> = {}) => {

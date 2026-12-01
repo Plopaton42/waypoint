@@ -1,0 +1,68 @@
+{
+  "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+  "nodeId": "18916:7975",
+  "branch": {
+    "name": "button/parite-contrat",
+    "fileKey": "7J2h3B7wMmfOwrDFnQDZPL"
+  },
+  "variants": 6,
+  "props": [
+    {
+      "name": "expanded",
+      "type": "VARIANT",
+      "values": ["true", "false"],
+      "default": "false"
+    },
+    {
+      "name": "level",
+      "type": "VARIANT",
+      "values": ["1", "2", "3", "4", "5"],
+      "default": "1"
+    }
+  ],
+  "atoms": {
+    ".tree_item": {
+      "nodeId": "18914:1307",
+      "variants": 7,
+      "props": [
+        {
+          "name": "showIcon",
+          "type": "BOOLEAN",
+          "default": true
+        },
+        {
+          "name": "showChevron",
+          "type": "BOOLEAN",
+          "default": true
+        },
+        {
+          "name": "showDescription",
+          "type": "BOOLEAN",
+          "default": false
+        },
+        {
+          "name": "label",
+          "type": "TEXT",
+          "default": "label"
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "default": "Description"
+        },
+        {
+          "name": "outlined",
+          "type": "VARIANT",
+          "values": ["false", "true"],
+          "default": "true"
+        },
+        {
+          "name": "state",
+          "type": "VARIANT",
+          "values": ["default", "hover", "active", "disabled"],
+          "default": "default"
+        }
+      ]
+    }
+  }
+}

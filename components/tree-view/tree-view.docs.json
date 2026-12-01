@@ -1,0 +1,130 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "list-tree",
+  "stage": {
+    "width": 360
+  },
+  "thumbnail": {
+    "width": 220,
+    "props": {
+      "expanded": true,
+      "level": "1",
+      "modelValue": "1.2"
+    }
+  },
+  "chooser": {
+    "lead": "Deux questions : le guide propose l'ouverture de départ et l'habillage des lignes.",
+    "steps": [
+      {
+        "title": "État de départ",
+        "options": [
+          {
+            "id": "closed",
+            "label": "Replié",
+            "hint": "L'utilisateur explore à son rythme.",
+            "set": {
+              "expanded": false,
+              "level": "1"
+            },
+            "why": "Replié : seules les racines sont visibles, l'arbre reste court."
+          },
+          {
+            "id": "two",
+            "label": "Un niveau ouvert",
+            "hint": "Catégories et éléments : le cas courant.",
+            "set": {
+              "expanded": true,
+              "level": "1"
+            },
+            "why": "Avec expanded et level à 1, on voit les racines et leurs enfants dès l'arrivée."
+          },
+          {
+            "id": "three",
+            "label": "Deux niveaux ouverts",
+            "hint": "Limite de lisibilité conseillée.",
+            "set": {
+              "expanded": true,
+              "level": "2"
+            },
+            "why": "Avec level à 2, les petits-enfants sont visibles : trois niveaux à l'écran, la limite de lisibilité."
+          }
+        ]
+      },
+      {
+        "title": "Habillage des lignes",
+        "options": [
+          {
+            "id": "outlined",
+            "label": "Avec contour",
+            "hint": "Arbre posé sur une page.",
+            "set": {
+              "outlined": true
+            },
+            "why": "Le contour (outlined) détache chaque ligne du fond."
+          },
+          {
+            "id": "plain",
+            "label": "Sans contour",
+            "hint": "Panneau dense, colonne latérale.",
+            "set": {
+              "outlined": false
+            },
+            "why": "Sans contour, l'arbre s'allège : le survol et la ligne choisie suffisent à le lire."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Trois niveaux à l'écran au plus",
+      "do": {
+        "caption": "L'indentation reste raisonnable.",
+        "examples": [
+          {
+            "expanded": true,
+            "level": "1"
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Tout ouvert d'emblée : l'utilisateur ne sait plus où regarder.",
+        "examples": [
+          {
+            "expanded": true,
+            "level": "5"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Sans contour dans un panneau dense",
+      "do": {
+        "caption": "Le contour pour un arbre posé sur la page.",
+        "examples": [
+          {
+            "outlined": true,
+            "expanded": true,
+            "level": "1"
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Sans contour sur une page claire, les lignes se confondent avec le fond.",
+        "examples": [
+          {
+            "outlined": false,
+            "expanded": true,
+            "level": "1"
+          }
+        ]
+      }
+    }
+  ],
+  "context": {
+    "props": {
+      "expanded": true,
+      "level": "1"
+    }
+  }
+}
