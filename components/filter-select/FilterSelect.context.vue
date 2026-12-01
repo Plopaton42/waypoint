@@ -135,6 +135,7 @@ const shared = computed(() =>
           v-model="center"
           :size="shared.size as 'sm'"
           :disabled="shared.disabled as boolean"
+          :dismissible="shared.dismissible as boolean"
           label="Centre"
           :items="centers"
         />
@@ -142,6 +143,7 @@ const shared = computed(() =>
           v-model="urgent"
           :size="shared.size as 'sm'"
           :disabled="shared.disabled as boolean"
+          :dismissible="shared.dismissible as boolean"
           label="Urgent"
         />
       </div>

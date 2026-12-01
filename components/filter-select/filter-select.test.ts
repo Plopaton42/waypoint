@@ -118,16 +118,18 @@ describe("FilterSelect", () => {
   })
 
   it("retire le filtre avec la croix, sans ouvrir le panneau", async () => {
-    const single = mountFilter({ modelValue: "ok" })
+    const single = mountFilter({ modelValue: "ok", dismissible: true })
     const clear = single.find(".rt-filter-select__clear")
     expect(clear.attributes("aria-label")).toBe("Effacer le filtre : Statut")
     await clear.trigger("click")
     expect(single.emitted("update:modelValue")).toEqual([[undefined]])
     expect(single.emitted("update:open")).toBeUndefined()
-    const many = mountFilter({ multiple: true, modelValue: ["ok"] })
+    const many = mountFilter({ multiple: true, modelValue: ["ok"], dismissible: true })
     await many.find(".rt-filter-select__clear").trigger("click")
     expect(many.emitted("update:modelValue")).toEqual([[[]]])
-    expect(mountFilter().find(".rt-filter-select__clear").exists()).toBe(false)
+    // Sans filtre posé, ou sans `dismissible`, pas de croix.
+    expect(mountFilter({ dismissible: true }).find(".rt-filter-select__clear").exists()).toBe(false)
+    expect(mountFilter({ modelValue: "ok" }).find(".rt-filter-select__clear").exists()).toBe(false)
   })
 
   it("montre un en-tête avec le total et un bouton de fermeture", async () => {
@@ -144,7 +146,7 @@ describe("FilterSelect", () => {
   })
 
   it("désactivé, ne s'ouvre pas et n'a pas de croix", () => {
-    const filter = mountFilter({ disabled: true, modelValue: "ok" })
+    const filter = mountFilter({ disabled: true, modelValue: "ok", dismissible: true })
     expect(filter.find(".rt-filter-select__trigger").attributes("disabled")).toBeDefined()
     expect(filter.find(".rt-filter-select__clear").exists()).toBe(false)
   })
@@ -168,7 +170,9 @@ describe("FilterSelect", () => {
     await filter.setProps({ modelValue: true })
     expect(trigger.attributes("aria-pressed")).toBe("true")
     expect(filter.find(".rt-filter-select").classes()).toContain("rt-filter-select--selected")
-    // Allumée, la puce montre une croix décorative : c'est le bouton entier qui l'éteint.
+    // Sans `dismissible`, pas de croix. Avec, une croix décorative : le bouton entier l'éteint.
+    expect(filter.find(".rt-filter-select__chevron").exists()).toBe(false)
+    await filter.setProps({ dismissible: true })
     expect(filter.find(".rt-filter-select__chevron").attributes("aria-hidden")).toBe("true")
     expect(filter.findAll("button")).toHaveLength(1)
     await trigger.trigger("click")

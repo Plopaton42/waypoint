@@ -28,6 +28,7 @@ const props = withDefaults(
     size?: "sm" | "md" | "lg"
     multiple?: boolean
     disabled?: boolean
+    dismissible?: boolean
     showHeader?: boolean
     modelValue?: string | string[] | boolean
     open?: boolean
@@ -44,6 +45,7 @@ const props = withDefaults(
     items: () => [],
     multiple: false,
     disabled: false,
+    dismissible: false,
     showHeader: false,
     open: undefined,
     clearLabel: "Effacer le filtre",
@@ -165,6 +167,7 @@ const clear = () => emit("update:modelValue", props.multiple ? [] : undefined)
     :class="{
       [`rt-filter-select--${size}`]: true,
       'rt-filter-select--selected': selected,
+      'rt-filter-select--dismissible': dismissible,
       'rt-filter-select--disabled': disabled,
     }"
     v-bind="$attrs"
@@ -186,8 +189,10 @@ const clear = () => emit("update:modelValue", props.multiple ? [] : undefined)
       <span v-if="items[0]?.count !== undefined" class="rt-filter-select__count">{{
         items[0].count
       }}</span>
-      <!-- Allumée, la puce montre la croix : le clic l'éteint. -->
-      <span v-if="selected" class="rt-filter-select__chevron" aria-hidden="true"><Cross /></span>
+      <!-- Avec `dismissible`, la puce allumée montre la croix : le clic l'éteint. -->
+      <span v-if="selected && dismissible" class="rt-filter-select__chevron" aria-hidden="true"
+        ><Cross
+      /></span>
     </button>
   </span>
   <PopoverRoot v-else :open="shown" @update:open="setOpen">
@@ -198,6 +203,7 @@ const clear = () => emit("update:modelValue", props.multiple ? [] : undefined)
         :class="{
           [`rt-filter-select--${size}`]: true,
           'rt-filter-select--selected': selected,
+          'rt-filter-select--dismissible': dismissible,
           'rt-filter-select--open': shown,
           'rt-filter-select--disabled': disabled,
         }"
@@ -216,9 +222,9 @@ const clear = () => emit("update:modelValue", props.multiple ? [] : undefined)
           }}</span>
           <span class="rt-filter-select__chevron" aria-hidden="true"><Chevron /></span>
         </PopoverTrigger>
-        <!-- Au survol ou au clavier, la croix remplace le chevron d'un filtre posé. -->
+        <!-- Avec `dismissible`, la croix remplace le chevron d'un filtre posé, au survol ou au clavier. -->
         <button
-          v-if="selected && !disabled"
+          v-if="selected && dismissible && !disabled"
           type="button"
           class="rt-filter-select__clear"
           :aria-label="`${clearLabel} : ${label}`"

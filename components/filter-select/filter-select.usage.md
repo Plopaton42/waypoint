@@ -22,11 +22,11 @@ Avec `multiple`, les choix se cumulent. Les cases se cochent dans le panneau san
 
 ## Un filtre sans panneau
 
-Quand le critère n'a qu'un choix (« Urgent », « Mes bons »), il n'y a rien à dérouler : sans `items`, la puce perd son chevron et s'allume ou s'éteint au clic, et `v-model` porte un booléen. Allumée, elle montre une croix : cliquer la puce l'éteint. Elle garde l'apparence des autres filtres de la barre, posée ou non. Avec un seul élément dans `items`, le comportement est le même et `v-model` porte sa `value`.
+Quand le critère n'a qu'un choix (« Urgent », « Mes bons »), il n'y a rien à dérouler : sans `items`, la puce perd son chevron et s'allume ou s'éteint au clic, et `v-model` porte un booléen. Elle garde l'apparence des autres filtres de la barre, posée ou non. Avec un seul élément dans `items`, le comportement est le même et `v-model` porte sa `value`.
 
 ## Retirer un filtre
 
-Sur une puce posée, la croix remplace le chevron au survol et au clavier : elle retire le filtre sans ouvrir le panneau. Sur un écran tactile, on retire le filtre depuis le panneau.
+Un filtre se retire toujours depuis son panneau, ou en recliquant sur une puce sans panneau. `dismissible` ajoute un raccourci : une croix sur le filtre posé. Sur un filtre à panneau, elle prend la place du chevron au survol et au clavier, et retire le filtre sans ouvrir le panneau. Sur un filtre sans panneau, elle reste affichée tant qu'il est allumé. On l'active quand retirer un filtre est un geste fréquent, dans une barre où plusieurs filtres se cumulent par exemple.
 
 ## Les choix
 

@@ -41,6 +41,14 @@
       "description": "Désactive le filtre."
     },
     {
+      "name": "dismissible",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Ajoute une croix à un filtre posé, pour le retirer d'un geste. Sur un filtre à panneau, elle remplace le chevron au survol et au clavier ; sur un filtre sans panneau, elle reste affichée tant qu'il est allumé."
+    },
+    {
       "name": "showHeader",
       "category": "modifier",
       "type": "boolean",
@@ -138,7 +146,7 @@
       "type": "string",
       "default": "Effacer le filtre",
       "platform": "vue",
-      "description": "Nom accessible de la croix qui retire le filtre, suivi du nom du critère."
+      "description": "Nom accessible de la croix d'un filtre `dismissible`, suivi du nom du critère."
     },
     {
       "name": "closeLabel",
@@ -206,7 +214,7 @@
       "La puce est un bouton nommé par le critère et les choix posés (« Statut : En attente d'accord »), avec aria-expanded.",
       "La liste porte role=listbox, chaque choix role=option et aria-selected ; les cases et les ronds sont décoratifs.",
       "Un filtre posé ne repose pas sur la couleur seule : le choix ou le compteur s'affiche dans la puce.",
-      "La croix qui retire le filtre est un bouton à part, atteignable au clavier, nommé par `clearLabel` et le critère.",
+      "Avec `dismissible`, la croix d'un filtre à panneau est un bouton à part, atteignable au clavier, nommé par `clearLabel` et le critère.",
       "Le focus entre dans le panneau à l'ouverture et revient à la puce à la fermeture.",
       "Les textes lus viennent tous de props, pour être traduits.",
       "Sans panneau, la puce est un bouton à bascule : elle porte aria-pressed et n'annonce aucun menu."

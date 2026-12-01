@@ -105,7 +105,8 @@
   "context": {
     "props": {
       "label": "Statut",
-      "multiple": true
+      "multiple": true,
+      "dismissible": true
     }
   }
 }

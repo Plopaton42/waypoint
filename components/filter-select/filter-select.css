@@ -72,7 +72,7 @@
   }
 
   /* Sans chevron ni croix, le retrait est le même des deux côtés. */
-  .rt-filter-select--toggle:not(.rt-filter-select--selected) {
+  .rt-filter-select--toggle:not(.rt-filter-select--selected.rt-filter-select--dismissible) {
     --_pe: var(--_px);
   }
 
@@ -180,18 +180,21 @@
   }
 
   @media (hover: hover) {
-    .rt-filter-select--selected:hover .rt-filter-select__clear {
+    .rt-filter-select--selected.rt-filter-select--dismissible:hover .rt-filter-select__clear {
       opacity: 1;
     }
 
-    .rt-filter-select--selected:not(.rt-filter-select--toggle):hover .rt-filter-select__chevron {
+    .rt-filter-select--selected.rt-filter-select--dismissible:not(.rt-filter-select--toggle):hover
+      .rt-filter-select__chevron {
       opacity: 0;
     }
   }
 
   .rt-filter-select--selected:has(.rt-filter-select__clear:focus-visible)
     .rt-filter-select__chevron,
-  .rt-filter-select--selected:not(.rt-filter-select--toggle)[data-rt-state="hover"]
+  .rt-filter-select--selected.rt-filter-select--dismissible:not(
+      .rt-filter-select--toggle
+    )[data-rt-state="hover"]
     .rt-filter-select__chevron {
     opacity: 0;
   }
