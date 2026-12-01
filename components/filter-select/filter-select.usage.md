@@ -34,4 +34,4 @@ Chaque choix a un libellé court. Le compteur à droite annonce le nombre de ré
 
 ## La taille
 
-Trois hauteurs : `sm` (28 px) pour une barre de filtres dense sur un écran large, `md` (36 px) par défaut, `lg` (44 px) sur un écran tactile, où la puce et chaque choix deviennent une cible confortable au doigt. Tous les filtres d'une même barre ont la même taille.
+Trois hauteurs : `md` (28 px) par défaut, pour une barre de filtres sur un écran large, puis `lg` (36 px) et `xl` (44 px) quand la cible doit être plus large, sur un écran tactile par exemple. Les choix du panneau suivent la taille de la puce. Tous les filtres d'une même barre ont la même taille.

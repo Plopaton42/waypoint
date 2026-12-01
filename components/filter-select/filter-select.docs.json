@@ -106,7 +106,7 @@
     "props": {
       "label": "Statut",
       "multiple": true,
-      "size": "lg"
+      "size": "xl"
     }
   }
 }

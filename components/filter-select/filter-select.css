@@ -7,9 +7,9 @@
     --_border-hover: var(--rt-color-scene-ambient-border);
     --_on-surface: var(--rt-color-scene-default-on-surface-subtle);
     --_chevron: transparent;
-    --_py: var(--rt-dimension-padding-y-8);
-    --_px: var(--rt-dimension-padding-x-12);
-    --_pe: var(--rt-dimension-padding-x-8);
+    --_py: var(--rt-dimension-padding-y-4);
+    --_px: var(--rt-dimension-padding-x-8);
+    --_pe: var(--rt-dimension-padding-x-4);
     --_font: var(--rt-typography-body-sm-font-size);
     --_ring: transparent;
 
@@ -24,14 +24,14 @@
     transition: outline-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
   }
 
-  /* Tailles : 28, 36 et 44 px de haut. La plus grande est la cible tactile confortable. */
-  .rt-filter-select--sm {
-    --_py: var(--rt-dimension-padding-y-4);
-    --_px: var(--rt-dimension-padding-x-8);
-    --_pe: var(--rt-dimension-padding-x-4);
+  /* Tailles : 28 px par défaut, puis 36 et 44 px pour des cibles plus larges. */
+  .rt-filter-select--lg {
+    --_py: var(--rt-dimension-padding-y-8);
+    --_px: var(--rt-dimension-padding-x-12);
+    --_pe: var(--rt-dimension-padding-x-8);
   }
 
-  .rt-filter-select--lg {
+  .rt-filter-select--xl {
     --_py: var(--rt-dimension-padding-y-12);
     --_px: var(--rt-dimension-padding-x-16);
     --_pe: var(--rt-dimension-padding-x-12);
@@ -75,22 +75,12 @@
     stroke-width: var(--rt-icon-stroke-md);
   }
 
+  /* Le compteur d'un choix multiple : un nombre, sans fond. */
   .rt-filter-select__badge {
     flex: none;
-    box-sizing: border-box;
-    min-width: var(--rt-dimension-icon-size-20);
-    padding: 0 var(--rt-dimension-padding-x-4);
-    border-radius: var(--rt-dimension-radius-4);
-    background-color: var(--rt-color-action-secondary-surface);
-    color: var(--rt-color-action-secondary-on-surface);
-    font-size: var(--rt-typography-caption-md-font-size);
+    font-size: var(--_font);
     font-weight: var(--rt-typography-font-weight-bold);
     line-height: var(--rt-dimension-icon-size-20);
-    text-align: center;
-  }
-
-  .rt-filter-select--selected .rt-filter-select__badge {
-    background-color: var(--rt-color-scene-default-surface);
   }
 
   /* Le chevron, dans sa case : la case se teinte quand le panneau est ouvert. */
@@ -165,7 +155,8 @@
   }
 
   /* États. `data-rt-state` force un état pour la doc et la QA visuelle. */
-  .rt-filter-select__trigger:hover,
+  /* Le survol se lit sur toute la puce, croix comprise. */
+  .rt-filter-select:hover .rt-filter-select__trigger,
   .rt-filter-select[data-rt-state="hover"] .rt-filter-select__trigger,
   .rt-filter-select--open .rt-filter-select__trigger,
   .rt-filter-select[data-rt-state="active"] .rt-filter-select__trigger {
@@ -178,11 +169,11 @@
     --_chevron: var(--rt-color-scene-ambient-surface-strong);
   }
 
+  /* Posée : fond pâle et contour. Au survol, le fond se soutient. */
   .rt-filter-select--selected {
-    /* Sans contour au repos : le fond est assez soutenu pour rester lisible sur une page grise. */
-    --_surface: var(--rt-color-action-secondary-surface-hover);
+    --_surface: var(--rt-color-action-secondary-surface);
     --_surface-hover: var(--rt-color-action-secondary-surface-hover);
-    --_border: var(--rt-color-action-secondary-surface-hover);
+    --_border: var(--rt-color-action-secondary-border);
     --_border-hover: var(--rt-color-action-secondary-border);
     --_on-surface: var(--rt-color-action-secondary-on-surface);
   }
@@ -228,11 +219,11 @@
     animation: rt-filter-select-in var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
   }
 
-  .rt-filter-select__panel--sm {
-    --_option-py: var(--rt-dimension-padding-y-8);
+  .rt-filter-select__panel--lg {
+    --_option-py: var(--rt-dimension-padding-y-10);
   }
 
-  .rt-filter-select__panel--lg {
+  .rt-filter-select__panel--xl {
     --_option-py: var(--rt-dimension-padding-y-14);
     --_option-font: var(--rt-typography-body-md-font-size);
   }
@@ -316,7 +307,7 @@
     display: flex;
     align-items: center;
     gap: var(--rt-dimension-gap-10);
-    padding: var(--_option-py, var(--rt-dimension-padding-y-10)) var(--rt-dimension-padding-x-8);
+    padding: var(--_option-py, var(--rt-dimension-padding-y-8)) var(--rt-dimension-padding-x-8);
     border-radius: var(--rt-dimension-radius-6);
     outline: none;
     background-color: var(--_row);
@@ -330,27 +321,28 @@
       color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
   }
 
-  .rt-filter-select__option:hover,
-  .rt-filter-select__option[data-highlighted] {
+  /* Le survol est celui de la souris. La surbrillance de Reka (`data-highlighted`) suit le
+     clavier : elle ne se montre que par l'anneau, sinon elle reste collée au premier choix. */
+  .rt-filter-select__option:hover {
     --_row: var(--rt-color-scene-ambient-surface-alt);
   }
 
   .rt-filter-select__option[data-state="checked"] {
-    /* Un choix coché reste léger : fond pâle, bleu doux, même graisse que les autres. */
-    --_row: var(--rt-color-scene-highlight-surface);
-    --_row-on: var(--rt-color-scene-highlight-on-surface-subtle);
-    --_mark: var(--rt-color-scene-highlight-on-surface-subtle);
-    --_mark-border: var(--rt-color-scene-highlight-on-surface-subtle);
-    --_mark-on: var(--rt-color-scene-default-surface);
+    --_row: var(--rt-color-action-secondary-surface);
+    --_row-on: var(--rt-color-action-secondary-on-surface);
+    --_mark: var(--rt-color-action-primary-surface);
+    --_mark-border: var(--rt-color-action-primary-surface);
+    --_mark-on: var(--rt-color-action-primary-on-surface);
+
+    font-weight: var(--rt-typography-font-weight-bold);
   }
 
-  .rt-filter-select__option[data-state="checked"]:hover,
-  .rt-filter-select__option[data-state="checked"][data-highlighted] {
+  .rt-filter-select__option[data-state="checked"]:hover {
     --_row: var(--rt-color-scene-ambient-surface-strong);
   }
 
-  .rt-filter-select__option:focus-visible,
-  .rt-filter-select__options:focus-visible .rt-filter-select__option[data-highlighted] {
+  .rt-filter-select__options:focus-visible .rt-filter-select__option[data-highlighted],
+  .rt-filter-select__option:focus-visible {
     outline: var(--rt-dimension-stroke-2) solid var(--rt-color-focus-ring);
     outline-offset: calc(-1 * var(--rt-dimension-stroke-2));
   }
