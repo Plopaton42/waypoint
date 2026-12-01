@@ -1,0 +1,151 @@
+// @vitest-environment jsdom
+import { enableAutoUnmount, mount } from "@vue/test-utils"
+import axe from "axe-core"
+import { afterEach, describe, expect, it } from "vitest"
+import { nextTick } from "vue"
+import FilterSelect from "./FilterSelect.vue"
+
+enableAutoUnmount(afterEach)
+// jsdom ne sait pas faire défiler : Reka ramène l'option active dans la vue.
+Element.prototype.scrollIntoView = () => {}
+const items = [
+  { value: "attente", label: "En attente", count: 3 },
+  { value: "ok", label: "Accordé", count: 8 },
+  { value: "refuse", label: "Refusé", count: 5, disabled: true },
+]
+const mountFilter = (props: Record<string, unknown> = {}) =>
+  mount(FilterSelect, { props: { label: "Statut", items, ...props }, attachTo: document.body })
+const flush = async () => {
+  await nextTick()
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  await nextTick()
+}
+const options = () => [...document.querySelectorAll<HTMLElement>('[role="option"]')]
+const option = (label: string) => options().find((node) => node.textContent?.includes(label))!
+const button = (label: string) =>
+  [...document.querySelectorAll<HTMLButtonElement>(".rt-filter-select__footer button")].find(
+    (node) => node.textContent?.includes(label),
+  )!
+
+describe("FilterSelect", () => {
+  it("rend une puce nommée par le critère, panneau fermé", () => {
+    const filter = mountFilter()
+    const trigger = filter.find(".rt-filter-select__trigger")
+    expect(trigger.element.tagName).toBe("BUTTON")
+    expect(trigger.attributes("aria-label")).toBe("Statut")
+    expect(trigger.attributes("aria-expanded")).toBe("false")
+    expect(trigger.attributes("aria-haspopup")).toBe("dialog")
+    expect(filter.find(".rt-filter-select__value").text()).toBe("Statut")
+    expect(filter.find(".rt-filter-select").classes()).not.toContain("rt-filter-select--selected")
+    expect(options()).toHaveLength(0)
+  })
+
+  it("ouvre une liste d'options avec leurs compteurs", async () => {
+    const filter = mountFilter({ open: true })
+    await flush()
+    expect(document.querySelector('[role="listbox"]')).not.toBeNull()
+    expect(
+      options().map((node) => [
+        node.querySelector(".rt-filter-select__option-label")?.textContent,
+        node.querySelector(".rt-filter-select__count")?.textContent,
+      ]),
+    ).toEqual([
+      ["En attente", "3"],
+      ["Accordé", "8"],
+      ["Refusé", "5"],
+    ])
+    expect(option("Refusé").getAttribute("aria-disabled")).toBe("true")
+    expect(filter.find(".rt-filter-select").classes()).toContain("rt-filter-select--open")
+    // Choix unique : pas de pied de panneau.
+    expect(document.querySelector(".rt-filter-select__footer")).toBeNull()
+  })
+
+  it("en choix unique, applique au clic et referme", async () => {
+    const filter = mountFilter({ open: true })
+    await flush()
+    option("Accordé").click()
+    await flush()
+    expect(filter.emitted("update:modelValue")).toEqual([["ok"]])
+    expect(filter.emitted("update:open")?.at(-1)).toEqual([false])
+  })
+
+  it("affiche le choix unique posé à la place du critère, et le nomme", () => {
+    const filter = mountFilter({ modelValue: "ok" })
+    expect(filter.find(".rt-filter-select__value").text()).toBe("Accordé")
+    expect(filter.find(".rt-filter-select__trigger").attributes("aria-label")).toBe(
+      "Statut : Accordé",
+    )
+    expect(filter.find(".rt-filter-select").classes()).toContain("rt-filter-select--selected")
+    expect(filter.find(".rt-filter-select__badge").exists()).toBe(false)
+  })
+
+  it("en choix multiple, n'applique qu'avec le bouton Appliquer", async () => {
+    const filter = mountFilter({ multiple: true, modelValue: ["attente"], open: true })
+    await flush()
+    expect(option("En attente").getAttribute("aria-selected")).toBe("true")
+    option("Accordé").click()
+    await flush()
+    expect(filter.emitted("update:modelValue")).toBeUndefined()
+    button("Appliquer").click()
+    await flush()
+    expect(filter.emitted("update:modelValue")).toEqual([[["attente", "ok"]]])
+    expect(filter.emitted("update:open")?.at(-1)).toEqual([false])
+  })
+
+  it("en choix multiple, Réinitialiser décoche tout sans appliquer", async () => {
+    const filter = mountFilter({ multiple: true, modelValue: ["attente", "ok"], open: true })
+    await flush()
+    button("Réinitialiser").click()
+    await flush()
+    expect(options().filter((node) => node.getAttribute("aria-selected") === "true")).toEqual([])
+    expect(filter.emitted("update:modelValue")).toBeUndefined()
+  })
+
+  it("compte les choix multiples posés dans la puce", () => {
+    const filter = mountFilter({ multiple: true, modelValue: ["attente", "ok"] })
+    expect(filter.find(".rt-filter-select__value").text()).toBe("Statut")
+    expect(filter.find(".rt-filter-select__badge").text()).toBe("2")
+    expect(filter.find(".rt-filter-select__trigger").attributes("aria-label")).toBe(
+      "Statut : En attente, Accordé",
+    )
+  })
+
+  it("retire le filtre avec la croix, sans ouvrir le panneau", async () => {
+    const single = mountFilter({ modelValue: "ok" })
+    const clear = single.find(".rt-filter-select__clear")
+    expect(clear.attributes("aria-label")).toBe("Effacer le filtre : Statut")
+    await clear.trigger("click")
+    expect(single.emitted("update:modelValue")).toEqual([[undefined]])
+    expect(single.emitted("update:open")).toBeUndefined()
+    const many = mountFilter({ multiple: true, modelValue: ["ok"] })
+    await many.find(".rt-filter-select__clear").trigger("click")
+    expect(many.emitted("update:modelValue")).toEqual([[[]]])
+    expect(mountFilter().find(".rt-filter-select__clear").exists()).toBe(false)
+  })
+
+  it("montre un en-tête avec le total et un bouton de fermeture", async () => {
+    const filter = mountFilter({ open: true, showHeader: true })
+    await flush()
+    expect(document.querySelector(".rt-filter-select__title")?.textContent).toMatch(
+      /Statut\s*\(16\)/,
+    )
+    const close = document.querySelector<HTMLButtonElement>(".rt-filter-select__close")!
+    expect(close.getAttribute("aria-label")).toBe("Fermer")
+    close.click()
+    await flush()
+    expect(filter.emitted("update:open")?.at(-1)).toEqual([false])
+  })
+
+  it("désactivé, ne s'ouvre pas et n'a pas de croix", () => {
+    const filter = mountFilter({ disabled: true, modelValue: "ok" })
+    expect(filter.find(".rt-filter-select__trigger").attributes("disabled")).toBeDefined()
+    expect(filter.find(".rt-filter-select__clear").exists()).toBe(false)
+  })
+
+  it("n'a pas de violation axe, fermé comme ouvert", async () => {
+    mountFilter({ multiple: true, modelValue: ["ok"], open: true, showHeader: true })
+    await flush()
+    const results = await axe.run(document.body, { rules: { region: { enabled: false } } })
+    expect(results.violations.map((violation) => violation.id)).toEqual([])
+  })
+})

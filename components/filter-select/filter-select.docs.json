@@ -1,0 +1,111 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "square-check",
+  "stage": {
+    "width": 320
+  },
+  "thumbnail": {
+    "props": {
+      "label": "Statut"
+    }
+  },
+  "chooser": {
+    "lead": "Deux questions : le guide propose le mode de choix et l'habillage du panneau.",
+    "steps": [
+      {
+        "title": "Combien de choix à la fois ?",
+        "options": [
+          {
+            "id": "one",
+            "label": "Un seul",
+            "hint": "Classe, tri, type de trajet : les choix s'excluent.",
+            "set": {
+              "multiple": false
+            },
+            "why": "Choix unique : le clic applique et referme, et la puce affiche le choix."
+          },
+          {
+            "id": "many",
+            "label": "Plusieurs",
+            "hint": "Statuts, compagnies, marques : les choix se cumulent.",
+            "set": {
+              "multiple": true
+            },
+            "why": "Avec multiple, les cases se cochent puis s'appliquent d'un coup : la liste ne saute pas à chaque clic."
+          }
+        ]
+      },
+      {
+        "title": "Où s'ouvre le panneau ?",
+        "options": [
+          {
+            "id": "anchored",
+            "label": "Sous la puce",
+            "hint": "Le cas courant sur un écran large.",
+            "set": {
+              "showHeader": false
+            },
+            "why": "Ancré sous sa puce, le panneau n'a pas besoin de titre."
+          },
+          {
+            "id": "detached",
+            "label": "Loin de la puce, ou sur mobile",
+            "hint": "Le panneau couvre la puce.",
+            "set": {
+              "showHeader": true
+            },
+            "why": "L'en-tête (showHeader) rappelle le critère et donne un bouton pour fermer."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Un critère par filtre",
+      "do": {
+        "caption": "Le nom du critère, court.",
+        "examples": [
+          {
+            "label": "Statut"
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Deux critères dans le même filtre : on ne sait plus ce qu'on coche.",
+        "examples": [
+          {
+            "label": "Statut et compagnie"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Multiple quand les choix se cumulent",
+      "do": {
+        "caption": "Des statuts : on en veut souvent plusieurs.",
+        "examples": [
+          {
+            "multiple": true,
+            "label": "Statut"
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Un tri en choix multiple : deux tris à la fois n'ont pas de sens.",
+        "examples": [
+          {
+            "multiple": true,
+            "label": "Trier par"
+          }
+        ]
+      }
+    }
+  ],
+  "context": {
+    "props": {
+      "label": "Statut",
+      "multiple": true
+    }
+  }
+}

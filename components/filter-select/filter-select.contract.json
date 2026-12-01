@@ -1,0 +1,220 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "filter-select",
+  "title": "FilterSelect",
+  "status": "draft",
+  "category": "form",
+  "summary": "Filtre une liste sur un critère : une puce qui ouvre un panneau de choix, unique ou multiple.",
+  "props": [
+    {
+      "name": "state",
+      "category": "state",
+      "type": "enum",
+      "values": ["default", "hover", "active", "focus", "disabled"],
+      "default": "default",
+      "platform": "figma",
+      "description": "Prévisualise les états de la puce. En code : `:hover`, le panneau ouvert (`active`), `:focus-visible` et la prop `disabled`."
+    },
+    {
+      "name": "multiple",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Plusieurs choix à la fois : des cases à cocher, un compteur sur la puce, et la sélection ne s'applique qu'avec « Appliquer ». Sans lui, un seul choix, appliqué au clic."
+    },
+    {
+      "name": "disabled",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Désactive le filtre."
+    },
+    {
+      "name": "showHeader",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Ajoute au panneau un en-tête avec le nom du filtre, le total des compteurs et un bouton de fermeture : quand le panneau s'ouvre loin de sa puce, ou sur mobile."
+    },
+    {
+      "name": "modelValue",
+      "category": "modifier",
+      "type": "string",
+      "platform": "vue",
+      "description": "Valeur appliquée, pilotée en `v-model` : la `value` du choix, ou un tableau de `value` avec `multiple`. Vide, le filtre ne filtre rien.",
+      "example": ""
+    },
+    {
+      "name": "open",
+      "category": "modifier",
+      "type": "boolean",
+      "platform": "vue",
+      "description": "Ouvre le panneau, pilotable en `v-model:open`."
+    },
+    {
+      "name": "label",
+      "category": "content",
+      "type": "string",
+      "required": true,
+      "platform": "vue",
+      "description": "Nom du critère (« Escales », « Statut »). Avec un choix unique posé, la puce affiche le choix à sa place.",
+      "example": "Statut"
+    },
+    {
+      "name": "leadingIcon",
+      "category": "content",
+      "type": "component",
+      "platform": "vue",
+      "description": "Icône avant le libellé."
+    },
+    {
+      "name": "items",
+      "category": "content",
+      "type": "list",
+      "required": true,
+      "platform": "vue",
+      "description": "Les choix du filtre, dans l'ordre d'affichage.",
+      "item": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "Identifiant du choix, renvoyé par le `v-model`."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Libellé du choix."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "description": "Nombre de résultats pour ce choix, affiché à droite."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "description": "Choix indisponible."
+        }
+      ],
+      "demo": [
+        {
+          "value": "non-envoyee",
+          "label": "Demande non envoyée",
+          "count": 3
+        },
+        {
+          "value": "en-attente",
+          "label": "En attente d'accord",
+          "count": 3
+        },
+        {
+          "value": "ok",
+          "label": "BT flotte OK",
+          "count": 8
+        },
+        {
+          "value": "refuse",
+          "label": "BT flotte refusé",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "clearLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "Effacer le filtre",
+      "platform": "vue",
+      "description": "Nom accessible de la croix qui retire le filtre, suivi du nom du critère."
+    },
+    {
+      "name": "closeLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "Fermer",
+      "platform": "vue",
+      "description": "Nom accessible du bouton de fermeture de l'en-tête."
+    },
+    {
+      "name": "resetLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "Réinitialiser",
+      "platform": "vue",
+      "description": "Libellé du bouton qui décoche tout, en choix multiple."
+    },
+    {
+      "name": "applyLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "Appliquer",
+      "platform": "vue",
+      "description": "Libellé du bouton qui applique la sélection, en choix multiple."
+    }
+  ],
+  "events": [
+    {
+      "name": "update:modelValue",
+      "payload": "string | string[] | undefined",
+      "description": "Émis quand la valeur appliquée change : au clic sur un choix unique, sur « Appliquer » en choix multiple, ou sur la croix."
+    },
+    {
+      "name": "update:open",
+      "payload": "boolean",
+      "description": "Émis quand le panneau s'ouvre ou se ferme."
+    }
+  ],
+  "a11y": {
+    "element": "button, qui ouvre un panneau role=dialog contenant une liste role=listbox",
+    "role": "button (aria-haspopup=dialog, aria-expanded), dialog, listbox, option",
+    "keyboard": [
+      {
+        "keys": "Entrée, Espace",
+        "action": "Ouvre le panneau depuis la puce ; dans la liste, coche ou choisit l'option."
+      },
+      {
+        "keys": "Flèche bas, Flèche haut",
+        "action": "Passe à l'option suivante ou précédente."
+      },
+      {
+        "keys": "Début, Fin",
+        "action": "Va à la première ou à la dernière option."
+      },
+      {
+        "keys": "Échap",
+        "action": "Ferme le panneau sans rien appliquer et rend le focus à la puce."
+      },
+      {
+        "keys": "Tab",
+        "action": "Passe de la puce à sa croix, puis, dans le panneau, de la liste aux boutons."
+      }
+    ],
+    "rules": [
+      "La puce est un bouton nommé par le critère et les choix posés (« Statut : En attente d'accord »), avec aria-expanded.",
+      "La liste porte role=listbox, chaque choix role=option et aria-selected ; les cases et les ronds sont décoratifs.",
+      "Un filtre posé ne repose pas sur la couleur seule : le choix ou le compteur s'affiche dans la puce.",
+      "La croix qui retire le filtre est un bouton à part, atteignable au clavier, nommé par `clearLabel` et le critère.",
+      "Le focus entre dans le panneau à l'ouverture et revient à la puce à la fermeture.",
+      "Les textes lus viennent tous de props, pour être traduits."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "hover, focus, sélection",
+      "property": "background-color, border-color, color, box-shadow, opacity",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "ouverture du panneau",
+      "property": "transform du chevron (demi-tour) ; opacity et transform du panneau",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-bounce"
+    }
+  ]
+}

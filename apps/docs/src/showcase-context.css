@@ -346,3 +346,11 @@
   font-size: 12px;
   text-align: center;
 }
+
+/* Scène du Filter select : la barre de filtres au-dessus de la liste. */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
