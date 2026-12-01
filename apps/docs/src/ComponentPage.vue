@@ -44,6 +44,7 @@ const state = ref("default")
 
 const initial = (prop: Prop) => {
   if (prop.default !== undefined) return prop.default
+  if (prop.example !== undefined) return prop.example
   if (prop.type === "enum") return prop.values?.[0] ?? ""
   if (prop.type === "boolean" || prop.type === "component") return false
   // La valeur d'un composant à liste part du premier élément de démonstration.

@@ -1,0 +1,67 @@
+{
+  "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+  "nodeId": "20971:12873",
+  "branch": {
+    "name": "button/parite-contrat",
+    "fileKey": "7J2h3B7wMmfOwrDFnQDZPL"
+  },
+  "variants": 8,
+  "props": [
+    {
+      "name": "variant",
+      "type": "VARIANT",
+      "values": ["outlined", "secondary", "tertiary", "ghost"],
+      "default": "outlined"
+    },
+    {
+      "name": "bordered",
+      "type": "VARIANT",
+      "values": ["false", "true"],
+      "default": "false"
+    }
+  ],
+  "atoms": {
+    ".day_display": {
+      "nodeId": "20971:10768",
+      "variants": 6,
+      "props": [
+        {
+          "name": "active",
+          "type": "VARIANT",
+          "values": ["true", "false"],
+          "default": "true"
+        },
+        {
+          "name": "details",
+          "type": "VARIANT",
+          "values": ["none", "incrementation", "label"],
+          "default": "none"
+        }
+      ]
+    },
+    ".date_type": {
+      "nodeId": "20971:10828",
+      "variants": 12,
+      "props": [
+        {
+          "name": "granularity",
+          "type": "VARIANT",
+          "values": ["day", "month", "year"],
+          "default": "day"
+        },
+        {
+          "name": "range",
+          "type": "VARIANT",
+          "values": ["true", "false"],
+          "default": "false"
+        },
+        {
+          "name": "numeric",
+          "type": "VARIANT",
+          "values": ["false", "true"],
+          "default": "false"
+        }
+      ]
+    }
+  }
+}

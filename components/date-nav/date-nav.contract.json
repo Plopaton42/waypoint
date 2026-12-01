@@ -1,0 +1,239 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "date-nav",
+  "title": "DateNav",
+  "status": "draft",
+  "category": "navigation",
+  "summary": "Fait défiler une date ou une période, d'un pas à la fois.",
+  "props": [
+    {
+      "name": "variant",
+      "category": "variant",
+      "type": "enum",
+      "values": ["outlined", "secondary", "tertiary", "ghost"],
+      "default": "outlined",
+      "platform": "both",
+      "description": "Style des deux flèches, repris des variantes de Button : `outlined` cerclé, `secondary` teinté, `tertiary` neutre, `ghost` sans fond."
+    },
+    {
+      "name": "bordered",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "figma": {
+        "type": "VARIANT"
+      },
+      "description": "Entoure la barre d'un contour et d'un fond de surface : pour la poser seule sur une page."
+    },
+    {
+      "name": "active",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "figma": {
+        "type": "VARIANT",
+        "atom": ".day_display",
+        "default": true
+      },
+      "description": "La date devient un bouton sur fond teinté : son clic émet `open`, pour ouvrir un sélecteur de date."
+    },
+    {
+      "name": "granularity",
+      "category": "modifier",
+      "type": "enum",
+      "values": ["day", "month", "year"],
+      "default": "day",
+      "platform": "both",
+      "figma": {
+        "atom": ".date_type"
+      },
+      "description": "Ce qu'on fait défiler : un jour, un mois ou une année. Règle le format affiché et le pas des flèches."
+    },
+    {
+      "name": "range",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "figma": {
+        "type": "VARIANT",
+        "atom": ".date_type"
+      },
+      "description": "Affiche une période, dans Figma. En code : la présence de `end`."
+    },
+    {
+      "name": "numeric",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "figma": {
+        "type": "VARIANT",
+        "atom": ".date_type"
+      },
+      "description": "Écrit la date en chiffres (13/08/26), pour un espace étroit."
+    },
+    {
+      "name": "fill",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Occupe toute la largeur : les flèches aux bords, la date au centre."
+    },
+    {
+      "name": "modelValue",
+      "category": "content",
+      "type": "string",
+      "required": true,
+      "platform": "vue",
+      "example": "2026-08-13",
+      "description": "La date affichée, au format ISO `AAAA-MM-JJ`, pilotée en `v-model`. Avec `end`, c'est le début de la période."
+    },
+    {
+      "name": "end",
+      "category": "content",
+      "type": "string",
+      "platform": "vue",
+      "description": "Fin de la période, au format ISO, pilotée en `v-model:end`. Absente, le composant affiche une date seule."
+    },
+    {
+      "name": "details",
+      "category": "content",
+      "type": "enum",
+      "values": ["none", "incrementation", "label"],
+      "default": "none",
+      "platform": "figma",
+      "figma": {
+        "atom": ".day_display"
+      },
+      "description": "Ce qui suit la date, dans Figma : rien, un compteur ou une étiquette. En code : `badge` ou `tag`."
+    },
+    {
+      "name": "badge",
+      "category": "content",
+      "type": "string",
+      "platform": "vue",
+      "description": "Compteur après la date. Accepte aussi un nombre."
+    },
+    {
+      "name": "tag",
+      "category": "content",
+      "type": "string",
+      "platform": "vue",
+      "description": "Étiquette après la date, pour la situer (« Aujourd'hui »). Ignorée si `badge` est fourni."
+    },
+    {
+      "name": "min",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Première date atteignable, au format ISO : la flèche précédente se désactive à cette borne."
+    },
+    {
+      "name": "max",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Dernière date atteignable, au format ISO : la flèche suivante se désactive à cette borne."
+    },
+    {
+      "name": "locale",
+      "category": "behavior",
+      "type": "string",
+      "default": "fr-FR",
+      "platform": "vue",
+      "description": "Langue du format de date (balise BCP 47)."
+    },
+    {
+      "name": "previousLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "Période précédente",
+      "platform": "vue",
+      "description": "Nom accessible de la flèche précédente."
+    },
+    {
+      "name": "nextLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "Période suivante",
+      "platform": "vue",
+      "description": "Nom accessible de la flèche suivante."
+    }
+  ],
+  "events": [
+    {
+      "name": "update:modelValue",
+      "payload": "string",
+      "description": "Émis au clic sur une flèche, avec la nouvelle date au format ISO."
+    },
+    {
+      "name": "update:end",
+      "payload": "string",
+      "description": "Émis avec `update:modelValue` quand une période est affichée, avec sa nouvelle fin."
+    },
+    {
+      "name": "open",
+      "description": "Émis au clic sur la date quand `active` : à l'application d'ouvrir son sélecteur de date."
+    }
+  ],
+  "a11y": {
+    "element": "div",
+    "role": "group",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Passe de la flèche précédente à la date (si elle est active), puis à la flèche suivante."
+      },
+      {
+        "keys": "Entrée, Espace",
+        "action": "Sur une flèche : recule ou avance d'un pas. Sur la date active : émet `open`."
+      }
+    ],
+    "rules": [
+      "Les deux flèches sont des boutons natifs, nommés par `previousLabel` et `nextLabel` : l'icône seule ne suffit pas (WCAG 4.1.2).",
+      "La date est annoncée à chaque changement (aria-live), sans déplacer le focus.",
+      "Aux bornes `min` et `max`, la flèche porte l'attribut natif disabled et sort de l'ordre de tabulation.",
+      "Chaque cible fait 32 par 32 px, au-dessus du minimum de 24 px (WCAG 2.5.8).",
+      "Le focus clavier est visible sur les flèches et sur la date active (anneau de focus, WCAG 2.4.7).",
+      "La date n'est un bouton que si `active` : inerte, elle reste un texte et ne prend pas le focus."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "hover, focus",
+      "property": "background-color, color, box-shadow",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "pression",
+      "property": "transform : la flèche ou la date active se comprime à 96 %",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "relâchement",
+      "property": "transform : retour à la taille d'origine avec un léger rebond",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-bounce"
+    }
+  ],
+  "figma": {
+    "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+    "nodeId": "20971:12873",
+    "atoms": [
+      {
+        "name": ".day_display",
+        "nodeId": "20971:10768"
+      },
+      {
+        "name": ".date_type",
+        "nodeId": "20971:10828"
+      }
+    ]
+  }
+}

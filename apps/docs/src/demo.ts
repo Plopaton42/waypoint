@@ -73,8 +73,9 @@ export const demoProps = (entry: Entry, example: Record<string, unknown> = {}) =
   const props = entry.contract.props.filter((prop) => prop.platform !== "figma")
   for (const prop of props) {
     if (prop.type === "list") bound[prop.name] = demoList(prop)
+    if (prop.example !== undefined) bound[prop.name] = prop.example
     if (prop.name === "label" && prop.type === "string") bound.label = "Label"
-    if (prop.name === "modelValue" && prop.type === "string")
+    if (prop.name === "modelValue" && prop.type === "string" && prop.example === undefined)
       bound.modelValue = String(
         props.find((other) => other.type === "list")?.demo?.[0]?.value ?? "",
       )

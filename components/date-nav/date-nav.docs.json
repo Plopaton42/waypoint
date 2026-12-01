@@ -1,0 +1,177 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "calendar-range",
+  "thumbnail": {
+    "props": {
+      "modelValue": "2026-08-13",
+      "numeric": true
+    }
+  },
+  "chooser": {
+    "lead": "Trois questions : le guide propose le pas, le format de la date et le style des flèches.",
+    "steps": [
+      {
+        "title": "Que fait-on défiler ?",
+        "options": [
+          {
+            "id": "day",
+            "label": "Des jours",
+            "hint": "Agenda, planning du jour, journal.",
+            "set": {
+              "granularity": "day"
+            },
+            "why": "« day » avance d'un jour et écrit la date entière."
+          },
+          {
+            "id": "month",
+            "label": "Des mois",
+            "hint": "Rapport mensuel, facturation.",
+            "set": {
+              "granularity": "month"
+            },
+            "why": "« month » avance d'un mois et n'écrit que le mois et l'année."
+          },
+          {
+            "id": "year",
+            "label": "Des années",
+            "hint": "Bilan annuel, historique long.",
+            "set": {
+              "granularity": "year"
+            },
+            "why": "« year » avance d'une année et n'écrit qu'elle."
+          }
+        ]
+      },
+      {
+        "title": "Quelle largeur ?",
+        "options": [
+          {
+            "id": "wide",
+            "label": "Confortable",
+            "hint": "Barre d'en-tête, panneau large.",
+            "set": {
+              "numeric": false,
+              "fill": false
+            },
+            "why": "En toutes lettres, la date se lit d'un coup d'œil."
+          },
+          {
+            "id": "narrow",
+            "label": "Étroite",
+            "hint": "Colonne, tableau dense.",
+            "set": {
+              "numeric": true,
+              "fill": false
+            },
+            "why": "« numeric » écrit 13/08/26 : le format le plus court."
+          },
+          {
+            "id": "mobile",
+            "label": "Mobile",
+            "hint": "Sous un en-tête, pleine largeur.",
+            "set": {
+              "numeric": false,
+              "fill": true
+            },
+            "why": "« fill » pousse les flèches aux bords : les cibles tombent sous les pouces."
+          }
+        ]
+      },
+      {
+        "title": "Quelle présence ?",
+        "options": [
+          {
+            "id": "outlined",
+            "label": "Marquée",
+            "hint": "Flèches cerclées, bien visibles.",
+            "set": {
+              "variant": "outlined"
+            },
+            "why": "« outlined » cercle les flèches : le réglage par défaut."
+          },
+          {
+            "id": "secondary",
+            "label": "Teintée",
+            "hint": "Flèches sur fond bleu léger.",
+            "set": {
+              "variant": "secondary"
+            },
+            "why": "« secondary » teinte les flèches, pour une barre qui porte la navigation de la vue."
+          },
+          {
+            "id": "ghost",
+            "label": "Discrète",
+            "hint": "Dans une barre d'outils chargée.",
+            "set": {
+              "variant": "ghost"
+            },
+            "why": "« ghost » retire le fond des flèches : elles n'apparaissent qu'au survol."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Fermer la navigation aux bornes",
+      "do": {
+        "caption": "À la première date disponible, la flèche précédente se désactive.",
+        "examples": [
+          {
+            "min": "2026-08-13"
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Une flèche active qui ne mène nulle part : un clic sans effet.",
+        "examples": [{}]
+      }
+    },
+    {
+      "title": "Un format adapté à la place",
+      "do": {
+        "caption": "En espace étroit, les chiffres tiennent sans couper.",
+        "examples": [
+          {
+            "numeric": true
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Une période en toutes lettres dans une colonne : elle déborde.",
+        "examples": [
+          {
+            "modelValue": "2026-07-10",
+            "end": "2026-08-13"
+          }
+        ]
+      }
+    },
+    {
+      "title": "L'étiquette situe, elle ne répète pas",
+      "do": {
+        "caption": "« Aujourd'hui » dit où est la date dans le temps.",
+        "examples": [
+          {
+            "tag": "Aujourd'hui"
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Une étiquette qui redit la date : du bruit.",
+        "examples": [
+          {
+            "tag": "13 août"
+          }
+        ]
+      }
+    }
+  ],
+  "context": {
+    "props": {
+      "fill": true,
+      "active": true,
+      "tag": "Aujourd'hui"
+    }
+  }
+}

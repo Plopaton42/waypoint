@@ -8,6 +8,7 @@ export type Prop = {
   type: "enum" | "boolean" | "string" | "number" | "component" | "list"
   item?: { name: string; type: string; required?: boolean; description: string }[]
   demo?: Record<string, unknown>[]
+  example?: string | number
   values?: string[]
   default?: string | boolean | number
   required?: boolean

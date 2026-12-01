@@ -58,5 +58,11 @@
     "mode": "Value, filtre tag/",
     "count": 59,
     "fnv1a": "3667cbd4"
+  },
+  "../components/date-nav/date-nav.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre date-nav/",
+    "count": 13,
+    "fnv1a": "21f383eb"
   }
 }

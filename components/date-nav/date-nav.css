@@ -1,0 +1,192 @@
+@layer rt.components {
+  .rt-date-nav {
+    position: relative;
+    display: inline-flex;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    gap: var(--rt-date-nav-control-gap-default);
+    font-family: var(--rt-typography-font-family-base), sans-serif;
+  }
+
+  .rt-date-nav--fill {
+    display: flex;
+    width: 100%;
+  }
+
+  .rt-date-nav--fill .rt-date-nav__display {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Variante bordée : la barre devient un bloc posé sur la page. */
+  .rt-date-nav--bordered {
+    padding: var(--rt-date-nav-control-padding-py) var(--rt-date-nav-control-padding-px);
+    border: var(--rt-date-nav-control-border-width) solid var(--rt-date-nav-default-border);
+    border-radius: var(--rt-date-nav-control-radius-default);
+    background-color: var(--rt-date-nav-default-surface);
+  }
+
+  /* Les flèches : un bouton à icône seule, taille sm, aux couleurs de la variante de Button. */
+  .rt-date-nav__button {
+    --_surface: var(--rt-button-outlined-surface);
+    --_surface-hover: var(--rt-button-outlined-surface-hover);
+    --_on-surface: var(--rt-button-outlined-on-surface);
+    --_border: var(--rt-button-outlined-border);
+    --_focus: 0 0 transparent;
+
+    display: inline-flex;
+    box-sizing: border-box;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--rt-button-control-min-height-sm);
+    margin: 0;
+    padding: var(--rt-button-control-padding-icon-only-py-sm)
+      var(--rt-button-control-padding-icon-only-px-sm);
+    border: 0;
+    border-radius: var(--rt-button-control-radius-sm);
+    background-color: var(--_surface);
+    box-shadow:
+      inset 0 0 0 var(--rt-button-control-border-size-default-sm) var(--_border),
+      var(--rt-effect-utilities-style-button-alt),
+      var(--_focus);
+    color: var(--_on-surface);
+    cursor: pointer;
+    transition:
+      background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      box-shadow var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      transform var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
+  }
+
+  .rt-date-nav__icon {
+    width: var(--rt-button-control-icon-number-sm);
+    height: var(--rt-button-control-icon-number-sm);
+    stroke-width: var(--rt-icon-stroke-sm);
+  }
+
+  .rt-date-nav--secondary .rt-date-nav__button {
+    --_surface: var(--rt-button-secondary-surface);
+    --_surface-hover: var(--rt-button-secondary-surface-hover);
+    --_on-surface: var(--rt-button-secondary-on-surface);
+    --_border: transparent;
+  }
+
+  .rt-date-nav--tertiary .rt-date-nav__button {
+    --_surface: var(--rt-button-tertiary-surface);
+    --_surface-hover: var(--rt-button-tertiary-surface-hover);
+    --_on-surface: var(--rt-button-tertiary-on-surface);
+    --_border: transparent;
+  }
+
+  .rt-date-nav--ghost .rt-date-nav__button {
+    --_surface: var(--rt-button-ghost-surface);
+    --_surface-hover: var(--rt-button-ghost-surface-hover);
+    --_on-surface: var(--rt-button-ghost-on-surface);
+    --_border: transparent;
+  }
+
+  /* La date. Inerte par défaut ; active, elle se presse comme un bouton. */
+  .rt-date-nav__display {
+    --_focus: 0 0 transparent;
+
+    display: inline-flex;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    gap: var(--rt-date-nav-control-gap-display);
+    min-height: var(--rt-button-control-min-height-sm);
+    margin: 0;
+    padding: var(--rt-date-nav-control-padding-display-py)
+      var(--rt-date-nav-control-padding-display-px);
+    border: 0;
+    border-radius: var(--rt-date-nav-control-radius-display);
+    background-color: transparent;
+    box-shadow: var(--_focus);
+    color: var(--rt-date-nav-display-on-surface);
+    font: inherit;
+    transition:
+      background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      box-shadow var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      transform var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
+  }
+
+  .rt-date-nav--active .rt-date-nav__display {
+    background-color: var(--rt-date-nav-display-active-surface);
+    cursor: pointer;
+  }
+
+  /* Le retrait de fin se resserre quand un compteur ou une étiquette suit la date. */
+  .rt-date-nav__display--badge {
+    padding-inline-end: var(--rt-dimension-padding-x-6);
+  }
+
+  .rt-date-nav__display--tag {
+    padding-inline-end: var(--rt-dimension-padding-x-4);
+  }
+
+  .rt-date-nav__value {
+    font-size: var(--rt-typography-body-md-font-size);
+    font-weight: var(--rt-typography-font-weight-bold);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--rt-typography-body-md-line-height);
+    white-space: nowrap;
+  }
+
+  .rt-date-nav__badge {
+    box-sizing: border-box;
+    flex: none;
+    min-width: var(--rt-dimension-icon-size-20);
+    padding: 0 var(--rt-dimension-padding-x-4);
+    border-radius: var(--rt-dimension-radius-4);
+    background-color: var(--rt-color-feedback-blue-surface);
+    color: var(--rt-color-feedback-blue-on-surface);
+    font-size: var(--rt-typography-body-sm-font-size);
+    font-weight: var(--rt-typography-font-weight-bold);
+    line-height: var(--rt-dimension-icon-size-20);
+    text-align: center;
+  }
+
+  .rt-date-nav--active .rt-date-nav__badge {
+    background-color: var(--rt-color-scene-default-surface);
+  }
+
+  /* États. `data-rt-state` force un état pour la doc et la QA visuelle. */
+  .rt-date-nav__button:hover,
+  .rt-date-nav[data-rt-state="hover"] .rt-date-nav__button {
+    background-color: var(--_surface-hover);
+  }
+
+  .rt-date-nav__button:active:not(:disabled),
+  .rt-date-nav--active .rt-date-nav__display:active,
+  .rt-date-nav[data-rt-state="active"] .rt-date-nav__button {
+    transform: scale(var(--rt-motion-scale-press));
+    transition-duration: var(--rt-motion-duration-150);
+    transition-timing-function: var(--rt-motion-easing-standard);
+  }
+
+  .rt-date-nav__button:focus-visible,
+  .rt-date-nav__display:focus-visible,
+  .rt-date-nav[data-rt-state="focus"] .rt-date-nav__button:first-of-type {
+    --_focus: var(--rt-effect-focus-md);
+
+    outline: none;
+  }
+
+  .rt-date-nav__button:disabled,
+  .rt-date-nav[data-rt-state="disabled"] .rt-date-nav__button {
+    --_border: transparent;
+
+    background-color: var(--rt-color-scene-default-surface-disabled);
+    color: var(--rt-color-scene-default-on-surface-disabled);
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rt-date-nav__button,
+    .rt-date-nav__display {
+      transition: none;
+    }
+  }
+}

@@ -321,3 +321,16 @@
   justify-content: center;
   max-width: 100%;
 }
+/* Scène du Date nav : la barre sous l'en-tête, et le message d'un jour sans rendez-vous. */
+.mobile-context--solid .mobile-navigator:has(.rt-date-nav) {
+  padding: 0 16px 14px;
+}
+.mobile-empty {
+  margin: 0;
+  padding: 18px 14px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  text-align: center;
+}

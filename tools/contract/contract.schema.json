@@ -331,6 +331,10 @@
             }
           }
         },
+        "example": {
+          "description": "Valeur de démonstration d'une prop sans défaut (une date, un identifiant), utilisée par la vitrine.",
+          "type": ["string", "number"]
+        },
         "demo": {
           "description": "Valeur de démonstration d'une prop de type list, utilisée par la vitrine. Un champ de type component à true reçoit une icône de démonstration.",
           "type": "array",
