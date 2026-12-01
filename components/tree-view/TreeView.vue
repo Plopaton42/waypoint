@@ -24,10 +24,20 @@ const props = withDefaults(
     expanded?: boolean
     level?: "1" | "2" | "3" | "4" | "5"
     modelValue?: string
+    showIcon?: boolean
+    showChevron?: boolean
+    showDescription?: boolean
     items: TreeViewNode[]
     ariaLabel?: string
   }>(),
-  { outlined: true, expanded: false, level: "1" },
+  {
+    outlined: true,
+    expanded: false,
+    level: "1",
+    showIcon: true,
+    showChevron: true,
+    showDescription: false,
+  },
 )
 const emit = defineEmits<{ "update:modelValue": [value: string] }>()
 
@@ -80,14 +90,16 @@ watch(
   () => [props.expanded, props.level] as const,
   () => {
     const next: string[] = []
-    const walk = (list: TreeViewNode[], depth: number) => {
-      for (const node of list) {
-        if (!node.children?.length || depth > Number(props.level)) continue
-        next.push(node.id)
-        walk(node.children, depth + 1)
-      }
-    }
-    if (props.expanded) walk(props.items, 1)
+    // `level` compte les niveaux visibles : les racines s'ouvrent, puis le premier enfant de
+    // chaque niveau, jusqu'à la profondeur demandée.
+    const walk = (list: TreeViewNode[], depth: number, chain: boolean) =>
+      list.forEach((node, position) => {
+        if (!node.children?.length) return
+        const follow = depth === 1 || (chain && position === 0)
+        if (depth < Number(props.level) && follow) next.push(node.id)
+        walk(node.children, depth + 1, follow)
+      })
+    if (props.expanded) walk(props.items, 1, true)
     open.value = next
   },
   { immediate: true },
@@ -166,17 +178,23 @@ onMounted(() => (ready.value = true))
       >
         <component
           :is="item.value.icon"
-          v-if="item.value.icon"
+          v-if="showIcon && item.value.icon"
           class="rt-tree-view__icon"
           aria-hidden="true"
         />
         <span class="rt-tree-view__text">
           <span class="rt-tree-view__label">{{ item.value.label }}</span>
-          <span v-if="item.value.description" class="rt-tree-view__description">{{
-            item.value.description
-          }}</span>
+          <span
+            v-if="showDescription && item.value.description"
+            class="rt-tree-view__description"
+            >{{ item.value.description }}</span
+          >
         </span>
-        <Chevron v-if="item.hasChildren" class="rt-tree-view__chevron" aria-hidden="true" />
+        <Chevron
+          v-if="showChevron && item.hasChildren"
+          class="rt-tree-view__chevron"
+          aria-hidden="true"
+        />
       </span>
     </TreeItem>
   </TreeRoot>

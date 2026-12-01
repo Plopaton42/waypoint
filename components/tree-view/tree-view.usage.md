@@ -12,17 +12,21 @@ Après, un tree view à trois racines (Entretien, Pneus, Batterie) : on ouvre la
 
 ## Quand ne pas l'utiliser
 
-Pour une navigation à un seul niveau, prendre une liste ou une tab bar. Pour replier un bloc de texte, prendre un accordion : un accordion cache du contenu, un tree view range des éléments de même nature. Au-delà de trois niveaux, chercher à aplatir : l'indentation écrase les libellés contre le bord.
+Pour une navigation à un seul niveau, prendre une liste ou une tab bar. Pour replier un bloc de texte, prendre un accordion : un accordion cache du contenu, un tree view range des éléments de même nature. Au-delà de trois niveaux, chercher à aplatir ou à segmenter l'arbre : l'indentation écrase les libellés contre le bord.
 
 ## Les nœuds
 
-Chaque nœud a un `id` unique dans tout l'arbre et un libellé de quelques mots. La description précise le libellé quand il ne suffit pas ; si elle n'apporte rien, on ne la remplit pas : les lignes restent basses et l'arbre plus dense. L'icône double le libellé, elle ne le remplace pas.
+Chaque nœud a un `id` unique dans tout l'arbre et un libellé de quelques mots. `showDescription` affiche la description sous le libellé : elle précise le libellé quand il ne suffit pas, et rend les lignes plus hautes, donc on la réserve aux contenus qui en ont besoin. L'icône (`showIcon`) double le libellé, elle ne le remplace pas.
 
-Une ligne qui a des enfants se déplie au clic et porte un chevron. Une ligne sans enfant se choisit : `v-model` reçoit son `id`. Une ligne indisponible reste visible et grisée quand l'utilisateur doit savoir qu'elle existe.
+Une ligne qui a des enfants se déplie au clic et porte un chevron : sans lui (`showChevron` à faux), rien n'indique qu'on peut déplier. Une ligne indisponible reste visible et grisée quand l'utilisateur doit savoir qu'elle existe.
 
 ## L'ouverture de départ
 
-Sans rien préciser, l'arbre arrive replié sur ses racines. `expanded` le déplie à l'affichage, sur le nombre de niveaux d'enfants donné par `level` : `level="1"` montre les racines et leurs enfants, `level="2"` ajoute les petits-enfants. L'utilisateur ouvre et ferme ensuite chaque nœud à sa guise. Une racine dépliée prend la teinte de la ligne choisie, pour qu'on voie d'un coup d'œil quelle branche est ouverte.
+Sans rien préciser, l'arbre arrive replié sur ses racines. `expanded` le déplie à l'affichage, jusqu'au nombre de niveaux donné par `level` : `level="2"` montre les racines et leurs enfants, `level="3"` ouvre en plus la première branche. L'utilisateur ouvre et ferme ensuite chaque nœud à sa guise. Une racine dépliée se teinte, pour qu'on voie d'un coup d'œil quelle branche est ouverte.
+
+## Choisir une ligne
+
+Quand l'arbre sert à choisir (une prestation, un dossier de destination), `v-model` reçoit l'`id` de la ligne sans enfant sur laquelle on clique, et cette ligne se teinte. Sans `v-model`, l'arbre ne fait que se déplier.
 
 ## Le contour
 

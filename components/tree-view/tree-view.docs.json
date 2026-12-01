@@ -8,68 +8,87 @@
     "width": 220,
     "props": {
       "expanded": true,
-      "level": "1",
-      "modelValue": "1.2"
+      "level": "2"
     }
   },
   "chooser": {
-    "lead": "Deux questions : le guide propose l'ouverture de départ et l'habillage des lignes.",
+    "lead": "Trois questions : le guide propose la profondeur, la densité et l'ouverture initiale.",
     "steps": [
       {
-        "title": "État de départ",
+        "title": "Quelle profondeur ?",
+        "options": [
+          {
+            "id": "2",
+            "label": "Un à deux niveaux",
+            "hint": "Catégories et éléments : le cas courant.",
+            "set": {
+              "level": "2"
+            },
+            "why": "Peu de niveaux : l'arbre reste lisible sans effort."
+          },
+          {
+            "id": "3",
+            "label": "Trois niveaux",
+            "hint": "Limite de lisibilité conseillée.",
+            "set": {
+              "level": "3"
+            },
+            "why": "Trois niveaux : la profondeur maximale que l'on lit confortablement."
+          },
+          {
+            "id": "5",
+            "label": "Quatre à cinq niveaux",
+            "hint": "Arborescences techniques : à éviter si possible.",
+            "set": {
+              "level": "5"
+            },
+            "why": "Au-delà de trois niveaux, l'indentation écrase les libellés : cherchez à aplatir ou à segmenter l'arbre."
+          }
+        ]
+      },
+      {
+        "title": "Que montre chaque ligne ?",
+        "options": [
+          {
+            "id": "label",
+            "label": "Libellé seul",
+            "hint": "Navigation dense.",
+            "set": {
+              "showDescription": false
+            },
+            "why": "Libellé seul : les lignes les plus basses, le plus dense."
+          },
+          {
+            "id": "desc",
+            "label": "Libellé + description",
+            "hint": "Chaque nœud mérite une précision.",
+            "set": {
+              "showDescription": true
+            },
+            "why": "La description (showDescription) allonge les lignes : à réserver aux contenus qui en ont besoin."
+          }
+        ]
+      },
+      {
+        "title": "État initial ?",
         "options": [
           {
             "id": "closed",
             "label": "Replié",
             "hint": "L'utilisateur explore à son rythme.",
             "set": {
-              "expanded": false,
-              "level": "1"
+              "expanded": false
             },
-            "why": "Replié : seules les racines sont visibles, l'arbre reste court."
+            "why": "Replié : on n'affiche que la racine."
           },
           {
-            "id": "two",
-            "label": "Un niveau ouvert",
-            "hint": "Catégories et éléments : le cas courant.",
+            "id": "open",
+            "label": "Déplié",
+            "hint": "Le contexte courant doit être visible.",
             "set": {
-              "expanded": true,
-              "level": "1"
+              "expanded": true
             },
-            "why": "Avec expanded et level à 1, on voit les racines et leurs enfants dès l'arrivée."
-          },
-          {
-            "id": "three",
-            "label": "Deux niveaux ouverts",
-            "hint": "Limite de lisibilité conseillée.",
-            "set": {
-              "expanded": true,
-              "level": "2"
-            },
-            "why": "Avec level à 2, les petits-enfants sont visibles : trois niveaux à l'écran, la limite de lisibilité."
-          }
-        ]
-      },
-      {
-        "title": "Habillage des lignes",
-        "options": [
-          {
-            "id": "outlined",
-            "label": "Avec contour",
-            "hint": "Arbre posé sur une page.",
-            "set": {
-              "outlined": true
-            },
-            "why": "Le contour (outlined) détache chaque ligne du fond."
-          },
-          {
-            "id": "plain",
-            "label": "Sans contour",
-            "hint": "Panneau dense, colonne latérale.",
-            "set": {
-              "outlined": false
-            },
-            "why": "Sans contour, l'arbre s'allège : le survol et la ligne choisie suffisent à le lire."
+            "why": "Déplié (expanded) jusqu'au niveau choisi : on voit où l'on est dès l'arrivée."
           }
         ]
       }
@@ -77,18 +96,18 @@
   },
   "doDont": [
     {
-      "title": "Trois niveaux à l'écran au plus",
+      "title": "Trois niveaux de profondeur au plus",
       "do": {
         "caption": "L'indentation reste raisonnable.",
         "examples": [
           {
             "expanded": true,
-            "level": "1"
+            "level": "3"
           }
         ]
       },
       "dont": {
-        "caption": "Tout ouvert d'emblée : l'utilisateur ne sait plus où regarder.",
+        "caption": "Cinq niveaux : les libellés s'écrasent contre le bord.",
         "examples": [
           {
             "expanded": true,
@@ -98,24 +117,37 @@
       }
     },
     {
-      "title": "Sans contour dans un panneau dense",
+      "title": "Le chevron signale ce qui s'ouvre",
       "do": {
-        "caption": "Le contour pour un arbre posé sur la page.",
+        "caption": "Un chevron sur chaque nœud qui a des enfants.",
+        "examples": [{}]
+      },
+      "dont": {
+        "caption": "Sans chevron, rien n'indique qu'on peut déplier.",
         "examples": [
           {
-            "outlined": true,
-            "expanded": true,
-            "level": "1"
+            "showChevron": false
+          }
+        ]
+      }
+    },
+    {
+      "title": "La description pour clarifier, pas pour tout répéter",
+      "do": {
+        "caption": "Une précision utile sous le libellé.",
+        "examples": [
+          {
+            "showDescription": true
           }
         ]
       },
       "dont": {
-        "caption": "Sans contour sur une page claire, les lignes se confondent avec le fond.",
+        "caption": "Description partout : les lignes s'alourdissent sans gain.",
         "examples": [
           {
-            "outlined": false,
+            "showDescription": true,
             "expanded": true,
-            "level": "1"
+            "level": "2"
           }
         ]
       }
@@ -124,7 +156,8 @@
   "context": {
     "props": {
       "expanded": true,
-      "level": "1"
+      "level": "4",
+      "showDescription": true
     }
   }
 }

@@ -22,7 +22,10 @@ const items = [
   { id: "c", label: "Batterie" },
 ]
 const mountTree = (props: Record<string, unknown> = {}) =>
-  mount(TreeView, { props: { items, ariaLabel: "Prestations", ...props }, attachTo: document.body })
+  mount(TreeView, {
+    props: { items, ariaLabel: "Prestations", showDescription: true, ...props },
+    attachTo: document.body,
+  })
 const labels = (tree: ReturnType<typeof mountTree>) =>
   tree.findAll(".rt-tree-view__label").map((label) => label.text())
 const node = (tree: ReturnType<typeof mountTree>, label: string) =>
@@ -40,7 +43,13 @@ describe("TreeView", () => {
   })
 
   it("déplie jusqu'au niveau demandé avec expanded et level", () => {
+    // level compte les niveaux visibles : 1 ne montre que les racines.
     expect(labels(mountTree({ expanded: true, level: "1" }))).toEqual([
+      "Entretien",
+      "Pneus",
+      "Batterie",
+    ])
+    expect(labels(mountTree({ expanded: true, level: "2" }))).toEqual([
       "Entretien",
       "Révision",
       "Vidange",
@@ -48,7 +57,18 @@ describe("TreeView", () => {
       "Été",
       "Batterie",
     ])
-    expect(labels(mountTree({ expanded: true, level: "2" }))).toContain("Complète")
+    expect(labels(mountTree({ expanded: true, level: "3" }))).toContain("Complète")
+  })
+
+  it("masque icône, chevron et description sur demande", () => {
+    const full = mountTree()
+    expect(full.find(".rt-tree-view__icon").exists()).toBe(true)
+    expect(full.find(".rt-tree-view__chevron").exists()).toBe(true)
+    expect(full.find(".rt-tree-view__description").text()).toBe("Révision, vidange")
+    const bare = mountTree({ showIcon: false, showChevron: false, showDescription: false })
+    expect(bare.find(".rt-tree-view__icon").exists()).toBe(false)
+    expect(bare.find(".rt-tree-view__chevron").exists()).toBe(false)
+    expect(bare.find(".rt-tree-view__description").exists()).toBe(false)
   })
 
   it("déplie et replie une ligne qui a des enfants, sans la choisir", async () => {
@@ -72,7 +92,7 @@ describe("TreeView", () => {
   })
 
   it("choisit une ligne sans enfant et émet son id", async () => {
-    const tree = mountTree({ expanded: true })
+    const tree = mountTree({ expanded: true, level: "2" })
     await node(tree, "Vidange").trigger("click")
     expect(tree.emitted("update:modelValue")).toEqual([["a2"]])
     await tree.setProps({ modelValue: "a2" })
@@ -91,14 +111,14 @@ describe("TreeView", () => {
   })
 
   it("ne choisit pas une ligne indisponible", async () => {
-    const tree = mountTree({ expanded: true })
+    const tree = mountTree({ expanded: true, level: "2" })
     expect(node(tree, "Été").attributes("data-disabled")).toBeDefined()
     await node(tree, "Été").trigger("click")
     expect(tree.emitted("update:modelValue")).toBeUndefined()
   })
 
   it("trace un trait par niveau d'ancêtre, et un coude sur la ligne", () => {
-    const tree = mountTree({ expanded: true, level: "2" })
+    const tree = mountTree({ expanded: true, level: "3" })
     expect(node(tree, "Entretien").findAll(".rt-tree-view__guide")).toHaveLength(0)
     // « Révision » a un frère après lui : coude et trait qui continue.
     const first = node(tree, "Révision").findAll(".rt-tree-view__guide")
@@ -121,7 +141,7 @@ describe("TreeView", () => {
   })
 
   it("n'a pas de violation axe", async () => {
-    const tree = mountTree({ expanded: true, level: "2", modelValue: "a2" })
+    const tree = mountTree({ expanded: true, level: "3", modelValue: "a2" })
     const results = await axe.run(tree.element, { rules: { region: { enabled: false } } })
     expect(results.violations).toEqual([])
   })

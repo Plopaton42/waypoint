@@ -1,53 +1,55 @@
 <script setup lang="ts">
 // Scène « En contexte » de la vitrine : le composant dans un écran réaliste, avec les props du
 // playground. Ce fichier ne fait pas partie du composant livré.
-import { computed, ref } from "vue"
 import MobileFrame from "../../apps/docs/src/ui/MobileFrame.vue"
 import TreeView, { type TreeViewNode } from "./TreeView.vue"
+import { Wireframe } from "../../apps/docs/src/demo"
 
 defineProps<{ bound: Record<string, unknown> }>()
-const catalogue: TreeViewNode[] = [
-  {
-    id: "entretien",
-    label: "Entretien",
-    children: [
-      { id: "revision", label: "Révision", description: "À partir de 89 €" },
-      { id: "vidange", label: "Vidange", description: "À partir de 59 €" },
-      { id: "freinage", label: "Freinage", description: "À partir de 79 €" },
-    ],
-  },
-  {
-    id: "pneus",
-    label: "Pneus",
-    children: [
-      { id: "pneus-ete", label: "Pneus été" },
-      { id: "pneus-hiver", label: "Pneus hiver", disabled: true },
-    ],
-  },
-  { id: "batterie", label: "Batterie" },
+const file = (id: string, label: string): TreeViewNode => ({
+  id,
+  label,
+  description: "Fichier",
+  icon: Wireframe,
+})
+const folder = (
+  id: string,
+  label: string,
+  count: number,
+  children: TreeViewNode[],
+): TreeViewNode => ({ id, label, description: `${count} éléments`, icon: Wireframe, children })
+const files: TreeViewNode[] = [
+  folder("roadtrip", "Roadtrip", 12, [
+    folder("maquettes", "Maquettes", 5, [
+      folder("ecrans", "Écrans mobiles", 3, [
+        file("accueil", "Accueil"),
+        file("agenda", "Agenda"),
+        file("profil", "Profil"),
+      ]),
+      folder("composants", "Composants", 2, [
+        file("boutons", "Boutons"),
+        file("onglets", "Onglets"),
+      ]),
+    ]),
+    folder("documentation", "Documentation", 4, [
+      file("guide", "Guide de style"),
+      file("ton", "Ton éditorial"),
+    ]),
+    folder("livrables", "Livrables", 3, [file("v1", "Version 1.0")]),
+  ]),
 ]
-const chosen = ref("vidange")
-const names: Record<string, string> = {
-  revision: "Révision",
-  vidange: "Vidange",
-  freinage: "Freinage",
-  "pneus-ete": "Pneus été",
-  "pneus-hiver": "Pneus hiver",
-  batterie: "Batterie",
-}
-const name = computed(() => names[chosen.value] ?? "")
 </script>
 
 <template>
   <MobileFrame
     active-tab="Accueil"
     solid-header
-    section="Rendez-vous"
-    title="Choisir une prestation"
-    :subtitle="name ? `Prestation choisie : ${name}.` : 'Aucune prestation choisie.'"
+    section="Mes fichiers"
+    title="Documents"
+    subtitle="Parcourez vos dossiers de projet."
   >
     <template #content>
-      <TreeView v-bind="bound" v-model="chosen" :items="catalogue" aria-label="Prestations" />
+      <TreeView v-bind="bound" :items="files" aria-label="Documents" />
     </template>
   </MobileFrame>
 </template>

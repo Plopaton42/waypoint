@@ -39,7 +39,7 @@
       "figma": {
         "type": "VARIANT"
       },
-      "description": "Déplie l'arbre à l'affichage, sur le nombre de niveaux donné par `level`. L'utilisateur ouvre et ferme ensuite chaque nœud."
+      "description": "Déplie l'arbre à l'affichage, jusqu'au niveau donné par `level`. L'utilisateur ouvre et ferme ensuite chaque nœud."
     },
     {
       "name": "level",
@@ -48,47 +48,50 @@
       "values": ["1", "2", "3", "4", "5"],
       "default": "1",
       "platform": "both",
-      "description": "Nombre de niveaux d'enfants dépliés quand `expanded` est posé : `1` montre les racines et leurs enfants, `2` ajoute les petits-enfants."
+      "description": "Nombre de niveaux visibles quand `expanded` est posé : `2` montre les racines et leurs enfants. Au-delà du deuxième niveau, seule la première branche de chaque niveau s'ouvre."
     },
     {
       "name": "modelValue",
       "category": "modifier",
       "type": "string",
       "platform": "vue",
-      "description": "`id` de la ligne choisie, pilotée en `v-model`. Seule une ligne sans enfant se choisit : une ligne qui a des enfants se déplie."
+      "description": "`id` de la ligne choisie, pilotée en `v-model`, pour un arbre qui sert à choisir. Seule une ligne sans enfant se choisit : une ligne qui a des enfants se déplie."
     },
     {
       "name": "showIcon",
-      "category": "content",
+      "category": "modifier",
       "type": "boolean",
       "default": true,
-      "platform": "figma",
+      "platform": "both",
       "figma": {
+        "type": "BOOLEAN",
         "atom": ".tree_item"
       },
-      "description": "Icône d'une ligne, dans Figma. En code : champ `icon` de chaque élément."
+      "description": "Affiche l'icône des lignes, quand l'élément en fournit une."
     },
     {
       "name": "showChevron",
-      "category": "content",
+      "category": "modifier",
       "type": "boolean",
       "default": true,
-      "platform": "figma",
+      "platform": "both",
       "figma": {
+        "type": "BOOLEAN",
         "atom": ".tree_item"
       },
-      "description": "Chevron d'une ligne, dans Figma. En code : affiché sur toute ligne qui a des enfants."
+      "description": "Affiche le chevron des lignes qui ont des enfants."
     },
     {
       "name": "showDescription",
-      "category": "content",
+      "category": "modifier",
       "type": "boolean",
       "default": false,
-      "platform": "figma",
+      "platform": "both",
       "figma": {
+        "type": "BOOLEAN",
         "atom": ".tree_item"
       },
-      "description": "Description d'une ligne, dans Figma. En code : champ `description` de chaque élément."
+      "description": "Affiche la description sous le libellé, quand l'élément en fournit une : les lignes sont plus hautes."
     },
     {
       "name": "label",
@@ -135,12 +138,12 @@
         {
           "name": "description",
           "type": "string",
-          "description": "Précision sous le libellé."
+          "description": "Précision sous le libellé, affichée avec `showDescription`."
         },
         {
           "name": "icon",
           "type": "component",
-          "description": "Icône avant le libellé."
+          "description": "Icône avant le libellé, affichée avec `showIcon`."
         },
         {
           "name": "disabled",
@@ -156,65 +159,113 @@
       "demo": [
         {
           "id": "1",
-          "label": "Entretien",
-          "description": "Révision, vidange, freinage",
+          "label": "Label",
+          "description": "Description",
           "icon": true,
           "children": [
             {
               "id": "1.1",
-              "label": "Révision",
-              "description": "Selon le carnet du constructeur",
+              "label": "Label",
+              "description": "Description",
               "icon": true,
               "children": [
                 {
                   "id": "1.1.1",
-                  "label": "Révision intermédiaire",
-                  "icon": true
+                  "label": "Label",
+                  "description": "Description",
+                  "icon": true,
+                  "children": [
+                    {
+                      "id": "1.1.1.1",
+                      "label": "Label",
+                      "description": "Description",
+                      "icon": true,
+                      "children": [
+                        {
+                          "id": "1.1.1.1.1",
+                          "label": "Label",
+                          "description": "Description",
+                          "icon": true
+                        },
+                        {
+                          "id": "1.1.1.1.2",
+                          "label": "Label",
+                          "description": "Description",
+                          "icon": true
+                        },
+                        {
+                          "id": "1.1.1.1.3",
+                          "label": "Label",
+                          "description": "Description",
+                          "icon": true
+                        },
+                        {
+                          "id": "1.1.1.1.4",
+                          "label": "Label",
+                          "description": "Description",
+                          "icon": true
+                        }
+                      ]
+                    },
+                    {
+                      "id": "1.1.1.2",
+                      "label": "Label",
+                      "description": "Description",
+                      "icon": true
+                    },
+                    {
+                      "id": "1.1.1.3",
+                      "label": "Label",
+                      "description": "Description",
+                      "icon": true
+                    },
+                    {
+                      "id": "1.1.1.4",
+                      "label": "Label",
+                      "description": "Description",
+                      "icon": true
+                    }
+                  ]
                 },
                 {
                   "id": "1.1.2",
-                  "label": "Révision complète",
+                  "label": "Label",
+                  "description": "Description",
+                  "icon": true
+                },
+                {
+                  "id": "1.1.3",
+                  "label": "Label",
+                  "description": "Description",
+                  "icon": true
+                },
+                {
+                  "id": "1.1.4",
+                  "label": "Label",
+                  "description": "Description",
                   "icon": true
                 }
               ]
             },
             {
               "id": "1.2",
-              "label": "Vidange",
-              "description": "Huile et filtre",
+              "label": "Label",
+              "description": "Description",
               "icon": true
             },
             {
               "id": "1.3",
-              "label": "Freinage",
-              "description": "Plaquettes et disques",
-              "icon": true
-            }
-          ]
-        },
-        {
-          "id": "2",
-          "label": "Pneus",
-          "description": "Été, hiver, quatre saisons",
-          "icon": true,
-          "children": [
-            {
-              "id": "2.1",
-              "label": "Pneus été",
+              "label": "Label",
+              "description": "Description",
               "icon": true
             },
             {
-              "id": "2.2",
-              "label": "Pneus hiver",
+              "id": "1.4",
+              "label": "Label",
+              "description": "Description",
               "icon": true
             }
           ]
-        },
-        {
-          "id": "3",
-          "label": "Batterie",
-          "description": "Contrôle et remplacement",
-          "icon": true
         }
       ]
     },
