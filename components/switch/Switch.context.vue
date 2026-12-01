@@ -14,12 +14,12 @@ const settings = ref([
 </script>
 
 <template>
-  <MobileFrame active-tab="Profil">
-    <template #header>
-      <span class="mobile-overline">PROFIL</span>
-      <strong>Réglages</strong>
-      <p>Gérez vos préférences de l’application.</p>
-    </template>
+  <MobileFrame
+    active-tab="Profil"
+    section="Profil"
+    title="Réglages"
+    subtitle="Gérez vos préférences de l’application."
+  >
     <template #content>
       <div class="mobile-section-title">
         <strong>Préférences</strong><span>{{ settings.length + 1 }} options</span>

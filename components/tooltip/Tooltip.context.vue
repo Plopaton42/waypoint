@@ -24,12 +24,12 @@ const rows = [
 </script>
 
 <template>
-  <MobileFrame active-tab="Agenda">
-    <template #header>
-      <span class="mobile-overline">NOUVEL ÉVÉNEMENT</span>
-      <strong>Atelier planification</strong>
-      <p>Survolez ou touchez l’icône d’aide.</p>
-    </template>
+  <MobileFrame
+    active-tab="Agenda"
+    section="Nouvel événement"
+    title="Atelier planification"
+    subtitle="Survolez ou touchez l’icône d’aide."
+  >
     <template #content>
       <div class="tooltip-form">
         <div v-for="(row, index) in rows" :key="row.name" class="tooltip-form__row">

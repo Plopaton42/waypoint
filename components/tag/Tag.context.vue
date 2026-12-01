@@ -31,33 +31,34 @@ const visits = [
 </script>
 
 <template>
-  <MobileFrame active-tab="Agenda">
-    <template #header>
-      <span class="mobile-overline">MES RENDEZ-VOUS</span>
-      <strong>Cette semaine</strong>
-      <p>Le tag configuré est sur la première ligne.</p>
-    </template>
+  <MobileFrame
+    active-tab="Agenda"
+    section="Mes rendez-vous"
+    title="Cette semaine"
+    subtitle="Le tag configuré est sur la première ligne."
+  >
     <template #content>
       <div class="mobile-section-title"><strong>À venir</strong><span>4 rendez-vous</span></div>
-      <div class="tag-rows">
-        <div class="agenda-row">
-          <span>08:00</span>
-          <div><strong>Vidange</strong><small>Norauto Lomme</small></div>
+      <ul class="tag-list">
+        <li class="tag-list__row">
+          <span class="tag-list__time">08:00</span>
+          <span class="tag-list__text"><strong>Vidange</strong><small>Norauto Lomme</small></span>
           <Tag v-bind="bound" :label="(bound.label as string) ?? 'Label'" />
-        </div>
-        <div v-for="visit in visits" :key="visit.title" class="agenda-row">
-          <span>{{ visit.time }}</span>
-          <div>
-            <strong>{{ visit.title }}</strong><small>{{ visit.place }}</small>
-          </div>
+        </li>
+        <li v-for="visit in visits" :key="visit.title" class="tag-list__row">
+          <span class="tag-list__time">{{ visit.time }}</span>
+          <span class="tag-list__text"
+            ><strong>{{ visit.title }}</strong
+            ><small>{{ visit.place }}</small></span
+          >
           <Tag
             :variant="bound.variant as 'soft'"
             :size="bound.size as 'xs'"
             :intent="visit.intent"
             :label="visit.label"
           />
-        </div>
-      </div>
+        </li>
+      </ul>
     </template>
   </MobileFrame>
 </template>

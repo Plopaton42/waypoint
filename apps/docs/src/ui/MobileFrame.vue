@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Activity, CalendarDays, House, UserRound } from "lucide-vue-next"
+import { Activity, CalendarDays, ChevronLeft, House, UserRound } from "lucide-vue-next"
 
 const tabs = [
   { label: "Accueil", icon: House },
@@ -7,10 +7,24 @@ const tabs = [
   { label: "Activité", icon: Activity },
   { label: "Profil", icon: UserRound },
 ]
-withDefaults(defineProps<{ activeTab?: string; solidHeader?: boolean }>(), {
-  activeTab: "Agenda",
-  solidHeader: false,
-})
+// L'en-tête d'un écran : une barre d'application (retour, nom de la rubrique, action) puis le
+// titre de l'écran. Le slot `action` remplace l'avatar par l'action propre à l'écran.
+withDefaults(
+  defineProps<{
+    activeTab?: string
+    solidHeader?: boolean
+    section?: string
+    title?: string
+    subtitle?: string
+  }>(),
+  {
+    activeTab: "Agenda",
+    solidHeader: false,
+    section: "Mon espace",
+    title: "Bonjour, Camille",
+    subtitle: "Voici votre programme de la journée.",
+  },
+)
 </script>
 
 <template>
@@ -25,11 +39,19 @@ withDefaults(defineProps<{ activeTab?: string; solidHeader?: boolean }>(), {
       </div>
     </div>
     <div class="mobile-header">
-      <slot name="header">
-        <span class="mobile-overline">MON ESPACE</span>
-        <strong>Bonjour, Camille</strong>
-        <p>Voici votre programme de la journée.</p>
-      </slot>
+      <div class="mobile-appbar">
+        <span class="mobile-appbar__back" aria-hidden="true"><ChevronLeft /></span>
+        <span class="mobile-appbar__section">{{ section }}</span>
+        <span class="mobile-appbar__action">
+          <slot name="action"
+            ><span class="mobile-appbar__avatar" aria-hidden="true">CM</span></slot
+          >
+        </span>
+      </div>
+      <div class="mobile-title">
+        <strong>{{ title }}</strong>
+        <p v-if="subtitle">{{ subtitle }}</p>
+      </div>
     </div>
     <div v-if="$slots.default" class="mobile-navigator"><slot /></div>
     <div class="mobile-content">

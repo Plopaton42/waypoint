@@ -35,12 +35,12 @@ const faq = ref([
 </script>
 
 <template>
-  <MobileFrame active-tab="Profil">
-    <template #header>
-      <span class="mobile-overline">AIDE</span>
-      <strong>Questions fréquentes</strong>
-      <p>Trouvez rapidement une réponse.</p>
-    </template>
+  <MobileFrame
+    active-tab="Profil"
+    section="Aide"
+    title="Questions fréquentes"
+    subtitle="Trouvez rapidement une réponse."
+  >
     <template #content>
       <div class="accordion-list">
         <Accordion

@@ -33,12 +33,13 @@ const folder = computed(() => folders.find((item) => item.value === selected.val
 </script>
 
 <template>
-  <MobileFrame active-tab="Activité" solid-header>
-    <template #header>
-      <span class="mobile-overline">MESSAGERIE</span>
-      <strong>Boîte de réception</strong>
-      <p>Vous avez {{ folders[0]?.badge }} messages non lus.</p>
-    </template>
+  <MobileFrame
+    active-tab="Activité"
+    solid-header
+    section="Messagerie"
+    title="Boîte de réception"
+    :subtitle="`Vous avez ${folders[0]?.badge} messages non lus.`"
+  >
     <TabBar
       v-bind="bound"
       v-model="selected"

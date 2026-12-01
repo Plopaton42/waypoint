@@ -8,12 +8,12 @@ defineProps<{ bound: Record<string, unknown> }>()
 </script>
 
 <template>
-  <MobileFrame active-tab="Agenda">
-    <template #header>
-      <span class="mobile-overline">RÉSERVATION</span>
-      <strong>Atelier planification</strong>
-      <p>Confirmez votre place pour cet événement.</p>
-    </template>
+  <MobileFrame
+    active-tab="Agenda"
+    section="Réservation"
+    title="Atelier planification"
+    subtitle="Confirmez votre place pour cet événement."
+  >
     <template #content>
       <div class="mobile-section-title">
         <strong>Récapitulatif</strong><span>Étape 2 sur 3</span>
