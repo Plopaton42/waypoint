@@ -1,5 +1,6 @@
 {
   "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "mouse-pointer-click",
   "thumbnail": {
     "props": {
       "label": "Label",

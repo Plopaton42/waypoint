@@ -1,5 +1,6 @@
 {
   "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "tag",
   "thumbnail": {
     "props": {
       "label": "Confirmé",

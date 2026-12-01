@@ -1,5 +1,6 @@
 {
   "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "app-window",
   "thumbnail": {
     "props": {
       "side": "bottom"

@@ -4,6 +4,8 @@ import { marked } from "marked"
 import { computed, h, onMounted, reactive, ref, type FunctionalComponent } from "vue"
 import { demoList, demoOf, demoProps, demoSlots, SLOT_LABEL, slotDefaults, Wireframe } from "./demo"
 import { STATUS_LABEL, type DocProps, type Entry, type Prop } from "./registry"
+import Behavior from "./ui/Behavior.vue"
+import DevGuide from "./ui/DevGuide.vue"
 import DocChooser from "./ui/DocChooser.vue"
 import DoDont from "./ui/DoDont.vue"
 import DocNav from "./ui/DocNav.vue"
@@ -11,6 +13,7 @@ import DocSection from "./ui/DocSection.vue"
 import DocTabs from "./ui/DocTabs.vue"
 import DocTag from "./ui/DocTag.vue"
 import FigmaLink from "./ui/FigmaLink.vue"
+import Inspector from "./ui/Inspector.vue"
 import SpecTable from "./ui/SpecTable.vue"
 
 const props = defineProps<{ entry: Entry }>()
@@ -25,6 +28,9 @@ const Demo: FunctionalComponent = (attrs) =>
 Demo.inheritAttrs = false
 const Static = demoOf(props.entry)
 const view = ref<"isolated" | "mobile">("isolated")
+// État montré dans l'inspecteur et dans le comportement : chacun le sien.
+const inspected = ref("default")
+const behaved = ref("default")
 
 // Icône de démonstration par prop d'icône : les props `component` se pilotent en bascule, comme dans Figma.
 const DEMO_ICON = { leadingIcon: Wireframe, trailingIcon: ArrowRight } as Record<string, unknown>
@@ -122,34 +128,6 @@ const enums = playable.filter((prop) => prop.type === "enum")
 const texts = playable.filter((prop) => prop.type === "string" || prop.type === "number")
 const toggles = playable.filter((prop) => prop.type === "boolean" || prop.type === "component")
 
-const snippet = computed(() => {
-  const attributes = vueProps.flatMap((prop) => {
-    const value = values[prop.name]
-    if (prop.type === "list") return [`:${prop.name}="${prop.name}"`]
-    if (value === "" || value === prop.default || value === false) return []
-    const name = prop.name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
-    if (prop.type === "boolean") return [name]
-    if (prop.type === "component") return [`:${name}="MonIcone"`]
-    return [`${name}="${value}"`]
-  })
-  return `<${contract.title}${attributes.map((attribute) => `\n  ${attribute}`).join("")}\n/>`
-})
-// Passer « En contexte » pose les réglages de la scène (`context` de la doc) ; revenir à
-// « Isolé » rend les valeurs par défaut.
-const setView = (next: "isolated" | "mobile") => {
-  view.value = next
-  reset()
-  if (next !== "mobile") return
-  Object.assign(values, props.entry.docs.context?.props ?? {})
-  Object.assign(slotChoice, props.entry.docs.context?.slots ?? {})
-}
-const copied = ref(false)
-const copy = async () => {
-  await navigator.clipboard.writeText(snippet.value)
-  copied.value = true
-  window.setTimeout(() => (copied.value = false), 1600)
-}
-
 const combos = computed(() => {
   const intents = enumProp("intent")?.values ?? [""]
   const variants = enumProp("variant")?.values ?? [""]
@@ -191,16 +169,26 @@ const specTab = ref("props")
 const specTabs = [
   { id: "props", label: "Props" },
   { id: "tokens", label: "Tokens" },
-  { id: "code", label: "Intégration" },
 ]
 
 // Le titre du fichier d'usage répète celui de la page : on ne le rend pas.
 const usage = computed(() =>
   marked.parse(props.entry.usage.replace(/^# .*\n+/, ""), { async: false }),
 )
+// Passer « En contexte » pose les réglages de la scène (`context` de la doc) ; revenir à
+// « Isolé » rend les valeurs par défaut.
+const setView = (next: "isolated" | "mobile") => {
+  view.value = next
+  reset()
+  if (next !== "mobile") return
+  Object.assign(values, props.entry.docs.context?.props ?? {})
+  Object.assign(slotChoice, props.entry.docs.context?.slots ?? {})
+}
 const docItems = [
   { id: "playground", label: "Playground" },
+  { id: "inspecteur", label: "Inspecteur" },
   { id: "specs", label: "Props" },
+  { id: "integration", label: "Intégration" },
   ...(docs.chooser ? [{ id: "choisir", label: "Comment choisir" }] : []),
   ...(docs.doDont?.length ? [{ id: "do-dont", label: "Do & Don’t" }] : []),
   { id: "usage", label: "Usage" },
@@ -342,7 +330,27 @@ const docItems = [
       </aside>
     </div>
 
-    <DocSection id="specs" kicker="SPÉCIFICATIONS" title="Props, tokens et intégration">
+    <DocSection
+      id="inspecteur"
+      kicker="INSPECTEUR"
+      title="Parties, mesures et tokens"
+      lead="Le composant réel, agrandi. Chaque valeur est lue dans le navigateur, et le token qui la pilote est retrouvé dans le CSS du composant : un clic le copie."
+    >
+      <Inspector
+        v-model:state="inspected"
+        :name="contract.name"
+        :title="contract.title"
+        :states="states"
+      >
+        <div
+          :style="docs.stage?.width ? { width: `${Math.min(docs.stage.width, 360)}px` } : undefined"
+        >
+          <component :is="Demo" v-bind="cell({}, inspected)" />
+        </div>
+      </Inspector>
+    </DocSection>
+
+    <DocSection id="specs" kicker="SPÉCIFICATIONS" title="Props et tokens">
       <div class="specs">
         <div class="specs__meta">
           <DocTag tone="green">Contrat · {{ contract.name }}.contract.json</DocTag>
@@ -360,13 +368,18 @@ const docItems = [
           :columns="['Token', 'Valeur résolue']"
           :rows="tokenRows"
         />
-        <div v-else class="specs__code">
-          <button type="button" class="specs__copy" @click="copy">
-            {{ copied ? "Copié" : "Copier" }}
-          </button>
-          <pre><code>{{ snippet }}</code></pre>
-        </div>
       </div>
+    </DocSection>
+
+    <DocSection
+      id="integration"
+      kicker="INTÉGRATION"
+      title="Pour les devs"
+      lead="Le code de l’exemple en cours, les types, les slots et événements, et le HTML rendu."
+    >
+      <DevGuide :contract="contract" :values="values" :slot-choice="slotChoice">
+        <component :is="Demo" v-bind="cell()" />
+      </DevGuide>
     </DocSection>
 
     <DocSection
@@ -451,31 +464,16 @@ const docItems = [
     <DocSection
       id="comportement"
       kicker="COMPORTEMENT"
-      title="États, clavier et accessibilité"
-      lead="Chaque état est rendu en direct. Les interactions réelles fonctionnent aussi : souris, toucher et clavier."
+      title="États, clavier, accessibilité et mouvement"
+      lead="Choisissez un état pour le voir sur le composant réel, puis parcourez ce que le composant fait au clavier, ce qu’il garantit en accessibilité, et comment il bouge."
     >
-      <div class="behave">
-        <article v-for="name in states" :key="name" class="behave__card">
-          <div class="behave__demo">
-            <component :is="Static" v-bind="cell({}, name)" />
-          </div>
-          <strong>{{ name }}</strong>
-        </article>
-      </div>
-      <ul class="behave__notes">
-        <li>
-          <b>Élément</b> : <code>{{ contract.a11y.element }}</code>
-        </li>
-        <li v-for="item in contract.a11y.keyboard" :key="item.keys">
-          <b>{{ item.keys }}</b> : {{ item.action }}
-        </li>
-        <li v-for="rule in contract.a11y.rules" :key="rule">{{ rule }}</li>
-        <li v-for="item in contract.motion ?? []" :key="item.trigger">
-          <b>Mouvement</b> : {{ item.property }} sur {{ item.trigger }},
-          <code>{{ item.duration }}</code>, <code>{{ item.easing }}</code>. Désactivé avec
-          <code>prefers-reduced-motion</code>.
-        </li>
-      </ul>
+      <Behavior v-model:state="behaved" :contract="contract" :states="states">
+        <div
+          :style="docs.stage?.width ? { width: `${Math.min(docs.stage.width, 320)}px` } : undefined"
+        >
+          <component :is="Demo" v-bind="cell({}, behaved)" />
+        </div>
+      </Behavior>
     </DocSection>
   </main>
 </template>

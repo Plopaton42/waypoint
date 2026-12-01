@@ -1,5 +1,5 @@
+import { iconOf } from "./icons"
 // Tout le contenu de la vitrine vient des dossiers de composants : rien n'est écrit ici à la main.
-import { Component } from "lucide-vue-next"
 import type { Component as VueComponent } from "vue"
 
 export type Prop = {
@@ -137,7 +137,7 @@ export const catalog = entries.map((entry) => ({
   category: CATEGORY_LABEL[entry.contract.category] ?? entry.contract.category,
   description: entry.contract.summary,
   tags: entry.contract.props.map((prop) => prop.name),
-  icon: Component,
+  icon: iconOf(entry.docs.icon),
   entry,
 }))
 

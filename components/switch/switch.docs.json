@@ -1,5 +1,6 @@
 {
   "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "toggle-right",
   "stage": {
     "width": 320
   },
