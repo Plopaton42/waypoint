@@ -3,7 +3,11 @@
     position: relative;
     display: flex;
     align-items: flex-end;
+    /* Des onglets plus larges que la place disponible défilent, sans barre de défilement. */
+    max-width: 100%;
+    overflow-x: auto;
     font-family: var(--rt-typography-font-family-base), sans-serif;
+    scrollbar-width: none;
   }
 
   .rt-tab-bar--fill {

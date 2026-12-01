@@ -26,16 +26,10 @@ const settings = ref([
       </div>
       <div class="settings-list">
         <div class="settings-row">
-          <Switch v-bind="bound" label="Switch configuré" fill label-position="start" />
+          <Switch v-bind="bound" label="Switch configuré" />
         </div>
         <div v-for="item in settings" :key="item.label" class="settings-row">
-          <Switch
-            v-bind="bound"
-            v-model="item.active"
-            :label="item.label"
-            fill
-            label-position="start"
-          />
+          <Switch v-bind="bound" v-model="item.active" :label="item.label" />
         </div>
       </div>
     </template>

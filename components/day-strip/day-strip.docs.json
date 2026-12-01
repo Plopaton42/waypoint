@@ -144,7 +144,7 @@
       "format": "day/month",
       "showDayName": false,
       "showBadge": true,
-      "fill": true,
+      "fill": false,
       "count": 5
     }
   }

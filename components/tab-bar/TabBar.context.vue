@@ -3,13 +3,14 @@
 // playground. Ce fichier ne fait pas partie du composant livré.
 import { computed, ref } from "vue"
 import MobileFrame from "../../apps/docs/src/ui/MobileFrame.vue"
+import { Wireframe } from "../../apps/docs/src/demo"
 import TabBar from "./TabBar.vue"
 
 defineProps<{ bound: Record<string, unknown> }>()
 const folders = [
-  { value: "recus", label: "Reçus", badge: 8 },
-  { value: "envoyes", label: "Envoyés", badge: 3 },
-  { value: "archives", label: "Archivés", badge: 21 },
+  { value: "recus", label: "Reçus", sublabel: "Non lus", icon: Wireframe, badge: 8 },
+  { value: "envoyes", label: "Envoyés", sublabel: "Cette semaine", icon: Wireframe, badge: 3 },
+  { value: "archives", label: "Archivés", sublabel: "Ce mois", icon: Wireframe, badge: 21 },
 ]
 const messages: Record<string, [string, string][]> = {
   recus: [
@@ -40,14 +41,7 @@ const folder = computed(() => folders.find((item) => item.value === selected.val
     title="Boîte de réception"
     :subtitle="`Vous avez ${folders[0]?.badge} messages non lus.`"
   >
-    <TabBar
-      v-bind="bound"
-      v-model="selected"
-      :items="folders"
-      show-badge
-      fill
-      aria-label="Dossiers"
-    />
+    <TabBar v-bind="bound" v-model="selected" :items="folders" aria-label="Dossiers" />
     <template #content>
       <div class="mobile-section-title">
         <strong>{{ folder.label }}</strong><span>{{ folder.badge }} messages</span>

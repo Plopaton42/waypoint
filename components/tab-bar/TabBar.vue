@@ -34,6 +34,13 @@ const measure = () => {
   indicator.value = active
     ? { left: active.offsetLeft, width: active.offsetWidth, ready: true }
     : { ...indicator.value, width: 0 }
+  // Quand la barre défile, l'onglet actif revient au centre.
+  const box = list.value?.$el
+  if (box && active && box.scrollWidth > box.clientWidth && typeof box.scrollTo === "function")
+    box.scrollTo({
+      left: active.offsetLeft - (box.clientWidth - active.offsetWidth) / 2,
+      behavior: "smooth",
+    })
 }
 let observer: ResizeObserver | undefined
 onMounted(async () => {

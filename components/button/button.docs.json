@@ -235,5 +235,11 @@
         ]
       }
     }
-  ]
+  ],
+  "context": {
+    "props": {
+      "label": "Continuer",
+      "trailingIcon": true
+    }
+  }
 }

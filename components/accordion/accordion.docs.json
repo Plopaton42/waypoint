@@ -148,5 +148,10 @@
         ]
       }
     }
-  ]
+  ],
+  "context": {
+    "props": {
+      "description": "Description"
+    }
+  }
 }

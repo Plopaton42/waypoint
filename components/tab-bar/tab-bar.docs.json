@@ -159,7 +159,8 @@
   ],
   "context": {
     "props": {
-      "showBadge": true
+      "showBadge": true,
+      "fill": true
     }
   }
 }

@@ -10,25 +10,27 @@ const faq = ref([
   {
     label: "Comment modifier ma réservation ?",
     description: "Gestion des réservations",
-    slot: "reservation",
+    answer:
+      "Rendez-vous dans « Mon agenda », ouvrez l’événement puis choisissez « Modifier ». Les changements sont pris en compte immédiatement.",
     open: true,
   },
   {
     label: "Puis-je annuler gratuitement ?",
     description: "Conditions d’annulation",
-    slot: "cancellation",
+    answer: "L’annulation est gratuite jusqu’à 24 h avant le début de l’événement.",
     open: false,
   },
   {
     label: "Où trouver mes factures ?",
     description: "Paiement et facturation",
-    slot: "invoices",
+    answer: "Vos factures sont disponibles dans « Profil », rubrique « Paiements ».",
     open: false,
   },
   {
     label: "Comment contacter le support ?",
     description: "Aide et contact",
-    slot: "support",
+    answer:
+      "Écrivez-nous depuis l’onglet « Aide ». Notre équipe vous répond généralement en moins de 24 h.",
     open: false,
   },
 ])
@@ -51,37 +53,7 @@ const faq = ref([
           :label="item.label"
           :description="bound.description ? item.description : undefined"
         >
-          <dl v-if="item.slot === 'reservation'" class="slot-reservation">
-            <div>
-              <dt>Date</dt>
-              <dd>Samedi 18 mai · 10:30</dd>
-            </div>
-            <div>
-              <dt>Centre</dt>
-              <dd>Norauto Lille–Englos</dd>
-            </div>
-          </dl>
-          <div v-else-if="item.slot === 'cancellation'" class="slot-cancellation">
-            <span>Annulation gratuite</span>
-            <div aria-hidden="true"><i /></div>
-            <small>Possible jusqu’à 24 h avant le rendez-vous</small>
-          </div>
-          <ul v-else-if="item.slot === 'invoices'" class="slot-invoices">
-            <li>
-              <span><strong>Facture 0142</strong><small>12 oct. 2024</small></span
-              ><b>84,00 €</b>
-            </li>
-            <li>
-              <span><strong>Facture 0141</strong><small>28 sept. 2024</small></span
-              ><b>129,50 €</b>
-            </li>
-          </ul>
-          <div v-else class="slot-support">
-            <span aria-hidden="true" />
-            <div>
-              <strong>Équipe disponible</strong><small>Réponse moyenne en moins de 24 h</small>
-            </div>
-          </div>
+          {{ item.answer }}
         </Accordion>
       </div>
     </template>
