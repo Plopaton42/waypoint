@@ -11,12 +11,12 @@
       "category": "modifier",
       "type": "enum",
       "values": ["top", "right", "bottom", "left"],
-      "default": "bottom",
+      "default": "top",
       "platform": "both",
       "figma": {
         "default": "left"
       },
-      "description": "Côté du déclencheur où le panneau s'ouvre. Il bascule du côté opposé si la place manque."
+      "description": "Côté de la bulle qui porte le pointeur, face au déclencheur : `bottom` ouvre la bulle au-dessus du déclencheur. Elle bascule si la place manque."
     },
     {
       "name": "align",
@@ -25,7 +25,7 @@
       "values": ["start", "center", "end"],
       "default": "center",
       "platform": "both",
-      "description": "Alignement du panneau le long du déclencheur."
+      "description": "Place du pointeur le long de ce côté : au début, au centre ou à la fin."
     },
     {
       "name": "open",
@@ -89,8 +89,14 @@
   },
   "motion": [
     {
-      "trigger": "ouverture, fermeture",
-      "property": "opacity, transform : la bulle apparaît en fondu depuis le déclencheur",
+      "trigger": "ouverture",
+      "property": "opacity, scale : la bulle grandit depuis le déclencheur avec un léger rebond",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-bounce"
+    },
+    {
+      "trigger": "fermeture",
+      "property": "opacity, scale",
       "duration": "--rt-motion-duration-150",
       "easing": "--rt-motion-easing-standard"
     }

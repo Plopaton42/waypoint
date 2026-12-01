@@ -10,6 +10,7 @@ const props = withDefaults(
     disabled?: boolean
     labelPosition?: "start" | "end"
     boldLabel?: boolean
+    fill?: boolean
     label: string
     showLabel?: boolean
     showIcon?: boolean
@@ -20,6 +21,7 @@ const props = withDefaults(
     disabled: false,
     labelPosition: "end",
     boldLabel: false,
+    fill: false,
     showLabel: true,
     showIcon: true,
   },
@@ -34,7 +36,7 @@ const toggle = () => emit("update:modelValue", !props.modelValue)
     :class="[
       `rt-switch--${size}`,
       `rt-switch--${labelPosition}`,
-      { 'rt-switch--bold': boldLabel, 'rt-switch--disabled': disabled },
+      { 'rt-switch--bold': boldLabel, 'rt-switch--fill': fill, 'rt-switch--disabled': disabled },
     ]"
   >
     <button

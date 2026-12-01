@@ -1,15 +1,129 @@
 {
   "$schema": "../../tools/contract/docs.schema.json",
+  "stage": {
+    "width": 320
+  },
+  "thumbnail": {
+    "props": {
+      "label": "Notifications",
+      "modelValue": true,
+      "size": "xxs"
+    }
+  },
+  "chooser": {
+    "lead": "Trois questions : le guide propose la taille, la place du libellé et l'occupation de la largeur.",
+    "steps": [
+      {
+        "title": "Densité",
+        "options": [
+          {
+            "id": "dense",
+            "label": "Dense",
+            "hint": "Listes de réglages, tableaux, panneaux latéraux.",
+            "set": {
+              "size": "xxs"
+            },
+            "why": "« xxs » est la plus compacte, pour les listes denses."
+          },
+          {
+            "id": "standard",
+            "label": "Standard",
+            "hint": "Formulaire courant.",
+            "set": {
+              "size": "xs"
+            },
+            "why": "« xs » est la taille courante des formulaires."
+          },
+          {
+            "id": "comfort",
+            "label": "Confortable",
+            "hint": "Mobile : cible tactile généreuse.",
+            "set": {
+              "size": "sm"
+            },
+            "why": "« sm » offre la cible la plus généreuse, adaptée au tactile."
+          }
+        ]
+      },
+      {
+        "title": "Libellé",
+        "options": [
+          {
+            "id": "end",
+            "label": "Après",
+            "hint": "Lecture naturelle : le contrôle ouvre la ligne.",
+            "set": {
+              "labelPosition": "end",
+              "showLabel": true
+            },
+            "why": "Le libellé nomme le réglage à l'état activé : « Notifications », pas « Désactiver les notifications »."
+          },
+          {
+            "id": "start",
+            "label": "Avant",
+            "hint": "Liste de réglages : libellés alignés à gauche.",
+            "set": {
+              "labelPosition": "start",
+              "showLabel": true
+            },
+            "why": "Libellé avant le contrôle : les libellés s'alignent, les contrôles aussi."
+          },
+          {
+            "id": "none",
+            "label": "Aucun",
+            "hint": "Un texte voisin nomme déjà le réglage.",
+            "set": {
+              "showLabel": false
+            },
+            "why": "Sans libellé visible, le libellé fourni devient le nom accessible du contrôle."
+          }
+        ]
+      },
+      {
+        "title": "Largeur",
+        "options": [
+          {
+            "id": "hug",
+            "label": "Au contenu",
+            "hint": "Le switch garde sa taille, dans une phrase ou une barre d'outils.",
+            "set": {
+              "fill": false
+            },
+            "why": "Sans fill, le switch occupe la place de son contenu."
+          },
+          {
+            "id": "fill",
+            "label": "Toute la ligne",
+            "hint": "Liste de réglages : contrôle au bord, libellé sur le reste.",
+            "set": {
+              "fill": true
+            },
+            "why": "Avec fill, le contrôle se cale au bord de la ligne : toute la ligne se lit comme un réglage."
+          }
+        ]
+      }
+    ]
+  },
   "doDont": [
     {
       "title": "Le libellé nomme le réglage",
       "do": {
         "caption": "Un nom qui reste vrai activé comme désactivé.",
-        "examples": [{ "label": "Notifications par e-mail", "modelValue": true }]
+        "examples": [
+          {
+            "label": "Notifications par e-mail",
+            "modelValue": true
+          }
+        ]
       },
       "dont": {
         "caption": "Un verbe : activé, le libellé dit encore « Activer ».",
-        "examples": [{ "label": "Activer les notifications", "modelValue": true }]
+        "examples": [
+          {
+            "label": "Activer les notifications",
+            "modelValue": true
+          }
+        ]
       }
     },
     {
@@ -17,15 +131,29 @@
       "do": {
         "caption": "La coche et la croix disent l'état sans la couleur.",
         "examples": [
-          { "label": "Prix TTC", "modelValue": true },
-          { "label": "Prix TTC", "modelValue": false }
+          {
+            "label": "Prix TTC",
+            "modelValue": true
+          },
+          {
+            "label": "Prix TTC",
+            "modelValue": false
+          }
         ]
       },
       "dont": {
         "caption": "Sans icône, l'état ne tient qu'à la couleur et à la position.",
         "examples": [
-          { "label": "Prix TTC", "modelValue": true, "showIcon": false },
-          { "label": "Prix TTC", "modelValue": false, "showIcon": false }
+          {
+            "label": "Prix TTC",
+            "modelValue": true,
+            "showIcon": false
+          },
+          {
+            "label": "Prix TTC",
+            "modelValue": false,
+            "showIcon": false
+          }
         ]
       }
     }

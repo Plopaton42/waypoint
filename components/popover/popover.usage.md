@@ -24,4 +24,4 @@ Le slot `content` reçoit le contenu. Il reste court : au-delà d'une dizaine de
 
 ## Le placement
 
-Le panneau s'ouvre sous le déclencheur par défaut (`side="bottom"`), et bascule du côté opposé quand la place manque. `align="start"` cale son bord sur celui du déclencheur : c'est le bon réglage sous un bouton placé en début de ligne. `align="end"` sert sous un bouton placé en fin de ligne, pour que le panneau ne sorte pas de l'écran.
+`side` nomme le côté du panneau qui porte le pointeur, comme dans Figma. Le pointeur fait face au déclencheur : `side="top"`, le réglage par défaut, place le pointeur en haut du panneau, donc le panneau sous le déclencheur. Il bascule seul quand la place manque. `align="start"` cale le pointeur au début du panneau : c'est le bon réglage sous un bouton placé en début de ligne. `align="end"` sert sous un bouton placé en fin de ligne, pour que le panneau ne sorte pas de l'écran.

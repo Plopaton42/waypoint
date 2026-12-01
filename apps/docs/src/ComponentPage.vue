@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { ArrowRight, Circle } from "lucide-vue-next"
+import { ArrowRight } from "lucide-vue-next"
 import { marked } from "marked"
 import { computed, h, onMounted, reactive, ref, type FunctionalComponent } from "vue"
-import { STATUS_LABEL, entries, type DocProps, type Entry, type Prop } from "./registry"
+import { demoList, demoOf, demoProps, Wireframe } from "./demo"
+import { STATUS_LABEL, type DocProps, type Entry, type Prop } from "./registry"
+import DemoScope from "./ui/DemoScope.vue"
 import DocChooser from "./ui/DocChooser.vue"
 import DoDont from "./ui/DoDont.vue"
 import DocNav from "./ui/DocNav.vue"
@@ -15,26 +17,19 @@ import SpecTable from "./ui/SpecTable.vue"
 const props = defineProps<{ entry: Entry }>()
 const contract = props.entry.contract
 
-// Un composant qui a des slots se montre avec un contenu de démonstration, déclaré dans le contrat
-// (`slots[].demo`) : un bouton déclencheur ou un texte. Sans slot, on rend le composant tel quel.
-const button = entries.find((candidate) => candidate.contract.name === "button")?.component
-const DEMO_SLOT = {
-  trigger: () =>
-    button
-      ? h(button, { label: "Déclencheur", variant: "tertiary" })
-      : h("button", { type: "button" }, "Déclencheur"),
-  text: () => h("p", { class: "demo-slot-text" }, "Contenu libre du composant."),
-}
-const demoSlots = Object.fromEntries(
-  (contract.slots ?? [])
-    .filter((slot) => slot.demo)
-    .map((slot) => [slot.name, DEMO_SLOT[slot.demo as keyof typeof DEMO_SLOT]]),
-)
-const Demo: FunctionalComponent = (attrs) => h(props.entry.component, attrs, demoSlots)
-Demo.inheritAttrs = false
+// Le composant avec ses slots de démonstration (`slots[].demo` du contrat). `Demo` sert au
+// playground ; `Static` sert aux grilles et aux exemples, où une bulle se montre ouverte.
+const Demo = demoOf(props.entry)
+const overlay = contract.props.some((prop) => prop.name === "open" && prop.default === undefined)
+const Static: FunctionalComponent = (attrs) =>
+  overlay
+    ? h("div", { class: "demo-inline demo-inline--overlay" }, h(Demo, { open: true, ...attrs }))
+    : h(Demo, attrs)
+Static.inheritAttrs = false
+const view = ref<"isolated" | "mobile">("isolated")
 
 // Icône de démonstration par prop d'icône : les props `component` se pilotent en bascule, comme dans Figma.
-const DEMO_ICON = { leadingIcon: Circle, trailingIcon: ArrowRight } as Record<string, unknown>
+const DEMO_ICON = { leadingIcon: Wireframe, trailingIcon: ArrowRight } as Record<string, unknown>
 const vueProps = contract.props.filter((prop) => prop.platform !== "figma")
 // Le playground ne pilote que ce qui se voit : les props de comportement (type, href, ariaLabel)
 // sont documentées dans le tableau des props.
@@ -43,19 +38,6 @@ const stateProp = contract.props.find((prop) => prop.name === "state" && prop.pl
 const states = stateProp?.values ?? ["default"]
 const state = ref("default")
 
-// Une prop de type list se montre avec la valeur de démonstration du contrat. Un champ déclaré
-// `component` et mis à true y reçoit l'icône de démonstration.
-const demoList = (prop: Prop) =>
-  (prop.demo ?? []).map((item) =>
-    Object.fromEntries(
-      Object.entries(item).map(([key, value]) => [
-        key,
-        prop.item?.find((field) => field.name === key)?.type === "component" && value
-          ? Circle
-          : value,
-      ]),
-    ),
-  )
 const initial = (prop: Prop) => {
   if (prop.default !== undefined) return prop.default
   if (prop.type === "enum") return prop.values?.[0] ?? ""
@@ -81,7 +63,7 @@ const bind = (overrides: Overrides = {}, forced = state.value) => {
     // Un booléen sans défaut (ex. `open`) n'est transmis que coché : décoché, le composant reste libre.
     if (prop.type === "boolean" && prop.default === undefined && value === false) continue
     if (prop.type === "component") {
-      if (value) bound[prop.name] = DEMO_ICON[prop.name] ?? Circle
+      if (value) bound[prop.name] = DEMO_ICON[prop.name] ?? Wireframe
     } else bound[prop.name] = value
   }
   for (const prop of vueProps) if (prop.type === "list") bound[prop.name] = demoList(prop)
@@ -96,15 +78,24 @@ const bind = (overrides: Overrides = {}, forced = state.value) => {
   return bound
 }
 
-// Props d'un exemple de documentation : une prop d'icône à true reçoit l'icône de démonstration.
-const toProps = (example: DocProps) => {
-  const bound: Record<string, unknown> = {}
-  for (const [name, value] of Object.entries(example)) {
-    const prop = vueProps.find((candidate) => candidate.name === name)
-    if (prop?.type === "component") {
-      if (value) bound[name] = DEMO_ICON[name] ?? Circle
-    } else bound[name] = value
+// Dans une grille de variantes ou d'états, un composant à liste se montre avec deux éléments :
+// le premier actif, le second au repos.
+const cell = (overrides: Overrides = {}, forced = "default") => {
+  const bound = bind(overrides, forced)
+  for (const prop of vueProps) {
+    if (prop.type !== "list") continue
+    const items = (bound[prop.name] as Record<string, unknown>[]).slice(0, 2)
+    bound[prop.name] = items
+    if ("modelValue" in bound) bound.modelValue = String(items[0]?.value ?? "")
+    delete bound["onUpdate:modelValue"]
   }
+  return bound
+}
+
+// Props d'un exemple de documentation : libellé et listes de démonstration, icônes à true.
+const toProps = (example: DocProps) => {
+  const bound = demoProps(props.entry, example)
+  delete bound.open
   return bound
 }
 const docs = props.entry.docs
@@ -197,7 +188,10 @@ const specTabs = [
   { id: "code", label: "Intégration" },
 ]
 
-const usage = computed(() => marked.parse(props.entry.usage, { async: false }))
+// Le titre du fichier d'usage répète celui de la page : on ne le rend pas.
+const usage = computed(() =>
+  marked.parse(props.entry.usage.replace(/^# .*\n+/, ""), { async: false }),
+)
 const docItems = [
   { id: "playground", label: "Playground" },
   { id: "specs", label: "Props" },
@@ -234,10 +228,33 @@ const docItems = [
             <span class="section-kicker">PLAYGROUND</span>
             <h2>Aperçu interactif</h2>
           </div>
+          <div v-if="entry.context" class="view-tabs">
+            <button
+              type="button"
+              :class="{ 'is-selected': view === 'isolated' }"
+              @click="view = 'isolated'"
+            >
+              Isolé
+            </button>
+            <button
+              type="button"
+              :class="{ 'is-selected': view === 'mobile' }"
+              @click="view = 'mobile'"
+            >
+              En contexte
+            </button>
+          </div>
         </div>
-        <div class="preview-stage" data-context="isolated">
+        <div class="preview-stage" :data-context="view">
           <div class="stage-grid" />
-          <component :is="Demo" v-bind="bind()" />
+          <component :is="entry.context" v-if="view === 'mobile'" :bound="bind()" />
+          <div
+            v-else
+            class="preview-stage__isolated"
+            :style="docs.stage?.width ? { width: `${docs.stage.width}px` } : undefined"
+          >
+            <component :is="Demo" v-bind="bind()" />
+          </div>
         </div>
       </section>
 
@@ -300,140 +317,142 @@ const docItems = [
       </aside>
     </div>
 
-    <DocSection id="specs" kicker="SPÉCIFICATIONS" title="Props, tokens et intégration">
-      <div class="specs">
-        <div class="specs__meta">
-          <DocTag tone="green">Contrat · {{ contract.name }}.contract.json</DocTag>
-          <DocTag v-if="contract.figma" tone="blue" mono>{{ contract.figma.nodeId }}</DocTag>
-          <DocTag tone="violet">{{ tokenRows.length }} tokens</DocTag>
+    <DemoScope>
+      <DocSection id="specs" kicker="SPÉCIFICATIONS" title="Props, tokens et intégration">
+        <div class="specs">
+          <div class="specs__meta">
+            <DocTag tone="green">Contrat · {{ contract.name }}.contract.json</DocTag>
+            <DocTag v-if="contract.figma" tone="blue" mono>{{ contract.figma.nodeId }}</DocTag>
+            <DocTag tone="violet">{{ tokenRows.length }} tokens</DocTag>
+          </div>
+          <DocTabs v-model="specTab" :items="specTabs" />
+          <SpecTable
+            v-if="specTab === 'props'"
+            :columns="['Prop', 'Valeurs', 'Défaut', 'Où', 'Rôle']"
+            :rows="propRows"
+          />
+          <SpecTable
+            v-else-if="specTab === 'tokens'"
+            :columns="['Token', 'Valeur résolue']"
+            :rows="tokenRows"
+          />
+          <div v-else class="specs__code">
+            <button type="button" class="specs__copy" @click="copy">
+              {{ copied ? "Copié" : "Copier" }}
+            </button>
+            <pre><code>{{ snippet }}</code></pre>
+          </div>
         </div>
-        <DocTabs v-model="specTab" :items="specTabs" />
-        <SpecTable
-          v-if="specTab === 'props'"
-          :columns="['Prop', 'Valeurs', 'Défaut', 'Où', 'Rôle']"
-          :rows="propRows"
-        />
-        <SpecTable
-          v-else-if="specTab === 'tokens'"
-          :columns="['Token', 'Valeur résolue']"
-          :rows="tokenRows"
-        />
-        <div v-else class="specs__code">
-          <button type="button" class="specs__copy" @click="copy">
-            {{ copied ? "Copié" : "Copier" }}
-          </button>
-          <pre><code>{{ snippet }}</code></pre>
-        </div>
-      </div>
-    </DocSection>
+      </DocSection>
 
-    <DocSection
-      v-if="docs.chooser"
-      id="choisir"
-      kicker="COMMENT CHOISIR"
-      :title="`Quel ${contract.title} pour quelle situation ?`"
-      :lead="docs.chooser.lead"
-    >
-      <DocChooser
-        :chooser="docs.chooser"
-        :contract="contract"
-        :component="Demo"
-        :to-props="toProps"
-      />
-    </DocSection>
-
-    <DocSection
-      v-if="docs.doDont?.length"
-      id="do-dont"
-      kicker="DO &amp; DON’T"
-      title="Bonnes pratiques"
-    >
-      <DoDont :pairs="docs.doDont" :component="Demo" :to-props="toProps" />
-    </DocSection>
-
-    <DocSection id="usage" kicker="USAGE" title="Quand l’utiliser, et où">
-      <!-- eslint-disable-next-line vue/no-v-html : contenu du repo, pas une saisie utilisateur -->
-      <div class="doc-prose" v-html="usage" />
-    </DocSection>
-
-    <section v-if="sizes.length" id="variantes" class="variants doc-section">
-      <div class="section-heading">
-        <div>
-          <span class="section-kicker">TAILLES</span>
-          <h2>{{ sizes.length }} tailles</h2>
-        </div>
-      </div>
-      <div
-        class="size-table"
-        :style="{
-          gridTemplateColumns: `130px repeat(${sizeColumns.length}, minmax(0, 1fr))`,
-        }"
+      <DocSection
+        v-if="docs.chooser"
+        id="choisir"
+        kicker="COMMENT CHOISIR"
+        :title="`Quel ${contract.title} pour quelle situation ?`"
+        :lead="docs.chooser.lead"
       >
-        <span />
-        <span v-for="column in sizeColumns" :key="column.title" class="switch-matrix__head">
-          {{ column.title }}
-        </span>
-        <template v-for="size in sizes" :key="size">
-          <span class="size-table__name">
-            <DocTag tone="blue" mono>{{ size }}</DocTag>
+        <DocChooser
+          :chooser="docs.chooser"
+          :contract="contract"
+          :component="Static"
+          :to-props="toProps"
+        />
+      </DocSection>
+
+      <DocSection
+        v-if="docs.doDont?.length"
+        id="do-dont"
+        kicker="DO &amp; DON’T"
+        title="Bonnes pratiques"
+      >
+        <DoDont :pairs="docs.doDont" :component="Static" :to-props="toProps" />
+      </DocSection>
+
+      <DocSection id="usage" kicker="USAGE" title="Quand l’utiliser, et où">
+        <!-- eslint-disable-next-line vue/no-v-html : contenu du repo, pas une saisie utilisateur -->
+        <div class="doc-prose" v-html="usage" />
+      </DocSection>
+
+      <section v-if="sizes.length" id="variantes" class="variants doc-section">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">TAILLES</span>
+            <h2>{{ sizes.length }} tailles</h2>
+          </div>
+        </div>
+        <div
+          class="size-table"
+          :style="{
+            gridTemplateColumns: `130px repeat(${sizeColumns.length}, minmax(0, 1fr))`,
+          }"
+        >
+          <span />
+          <span v-for="column in sizeColumns" :key="column.title" class="switch-matrix__head">
+            {{ column.title }}
           </span>
-          <div v-for="column in sizeColumns" :key="column.title" class="size-table__cell">
-            <component :is="Demo" v-bind="bind({ ...column.overrides, size }, 'default')" />
-          </div>
-        </template>
-      </div>
-    </section>
-
-    <section class="variants">
-      <div class="section-heading">
-        <div>
-          <span class="section-kicker">VARIANTES</span>
-          <h2>Variantes et états</h2>
+          <template v-for="size in sizes" :key="size">
+            <span class="size-table__name">
+              <DocTag tone="blue" mono>{{ size }}</DocTag>
+            </span>
+            <div v-for="column in sizeColumns" :key="column.title" class="size-table__cell">
+              <component :is="Static" v-bind="cell({ ...column.overrides, size }, 'default')" />
+            </div>
+          </template>
         </div>
-      </div>
-      <div
-        class="button-matrix"
-        :style="{ gridTemplateColumns: `170px repeat(${states.length}, minmax(0, 1fr))` }"
-      >
-        <span />
-        <span v-for="name in states" :key="name" class="switch-matrix__head">{{ name }}</span>
-        <template v-for="combo in combos" :key="JSON.stringify(combo)">
-          <span class="button-matrix__name">{{ Object.values(combo).join(" · ") }}</span>
-          <div v-for="name in states" :key="name" class="button-matrix__cell">
-            <component :is="Demo" v-bind="bind(combo, name)" />
-          </div>
-        </template>
-      </div>
-    </section>
+      </section>
 
-    <DocSection
-      id="comportement"
-      kicker="COMPORTEMENT"
-      title="États, clavier et accessibilité"
-      lead="Chaque état est rendu en direct. Les interactions réelles fonctionnent aussi : souris, toucher et clavier."
-    >
-      <div class="behave">
-        <article v-for="name in states" :key="name" class="behave__card">
-          <div class="behave__demo">
-            <component :is="Demo" v-bind="bind({}, name)" />
+      <section class="variants">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">VARIANTES</span>
+            <h2>Variantes et états</h2>
           </div>
-          <strong>{{ name }}</strong>
-        </article>
-      </div>
-      <ul class="behave__notes">
-        <li>
-          <b>Élément</b> : <code>{{ contract.a11y.element }}</code>
-        </li>
-        <li v-for="item in contract.a11y.keyboard" :key="item.keys">
-          <b>{{ item.keys }}</b> : {{ item.action }}
-        </li>
-        <li v-for="rule in contract.a11y.rules" :key="rule">{{ rule }}</li>
-        <li v-for="item in contract.motion ?? []" :key="item.trigger">
-          <b>Mouvement</b> : {{ item.property }} sur {{ item.trigger }},
-          <code>{{ item.duration }}</code>, <code>{{ item.easing }}</code>. Désactivé avec
-          <code>prefers-reduced-motion</code>.
-        </li>
-      </ul>
-    </DocSection>
+        </div>
+        <div
+          class="button-matrix"
+          :style="{ gridTemplateColumns: `170px repeat(${states.length}, minmax(0, 1fr))` }"
+        >
+          <span />
+          <span v-for="name in states" :key="name" class="switch-matrix__head">{{ name }}</span>
+          <template v-for="combo in combos" :key="JSON.stringify(combo)">
+            <span class="button-matrix__name">{{ Object.values(combo).join(" · ") }}</span>
+            <div v-for="name in states" :key="name" class="button-matrix__cell">
+              <component :is="Static" v-bind="cell(combo, name)" />
+            </div>
+          </template>
+        </div>
+      </section>
+
+      <DocSection
+        id="comportement"
+        kicker="COMPORTEMENT"
+        title="États, clavier et accessibilité"
+        lead="Chaque état est rendu en direct. Les interactions réelles fonctionnent aussi : souris, toucher et clavier."
+      >
+        <div class="behave">
+          <article v-for="name in states" :key="name" class="behave__card">
+            <div class="behave__demo">
+              <component :is="Static" v-bind="cell({}, name)" />
+            </div>
+            <strong>{{ name }}</strong>
+          </article>
+        </div>
+        <ul class="behave__notes">
+          <li>
+            <b>Élément</b> : <code>{{ contract.a11y.element }}</code>
+          </li>
+          <li v-for="item in contract.a11y.keyboard" :key="item.keys">
+            <b>{{ item.keys }}</b> : {{ item.action }}
+          </li>
+          <li v-for="rule in contract.a11y.rules" :key="rule">{{ rule }}</li>
+          <li v-for="item in contract.motion ?? []" :key="item.trigger">
+            <b>Mouvement</b> : {{ item.property }} sur {{ item.trigger }},
+            <code>{{ item.duration }}</code>, <code>{{ item.easing }}</code>. Désactivé avec
+            <code>prefers-reduced-motion</code>.
+          </li>
+        </ul>
+      </DocSection>
+    </DemoScope>
   </main>
 </template>

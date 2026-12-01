@@ -51,36 +51,44 @@
     },
     {
       "name": "showIcon",
-      "category": "content",
+      "category": "modifier",
       "type": "boolean",
       "default": false,
-      "platform": "figma",
+      "platform": "both",
       "figma": {
         "type": "VARIANT"
       },
-      "description": "Prévisualise les icônes. En code : champ `icon` de chaque élément."
+      "description": "Affiche les icônes des onglets, quand l'élément en fournit."
     },
     {
       "name": "showBadge",
-      "category": "content",
+      "category": "modifier",
       "type": "boolean",
       "default": false,
-      "platform": "figma",
+      "platform": "both",
       "figma": {
         "type": "VARIANT"
       },
-      "description": "Prévisualise les compteurs. En code : champ `badge` de chaque élément."
+      "description": "Affiche les compteurs des onglets, quand l'élément en fournit."
     },
     {
       "name": "showSublabel",
-      "category": "content",
+      "category": "modifier",
       "type": "boolean",
       "default": false,
-      "platform": "figma",
+      "platform": "both",
       "figma": {
         "type": "VARIANT"
       },
-      "description": "Prévisualise les sous-libellés. En code : champ `sublabel` de chaque élément."
+      "description": "Affiche les sous-libellés des onglets, quand l'élément en fournit."
+    },
+    {
+      "name": "fill",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Les onglets se partagent toute la largeur : sur mobile, ou sous un en-tête."
     },
     {
       "name": "label",
@@ -127,17 +135,17 @@
         {
           "name": "sublabel",
           "type": "string",
-          "description": "Précision sous le libellé."
+          "description": "Précision sous le libellé, affichée avec `showSublabel`."
         },
         {
           "name": "icon",
           "type": "component",
-          "description": "Icône avant le libellé."
+          "description": "Icône avant le libellé, affichée avec `showIcon`."
         },
         {
           "name": "badge",
           "type": "string",
-          "description": "Compteur après le libellé. Accepte aussi un nombre."
+          "description": "Compteur après le libellé, affiché avec `showBadge`. Accepte aussi un nombre."
         },
         {
           "name": "disabled",
@@ -147,31 +155,39 @@
       ],
       "demo": [
         {
-          "value": "jour",
-          "label": "Jour",
-          "sublabel": "Aujourd'hui",
+          "value": "1",
+          "label": "Label",
+          "sublabel": "Sublabel",
           "icon": true,
-          "badge": 4
+          "badge": "4"
         },
         {
-          "value": "semaine",
-          "label": "Semaine",
-          "sublabel": "S. 49",
-          "icon": true
+          "value": "2",
+          "label": "Label",
+          "sublabel": "Sublabel",
+          "icon": true,
+          "badge": "4"
         },
         {
-          "value": "mois",
-          "label": "Mois",
-          "sublabel": "Décembre",
+          "value": "3",
+          "label": "Label",
+          "sublabel": "Sublabel",
           "icon": true,
-          "badge": 12
+          "badge": "4"
         },
         {
-          "value": "annee",
-          "label": "Année",
-          "sublabel": "2026",
+          "value": "4",
+          "label": "Label",
+          "sublabel": "Sublabel",
           "icon": true,
-          "disabled": true
+          "badge": "4"
+        },
+        {
+          "value": "5",
+          "label": "Label",
+          "sublabel": "Sublabel",
+          "icon": true,
+          "badge": "4"
         }
       ]
     },
@@ -210,7 +226,7 @@
     "rules": [
       "La barre porte role=tablist, chaque onglet role=tab et aria-selected.",
       "Un seul onglet est dans l'ordre de tabulation : les flèches parcourent les autres.",
-      "L'onglet actif ne repose pas sur la couleur seule : son soulignement est plus épais (WCAG 1.4.1).",
+      "L'onglet actif ne repose pas sur la couleur seule : l'indicateur épais se place dessous (WCAG 1.4.1).",
       "Un onglet indisponible porte disabled et sort du parcours clavier.",
       "Les icônes sont décoratives (aria-hidden). Le compteur est lu avec le libellé.",
       "Le focus clavier est visible (anneau de focus, WCAG 2.4.7)."
@@ -218,10 +234,16 @@
   },
   "motion": [
     {
-      "trigger": "hover, focus, changement d'onglet",
-      "property": "background-color, color, box-shadow",
+      "trigger": "hover, focus",
+      "property": "background-color, color, border-radius, box-shadow",
       "duration": "--rt-motion-duration-150",
       "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "changement d'onglet",
+      "property": "transform, width : un indicateur unique glisse vers l'onglet choisi, avec un léger rebond",
+      "duration": "--rt-motion-duration-450",
+      "easing": "--rt-motion-easing-bounce"
     }
   ],
   "figma": {

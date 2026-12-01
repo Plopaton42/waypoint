@@ -52,9 +52,17 @@ const emit = defineEmits<{ "update:expanded": [value: boolean] }>()
         <path d="M6 9l6 6 6-6" />
       </svg>
     </CollapsibleTrigger>
-    <CollapsibleContent>
-      <div v-if="showDivider" class="rt-accordion__divider" />
-      <div class="rt-accordion__body"><slot /></div>
+    <!-- Le contenu reste monté : sa hauteur s'anime, et replié il est inerte. -->
+    <CollapsibleContent
+      force-mount
+      class="rt-accordion__panel"
+      :class="{ 'rt-accordion__panel--open': expanded }"
+      :inert="!expanded || undefined"
+    >
+      <div class="rt-accordion__panel-inner">
+        <div v-if="showDivider" class="rt-accordion__divider" />
+        <div class="rt-accordion__body"><slot /></div>
+      </div>
     </CollapsibleContent>
   </CollapsibleRoot>
 </template>

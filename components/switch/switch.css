@@ -23,6 +23,17 @@
     cursor: not-allowed;
   }
 
+  /* Sur toute la largeur : le contrôle se cale au bord, le libellé prend la place restante. */
+  .rt-switch--fill {
+    display: flex;
+    width: 100%;
+  }
+
+  .rt-switch--fill .rt-switch__label {
+    flex: 1;
+    min-width: 0;
+  }
+
   /* Le contrôle. Le curseur est en retrait de l'épaisseur du contour plus --_inset. */
   .rt-switch__control {
     --_surface: var(--rt-toggle-default-surface);
@@ -33,9 +44,10 @@
     --_knob-effect: var(--rt-effect-toggle-knob-off);
     --_inset: var(--rt-dimension-padding-x-4);
     --_stroke: var(--rt-dimension-stroke-1);
+    --_knob-width: var(--rt-toggle-control-knob-width-md);
     --_travel: calc(
-      var(--rt-toggle-control-width-md) - var(--rt-toggle-control-knob-width-md) - 2 *
-        var(--_inset) - 2 * var(--_stroke)
+      var(--rt-toggle-control-width-md) - var(--_knob-width) - 2 * var(--_inset) - 2 *
+        var(--_stroke)
     );
 
     display: inline-flex;
@@ -61,12 +73,15 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: var(--rt-toggle-control-knob-width-md);
+    width: var(--_knob-width);
+    margin-block: var(--_squeeze, 0);
     border-radius: var(--rt-toggle-control-knob-radius-md);
     background-color: var(--_knob);
     box-shadow: var(--_knob-effect);
     transition:
       transform var(--rt-motion-duration-300) var(--rt-motion-easing-bounce),
+      width var(--rt-motion-duration-300) var(--rt-motion-easing-bounce),
+      margin var(--rt-motion-duration-300) var(--rt-motion-easing-bounce),
       box-shadow var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
   }
 
@@ -112,6 +127,22 @@
     background-color: var(--_surface-hover);
   }
 
+  /* Au survol le curseur s'affine ; à la pression il se compresse, puis reprend sa forme
+     avec un rebond au relâchement. */
+  .rt-switch:hover .rt-switch__control:not(:disabled),
+  .rt-switch[data-rt-state="hover"] .rt-switch__control {
+    --_squeeze: var(--rt-dimension-stroke-1);
+  }
+
+  .rt-switch__control:not(:disabled):active {
+    --_squeeze: var(--rt-dimension-stroke-2);
+    --_knob-width: calc(var(--rt-toggle-control-knob-width-md) - var(--rt-dimension-padding-x-4));
+  }
+
+  .rt-switch__control:not(:disabled):active .rt-switch__knob {
+    transition-duration: var(--rt-motion-duration-150);
+  }
+
   .rt-switch__control:focus-visible,
   .rt-switch[data-rt-state="focus"] .rt-switch__control {
     outline: none;
@@ -126,6 +157,7 @@
     --_icon: var(--rt-color-scene-default-border-disabled);
     --_knob: var(--rt-color-scene-default-surface-disabled);
     --_knob-effect: var(--rt-effect-toggle-knob-off);
+    --_squeeze: 0;
   }
 
   @media (prefers-reduced-motion: reduce) {

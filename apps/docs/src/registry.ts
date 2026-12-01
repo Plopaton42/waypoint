@@ -57,11 +57,17 @@ export type DoDontPair = {
   do: { caption: string; examples: DocProps[] }
   dont: { caption: string; examples: DocProps[] }
 }
-export type Docs = { chooser?: Chooser; doDont?: DoDontPair[] }
+export type Docs = {
+  chooser?: Chooser
+  doDont?: DoDontPair[]
+  thumbnail?: { width?: number; props?: Record<string, unknown> }
+  stage?: { width?: number }
+}
 
 export type Entry = {
   contract: Contract
   component: VueComponent
+  context?: VueComponent
   usage: string
   css: string
   docs: Docs
@@ -86,6 +92,11 @@ const sources = import.meta.glob<string>("../../../components/*/*.css", {
   query: "?raw",
   import: "default",
 })
+// Scène « En contexte » d'un composant : `<Nom>.context.vue`, dans son dossier.
+const contexts = import.meta.glob<VueComponent>("../../../components/*/*.context.vue", {
+  eager: true,
+  import: "default",
+})
 const docs = import.meta.glob<Docs>("../../../components/*/*.docs.json", {
   eager: true,
   import: "default",
@@ -99,6 +110,7 @@ export const entries: Entry[] = Object.values(contracts)
     return {
       contract,
       component: components[`${dir}/${contract.title}.vue`] as VueComponent,
+      context: contexts[`${dir}/${contract.title}.context.vue`],
       usage: usages[`${dir}/${contract.name}.usage.md`] ?? "",
       css: sources[`${dir}/${contract.name}.css`] ?? "",
       docs: docs[`${dir}/${contract.name}.docs.json`] ?? {},

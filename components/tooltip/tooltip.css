@@ -16,7 +16,7 @@
     font-size: var(--rt-typography-body-sm-font-size);
     font-weight: var(--rt-typography-font-weight-regular);
     line-height: var(--rt-typography-body-sm-line-height);
-    animation: rt-tooltip-in var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+    animation: rt-tooltip-in var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
   }
 
   .rt-tooltip[data-state="closed"] {

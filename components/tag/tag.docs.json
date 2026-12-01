@@ -1,20 +1,172 @@
 {
   "$schema": "../../tools/contract/docs.schema.json",
+  "thumbnail": {
+    "props": {
+      "label": "Confirmé",
+      "intent": "success",
+      "size": "md"
+    }
+  },
+  "chooser": {
+    "lead": "Trois questions : le guide propose l'intent, la variante et la taille.",
+    "steps": [
+      {
+        "title": "Que dit le tag ?",
+        "options": [
+          {
+            "id": "default",
+            "label": "Une catégorie",
+            "hint": "Un attribut sans jugement : « Pneus », « Atelier ».",
+            "set": {
+              "intent": "default",
+              "label": "Pneus"
+            },
+            "why": "« default » reste neutre : la couleur ne porte aucun sens."
+          },
+          {
+            "id": "info",
+            "label": "Une information",
+            "hint": "Une précision mise en avant : « Nouveau ».",
+            "set": {
+              "intent": "info",
+              "label": "Nouveau"
+            },
+            "why": "« info » met en avant sans alerter."
+          },
+          {
+            "id": "success",
+            "label": "Un statut positif",
+            "hint": "Fait, disponible, confirmé.",
+            "set": {
+              "intent": "success",
+              "label": "Confirmé"
+            },
+            "why": "« success » dit que c'est fait ou disponible ; le texte le dit aussi."
+          },
+          {
+            "id": "warning",
+            "label": "Un point d'attention",
+            "hint": "En attente, bientôt expiré.",
+            "set": {
+              "intent": "warning",
+              "label": "En attente"
+            },
+            "why": "« warning » demande de l'attention sans bloquer."
+          },
+          {
+            "id": "danger",
+            "label": "Un blocage",
+            "hint": "Échec, retard, annulation.",
+            "set": {
+              "intent": "danger",
+              "label": "Annulé"
+            },
+            "why": "« danger » signale ce qui bloque ou a échoué."
+          }
+        ]
+      },
+      {
+        "title": "Quelle emphase ?",
+        "options": [
+          {
+            "id": "soft",
+            "label": "Courante",
+            "hint": "Lisible sans attirer l'œil.",
+            "set": {
+              "variant": "soft"
+            },
+            "why": "« soft » est le réglage par défaut : teinté, lisible, discret."
+          },
+          {
+            "id": "solid",
+            "label": "Forte",
+            "hint": "Le statut qui compte dans la zone.",
+            "set": {
+              "variant": "solid"
+            },
+            "why": "« solid » attire l'œil : un seul par zone."
+          },
+          {
+            "id": "outlined",
+            "label": "Sur fond teinté",
+            "hint": "« soft » se confondrait avec le fond.",
+            "set": {
+              "variant": "outlined"
+            },
+            "why": "« outlined » garde un fond clair et un contour : il se détache d'un fond déjà teinté."
+          },
+          {
+            "id": "ghost",
+            "label": "Minimale",
+            "hint": "Tableau dense, texte courant.",
+            "set": {
+              "variant": "ghost"
+            },
+            "why": "« ghost » retire le fond : l'étiquette s'aligne sur le texte."
+          }
+        ]
+      },
+      {
+        "title": "Où est-il posé ?",
+        "options": [
+          {
+            "id": "xs",
+            "label": "Tableau, liste dense",
+            "hint": "20 px de haut.",
+            "set": {
+              "size": "xs"
+            },
+            "why": "« xs » suit la hauteur d'une ligne de tableau."
+          },
+          {
+            "id": "sm",
+            "label": "Carte",
+            "hint": "24 px de haut.",
+            "set": {
+              "size": "sm"
+            },
+            "why": "« sm » s'accorde avec le texte d'une carte."
+          },
+          {
+            "id": "md",
+            "label": "À côté d'un titre",
+            "hint": "28 px de haut.",
+            "set": {
+              "size": "md"
+            },
+            "why": "« md » tient à côté d'un titre sans disparaître."
+          }
+        ]
+      }
+    ]
+  },
   "doDont": [
     {
       "title": "Le texte dit le statut",
       "do": {
         "caption": "Le sens se lit sans la couleur.",
         "examples": [
-          { "label": "Confirmé", "intent": "success" },
-          { "label": "En retard", "intent": "danger" }
+          {
+            "label": "Confirmé",
+            "intent": "success"
+          },
+          {
+            "label": "En retard",
+            "intent": "danger"
+          }
         ]
       },
       "dont": {
         "caption": "Deux tags au même texte : seule la couleur les distingue.",
         "examples": [
-          { "label": "Statut", "intent": "success" },
-          { "label": "Statut", "intent": "danger" }
+          {
+            "label": "Statut",
+            "intent": "success"
+          },
+          {
+            "label": "Statut",
+            "intent": "danger"
+          }
         ]
       }
     },
@@ -23,15 +175,29 @@
       "do": {
         "caption": "Le statut qui compte en solid, les autres en soft.",
         "examples": [
-          { "label": "Urgent", "intent": "danger", "variant": "solid" },
-          { "label": "Pneus", "variant": "soft" }
+          {
+            "label": "Urgent",
+            "intent": "danger",
+            "variant": "solid"
+          },
+          {
+            "label": "Pneus",
+            "variant": "soft"
+          }
         ]
       },
       "dont": {
         "caption": "Tout en solid : plus rien ne ressort.",
         "examples": [
-          { "label": "Urgent", "intent": "danger", "variant": "solid" },
-          { "label": "Pneus", "variant": "solid" }
+          {
+            "label": "Urgent",
+            "intent": "danger",
+            "variant": "solid"
+          },
+          {
+            "label": "Pneus",
+            "variant": "solid"
+          }
         ]
       }
     }

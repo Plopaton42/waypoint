@@ -130,7 +130,7 @@
     ],
     "rules": [
       "L'en-tête est un bouton natif qui porte aria-expanded et aria-controls.",
-      "Le contenu replié est retiré de la page : il n'est ni lu ni atteint au clavier.",
+      "Le contenu replié est inerte et invisible : il n'est ni lu ni atteint au clavier.",
       "Le chevron est décoratif (aria-hidden) : l'état est porté par aria-expanded.",
       "Le focus clavier est visible sur le bloc entier (anneau de focus, WCAG 2.4.7).",
       "Le titre reste lisible seul : il annonce le contenu sans le déplier.",
@@ -146,9 +146,15 @@
     },
     {
       "trigger": "dépliage, repliage",
-      "property": "rotate du chevron, opacity du contenu",
+      "property": "grid-template-rows : la hauteur du contenu s'ouvre de 0 à sa taille",
       "duration": "--rt-motion-duration-300",
       "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "dépliage, repliage",
+      "property": "rotate du chevron, avec un léger rebond",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-bounce"
     }
   ],
   "figma": {

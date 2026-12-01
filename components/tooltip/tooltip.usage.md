@@ -22,7 +22,7 @@ Le slot `content` sert à mettre en forme ce texte (un raccourci en gras, deux l
 
 ## Le placement
 
-`side` choisit le côté d'ouverture, `top` par défaut. La bulle bascule seule du côté opposé quand la place manque. On change `side` quand la bulle masquerait ce que l'utilisateur regarde : dans une liste verticale, ouvrir à droite plutôt qu'au-dessus de la ligne précédente. `align` cale la bulle sur le début ou la fin du déclencheur quand celui-ci est large.
+`side` nomme le côté de la bulle qui porte le pointeur, comme dans Figma. Le pointeur fait face au déclencheur : `side="bottom"`, le réglage par défaut, place le pointeur en bas de la bulle, donc la bulle au-dessus du déclencheur. La bulle bascule seule quand la place manque. On change `side` quand la bulle masquerait ce que l'utilisateur regarde : dans une liste verticale, `side="left"` l'ouvre à droite de la ligne plutôt qu'au-dessus de la ligne précédente. `align` place le pointeur au début, au centre ou à la fin de ce côté, pour un déclencheur proche d'un bord.
 
 ## Le délai
 

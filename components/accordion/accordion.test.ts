@@ -15,7 +15,7 @@ const mountAccordion = (props: Record<string, unknown> = {}) =>
   })
 
 describe("Accordion", () => {
-  it("replié par défaut : un bouton aria-expanded=false, contenu absent", () => {
+  it("replié par défaut : un bouton aria-expanded=false, contenu inerte", () => {
     const accordion = mountAccordion()
     expect(accordion.classes()).toEqual([
       "rt-accordion",
@@ -25,7 +25,10 @@ describe("Accordion", () => {
     const header = accordion.get("button")
     expect(header.attributes("aria-expanded")).toBe("false")
     expect(header.text()).toBe("Conditions de garantie")
-    expect(accordion.find(".rt-accordion__body").exists()).toBe(false)
+    expect(accordion.get(".rt-accordion__panel").attributes("inert")).toBeDefined()
+    expect(accordion.get(".rt-accordion__panel").classes()).not.toContain(
+      "rt-accordion__panel--open",
+    )
   })
 
   it("déplié : le contenu est rendu et relié à l'en-tête", async () => {
@@ -35,6 +38,8 @@ describe("Accordion", () => {
     expect(header.attributes("aria-expanded")).toBe("true")
     expect(accordion.get(".rt-accordion__body").text()).toBe("Deux ans, pièces et main-d'œuvre.")
     expect(document.getElementById(header.attributes("aria-controls")!)).not.toBeNull()
+    expect(accordion.get(".rt-accordion__panel").attributes("inert")).toBeUndefined()
+    expect(accordion.get(".rt-accordion__panel").classes()).toContain("rt-accordion__panel--open")
   })
 
   it("émet update:expanded au clic", async () => {

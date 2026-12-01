@@ -14,7 +14,15 @@ const items = [
 ]
 const mountBar = (props: Record<string, unknown> = {}) =>
   mount(TabBar, {
-    props: { items, modelValue: "jour", ariaLabel: "Période", ...props },
+    props: {
+      items,
+      modelValue: "jour",
+      ariaLabel: "Période",
+      showIcon: true,
+      showBadge: true,
+      showSublabel: true,
+      ...props,
+    },
     attachTo: document.body,
   })
 
@@ -59,6 +67,19 @@ describe("TabBar", () => {
     expect(tabs[0]?.find(".rt-tab-bar__badge").text()).toBe("4")
     expect(tabs[1]?.find(".rt-tab-bar__sublabel").exists()).toBe(false)
     expect(tabs[1]?.find(".rt-tab-bar__badge").exists()).toBe(false)
+  })
+
+  it("masque icône, sous-libellé et compteur par défaut", () => {
+    const bar = mountBar({ showIcon: false, showBadge: false, showSublabel: false })
+    expect(bar.find(".rt-tab-bar__icon").exists()).toBe(false)
+    expect(bar.find(".rt-tab-bar__sublabel").exists()).toBe(false)
+    expect(bar.find(".rt-tab-bar__badge").exists()).toBe(false)
+  })
+
+  it("porte un indicateur décoratif et partage la largeur avec fill", () => {
+    const bar = mountBar({ fill: true })
+    expect(bar.get(".rt-tab-bar__indicator").attributes("aria-hidden")).toBe("true")
+    expect(bar.classes()).toContain("rt-tab-bar--fill")
   })
 
   it("applique la variante", () => {

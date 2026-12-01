@@ -1,0 +1,159 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "stage": {
+    "width": 640
+  },
+  "thumbnail": {
+    "props": {
+      "modelValue": "2"
+    }
+  },
+  "chooser": {
+    "lead": "Trois questions : le guide propose la variante, le contenu des onglets et l'occupation de la largeur.",
+    "steps": [
+      {
+        "title": "Niveau de navigation",
+        "options": [
+          {
+            "id": "primary",
+            "label": "Principal",
+            "hint": "Sections majeures de la page ou de l'écran.",
+            "set": {
+              "variant": "primary"
+            },
+            "why": "« primary » colore l'onglet actif en couleur de marque : à utiliser une seule fois par vue."
+          },
+          {
+            "id": "secondary",
+            "label": "Secondaire",
+            "hint": "Filtre ou sous-vue à l'intérieur d'une section.",
+            "set": {
+              "variant": "secondary"
+            },
+            "why": "« secondary » reste neutre : il peut cohabiter avec une barre principale."
+          }
+        ]
+      },
+      {
+        "title": "Contenu d'un onglet",
+        "options": [
+          {
+            "id": "label",
+            "label": "Libellé seul",
+            "hint": "Le plus lisible, à privilégier.",
+            "set": {
+              "showIcon": false,
+              "showBadge": false,
+              "showSublabel": false
+            },
+            "why": "Le libellé seul est le plus clair : n'ajoutez des éléments que s'ils aident vraiment."
+          },
+          {
+            "id": "icon",
+            "label": "Icône + libellé",
+            "hint": "Onglets nombreux ou mobiles.",
+            "set": {
+              "showIcon": true,
+              "showBadge": false,
+              "showSublabel": false
+            },
+            "why": "L'icône (showIcon) accélère le repérage quand les onglets sont nombreux."
+          },
+          {
+            "id": "badge",
+            "label": "Libellé + compteur",
+            "hint": "Nombre d'éléments non lus ou à traiter.",
+            "set": {
+              "showIcon": false,
+              "showBadge": true,
+              "showSublabel": false
+            },
+            "why": "Le compteur (showBadge) reste un nombre court."
+          },
+          {
+            "id": "sub",
+            "label": "Titre + sous-titre",
+            "hint": "Précision de contexte : date, statut.",
+            "set": {
+              "showIcon": false,
+              "showBadge": false,
+              "showSublabel": true
+            },
+            "why": "Le sous-titre (showSublabel) précise le contexte : gardez-le très bref."
+          }
+        ]
+      },
+      {
+        "title": "Largeur",
+        "options": [
+          {
+            "id": "hug",
+            "label": "Au contenu",
+            "hint": "Barre alignée à gauche, onglets serrés.",
+            "set": {
+              "fill": false
+            },
+            "why": "Sans fill, la barre épouse son contenu."
+          },
+          {
+            "id": "fill",
+            "label": "Pleine largeur",
+            "hint": "Mobile, ou barre sous un en-tête.",
+            "set": {
+              "fill": true
+            },
+            "why": "Avec fill, les onglets se partagent la largeur : c'est le réglage du mobile."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Une seule barre primaire par vue",
+      "do": {
+        "caption": "Primaire pour la section, secondaire pour la sous-vue.",
+        "examples": [
+          {
+            "variant": "primary"
+          },
+          {
+            "variant": "secondary"
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Deux barres en couleur de marque : on ne sait plus laquelle compte.",
+        "examples": [
+          {
+            "variant": "primary"
+          },
+          {
+            "variant": "primary"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Le compteur pour un nombre, pas pour tout",
+      "do": {
+        "caption": "Un compteur sur les onglets qui ont du contenu à traiter.",
+        "examples": [
+          {
+            "showBadge": true
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Compteur, icône et sous-titre ensemble : l'onglet devient illisible.",
+        "examples": [
+          {
+            "showBadge": true,
+            "showIcon": true,
+            "showSublabel": true
+          }
+        ]
+      }
+    }
+  ]
+}

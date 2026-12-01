@@ -1,12 +1,18 @@
 <script setup lang="ts">
+import { inject } from "vue"
 import { PopoverArrow, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui"
 
 // Le positionnement se calcule en JavaScript : il lui faut des nombres, en pixels.
 // POINTER reprend popover/[control]/(pointer)/size/md, GAP l'écart avec le déclencheur.
 const POINTER = 8
 const GAP = 4
+// `side` nomme le côté de la bulle qui porte le pointeur, comme dans Figma : la bulle s'ouvre
+// donc du côté opposé du déclencheur.
+const OPPOSITE = { top: "bottom", right: "left", bottom: "top", left: "right" } as const
 
 defineOptions({ inheritAttrs: false })
+// La vitrine rend la bulle sur place, sans portail, pour la montrer dans une grille ou une miniature.
+const inline = inject<boolean>("rt:overlay-inline", false)
 withDefaults(
   defineProps<{
     side?: "top" | "right" | "bottom" | "left"
@@ -14,7 +20,7 @@ withDefaults(
     open?: boolean
     ariaLabel?: string
   }>(),
-  { side: "bottom", align: "center", open: undefined },
+  { side: "top", align: "center", open: undefined },
 )
 const emit = defineEmits<{ "update:open": [value: boolean] }>()
 </script>
@@ -22,10 +28,12 @@ const emit = defineEmits<{ "update:open": [value: boolean] }>()
 <template>
   <PopoverRoot :open="open" @update:open="emit('update:open', $event)">
     <PopoverTrigger as-child><slot /></PopoverTrigger>
-    <PopoverPortal>
+    <PopoverPortal :disabled="inline">
       <PopoverContent
         class="rt-popover"
-        :side="side"
+        :side="OPPOSITE[side]"
+        :position-strategy="inline ? 'absolute' : 'fixed'"
+        :avoid-collisions="!inline"
         :align="align"
         :side-offset="POINTER + GAP"
         :arrow-padding="POINTER"

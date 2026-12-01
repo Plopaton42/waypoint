@@ -1,15 +1,44 @@
 @layer rt.components {
   .rt-tab-bar {
+    position: relative;
     display: flex;
     align-items: flex-end;
     font-family: var(--rt-typography-font-family-base), sans-serif;
   }
 
-  /* Un onglet. Le soulignement est peint à l'intérieur : il ne change pas la hauteur. */
+  .rt-tab-bar--fill {
+    width: 100%;
+  }
+
+  .rt-tab-bar--fill .rt-tab-bar__item {
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* L'indicateur de l'onglet actif : un trait unique qui glisse, avec un léger rebond. */
+  .rt-tab-bar__indicator {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: var(--rt-tab-bar-control-border-width-item-md);
+    background-color: var(--rt-tab-bar-item-active-primary-border);
+    pointer-events: none;
+  }
+
+  .rt-tab-bar--secondary .rt-tab-bar__indicator {
+    background-color: var(--rt-tab-bar-item-active-secondary-border);
+  }
+
+  .rt-tab-bar--ready .rt-tab-bar__indicator {
+    transition:
+      transform var(--rt-motion-duration-450) var(--rt-motion-easing-bounce),
+      width var(--rt-motion-duration-450) var(--rt-motion-easing-bounce);
+  }
+
+  /* Un onglet. Son filet est peint à l'intérieur : il ne change pas la hauteur. */
   .rt-tab-bar__item {
     --_on-surface: var(--rt-tab-bar-item-default-on-surface);
     --_line: var(--rt-tab-bar-item-default-border);
-    --_line-width: var(--rt-dimension-stroke-1);
     --_badge-surface: var(--rt-color-scene-default-surface-inverse);
     --_badge-on-surface: var(--rt-color-scene-default-on-surface-subtle);
     --_focus: 0 0 transparent;
@@ -24,7 +53,7 @@
     border: 0;
     background-color: transparent;
     box-shadow:
-      inset 0 calc(-1 * var(--_line-width)) 0 var(--_line),
+      inset 0 calc(-1 * var(--rt-dimension-stroke-1)) 0 var(--_line),
       var(--_focus);
     color: var(--_on-surface);
     font: inherit;
@@ -33,6 +62,7 @@
     transition:
       background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
       color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      border-radius var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
       box-shadow var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
   }
 
@@ -47,6 +77,7 @@
   .rt-tab-bar__text {
     display: flex;
     flex-direction: column;
+    align-items: center;
     justify-content: center;
     min-height: calc(var(--rt-dimension-height-content-h-28) + var(--rt-dimension-stroke-2));
   }
@@ -78,50 +109,51 @@
     text-align: center;
   }
 
-  /* Onglet actif. */
-  .rt-tab-bar__item[data-state="active"] {
-    --_line-width: var(--rt-tab-bar-control-border-width-item-md);
-  }
-
+  /* Onglet actif : sa couleur. Le trait épais est l'indicateur. */
   .rt-tab-bar--primary .rt-tab-bar__item[data-state="active"] {
     --_on-surface: var(--rt-tab-bar-item-active-primary-on-surface);
-    --_line: var(--rt-tab-bar-item-active-primary-border);
     --_badge-surface: var(--rt-color-feedback-blue-surface);
     --_badge-on-surface: var(--rt-color-feedback-blue-on-surface);
   }
 
   .rt-tab-bar--secondary .rt-tab-bar__item[data-state="active"] {
     --_on-surface: var(--rt-tab-bar-item-active-secondary-on-surface);
-    --_line: var(--rt-tab-bar-item-active-secondary-border);
     --_badge-surface: var(--rt-color-scene-default-on-surface);
     --_badge-on-surface: var(--rt-color-scene-default-surface);
   }
 
-  /* États. `data-rt-state` force un état sur tous les onglets, pour la doc et la QA visuelle. */
+  /* États. `data-rt-state` force un état pour la doc et la QA visuelle : sur tous les onglets,
+     sauf le focus, qu'un seul onglet porte à la fois. */
   .rt-tab-bar__item:hover,
   .rt-tab-bar__item:focus-visible,
   .rt-tab-bar[data-rt-state="hover"] .rt-tab-bar__item,
-  .rt-tab-bar[data-rt-state="focus"] .rt-tab-bar__item {
-    border-radius: var(--rt-tab-bar-control-radius-hover-focus-md);
+  .rt-tab-bar[data-rt-state="focus"] .rt-tab-bar__item:first-of-type {
+    border-radius: var(--rt-tab-bar-control-radius-hover-focus-md)
+      var(--rt-tab-bar-control-radius-hover-focus-md) 0 0;
     background-color: var(--rt-tab-bar-item-default-surface-hover);
   }
 
   .rt-tab-bar__item:not([data-state="active"]):hover,
   .rt-tab-bar__item:not([data-state="active"]):focus-visible,
   .rt-tab-bar[data-rt-state="hover"] .rt-tab-bar__item:not([data-state="active"]),
-  .rt-tab-bar[data-rt-state="focus"] .rt-tab-bar__item:not([data-state="active"]) {
+  .rt-tab-bar[data-rt-state="focus"] .rt-tab-bar__item:first-of-type:not([data-state="active"]) {
     --_on-surface: var(--rt-tab-bar-item-default-on-surface-hover);
   }
 
   .rt-tab-bar__item:focus-visible,
-  .rt-tab-bar[data-rt-state="focus"] .rt-tab-bar__item {
+  .rt-tab-bar[data-rt-state="focus"] .rt-tab-bar__item:first-of-type {
     --_focus: var(--rt-effect-focus-lg-alt);
 
     outline: none;
   }
 
-  .rt-tab-bar__item:disabled,
-  .rt-tab-bar[data-rt-state="disabled"] .rt-tab-bar__item {
+  /* Une barre forcée en disabled n'a plus d'onglet actif à montrer. */
+  .rt-tab-bar[data-rt-state="disabled"] .rt-tab-bar__indicator {
+    display: none;
+  }
+
+  .rt-tab-bar .rt-tab-bar__item:disabled,
+  .rt-tab-bar[data-rt-state="disabled"] .rt-tab-bar__item[role="tab"] {
     --_on-surface: var(--rt-tab-bar-item-disabled-on-surface);
     --_badge-surface: var(--rt-color-scene-default-surface-disabled);
     --_badge-on-surface: var(--rt-color-scene-default-on-surface-disabled);
@@ -132,7 +164,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .rt-tab-bar__item {
+    .rt-tab-bar__item,
+    .rt-tab-bar--ready .rt-tab-bar__indicator {
       transition: none;
     }
   }

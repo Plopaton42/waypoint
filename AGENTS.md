@@ -41,7 +41,9 @@ Un composant Figma répartit parfois ses props entre le component set public et 
 
 ## Documentation d'usage
 
-`<nom>.usage.md` porte la prose : quand utiliser le composant, règles d'ergonomie. `<nom>.docs.json` (schéma `tools/contract/docs.schema.json`) porte ce qui se rend avec le composant réel : le guide de choix (`chooser` : des étapes, des options qui posent des props, un repli quand la combinaison n'existe pas) et les paires à faire / à éviter (`doDont` : des exemples sous forme de props). `pnpm check:contracts` vérifie que chaque exemple et chaque issue du guide de choix est une combinaison du contrat. Une information d'usage ne s'écrit qu'à un seul de ces deux endroits.
+Chaque composant a trois fichiers de vitrine dans son dossier. `<nom>.usage.md` porte la prose : quand utiliser le composant, règles d'ergonomie. `<nom>.docs.json` (schéma `tools/contract/docs.schema.json`) porte ce qui se rend avec le composant réel : le guide de choix (`chooser` : des étapes, des options qui posent des props, un repli quand la combinaison n'existe pas) et les paires à faire / à éviter (`doDont` : des exemples sous forme de props). `pnpm check:contracts` vérifie que chaque exemple et chaque issue du guide de choix est une combinaison du contrat. Une information d'usage ne s'écrit qu'à un seul de ces deux endroits. Le guide de choix est obligatoire : la page d'un composant est toujours interactive. `<nom>.docs.json` porte aussi la miniature de l'index (`thumbnail`) et la largeur de scène du playground (`stage`). `<Nom>.context.vue` est la scène « En contexte » : le composant dans un écran réaliste, avec les props du playground ; ce fichier n'est pas livré dans les packages.
+
+La vitrine d'origine (`Plopaton42/RoadtripLibraries`, figée) reste la référence du comportement : animations, props ajoutées côté code, contenu des guides de choix et scènes en contexte s'y lisent avant de construire un composant qui y existe.
 
 ## Figma
 

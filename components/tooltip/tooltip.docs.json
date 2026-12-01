@@ -1,0 +1,158 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "thumbnail": {
+    "props": {
+      "label": "Label explicatif"
+    }
+  },
+  "chooser": {
+    "lead": "Trois questions : le guide propose le texte, le côté du pointeur et son alignement.",
+    "steps": [
+      {
+        "title": "Que dit l'info-bulle ?",
+        "options": [
+          {
+            "id": "name",
+            "label": "Nom d'une icône",
+            "hint": "Bouton icône seule : « Supprimer ».",
+            "set": {
+              "label": "Supprimer"
+            },
+            "why": "Pour un bouton icône seule, l'info-bulle nomme l'action ; le bouton garde aussi son nom accessible."
+          },
+          {
+            "id": "hint",
+            "label": "Une précision",
+            "hint": "Une phrase courte pour lever un doute.",
+            "set": {
+              "label": "Visible uniquement par vous"
+            },
+            "why": "Une phrase courte, sans ponctuation finale : l'info-bulle complète, elle ne remplace pas le libellé."
+          },
+          {
+            "id": "long",
+            "label": "Une aide détaillée",
+            "hint": "Plusieurs phrases : ce n'est plus un tooltip.",
+            "set": {
+              "label": "Aide détaillée…"
+            },
+            "why": "Au-delà d'une phrase, passez à un Popover ou à un texte d'aide dans la page : le tooltip disparaît dès que la souris bouge."
+          }
+        ]
+      },
+      {
+        "title": "Où est le déclencheur ?",
+        "options": [
+          {
+            "id": "below",
+            "label": "Sous la bulle",
+            "hint": "La bulle s'ouvre au-dessus : pointeur en bas.",
+            "set": {
+              "side": "bottom"
+            },
+            "why": "side = « bottom » : le pointeur est en bas de la bulle, face au déclencheur."
+          },
+          {
+            "id": "above",
+            "label": "Au-dessus de la bulle",
+            "hint": "La bulle s'ouvre dessous : pointeur en haut.",
+            "set": {
+              "side": "top"
+            },
+            "why": "side = « top » : le pointeur est en haut de la bulle, face au déclencheur."
+          },
+          {
+            "id": "left",
+            "label": "À gauche de la bulle",
+            "hint": "La bulle s'ouvre à droite : pointeur à gauche.",
+            "set": {
+              "side": "left"
+            },
+            "why": "side = « left » : le pointeur est à gauche de la bulle, face au déclencheur."
+          },
+          {
+            "id": "right",
+            "label": "À droite de la bulle",
+            "hint": "La bulle s'ouvre à gauche : pointeur à droite.",
+            "set": {
+              "side": "right"
+            },
+            "why": "side = « right » : le pointeur est à droite de la bulle, face au déclencheur."
+          }
+        ]
+      },
+      {
+        "title": "Comment l'aligner ?",
+        "options": [
+          {
+            "id": "center",
+            "label": "Centré",
+            "hint": "Déclencheur au milieu de l'espace.",
+            "set": {
+              "align": "center"
+            },
+            "why": "Centré : le pointeur vise le milieu du déclencheur."
+          },
+          {
+            "id": "start",
+            "label": "Début",
+            "hint": "Déclencheur près du bord gauche ou haut.",
+            "set": {
+              "align": "start"
+            },
+            "why": "« start » : le pointeur reste près du début de la bulle, pour un déclencheur excentré."
+          },
+          {
+            "id": "end",
+            "label": "Fin",
+            "hint": "Déclencheur près du bord droit ou bas.",
+            "set": {
+              "align": "end"
+            },
+            "why": "« end » : le pointeur reste près de la fin de la bulle, pour un déclencheur excentré."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Quelques mots, pas une phrase",
+      "do": {
+        "caption": "Un nom ou une précision courte.",
+        "examples": [
+          {
+            "label": "Supprimer"
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Un paragraphe : illisible le temps d'un survol.",
+        "examples": [
+          {
+            "label": "Cette action supprime définitivement l'élément et toutes ses données associées"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Jamais d'information essentielle",
+      "do": {
+        "caption": "Un complément facultatif : le libellé reste lisible sans lui.",
+        "examples": [
+          {
+            "label": "Raccourci : Ctrl + S"
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Une consigne obligatoire cachée au survol : invisible au tactile.",
+        "examples": [
+          {
+            "label": "Champ obligatoire"
+          }
+        ]
+      }
+    }
+  ]
+}

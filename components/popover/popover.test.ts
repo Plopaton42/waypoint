@@ -52,7 +52,8 @@ describe("Popover", () => {
     await flush()
     expect(panel()?.getAttribute("role")).toBe("dialog")
     expect(panel()?.getAttribute("aria-label")).toBe("Filtres")
-    expect(panel()?.getAttribute("data-side")).toBe("top")
+    // Le pointeur est en haut du panneau : il s'ouvre sous le déclencheur.
+    expect(panel()?.getAttribute("data-side")).toBe("bottom")
     expect(panel()?.getAttribute("data-align")).toBe("end")
     expect(panel()?.querySelector(".rt-popover__pointer")).not.toBeNull()
   })

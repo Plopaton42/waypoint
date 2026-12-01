@@ -9,12 +9,13 @@ Le design vient de Figma, les props suivent les règles de `tools/contract/check
 
 ## Ordre de travail
 
+0. **Ancienne vitrine.** Si le composant existe dans `Plopaton42/RoadtripLibraries` (`src/components/`, `src/docs/<nom>.ts`, `src/pages/<Nom>Page.vue`), le lire en premier : il porte les animations, les props ajoutées côté code (`fill`), le guide de choix, les Do & Don't et la scène en contexte déjà validés par Simon. Le design vient de Figma, le comportement et la doc viennent de là.
 1. **Branche Figma.** Travailler sur une branche du fichier `Roadtrip - Components`, jamais sur le fichier principal. `figma-use` se charge avant tout `use_figma`, lecture comprise.
 2. **Relevé.** Exécuter `tools/figma/spec.js` sur le component set et sur chaque atome privé. Lire les props (`componentPropertyDefinitions`), jamais une description.
 3. **Tokens.** Exporter le groupe du composant dans la collection `Components` avec `tools/tokens/figma-export.js`, importer avec `tools/tokens/import.mjs` et l'empreinte. Un style de texte ou d'effet utilisé et absent de `tokens/styles.tokens.json` s'y recopie.
 4. **Contrat.** Écrire `<nom>.contract.json` en premier. Une prop portée par un atome déclare `figma.atom`. Un écart assumé avec Figma se déclare (`figma.default`, `figma.type`, `figma.name`).
 5. **CSS, Vue, tests.** `<nom>.css` n'utilise que des `var(--rt-*)`. Calque, focus, clavier et groupes passent par Reka UI. Les tests couvrent le rendu, les événements, le clavier et axe.
-6. **Usage.** `<nom>.usage.md` : quand l'utiliser, quand ne pas l'utiliser, avec des exemples avant / après. `<nom>.docs.json` pour les paires à faire / à éviter.
+6. **Page de la vitrine.** `<nom>.usage.md` : quand l'utiliser, quand ne pas l'utiliser, avec des exemples avant / après. `<nom>.docs.json` : le guide de choix interactif (obligatoire), les paires à faire / à éviter, la miniature de l'index (`thumbnail`) et la largeur de scène d'un composant qui s'étire (`stage`). `<Nom>.context.vue` : la scène « En contexte », le composant dans un écran réaliste avec les props du playground.
 7. **Alignement Figma.** `<nom>.figma.js`, idempotent, corrige sur la branche ce qui s'écarte du contrat et renvoie l'instantané, enregistré dans `<nom>.figma.json`.
 8. **Contrôle.** `pnpm verify`, puis une capture de la page de la vitrine comparée à une capture du component set.
 
@@ -27,6 +28,7 @@ Le design vient de Figma, les props suivent les règles de `tools/contract/check
 | Dimension, contour ou rayon sans variable, quand le token existe                          | Lier sur la branche                           |
 | Couleur liée à une variable d'une ancienne collection (`STALE`)                           | Relier à la variable Semantic du même nom     |
 | Effet identique à un style, mais détaché                                                  | Appliquer le style                            |
+| Animation ou prop de code présente dans l'ancienne vitrine et absente du composant        | Reprendre, en tokens de motion                |
 | Token manquant, couleur à choisir, variante par défaut à changer                          | Ne rien inventer : lister l'écart et demander |
 
 Avant, un script qui réécrit tout à chaque passage :

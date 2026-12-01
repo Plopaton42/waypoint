@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { inject } from "vue"
 import {
   TooltipArrow,
   TooltipContent,
@@ -12,8 +13,13 @@ import {
 // POINTER reprend la taille du pointeur dans le CSS (--_pointer), GAP l'écart avec le déclencheur.
 const POINTER = 8
 const GAP = 4
+// `side` nomme le côté de la bulle qui porte le pointeur, comme dans Figma : la bulle s'ouvre
+// donc du côté opposé du déclencheur.
+const OPPOSITE = { top: "bottom", right: "left", bottom: "top", left: "right" } as const
 
 defineOptions({ inheritAttrs: false })
+// La vitrine rend la bulle sur place, sans portail, pour la montrer dans une grille ou une miniature.
+const inline = inject<boolean>("rt:overlay-inline", false)
 withDefaults(
   defineProps<{
     side?: "top" | "right" | "bottom" | "left"
@@ -23,7 +29,7 @@ withDefaults(
     label: string
     delayDuration?: number
   }>(),
-  { side: "top", align: "center", open: undefined, disabled: false, delayDuration: 300 },
+  { side: "bottom", align: "center", open: undefined, disabled: false, delayDuration: 300 },
 )
 const emit = defineEmits<{ "update:open": [value: boolean] }>()
 </script>
@@ -32,10 +38,12 @@ const emit = defineEmits<{ "update:open": [value: boolean] }>()
   <TooltipProvider :delay-duration="delayDuration" :disabled="disabled">
     <TooltipRoot :open="open" @update:open="emit('update:open', $event)">
       <TooltipTrigger as-child><slot /></TooltipTrigger>
-      <TooltipPortal>
+      <TooltipPortal :disabled="inline">
         <TooltipContent
           class="rt-tooltip"
-          :side="side"
+          :side="OPPOSITE[side]"
+          :position-strategy="inline ? 'absolute' : 'fixed'"
+          :avoid-collisions="!inline"
           :align="align"
           :side-offset="POINTER + GAP"
           :arrow-padding="POINTER"

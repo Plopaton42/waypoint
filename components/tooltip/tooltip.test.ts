@@ -40,7 +40,8 @@ describe("Tooltip", () => {
     mountTooltip({ open: true, side: "right", align: "start" })
     await flush()
     expect(bubble()?.textContent).toContain("Enregistre le brouillon")
-    expect(bubble()?.getAttribute("data-side")).toBe("right")
+    // Le pointeur est à droite de la bulle : elle s'ouvre à gauche du déclencheur.
+    expect(bubble()?.getAttribute("data-side")).toBe("left")
     expect(bubble()?.getAttribute("data-align")).toBe("start")
     expect(bubble()?.querySelector(".rt-tooltip__pointer")).not.toBeNull()
   })
