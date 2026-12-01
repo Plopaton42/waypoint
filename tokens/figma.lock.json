@@ -68,7 +68,7 @@
   "../components/calendar/calendar.tokens.json": {
     "collection": "Components",
     "mode": "Value, filtre calendar/",
-    "count": 27,
-    "fnv1a": "56e79cf6"
+    "count": 29,
+    "fnv1a": "1385eeff"
   }
 }

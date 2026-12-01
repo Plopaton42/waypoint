@@ -81,16 +81,28 @@
       },
       "gap": {
         "(grid)": {
-          "$type": "number",
-          "$value": "{dimension.gap.2}"
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.gap.4}"
+          },
+          "sm": {
+            "$type": "number",
+            "$value": "{dimension.gap.2}"
+          }
         },
         "(period)": {
           "$type": "number",
           "$value": "{dimension.gap.8}"
         },
         "default": {
-          "$type": "number",
-          "$value": "{dimension.gap.4}"
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.gap.8}"
+          },
+          "sm": {
+            "$type": "number",
+            "$value": "{dimension.gap.4}"
+          }
         }
       },
       "height": {
@@ -103,21 +115,21 @@
         "px": {
           "md": {
             "$type": "number",
-            "$value": "{dimension.padding-x.16}"
+            "$value": "{dimension.padding-x.24}"
           },
           "sm": {
             "$type": "number",
-            "$value": "{dimension.padding-x.12}"
+            "$value": "{dimension.padding-x.16}"
           }
         },
         "py": {
           "md": {
             "$type": "number",
-            "$value": "{dimension.padding-y.20}"
+            "$value": "{dimension.padding-y.24}"
           },
           "sm": {
             "$type": "number",
-            "$value": "{dimension.padding-y.12}"
+            "$value": "{dimension.padding-y.16}"
           }
         }
       },
@@ -128,7 +140,7 @@
         },
         "default": {
           "$type": "number",
-          "$value": "{dimension.radius.20}"
+          "$value": "{dimension.radius.24}"
         }
       },
       "size": {

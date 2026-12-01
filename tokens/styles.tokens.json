@@ -1,7 +1,34 @@
 {
   "effect": {
-    "calendar": {
-      "surface": {
+    "elevation": {
+      "lg": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "color": "#1a44a20d",
+            "offsetX": "0",
+            "offsetY": "8px",
+            "blur": "40px",
+            "spread": "4px"
+          },
+          {
+            "color": "#101a3008",
+            "offsetX": "0",
+            "offsetY": "4px",
+            "blur": "24px",
+            "spread": "4px"
+          },
+          {
+            "color": "#00000008",
+            "offsetX": "0",
+            "offsetY": "0",
+            "blur": "12px",
+            "spread": "0"
+          }
+        ],
+        "$description": "Style Figma elevation/lg."
+      },
+      "md": {
         "$type": "shadow",
         "$value": [
           {
@@ -26,10 +53,35 @@
             "spread": "0"
           }
         ],
-        "$description": "Style Figma Calendar / Surface."
-      }
-    },
-    "elevation": {
+        "$description": "Style Figma elevation/md."
+      },
+      "sm": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "color": "#1a44a208",
+            "offsetX": "0",
+            "offsetY": "0",
+            "blur": "12px",
+            "spread": "1px"
+          },
+          {
+            "color": "#101a3005",
+            "offsetX": "0",
+            "offsetY": "0",
+            "blur": "8px",
+            "spread": "1px"
+          },
+          {
+            "color": "#00000008",
+            "offsetX": "0",
+            "offsetY": "0",
+            "blur": "4px",
+            "spread": "0"
+          }
+        ],
+        "$description": "Style Figma elevation/sm."
+      },
       "tooltip": {
         "$type": "shadow",
         "$value": [

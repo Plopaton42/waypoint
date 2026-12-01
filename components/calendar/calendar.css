@@ -1,28 +1,34 @@
 @layer rt.components {
   .rt-calendar {
     --_cell: var(--rt-calendar-control-size-cell);
+    --_gap: var(--rt-calendar-control-gap-default-md);
+    --_grid-gap: var(--rt-calendar-control-gap-grid-md);
 
     display: inline-flex;
     box-sizing: border-box;
     flex-direction: column;
-    gap: var(--rt-calendar-control-gap-default);
+    gap: var(--_gap);
     padding: var(--rt-calendar-control-padding-py-md) var(--rt-calendar-control-padding-px-md);
     border: var(--rt-calendar-control-border-width) solid var(--rt-calendar-default-border);
     border-radius: var(--rt-calendar-control-radius-default);
     background-color: var(--rt-calendar-default-surface);
+    box-shadow: var(--rt-effect-elevation-md);
     font-family: var(--rt-typography-font-family-base), sans-serif;
   }
 
   /* Taille compacte : le même calendrier, serré dans son cadre. */
   .rt-calendar--sm {
+    --_gap: var(--rt-calendar-control-gap-default-sm);
+    --_grid-gap: var(--rt-calendar-control-gap-grid-sm);
+
     padding: var(--rt-calendar-control-padding-py-sm) var(--rt-calendar-control-padding-px-sm);
   }
 
   /* Vue jour : un tableau de sept colonnes de la taille d'une cellule, qui fixe la largeur. */
   .rt-calendar__table {
-    margin: calc(-1 * var(--rt-calendar-control-gap-grid));
+    margin: calc(-1 * var(--_grid-gap));
     border-collapse: separate;
-    border-spacing: var(--rt-calendar-control-gap-grid);
+    border-spacing: var(--_grid-gap);
   }
 
   .rt-calendar__table td,
@@ -48,7 +54,7 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: var(--rt-calendar-control-gap-period);
-    width: calc(7 * var(--_cell) + 6 * var(--rt-calendar-control-gap-grid));
+    width: calc(7 * var(--_cell) + 6 * var(--_grid-gap));
     padding: var(--rt-dimension-padding-y-8) 0;
   }
 

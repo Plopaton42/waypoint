@@ -43,7 +43,8 @@ const read = (node) => ({
 const page = await figma.getNodeByIdAsync("17731:1549")
 await figma.setCurrentPageAsync(page)
 
-// 1. Tokens de composant calendar/*, alias vers Semantic. Créés s'ils manquent, jamais écrasés.
+// 1. Tokens de composant calendar/*, alias vers Semantic. Créés s'ils manquent, et ré-aliasés
+// quand leur cible n'est plus celle de cette table.
 const TOKENS = {
   colors: {
     "calendar/default/surface": "color/scene/default/surface",
@@ -63,14 +64,16 @@ const TOKENS = {
     "calendar/(cell)/today/surface": "color/action/primary/surface",
   },
   dimensions: {
-    "calendar/[control]/padding/px/md": "dimension/padding-x/16",
-    "calendar/[control]/padding/py/md": "dimension/padding-y/20",
-    "calendar/[control]/padding/px/sm": "dimension/padding-x/12",
-    "calendar/[control]/padding/py/sm": "dimension/padding-y/12",
-    "calendar/[control]/gap/default": "dimension/gap/4",
-    "calendar/[control]/gap/(grid)": "dimension/gap/2",
+    "calendar/[control]/padding/px/md": "dimension/padding-x/24",
+    "calendar/[control]/padding/py/md": "dimension/padding-y/24",
+    "calendar/[control]/padding/px/sm": "dimension/padding-x/16",
+    "calendar/[control]/padding/py/sm": "dimension/padding-y/16",
+    "calendar/[control]/gap/default/md": "dimension/gap/8",
+    "calendar/[control]/gap/default/sm": "dimension/gap/4",
+    "calendar/[control]/gap/(grid)/md": "dimension/gap/4",
+    "calendar/[control]/gap/(grid)/sm": "dimension/gap/2",
     "calendar/[control]/gap/(period)": "dimension/gap/8",
-    "calendar/[control]/radius/default": "dimension/radius/20",
+    "calendar/[control]/radius/default": "dimension/radius/24",
     "calendar/[control]/radius/(cell)": "dimension/radius/8",
     "calendar/[control]/border-width": "dimension/stroke/1",
     "calendar/[control]/size/(cell)": "dimension/height/content/h-32",
@@ -80,12 +83,32 @@ const TOKENS = {
 const collection = (await figma.variables.getLocalVariableCollectionsAsync()).find(
   (c) => c.name === "Components",
 )
+// Les espacements dépendent de la taille depuis l'ajout de `size=sm` : l'ancien nom devient le md.
+for (const [from, to] of [
+  ["calendar/[control]/gap/default", "calendar/[control]/gap/default/md"],
+  ["calendar/[control]/gap/(grid)", "calendar/[control]/gap/(grid)/md"],
+]) {
+  if (!byName[from] || byName[to]) continue
+  byName[from].name = to
+  byName[to] = byName[from]
+  nameOf[byName[to].id] = to
+  delete byName[from]
+  count("tokensRenamed")
+}
 for (const [type, table] of [
   ["COLOR", TOKENS.colors],
   ["FLOAT", TOKENS.dimensions],
 ]) {
   for (const [name, target] of Object.entries(table)) {
-    if (byName[name]) continue
+    if (byName[name]) {
+      const current = byName[name].valuesByMode[collection.defaultModeId]
+      if (nameOf[current?.id] !== target) {
+        byName[name].setValueForMode(collection.defaultModeId, figma.variables.createVariableAlias(variable(target)))
+        byName[name].description = "Alias de " + target
+        count("tokensRealiased")
+      }
+      continue
+    }
     const created = figma.variables.createVariable(name, collection, type)
     created.setValueForMode(collection.defaultModeId, figma.variables.createVariableAlias(variable(target)))
     created.description = "Alias de " + target
@@ -95,6 +118,8 @@ for (const [type, table] of [
   }
 }
 
+// Largeur d'une grille de mois ou d'années : celle de sept jours, espacement compris.
+const GRID_GAP = { md: 4, sm: 2 }
 const paint = (name) =>
   figma.variables.setBoundVariableForPaint({ type: "SOLID", color: { r: 0, g: 0, b: 0 } }, "color", variable(name))
 const radius = (node, name) => {
@@ -242,12 +267,15 @@ if (!set) {
       calendar.layoutMode = "VERTICAL"
       calendar.primaryAxisSizingMode = "AUTO"
       calendar.counterAxisSizingMode = "AUTO"
-      calendar.setBoundVariable("itemSpacing", variable("calendar/[control]/gap/default"))
+      calendar.setBoundVariable("itemSpacing", variable(`calendar/[control]/gap/default/${size}`))
       for (const side of ["paddingLeft", "paddingRight"])
         calendar.setBoundVariable(side, variable(`calendar/[control]/padding/px/${size}`))
       for (const side of ["paddingTop", "paddingBottom"])
         calendar.setBoundVariable(side, variable(`calendar/[control]/padding/py/${size}`))
       radius(calendar, "calendar/[control]/radius/default")
+      // La surface porte l'élévation moyenne du fichier.
+      const lift = effectStyles.find((style) => style.name === "elevation/md")
+      if (lift) await calendar.setEffectStyleIdAsync(lift.id)
       calendar.fills = [paint("calendar/default/surface")]
       calendar.strokes = [paint("calendar/default/border")]
       calendar.strokeAlign = "INSIDE"
@@ -274,10 +302,10 @@ if (!set) {
         title.characters = "2016 - 2027"
       }
 
-      const grid = frame("grid", "VERTICAL", granularity === "day" ? "calendar/[control]/gap/(grid)" : "calendar/[control]/gap/(period)")
+      const grid = frame("grid", "VERTICAL", granularity === "day" ? `calendar/[control]/gap/(grid)/${size}` : "calendar/[control]/gap/(period)")
       calendar.appendChild(grid)
       if (granularity === "day") {
-        const weekdays = frame("weekdays", "HORIZONTAL", "calendar/[control]/gap/(grid)")
+        const weekdays = frame("weekdays", "HORIZONTAL", `calendar/[control]/gap/(grid)/${size}`)
         for (const day of ["Lu", "Ma", "Me", "Je", "Ve", "Sa", "Di"]) {
           const box = frame("weekday", "HORIZONTAL")
           box.primaryAxisAlignItems = "CENTER"
@@ -294,7 +322,7 @@ if (!set) {
         // Août 2026 : il commence un samedi. Le 13 est aujourd'hui, le 18 est choisi (ou du 9 au 18).
         const days = [27, 28, 29, 30, 31, ...Array.from({ length: 31 }, (_, i) => i + 1), 1, 2, 3, 4, 5, 6]
         for (let week = 0; week < 6; week++) {
-          const row = frame("week", "HORIZONTAL", "calendar/[control]/gap/(grid)")
+          const row = frame("week", "HORIZONTAL", `calendar/[control]/gap/(grid)/${size}`)
           grid.appendChild(row)
           for (let index = week * 7; index < week * 7 + 7; index++) {
             const inside = index >= 5 && index < 36
@@ -309,7 +337,7 @@ if (!set) {
         }
       } else {
         // Largeur de la grille des jours, hauteur au contenu.
-        grid.resize(7 * 32 + 6 * 2, 10)
+        grid.resize(7 * 32 + 6 * GRID_GAP[size], 10)
         grid.counterAxisSizingMode = "FIXED"
         grid.primaryAxisSizingMode = "AUTO"
         grid.setBoundVariable("paddingTop", variable("dimension/padding-y/8"))
@@ -343,6 +371,28 @@ if (!set) {
   set.resize(4 * 270 + 3 * 24 + 48 + 8, set.height)
   set.description = "Choisit une date ou une période dans une grille : des jours, des mois ou des années."
   count("set")
+}
+
+// 3 bis. Alignement des variantes existantes : espacements par taille et élévation de la surface.
+const elevation = effectStyles.find((style) => style.name === "elevation/md")
+for (const variant of set.children) {
+  const size = /size=(\w+)/.exec(variant.name)[1]
+  const day = variant.name.includes("granularity=day")
+  bind(variant, "itemSpacing", `calendar/[control]/gap/default/${size}`)
+  for (const side of ["paddingLeft", "paddingRight"]) bind(variant, side, `calendar/[control]/padding/px/${size}`)
+  for (const side of ["paddingTop", "paddingBottom"]) bind(variant, side, `calendar/[control]/padding/py/${size}`)
+  const grid = variant.children.find((n) => n.name === "grid")
+  if (day) {
+    bind(grid, "itemSpacing", `calendar/[control]/gap/(grid)/${size}`)
+    for (const row of grid.children) bind(row, "itemSpacing", `calendar/[control]/gap/(grid)/${size}`)
+  } else if (Math.round(grid.width) !== 7 * 32 + 6 * GRID_GAP[size]) {
+    grid.resize(7 * 32 + 6 * GRID_GAP[size], grid.height)
+    count("gridWidth")
+  }
+  if (elevation && variant.effectStyleId !== elevation.id) {
+    await variant.setEffectStyleIdAsync(elevation.id)
+    count("elevation")
+  }
 }
 
 // 4. La section, à la convention du fichier : clonée de la page date nav, puis vidée et remplie.
