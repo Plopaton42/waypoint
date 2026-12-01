@@ -101,6 +101,12 @@ const total = computed(() =>
     : undefined,
 )
 
+// Le panneau reste dans la zone qui contient le filtre quand un parent la borne avec
+// `data-rt-boundary` (un tiroir, une colonne, un cadre d'aperçu) ; sinon, dans la fenêtre.
+const root = ref<HTMLElement>()
+const boundary = ref<HTMLElement>()
+const MARGIN = 8
+
 // Ouverture, pilotable par `v-model:open`.
 const shown = ref(props.open ?? false)
 watch(
@@ -119,7 +125,9 @@ const draft = ref<string[]>([])
 watch(
   shown,
   (value) => {
-    if (value) draft.value = [...applied.value]
+    if (!value) return
+    draft.value = [...applied.value]
+    boundary.value = root.value?.closest<HTMLElement>("[data-rt-boundary]") ?? undefined
   },
   { immediate: true },
 )
@@ -142,6 +150,7 @@ const clear = () => emit("update:modelValue", props.multiple ? [] : undefined)
   <PopoverRoot :open="shown" @update:open="setOpen">
     <PopoverAnchor as-child>
       <span
+        ref="root"
         class="rt-filter-select"
         :class="{
           [`rt-filter-select--${size}`]: true,
@@ -182,6 +191,8 @@ const clear = () => emit("update:modelValue", props.multiple ? [] : undefined)
         :class="`rt-filter-select__panel--${size}`"
         align="start"
         :side-offset="GAP"
+        :collision-boundary="boundary"
+        :collision-padding="MARGIN"
         :aria-label="label"
       >
         <div v-if="showHeader" class="rt-filter-select__header">

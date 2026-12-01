@@ -11,6 +11,7 @@ const props = defineProps<{ bound: Record<string, unknown> }>()
 const requests = [
   {
     id: "BT 1124",
+    center: "englos",
     keys: "01",
     slot: "10:00 – 12:00",
     vehicle: "Mercedes-Benz Classe A",
@@ -21,6 +22,7 @@ const requests = [
   },
   {
     id: "BT 3213",
+    center: "lomme",
     keys: "03",
     slot: "11:00 – 13:00",
     vehicle: "Peugeot 208 PureTech",
@@ -31,6 +33,7 @@ const requests = [
   },
   {
     id: "BT 2038",
+    center: "englos",
     keys: "02",
     slot: "14:00 – 15:30",
     vehicle: "Renault Clio",
@@ -41,6 +44,7 @@ const requests = [
   },
   {
     id: "BT 2031",
+    center: "seclin",
     keys: "01",
     slot: "15:30 – 17:00",
     vehicle: "Toyota Yaris",
@@ -51,6 +55,7 @@ const requests = [
   },
   {
     id: "BT 2027",
+    center: "lomme",
     keys: "01",
     slot: "16:00 – 18:00",
     vehicle: "Dacia Sandero",
@@ -81,7 +86,10 @@ const centers = [
   { value: "englos", label: "Lille–Englos" },
   { value: "lomme", label: "Lomme" },
   { value: "seclin", label: "Seclin" },
-]
+].map((item) => ({
+  ...item,
+  count: requests.filter((request) => request.center === item.value).length,
+}))
 const status = ref<string | string[] | undefined>(["ok"])
 const center = ref<string | string[] | undefined>()
 // Le premier filtre est celui du playground : en choix unique, sa valeur est une seule `value`.
@@ -89,7 +97,11 @@ const wanted = computed(() =>
   status.value === undefined ? [] : Array.isArray(status.value) ? status.value : [status.value],
 )
 const visible = computed(() =>
-  requests.filter((request) => !wanted.value.length || wanted.value.includes(request.status)),
+  requests.filter(
+    (request) =>
+      (!wanted.value.length || wanted.value.includes(request.status)) &&
+      (!center.value || request.center === center.value),
+  ),
 )
 const shared = computed(() =>
   Object.fromEntries(
@@ -115,7 +127,13 @@ const shared = computed(() =>
           :label="(shared.label as string) ?? 'Statut'"
           :items="statuses"
         />
-        <FilterSelect v-model="center" label="Centre" :items="centers" />
+        <FilterSelect
+          v-model="center"
+          :size="shared.size as 'sm'"
+          :disabled="shared.disabled as boolean"
+          label="Centre"
+          :items="centers"
+        />
       </div>
       <div class="mobile-section-title">
         <strong>Demandes</strong><span>{{ visible.length }} sur {{ requests.length }}</span>

@@ -54,7 +54,7 @@ withDefaults(
       </div>
     </div>
     <div v-if="$slots.default" class="mobile-navigator"><slot /></div>
-    <div class="mobile-content">
+    <div class="mobile-content" data-rt-boundary>
       <slot name="content">
         <div class="mobile-section-title">
           <strong>Votre agenda</strong><span>3 événements</span>
