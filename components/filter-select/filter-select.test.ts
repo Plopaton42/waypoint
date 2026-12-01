@@ -168,6 +168,9 @@ describe("FilterSelect", () => {
     await filter.setProps({ modelValue: true })
     expect(trigger.attributes("aria-pressed")).toBe("true")
     expect(filter.find(".rt-filter-select").classes()).toContain("rt-filter-select--selected")
+    // Allumée, la puce montre une croix décorative : c'est le bouton entier qui l'éteint.
+    expect(filter.find(".rt-filter-select__chevron").attributes("aria-hidden")).toBe("true")
+    expect(filter.findAll("button")).toHaveLength(1)
     await trigger.trigger("click")
     expect(filter.emitted("update:modelValue")?.at(-1)).toEqual([false])
     const results = await axe.run(filter.element, { rules: { region: { enabled: false } } })

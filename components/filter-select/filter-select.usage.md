@@ -22,7 +22,7 @@ Avec `multiple`, les choix se cumulent. Les cases se cochent dans le panneau san
 
 ## Un filtre sans panneau
 
-Quand le critère n'a qu'un choix (« Urgent », « Mes bons »), il n'y a rien à dérouler : sans `items`, la puce perd son chevron et s'allume ou s'éteint au clic, et `v-model` porte un booléen. Elle garde l'apparence des autres filtres de la barre, posée ou non. Avec un seul élément dans `items`, le comportement est le même et `v-model` porte sa `value`.
+Quand le critère n'a qu'un choix (« Urgent », « Mes bons »), il n'y a rien à dérouler : sans `items`, la puce perd son chevron et s'allume ou s'éteint au clic, et `v-model` porte un booléen. Allumée, elle montre une croix : cliquer la puce l'éteint. Elle garde l'apparence des autres filtres de la barre, posée ou non. Avec un seul élément dans `items`, le comportement est le même et `v-model` porte sa `value`.
 
 ## Retirer un filtre
 

@@ -186,6 +186,8 @@ const clear = () => emit("update:modelValue", props.multiple ? [] : undefined)
       <span v-if="items[0]?.count !== undefined" class="rt-filter-select__count">{{
         items[0].count
       }}</span>
+      <!-- Allumée, la puce montre la croix : le clic l'éteint. -->
+      <span v-if="selected" class="rt-filter-select__chevron" aria-hidden="true"><Cross /></span>
     </button>
   </span>
   <PopoverRoot v-else :open="shown" @update:open="setOpen">

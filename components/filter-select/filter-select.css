@@ -71,9 +71,14 @@
       color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
   }
 
-  /* Sans chevron, le retrait est le même des deux côtés. */
-  .rt-filter-select--toggle {
+  /* Sans chevron ni croix, le retrait est le même des deux côtés. */
+  .rt-filter-select--toggle:not(.rt-filter-select--selected) {
     --_pe: var(--_px);
+  }
+
+  /* Allumée, la croix reste visible : elle ne s'efface pas au survol comme un chevron. */
+  .rt-filter-select--toggle.rt-filter-select--selected .rt-filter-select__chevron {
+    opacity: 1;
   }
 
   .rt-filter-select--toggle .rt-filter-select__count {
