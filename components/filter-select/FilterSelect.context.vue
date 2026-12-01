@@ -11,6 +11,7 @@ const props = defineProps<{ bound: Record<string, unknown> }>()
 const requests = [
   {
     id: "BT 1124",
+    urgent: true,
     center: "englos",
     keys: "01",
     slot: "10:00 – 12:00",
@@ -33,6 +34,7 @@ const requests = [
   },
   {
     id: "BT 2038",
+    urgent: true,
     center: "englos",
     keys: "02",
     slot: "14:00 – 15:30",
@@ -90,8 +92,9 @@ const centers = [
   ...item,
   count: requests.filter((request) => request.center === item.value).length,
 }))
-const status = ref<string | string[] | undefined>(["ok"])
-const center = ref<string | string[] | undefined>()
+const status = ref<string | string[] | boolean | undefined>(["ok"])
+const center = ref<string | string[] | boolean | undefined>()
+const urgent = ref(false)
 // Le premier filtre est celui du playground : en choix unique, sa valeur est une seule `value`.
 const wanted = computed(() =>
   status.value === undefined ? [] : Array.isArray(status.value) ? status.value : [status.value],
@@ -100,7 +103,8 @@ const visible = computed(() =>
   requests.filter(
     (request) =>
       (!wanted.value.length || wanted.value.includes(request.status)) &&
-      (!center.value || request.center === center.value),
+      (!center.value || request.center === center.value) &&
+      (!urgent.value || request.urgent === true),
   ),
 )
 const shared = computed(() =>
@@ -133,6 +137,12 @@ const shared = computed(() =>
           :disabled="shared.disabled as boolean"
           label="Centre"
           :items="centers"
+        />
+        <FilterSelect
+          v-model="urgent"
+          :size="shared.size as 'sm'"
+          :disabled="shared.disabled as boolean"
+          label="Urgent"
         />
       </div>
       <div class="mobile-section-title">

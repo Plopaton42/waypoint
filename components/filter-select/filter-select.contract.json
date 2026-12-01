@@ -4,7 +4,7 @@
   "title": "FilterSelect",
   "status": "draft",
   "category": "form",
-  "summary": "Filtre une liste sur un critère : une puce qui ouvre un panneau de choix, unique ou multiple.",
+  "summary": "Filtre une liste sur un critère : une puce qui ouvre un panneau de choix, unique ou multiple, ou qui s'allume seule quand il n'y a qu'un choix.",
   "props": [
     {
       "name": "size",
@@ -53,7 +53,7 @@
       "category": "modifier",
       "type": "string",
       "platform": "vue",
-      "description": "Valeur appliquée, pilotée en `v-model` : la `value` du choix, ou un tableau de `value` avec `multiple`. Vide, le filtre ne filtre rien.",
+      "description": "Valeur appliquée, pilotée en `v-model` : la `value` du choix, ou un tableau de `value` avec `multiple`. Vide, le filtre ne filtre rien. Sans `items`, c'est un booléen : la puce est allumée ou éteinte.",
       "example": ""
     },
     {
@@ -83,9 +83,8 @@
       "name": "items",
       "category": "content",
       "type": "list",
-      "required": true,
       "platform": "vue",
-      "description": "Les choix du filtre, dans l'ordre d'affichage.",
+      "description": "Les choix du filtre, dans l'ordre d'affichage. Sans choix, ou avec un seul, la puce n'a ni chevron ni panneau : elle s'allume et s'éteint au clic.",
       "item": [
         {
           "name": "value",
@@ -169,8 +168,8 @@
   "events": [
     {
       "name": "update:modelValue",
-      "payload": "string | string[] | undefined",
-      "description": "Émis quand la valeur appliquée change : au clic sur un choix unique, sur « Appliquer » en choix multiple, ou sur la croix."
+      "payload": "string | string[] | boolean | undefined",
+      "description": "Émis quand la valeur appliquée change : au clic sur un choix unique, sur « Appliquer » en choix multiple, sur la croix, ou au clic sur une puce sans panneau."
     },
     {
       "name": "update:open",
@@ -184,7 +183,7 @@
     "keyboard": [
       {
         "keys": "Entrée, Espace",
-        "action": "Ouvre le panneau depuis la puce ; dans la liste, coche ou choisit l'option."
+        "action": "Ouvre le panneau depuis la puce, ou l'allume et l'éteint quand elle n'a pas de panneau ; dans la liste, coche ou choisit l'option."
       },
       {
         "keys": "Flèche bas, Flèche haut",
@@ -209,7 +208,8 @@
       "Un filtre posé ne repose pas sur la couleur seule : le choix ou le compteur s'affiche dans la puce.",
       "La croix qui retire le filtre est un bouton à part, atteignable au clavier, nommé par `clearLabel` et le critère.",
       "Le focus entre dans le panneau à l'ouverture et revient à la puce à la fermeture.",
-      "Les textes lus viennent tous de props, pour être traduits."
+      "Les textes lus viennent tous de props, pour être traduits.",
+      "Sans panneau, la puce est un bouton à bascule : elle porte aria-pressed et n'annonce aucun menu."
     ]
   },
   "motion": [

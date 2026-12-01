@@ -155,4 +155,34 @@ describe("FilterSelect", () => {
     const results = await axe.run(document.body, { rules: { region: { enabled: false } } })
     expect(results.violations.map((violation) => violation.id)).toEqual([])
   })
+
+  it("sans choix, devient une puce à bascule, sans chevron ni panneau", async () => {
+    const filter = mount(FilterSelect, { props: { label: "Urgent" }, attachTo: document.body })
+    const trigger = filter.find(".rt-filter-select__trigger")
+    expect(filter.find(".rt-filter-select").classes()).toContain("rt-filter-select--toggle")
+    expect(filter.find(".rt-filter-select__chevron").exists()).toBe(false)
+    expect(trigger.attributes("aria-pressed")).toBe("false")
+    expect(trigger.attributes("aria-haspopup")).toBeUndefined()
+    await trigger.trigger("click")
+    expect(filter.emitted("update:modelValue")).toEqual([[true]])
+    await filter.setProps({ modelValue: true })
+    expect(trigger.attributes("aria-pressed")).toBe("true")
+    expect(filter.find(".rt-filter-select").classes()).toContain("rt-filter-select--selected")
+    await trigger.trigger("click")
+    expect(filter.emitted("update:modelValue")?.at(-1)).toEqual([false])
+    const results = await axe.run(filter.element, { rules: { region: { enabled: false } } })
+    expect(results.violations).toEqual([])
+  })
+
+  it("avec un seul choix, bascule sur sa value", async () => {
+    const filter = mount(FilterSelect, {
+      props: { label: "Urgent", items: [{ value: "urgent", label: "Urgent", count: 2 }] },
+    })
+    expect(filter.find(".rt-filter-select__count").text()).toBe("2")
+    await filter.find(".rt-filter-select__trigger").trigger("click")
+    expect(filter.emitted("update:modelValue")).toEqual([["urgent"]])
+    await filter.setProps({ modelValue: "urgent" })
+    await filter.find(".rt-filter-select__trigger").trigger("click")
+    expect(filter.emitted("update:modelValue")?.at(-1)).toEqual([undefined])
+  })
 })

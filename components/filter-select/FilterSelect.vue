@@ -29,11 +29,11 @@ const props = withDefaults(
     multiple?: boolean
     disabled?: boolean
     showHeader?: boolean
-    modelValue?: string | string[]
+    modelValue?: string | string[] | boolean
     open?: boolean
     label: string
     leadingIcon?: Component
-    items: FilterSelectItem[]
+    items?: FilterSelectItem[]
     clearLabel?: string
     closeLabel?: string
     resetLabel?: string
@@ -41,6 +41,7 @@ const props = withDefaults(
   }>(),
   {
     size: "sm",
+    items: () => [],
     multiple: false,
     disabled: false,
     showHeader: false,
@@ -52,7 +53,7 @@ const props = withDefaults(
   },
 )
 const emit = defineEmits<{
-  "update:modelValue": [value: string | string[] | undefined]
+  "update:modelValue": [value: string | string[] | boolean | undefined]
   "update:open": [value: boolean]
 }>()
 
@@ -78,20 +79,31 @@ const Check = icon(["M20 6 9 17l-5-5"])
 
 // Valeur appliquée, toujours lue comme une liste : vide, le filtre ne filtre rien.
 const applied = computed(() =>
-  props.modelValue === undefined || props.modelValue === ""
+  props.modelValue === undefined || props.modelValue === "" || typeof props.modelValue === "boolean"
     ? []
     : Array.isArray(props.modelValue)
       ? props.modelValue
       : [props.modelValue],
 )
 const chosen = computed(() => props.items.filter((item) => applied.value.includes(item.value)))
-const selected = computed(() => chosen.value.length > 0)
+// Sans choix, ou avec un seul, il n'y a rien à dérouler : la puce est un filtre qu'on allume et
+// qu'on éteint, sans chevron ni panneau.
+const toggle = computed(() => props.items.length <= 1)
+const selected = computed(() =>
+  toggle.value && !props.items.length ? props.modelValue === true : chosen.value.length > 0,
+)
+const flip = () => {
+  const only = props.items[0]
+  if (!only) emit("update:modelValue", !selected.value)
+  else if (props.multiple) emit("update:modelValue", selected.value ? [] : [only.value])
+  else emit("update:modelValue", selected.value ? undefined : only.value)
+}
 // Un choix unique s'affiche à la place du nom du filtre ; un choix multiple se compte.
 const text = computed(() =>
-  !props.multiple && chosen.value[0] ? chosen.value[0].label : props.label,
+  !toggle.value && !props.multiple && chosen.value[0] ? chosen.value[0].label : props.label,
 )
 const name = computed(() =>
-  selected.value
+  selected.value && !toggle.value
     ? `${props.label} : ${chosen.value.map((item) => item.label).join(", ")}`
     : props.label,
 )
@@ -147,7 +159,36 @@ const clear = () => emit("update:modelValue", props.multiple ? [] : undefined)
 </script>
 
 <template>
-  <PopoverRoot :open="shown" @update:open="setOpen">
+  <span
+    v-if="toggle"
+    class="rt-filter-select rt-filter-select--toggle"
+    :class="{
+      [`rt-filter-select--${size}`]: true,
+      'rt-filter-select--selected': selected,
+      'rt-filter-select--disabled': disabled,
+    }"
+    v-bind="$attrs"
+  >
+    <button
+      type="button"
+      class="rt-filter-select__trigger"
+      :disabled="disabled"
+      :aria-pressed="selected"
+      @click="flip"
+    >
+      <component
+        :is="leadingIcon"
+        v-if="leadingIcon"
+        class="rt-filter-select__icon"
+        aria-hidden="true"
+      />
+      <span class="rt-filter-select__value">{{ label }}</span>
+      <span v-if="items[0]?.count !== undefined" class="rt-filter-select__count">{{
+        items[0].count
+      }}</span>
+    </button>
+  </span>
+  <PopoverRoot v-else :open="shown" @update:open="setOpen">
     <PopoverAnchor as-child>
       <span
         ref="root"

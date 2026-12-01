@@ -20,6 +20,10 @@ Sans rien préciser, le filtre n'accepte qu'un choix : le clic l'applique et ref
 
 Avec `multiple`, les choix se cumulent. Les cases se cochent dans le panneau sans rien changer à la liste, puis « Appliquer » pose le filtre d'un coup : la liste ne se recharge pas à chaque case. « Réinitialiser » décoche tout. Fermer le panneau sans appliquer ne change rien. La puce garde le nom du critère et compte les choix posés (« Statut 2 »).
 
+## Un filtre sans panneau
+
+Quand le critère n'a qu'un choix (« Urgent », « Mes bons »), il n'y a rien à dérouler : sans `items`, la puce perd son chevron et s'allume ou s'éteint au clic, et `v-model` porte un booléen. Elle garde l'apparence des autres filtres de la barre, posée ou non. Avec un seul élément dans `items`, le comportement est le même et `v-model` porte sa `value`.
+
 ## Retirer un filtre
 
 Sur une puce posée, la croix remplace le chevron au survol et au clavier : elle retire le filtre sans ouvrir le panneau. Sur un écran tactile, on retire le filtre depuis le panneau.
