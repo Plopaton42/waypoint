@@ -10,10 +10,10 @@
       "name": "size",
       "category": "size",
       "type": "enum",
-      "values": ["md", "lg", "xl"],
-      "default": "md",
+      "values": ["sm", "md", "lg"],
+      "default": "sm",
       "platform": "vue",
-      "description": "Hauteur de la puce et de ses choix : `md` (28 px) par défaut, `lg` (36 px) et `xl` (44 px) pour des cibles plus larges, au doigt notamment."
+      "description": "Hauteur de la puce et de ses choix : `sm` (28 px) par défaut, `md` (36 px) et `lg` (44 px) pour des cibles plus larges, au doigt notamment. L'icône, le chevron et la croix grandissent avec la puce."
     },
     {
       "name": "state",

@@ -41,10 +41,10 @@ describe("FilterSelect", () => {
   })
 
   it("applique la taille à la puce et au panneau", async () => {
-    expect(mountFilter().find(".rt-filter-select").classes()).toContain("rt-filter-select--md")
-    mountFilter({ size: "xl", open: true })
+    expect(mountFilter().find(".rt-filter-select").classes()).toContain("rt-filter-select--sm")
+    mountFilter({ size: "lg", open: true })
     await flush()
-    expect(document.querySelector(".rt-filter-select__panel--xl")).not.toBeNull()
+    expect(document.querySelector(".rt-filter-select__panel--lg")).not.toBeNull()
   })
 
   it("ouvre une liste d'options avec leurs compteurs", async () => {

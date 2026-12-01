@@ -6,11 +6,15 @@
     --_border: var(--rt-color-scene-default-border);
     --_border-hover: var(--rt-color-scene-ambient-border);
     --_on-surface: var(--rt-color-scene-default-on-surface-subtle);
+    --_box: var(--rt-dimension-icon-size-20);
+    --_icon: var(--rt-dimension-icon-size-16);
+    --_font: var(--rt-typography-body-sm-font-size);
     --_chevron: transparent;
+    --_chevron-hover: var(--rt-color-scene-ambient-surface-strong);
+    --_badge: var(--rt-color-action-secondary-surface-hover);
     --_py: var(--rt-dimension-padding-y-4);
     --_px: var(--rt-dimension-padding-x-8);
     --_pe: var(--rt-dimension-padding-x-4);
-    --_font: var(--rt-typography-body-sm-font-size);
     --_ring: transparent;
 
     position: relative;
@@ -24,17 +28,22 @@
     transition: outline-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
   }
 
-  /* Tailles : 28 px par défaut, puis 36 et 44 px pour des cibles plus larges. */
+  /* Tailles : 28 px par défaut, puis 36 et 44 px. Icône, chevron et croix grandissent avec la
+     puce, pour garder les mêmes proportions. */
+  .rt-filter-select--md {
+    --_py: var(--rt-dimension-padding-y-6);
+    --_px: var(--rt-dimension-padding-x-10);
+    --_pe: var(--rt-dimension-padding-x-6);
+    --_box: var(--rt-dimension-icon-size-24);
+    --_icon: var(--rt-dimension-icon-size-20);
+  }
+
   .rt-filter-select--lg {
     --_py: var(--rt-dimension-padding-y-8);
     --_px: var(--rt-dimension-padding-x-12);
     --_pe: var(--rt-dimension-padding-x-8);
-  }
-
-  .rt-filter-select--xl {
-    --_py: var(--rt-dimension-padding-y-12);
-    --_px: var(--rt-dimension-padding-x-16);
-    --_pe: var(--rt-dimension-padding-x-12);
+    --_box: var(--rt-dimension-icon-size-28);
+    --_icon: var(--rt-dimension-icon-size-24);
     --_font: var(--rt-typography-body-md-font-size);
   }
 
@@ -63,24 +72,32 @@
     overflow: hidden;
     font-size: var(--_font);
     font-weight: var(--rt-typography-font-weight-medium);
-    line-height: var(--rt-dimension-icon-size-20);
+    line-height: var(--_box);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .rt-filter-select__icon {
     flex: none;
-    width: var(--rt-dimension-icon-size-16);
-    height: var(--rt-dimension-icon-size-16);
+    width: var(--_icon);
+    height: var(--_icon);
     stroke-width: var(--rt-icon-stroke-md);
   }
 
-  /* Le compteur d'un choix multiple : un nombre, sans fond. */
+  /* Le compteur d'un choix multiple : une pastille plus soutenue que la puce. */
   .rt-filter-select__badge {
     flex: none;
-    font-size: var(--_font);
+    box-sizing: border-box;
+    min-width: var(--_box);
+    padding: 0 var(--rt-dimension-padding-x-4);
+    border-radius: var(--rt-dimension-radius-4);
+    background-color: var(--_badge);
+    color: var(--rt-color-action-secondary-on-surface);
+    font-size: var(--rt-typography-caption-md-font-size);
     font-weight: var(--rt-typography-font-weight-bold);
-    line-height: var(--rt-dimension-icon-size-20);
+    line-height: var(--_box);
+    text-align: center;
+    transition: background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
   }
 
   /* Le chevron, dans sa case : la case se teinte quand le panneau est ouvert. */
@@ -89,8 +106,8 @@
     display: inline-flex;
     box-sizing: border-box;
     flex: none;
-    width: var(--rt-dimension-icon-size-20);
-    height: var(--rt-dimension-icon-size-20);
+    width: var(--_box);
+    height: var(--_box);
     padding: var(--rt-dimension-padding-x-2);
     border-radius: var(--rt-dimension-radius-4);
   }
@@ -117,7 +134,12 @@
     transform: rotate(180deg);
   }
 
-  /* La croix d'un filtre posé prend la place du chevron, au survol ou au clavier. */
+  .rt-filter-select__chevron:hover {
+    background-color: var(--_chevron-hover);
+  }
+
+  /* La croix d'un filtre posé prend la place du chevron, au survol ou au clavier : le chevron
+     s'efface, la croix apparaît au même endroit, sans fond tant qu'on ne la survole pas. */
   .rt-filter-select__clear {
     position: absolute;
     top: calc(var(--_py) + var(--rt-dimension-stroke-1));
@@ -125,7 +147,7 @@
     margin: 0;
     border: 0;
     outline: none;
-    background-color: var(--rt-color-action-secondary-surface-hover);
+    background-color: transparent;
     color: var(--rt-color-action-secondary-on-surface);
     opacity: 0;
     cursor: pointer;
@@ -135,7 +157,7 @@
   }
 
   .rt-filter-select__clear:hover {
-    background-color: var(--rt-color-action-secondary-surface);
+    background-color: var(--_chevron-hover);
   }
 
   .rt-filter-select__clear:focus-visible {
@@ -145,12 +167,22 @@
   }
 
   @media (hover: hover) {
-    .rt-filter-select:hover .rt-filter-select__clear {
+    .rt-filter-select--selected:hover .rt-filter-select__clear {
       opacity: 1;
+    }
+
+    .rt-filter-select--selected:hover .rt-filter-select__chevron {
+      opacity: 0;
     }
   }
 
-  .rt-filter-select[data-rt-state="hover"] .rt-filter-select__clear {
+  .rt-filter-select--selected:has(.rt-filter-select__clear:focus-visible)
+    .rt-filter-select__chevron,
+  .rt-filter-select--selected[data-rt-state="hover"] .rt-filter-select__chevron {
+    opacity: 0;
+  }
+
+  .rt-filter-select--selected[data-rt-state="hover"] .rt-filter-select__clear {
     opacity: 1;
   }
 
@@ -176,6 +208,13 @@
     --_border: var(--rt-color-action-secondary-border);
     --_border-hover: var(--rt-color-action-secondary-border);
     --_on-surface: var(--rt-color-action-secondary-on-surface);
+    --_chevron-hover: var(--rt-color-action-secondary-surface);
+  }
+
+  /* Survolée, la puce posée prend la teinte de sa pastille : la pastille s'éclaircit. */
+  .rt-filter-select--selected:hover,
+  .rt-filter-select--selected[data-rt-state="hover"] {
+    --_badge: var(--rt-color-action-secondary-surface);
   }
 
   .rt-filter-select--selected.rt-filter-select--open,
@@ -219,13 +258,14 @@
     animation: rt-filter-select-in var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
   }
 
-  .rt-filter-select__panel--lg {
+  .rt-filter-select__panel--md {
     --_option-py: var(--rt-dimension-padding-y-10);
   }
 
-  .rt-filter-select__panel--xl {
-    --_option-py: var(--rt-dimension-padding-y-14);
+  .rt-filter-select__panel--lg {
+    --_option-py: var(--rt-dimension-padding-y-12);
     --_option-font: var(--rt-typography-body-md-font-size);
+    --_option-mark: var(--rt-dimension-icon-size-20);
   }
 
   .rt-filter-select__header {
@@ -314,7 +354,7 @@
     color: var(--_row-on);
     font-size: var(--_option-font, var(--rt-typography-body-sm-font-size));
     font-weight: var(--rt-typography-font-weight-medium);
-    line-height: var(--rt-dimension-icon-size-16);
+    line-height: var(--_option-mark, var(--rt-dimension-icon-size-16));
     cursor: pointer;
     transition:
       background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
@@ -325,6 +365,7 @@
      clavier : elle ne se montre que par l'anneau, sinon elle reste collée au premier choix. */
   .rt-filter-select__option:hover {
     --_row: var(--rt-color-scene-ambient-surface-alt);
+    --_mark-border: var(--rt-color-action-primary-surface);
   }
 
   .rt-filter-select__option[data-state="checked"] {
@@ -337,8 +378,11 @@
     font-weight: var(--rt-typography-font-weight-bold);
   }
 
+  /* Coché et survolé : le fond garde sa teinte, la case s'éclaircit. */
   .rt-filter-select__option[data-state="checked"]:hover {
-    --_row: var(--rt-color-scene-ambient-surface-strong);
+    --_row: var(--rt-color-action-secondary-surface);
+    --_mark: var(--rt-color-action-primary-surface-hover);
+    --_mark-border: var(--rt-color-action-primary-surface-hover);
   }
 
   .rt-filter-select__options:focus-visible .rt-filter-select__option[data-highlighted],
@@ -360,8 +404,8 @@
     display: inline-flex;
     box-sizing: border-box;
     flex: none;
-    width: var(--rt-dimension-icon-size-16);
-    height: var(--rt-dimension-icon-size-16);
+    width: var(--_option-mark, var(--rt-dimension-icon-size-16));
+    height: var(--_option-mark, var(--rt-dimension-icon-size-16));
     padding: var(--rt-dimension-padding-x-2);
     border: var(--rt-dimension-stroke-1) solid var(--_mark-border);
     border-radius: var(--rt-dimension-radius-4);

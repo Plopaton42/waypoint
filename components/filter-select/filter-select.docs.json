@@ -105,8 +105,7 @@
   "context": {
     "props": {
       "label": "Statut",
-      "multiple": true,
-      "size": "xl"
+      "multiple": true
     }
   }
 }

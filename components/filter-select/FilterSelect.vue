@@ -25,7 +25,7 @@ const GAP = 4
 defineOptions({ inheritAttrs: false })
 const props = withDefaults(
   defineProps<{
-    size?: "md" | "lg" | "xl"
+    size?: "sm" | "md" | "lg"
     multiple?: boolean
     disabled?: boolean
     showHeader?: boolean
@@ -40,7 +40,7 @@ const props = withDefaults(
     applyLabel?: string
   }>(),
   {
-    size: "md",
+    size: "sm",
     multiple: false,
     disabled: false,
     showHeader: false,
@@ -231,12 +231,12 @@ const clear = () => emit("update:modelValue", props.multiple ? [] : undefined)
         <div v-if="multiple" class="rt-filter-select__footer">
           <Button
             variant="ghost"
-            :size="size === 'xl' ? 'md' : 'sm'"
+            :size="size === 'lg' ? 'md' : 'sm'"
             :label="resetLabel"
             :disabled="draft.length === 0"
             @click="draft = []"
           />
-          <Button :size="size === 'xl' ? 'md' : 'sm'" :label="applyLabel" @click="apply" />
+          <Button :size="size === 'lg' ? 'md' : 'sm'" :label="applyLabel" @click="apply" />
         </div>
       </PopoverContent>
     </PopoverPortal>
