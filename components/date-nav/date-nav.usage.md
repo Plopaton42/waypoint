@@ -12,13 +12,17 @@ Après, un date nav : une flèche avance d'un jour, la date reste lisible entre 
 
 ## Quand ne pas l'utiliser
 
-Pour saisir une date précise dans un formulaire, prendre un champ de date. Pour choisir parmi quelques jours proches et visibles ensemble, prendre le day strip : il montre les jours, le date nav n'en montre qu'un. Pour sauter loin dans le temps, activer la date (`active`) et ouvrir un calendrier sur l'événement `open`.
+Pour saisir une date précise dans un formulaire, prendre un champ de date. Pour choisir parmi quelques jours proches et visibles ensemble, prendre le day strip : il montre les jours, le date nav n'en montre qu'un. Pour sauter loin dans le temps, activer la date (`active`) : un clic dessus ouvre le calendrier.
 
 ## La valeur
 
 `v-model` porte la date au format ISO (`2026-08-13`). Le composant formate lui-même selon `locale` : on ne lui passe jamais un texte déjà écrit. Pour une période, `v-model` porte le début et `v-model:end` la fin ; les flèches décalent alors la période entière de sa longueur, une semaine pour une semaine.
 
 `granularity` règle à la fois le format et le pas : `day` avance d'un jour, `month` d'un mois, `year` d'une année. Un 31 janvier avancé d'un mois se pose sur le dernier jour de février.
+
+## Le calendrier
+
+Avec `active`, la date devient un bouton qui ouvre le calendrier du design system, à la bonne granularité et entre les mêmes bornes. Une date choisie ferme le calendrier ; une période ne sort qu'avec ses deux bornes. Pour brancher un autre sélecteur, `calendar` passe à `false` et l'événement `open` suffit.
 
 ## Les bornes
 

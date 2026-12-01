@@ -1,0 +1,120 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "calendar-days",
+  "thumbnail": {
+    "props": {
+      "modelValue": "2026-08-18",
+      "today": "2026-08-13"
+    }
+  },
+  "chooser": {
+    "lead": "Deux décisions structurent le calendrier : l'unité choisie et le nombre de bornes.",
+    "steps": [
+      {
+        "title": "Que choisit-on ?",
+        "options": [
+          {
+            "id": "day",
+            "label": "Un jour",
+            "hint": "Rendez-vous, échéance, date de livraison.",
+            "set": {
+              "granularity": "day"
+            },
+            "why": "La grille des jours convient aux actions datées."
+          },
+          {
+            "id": "month",
+            "label": "Un mois",
+            "hint": "Reporting, période de facturation.",
+            "set": {
+              "granularity": "month"
+            },
+            "why": "Choisir un mois évite de demander un jour arbitraire."
+          },
+          {
+            "id": "year",
+            "label": "Une année",
+            "hint": "Archive, millésime, exercice.",
+            "set": {
+              "granularity": "year"
+            },
+            "why": "Choisir une année rend les historiques longs rapides à parcourir."
+          }
+        ]
+      },
+      {
+        "title": "Combien de bornes ?",
+        "options": [
+          {
+            "id": "single",
+            "label": "Une seule",
+            "hint": "Une date, un mois ou une année précise.",
+            "set": {
+              "selection": "single"
+            },
+            "why": "Une seule valeur : le clic remplace la précédente."
+          },
+          {
+            "id": "range",
+            "label": "Une période",
+            "hint": "Un début et une fin.",
+            "set": {
+              "selection": "range",
+              "modelValue": "2026-08-09",
+              "end": "2026-08-18"
+            },
+            "why": "En période, les deux bornes sont pleines et l'intervalle teinté."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Choisir la bonne unité",
+      "do": {
+        "caption": "Pour une facturation mensuelle, on choisit directement un mois.",
+        "examples": [
+          {
+            "granularity": "month"
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Demander un jour précis quand seul le mois sert.",
+        "examples": [
+          {
+            "granularity": "day"
+          }
+        ]
+      }
+    },
+    {
+      "title": "La période pour une vraie durée",
+      "do": {
+        "caption": "Un séjour a une arrivée et un départ.",
+        "examples": [
+          {
+            "selection": "range",
+            "modelValue": "2026-08-09",
+            "end": "2026-08-18"
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Un rendez-vous n'a qu'une date : une période s'ouvrirait par accident.",
+        "examples": [
+          {
+            "selection": "range",
+            "modelValue": "2026-08-18"
+          }
+        ]
+      }
+    }
+  ],
+  "context": {
+    "props": {
+      "min": "2026-08-13"
+    }
+  }
+}

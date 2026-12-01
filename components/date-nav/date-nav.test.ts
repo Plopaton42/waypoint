@@ -5,6 +5,10 @@ import { afterEach, describe, expect, it } from "vitest"
 import DateNav from "./DateNav.vue"
 
 enableAutoUnmount(afterEach)
+// Le calque du calendrier se monte et se démonte en plusieurs passes.
+const flush = async () => {
+  for (let pass = 0; pass < 4; pass++) await new Promise((resolve) => setTimeout(resolve))
+}
 const mountNav = (props: Record<string, unknown> = {}) =>
   mount(DateNav, { props: { modelValue: "2026-08-13", ...props }, attachTo: document.body })
 const value = (props: Record<string, unknown> = {}) =>
@@ -75,6 +79,46 @@ describe("DateNav", () => {
     expect(display.element.tagName).toBe("BUTTON")
     await display.trigger("click")
     expect(nav.emitted("open")).toHaveLength(1)
+  })
+
+  it("la date active ouvre le calendrier, qui rend la date choisie et se ferme", async () => {
+    const nav = mountNav({ active: true })
+    await nav.find(".rt-date-nav__display").trigger("click")
+    await flush()
+    const calendar = document.body.querySelector(".rt-date-nav__calendar .rt-calendar")
+    expect(calendar).not.toBeNull()
+    const day = [...document.body.querySelectorAll<HTMLElement>(".rt-calendar__cell")].find(
+      (cell) => cell.textContent?.trim() === "20",
+    )
+    day?.click()
+    await flush()
+    expect(nav.emitted("update:modelValue")).toEqual([["2026-08-20"]])
+    expect(document.body.querySelector(".rt-date-nav__calendar")).toBeNull()
+  })
+
+  it("une période ne sort du calendrier qu'avec ses deux bornes", async () => {
+    const nav = mountNav({ active: true, modelValue: "2026-08-10", end: "2026-08-16" })
+    await nav.find(".rt-date-nav__display").trigger("click")
+    await flush()
+    const click = async (label: string) => {
+      ;[...document.body.querySelectorAll<HTMLElement>(".rt-calendar__cell")]
+        .find((cell) => cell.textContent?.trim() === label)
+        ?.click()
+      await flush()
+    }
+    await click("3")
+    expect(nav.emitted("update:modelValue")).toBeUndefined()
+    await click("7")
+    expect(nav.emitted("update:modelValue")).toEqual([["2026-08-03"]])
+    expect(nav.emitted("update:end")).toEqual([["2026-08-07"]])
+  })
+
+  it("sans calendrier intégré, la date active n'émet que open", async () => {
+    const nav = mountNav({ active: true, calendar: false })
+    await nav.find(".rt-date-nav__display").trigger("click")
+    await flush()
+    expect(nav.emitted("open")).toHaveLength(1)
+    expect(document.body.querySelector(".rt-date-nav__calendar")).toBeNull()
   })
 
   it("affiche le compteur, sinon l'étiquette", () => {

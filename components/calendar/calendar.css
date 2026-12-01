@@ -1,0 +1,147 @@
+@layer rt.components {
+  .rt-calendar {
+    --_cell: var(--rt-dimension-height-content-h-32);
+
+    display: inline-flex;
+    box-sizing: border-box;
+    flex-direction: column;
+    gap: var(--rt-dimension-gap-4);
+    padding: var(--rt-dimension-padding-y-20) var(--rt-dimension-padding-x-16);
+    border: var(--rt-dimension-stroke-1) solid var(--rt-color-scene-default-border);
+    border-radius: var(--rt-dimension-radius-20);
+    background-color: var(--rt-color-scene-default-surface);
+    font-family: var(--rt-typography-font-family-base), sans-serif;
+  }
+
+  /* Sept colonnes de la taille d'une cellule : la grille fixe la largeur du calendrier. */
+  .rt-calendar__weekdays,
+  .rt-calendar__grid {
+    display: grid;
+    grid-template-columns: repeat(7, var(--_cell));
+    gap: var(--rt-dimension-gap-2);
+  }
+
+  .rt-calendar__weekdays {
+    color: var(--rt-color-scene-default-on-surface-extra-subtle);
+    font-size: var(--rt-typography-body-md-font-size);
+    font-weight: var(--rt-typography-font-weight-regular);
+    line-height: var(--_cell);
+    text-align: center;
+  }
+
+  /* Mois et années : douze cellules larges sur trois colonnes, dans la même largeur. */
+  .rt-calendar--month .rt-calendar__grid,
+  .rt-calendar--year .rt-calendar__grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--rt-dimension-gap-8);
+    width: calc(7 * var(--_cell) + 6 * var(--rt-dimension-gap-2));
+    padding: var(--rt-dimension-padding-y-8) 0;
+  }
+
+  .rt-calendar__cell {
+    --_surface: transparent;
+    --_surface-hover: var(--rt-color-scene-ambient-surface-alt);
+    --_on-surface: var(--rt-color-scene-default-on-surface);
+    --_focus: 0 0 transparent;
+
+    position: relative;
+    display: flex;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    height: var(--_cell);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--rt-dimension-radius-8);
+    background-color: var(--_surface);
+    box-shadow: var(--_focus);
+    color: var(--_on-surface);
+    font: inherit;
+    font-size: var(--rt-typography-body-md-font-size);
+    font-weight: var(--rt-typography-font-weight-medium);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--rt-typography-body-md-line-height);
+    cursor: pointer;
+    transition:
+      background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      box-shadow var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      transform var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
+  }
+
+  .rt-calendar--month .rt-calendar__cell,
+  .rt-calendar--year .rt-calendar__cell {
+    height: var(--rt-dimension-height-content-h-40);
+    font-size: var(--rt-typography-body-sm-font-size);
+  }
+
+  /* Jour d'un mois voisin : atténué, toujours cliquable. */
+  .rt-calendar__cell--outside {
+    --_on-surface: var(--rt-color-scene-ambient-on-surface-extra-subtle);
+  }
+
+  /* Entre les deux bornes d'une période. */
+  .rt-calendar__cell--in-range {
+    --_surface: var(--rt-color-action-secondary-surface);
+    --_surface-hover: var(--rt-color-action-secondary-surface-hover);
+    --_on-surface: var(--rt-color-action-primary-surface);
+
+    font-weight: var(--rt-typography-font-weight-bold);
+  }
+
+  /* Date choisie, ou borne d'une période. */
+  .rt-calendar__cell--selected {
+    --_surface: var(--rt-color-action-primary-surface);
+    --_surface-hover: var(--rt-color-action-primary-surface-hover);
+    --_on-surface: var(--rt-color-action-primary-on-surface);
+
+    font-weight: var(--rt-typography-font-weight-bold);
+  }
+
+  /* Repère d'aujourd'hui : un point dans le coin de la cellule. */
+  .rt-calendar__today {
+    position: absolute;
+    top: var(--rt-dimension-gap-4);
+    right: var(--rt-dimension-gap-4);
+    width: var(--rt-dimension-stroke-3);
+    height: var(--rt-dimension-stroke-3);
+    border-radius: var(--rt-dimension-radius-full);
+    background-color: var(--rt-color-action-primary-surface);
+  }
+
+  .rt-calendar__cell--selected .rt-calendar__today {
+    background-color: var(--rt-color-action-primary-on-surface);
+  }
+
+  .rt-calendar__cell:hover:not(:disabled) {
+    background-color: var(--_surface-hover);
+  }
+
+  .rt-calendar__cell:active:not(:disabled) {
+    transform: scale(var(--rt-motion-scale-press));
+    transition-duration: var(--rt-motion-duration-150);
+    transition-timing-function: var(--rt-motion-easing-standard);
+  }
+
+  .rt-calendar__cell:focus-visible {
+    --_focus: var(--rt-effect-focus-md);
+
+    z-index: 1;
+    outline: none;
+  }
+
+  .rt-calendar__cell:disabled {
+    --_surface: var(--rt-color-scene-default-surface-inverse);
+    --_on-surface: var(--rt-color-scene-default-on-surface-disabled);
+
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rt-calendar__cell {
+      transition: none;
+    }
+  }
+}

@@ -37,7 +37,7 @@
         "atom": ".day_display",
         "default": true
       },
-      "description": "La date devient un bouton sur fond teinté : son clic émet `open`, pour ouvrir un sélecteur de date."
+      "description": "La date devient un bouton sur fond teinté : son clic ouvre le calendrier, où l'on choisit une date ou une période."
     },
     {
       "name": "granularity",
@@ -126,6 +126,14 @@
       "description": "Étiquette après la date, pour la situer (« Aujourd'hui »). Ignorée si `badge` est fourni."
     },
     {
+      "name": "calendar",
+      "category": "behavior",
+      "type": "boolean",
+      "default": true,
+      "platform": "vue",
+      "description": "Avec `active`, le clic sur la date ouvre le calendrier intégré. À `false`, seul `open` est émis : l'application ouvre son propre sélecteur."
+    },
+    {
       "name": "min",
       "category": "behavior",
       "type": "string",
@@ -168,7 +176,7 @@
     {
       "name": "update:modelValue",
       "payload": "string",
-      "description": "Émis au clic sur une flèche, avec la nouvelle date au format ISO."
+      "description": "Émis au clic sur une flèche ou au choix d'une date dans le calendrier, au format ISO."
     },
     {
       "name": "update:end",
@@ -177,7 +185,7 @@
     },
     {
       "name": "open",
-      "description": "Émis au clic sur la date quand `active` : à l'application d'ouvrir son sélecteur de date."
+      "description": "Émis au clic sur la date quand `active`, que le calendrier intégré soit utilisé ou non."
     }
   ],
   "a11y": {
@@ -190,7 +198,11 @@
       },
       {
         "keys": "Entrée, Espace",
-        "action": "Sur une flèche : recule ou avance d'un pas. Sur la date active : émet `open`."
+        "action": "Sur une flèche : recule ou avance d'un pas. Sur la date active : ouvre le calendrier."
+      },
+      {
+        "keys": "Échap",
+        "action": "Ferme le calendrier et rend le focus à la date."
       }
     ],
     "rules": [
@@ -199,6 +211,7 @@
       "Aux bornes `min` et `max`, la flèche porte l'attribut natif disabled et sort de l'ordre de tabulation.",
       "Chaque cible fait 32 par 32 px, au-dessus du minimum de 24 px (WCAG 2.5.8).",
       "Le focus clavier est visible sur les flèches et sur la date active (anneau de focus, WCAG 2.4.7).",
+      "Le calendrier s'ouvre dans un calque qui prend le focus, se ferme à Échap ou au clic à côté, et rend le focus à la date.",
       "La date n'est un bouton que si `active` : inerte, elle reste un texte et ne prend pas le focus."
     ]
   },
@@ -218,6 +231,12 @@
     {
       "trigger": "relâchement",
       "property": "transform : retour à la taille d'origine avec un léger rebond",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-bounce"
+    },
+    {
+      "trigger": "ouverture du calendrier",
+      "property": "opacity, scale : le calendrier grandit depuis la date avec un léger rebond",
       "duration": "--rt-motion-duration-300",
       "easing": "--rt-motion-easing-bounce"
     }

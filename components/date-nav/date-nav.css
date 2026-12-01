@@ -152,6 +152,25 @@
     background-color: var(--rt-color-scene-default-surface);
   }
 
+  /* Le calendrier ouvert par la date active : un calque au-dessus de la page, avec son ombre. */
+  .rt-date-nav__calendar {
+    z-index: 50;
+    border-radius: var(--rt-dimension-radius-20);
+    box-shadow: var(--rt-effect-elevation-tooltip);
+    animation: rt-date-nav-in var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
+  }
+
+  .rt-date-nav__calendar:focus-visible {
+    outline: none;
+  }
+
+  @keyframes rt-date-nav-in {
+    from {
+      opacity: 0;
+      scale: var(--rt-motion-scale-press);
+    }
+  }
+
   /* États. `data-rt-state` force un état pour la doc et la QA visuelle. */
   .rt-date-nav__button:hover,
   .rt-date-nav[data-rt-state="hover"] .rt-date-nav__button {
@@ -187,6 +206,10 @@
     .rt-date-nav__button,
     .rt-date-nav__display {
       transition: none;
+    }
+
+    .rt-date-nav__calendar {
+      animation: none;
     }
   }
 }

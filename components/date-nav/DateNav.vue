@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed } from "vue"
+import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui"
+import { computed, ref, watch } from "vue"
+import Calendar from "../calendar/Calendar.vue"
 import Tag from "../tag/Tag.vue"
 
 type Granularity = "day" | "month" | "year"
@@ -16,6 +18,7 @@ const props = withDefaults(
     end?: string
     badge?: string | number
     tag?: string
+    calendar?: boolean
     min?: string
     max?: string
     locale?: string
@@ -29,6 +32,7 @@ const props = withDefaults(
     granularity: "day",
     numeric: false,
     fill: false,
+    calendar: true,
     locale: "fr-FR",
     previousLabel: "Période précédente",
     nextLabel: "Période suivante",
@@ -110,6 +114,27 @@ const move = (direction: -1 | 1) => {
   emit("update:modelValue", next.start)
   if (next.end) emit("update:end", next.end)
 }
+
+// Le calendrier intégré : la date active l'ouvre. Une période se compose dans un brouillon,
+// et n'est rendue qu'une fois ses deux bornes choisies.
+const picking = ref(false)
+const draft = ref<{ start?: string; end?: string }>({})
+watch(picking, (open) => {
+  if (open) draft.value = { start: props.modelValue, end: props.end }
+})
+const pickStart = (value: string) => {
+  if (props.end === undefined) {
+    emit("update:modelValue", value)
+    picking.value = false
+  } else draft.value = { ...draft.value, start: value }
+}
+const pickEnd = (value: string | undefined) => {
+  draft.value = { ...draft.value, end: value }
+  if (!value || !draft.value.start) return
+  emit("update:modelValue", draft.value.start)
+  emit("update:end", value)
+  picking.value = false
+}
 </script>
 
 <template>
@@ -144,8 +169,54 @@ const move = (direction: -1 | 1) => {
         <path d="m15 18-6-6 6-6" />
       </svg>
     </button>
+    <PopoverRoot v-if="active && calendar" v-model:open="picking">
+      <PopoverTrigger as-child>
+        <button
+          type="button"
+          class="rt-date-nav__display"
+          :class="{
+            'rt-date-nav__display--badge': badge !== undefined && badge !== '',
+            'rt-date-nav__display--tag': tag && (badge === undefined || badge === ''),
+          }"
+          aria-haspopup="dialog"
+          @click="emit('open')"
+        >
+          <span class="rt-date-nav__value" aria-live="polite">{{ label }}</span>
+          <span v-if="badge !== undefined && badge !== ''" class="rt-date-nav__badge">{{
+            badge
+          }}</span>
+          <Tag
+            v-else-if="tag"
+            intent="info"
+            :variant="active ? 'ghost' : 'soft'"
+            size="sm"
+            :label="tag"
+          />
+        </button>
+      </PopoverTrigger>
+      <PopoverPortal>
+        <PopoverContent
+          class="rt-date-nav__calendar"
+          :side-offset="8"
+          aria-label="Choisir une date"
+        >
+          <Calendar
+            :selection="end === undefined ? 'single' : 'range'"
+            :granularity="granularity"
+            :model-value="draft.start"
+            :end="draft.end"
+            :min="min"
+            :max="max"
+            :locale="locale"
+            @update:model-value="pickStart"
+            @update:end="pickEnd"
+          />
+        </PopoverContent>
+      </PopoverPortal>
+    </PopoverRoot>
     <component
       :is="active ? 'button' : 'div'"
+      v-else
       class="rt-date-nav__display"
       :class="{
         'rt-date-nav__display--badge': badge !== undefined && badge !== '',
