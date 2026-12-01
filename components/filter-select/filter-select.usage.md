@@ -31,3 +31,7 @@ Chaque choix a un libellé court. Le compteur à droite annonce le nombre de ré
 ## L'en-tête du panneau
 
 `showHeader` ajoute le nom du critère, le total des compteurs et un bouton de fermeture. On le pose quand le panneau s'ouvre loin de sa puce ou la recouvre, sur mobile par exemple.
+
+## La taille
+
+Trois hauteurs : `sm` (28 px) pour une barre de filtres dense sur un écran large, `md` (36 px) par défaut, `lg` (44 px) sur un écran tactile, où la puce et chaque choix deviennent une cible confortable au doigt. Tous les filtres d'une même barre ont la même taille.

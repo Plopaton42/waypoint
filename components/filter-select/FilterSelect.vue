@@ -25,6 +25,7 @@ const GAP = 4
 defineOptions({ inheritAttrs: false })
 const props = withDefaults(
   defineProps<{
+    size?: "sm" | "md" | "lg"
     multiple?: boolean
     disabled?: boolean
     showHeader?: boolean
@@ -39,6 +40,7 @@ const props = withDefaults(
     applyLabel?: string
   }>(),
   {
+    size: "md",
     multiple: false,
     disabled: false,
     showHeader: false,
@@ -142,6 +144,7 @@ const clear = () => emit("update:modelValue", props.multiple ? [] : undefined)
       <span
         class="rt-filter-select"
         :class="{
+          [`rt-filter-select--${size}`]: true,
           'rt-filter-select--selected': selected,
           'rt-filter-select--open': shown,
           'rt-filter-select--disabled': disabled,
@@ -176,6 +179,7 @@ const clear = () => emit("update:modelValue", props.multiple ? [] : undefined)
     <PopoverPortal>
       <PopoverContent
         class="rt-filter-select__panel"
+        :class="`rt-filter-select__panel--${size}`"
         align="start"
         :side-offset="GAP"
         :aria-label="label"
@@ -227,12 +231,12 @@ const clear = () => emit("update:modelValue", props.multiple ? [] : undefined)
         <div v-if="multiple" class="rt-filter-select__footer">
           <Button
             variant="ghost"
-            size="sm"
+            :size="size === 'lg' ? 'md' : 'sm'"
             :label="resetLabel"
             :disabled="draft.length === 0"
             @click="draft = []"
           />
-          <Button size="sm" :label="applyLabel" @click="apply" />
+          <Button :size="size === 'lg' ? 'md' : 'sm'" :label="applyLabel" @click="apply" />
         </div>
       </PopoverContent>
     </PopoverPortal>

@@ -7,6 +7,15 @@
   "summary": "Filtre une liste sur un critère : une puce qui ouvre un panneau de choix, unique ou multiple.",
   "props": [
     {
+      "name": "size",
+      "category": "size",
+      "type": "enum",
+      "values": ["sm", "md", "lg"],
+      "default": "md",
+      "platform": "vue",
+      "description": "Hauteur de la puce et de ses choix : `sm` (28 px) pour une barre dense sur écran large, `md` (36 px) par défaut, `lg` (44 px) pour le tactile."
+    },
+    {
       "name": "state",
       "category": "state",
       "type": "enum",

@@ -583,7 +583,7 @@ h1 {
 }
 
 .agenda-row > span {
-  color: var(--blue-bright);
+  color: #172035;
   font:
     700 11px/1.3 "DM Sans:Bold",
     sans-serif;

@@ -7,15 +7,35 @@
     --_border-hover: var(--rt-color-scene-ambient-border);
     --_on-surface: var(--rt-color-scene-default-on-surface-subtle);
     --_chevron: transparent;
-    --_focus: 0 0 transparent;
+    --_py: var(--rt-dimension-padding-y-8);
+    --_px: var(--rt-dimension-padding-x-12);
+    --_pe: var(--rt-dimension-padding-x-8);
+    --_font: var(--rt-typography-body-sm-font-size);
+    --_ring: transparent;
 
     position: relative;
     display: inline-flex;
     max-width: 100%;
     border-radius: var(--rt-dimension-radius-8);
-    box-shadow: var(--_focus);
+    /* L'anneau de focus est détaché de la puce : entre les deux, on voit le fond de la page. */
+    outline: var(--rt-dimension-stroke-2) solid var(--_ring);
+    outline-offset: var(--rt-dimension-stroke-2);
     font-family: var(--rt-typography-font-family-base), sans-serif;
-    transition: box-shadow var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+    transition: outline-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  /* Tailles : 28, 36 et 44 px de haut. La plus grande est la cible tactile confortable. */
+  .rt-filter-select--sm {
+    --_py: var(--rt-dimension-padding-y-4);
+    --_px: var(--rt-dimension-padding-x-8);
+    --_pe: var(--rt-dimension-padding-x-4);
+  }
+
+  .rt-filter-select--lg {
+    --_py: var(--rt-dimension-padding-y-12);
+    --_px: var(--rt-dimension-padding-x-16);
+    --_pe: var(--rt-dimension-padding-x-12);
+    --_font: var(--rt-typography-body-md-font-size);
   }
 
   .rt-filter-select__trigger {
@@ -25,8 +45,7 @@
     gap: var(--rt-dimension-gap-6);
     min-width: 0;
     margin: 0;
-    padding: var(--rt-dimension-padding-y-4) var(--rt-dimension-padding-x-4)
-      var(--rt-dimension-padding-y-4) var(--rt-dimension-padding-x-8);
+    padding: var(--_py) var(--_pe) var(--_py) var(--_px);
     border: var(--rt-dimension-stroke-1) solid var(--_border);
     border-radius: var(--rt-dimension-radius-8);
     outline: none;
@@ -42,7 +61,7 @@
 
   .rt-filter-select__value {
     overflow: hidden;
-    font-size: var(--rt-typography-body-sm-font-size);
+    font-size: var(--_font);
     font-weight: var(--rt-typography-font-weight-medium);
     line-height: var(--rt-dimension-icon-size-20);
     text-overflow: ellipsis;
@@ -111,12 +130,12 @@
   /* La croix d'un filtre posé prend la place du chevron, au survol ou au clavier. */
   .rt-filter-select__clear {
     position: absolute;
-    top: calc(var(--rt-dimension-padding-y-4) + var(--rt-dimension-stroke-1));
-    right: calc(var(--rt-dimension-padding-x-4) + var(--rt-dimension-stroke-1));
+    top: calc(var(--_py) + var(--rt-dimension-stroke-1));
+    right: calc(var(--_pe) + var(--rt-dimension-stroke-1));
     margin: 0;
     border: 0;
     outline: none;
-    background-color: var(--rt-color-action-secondary-surface);
+    background-color: var(--rt-color-action-secondary-surface-hover);
     color: var(--rt-color-action-secondary-on-surface);
     opacity: 0;
     cursor: pointer;
@@ -126,11 +145,12 @@
   }
 
   .rt-filter-select__clear:hover {
-    background-color: var(--rt-color-action-secondary-surface-hover);
+    background-color: var(--rt-color-action-secondary-surface);
   }
 
   .rt-filter-select__clear:focus-visible {
-    box-shadow: var(--rt-effect-focus-md);
+    outline: var(--rt-dimension-stroke-2) solid var(--rt-color-focus-ring);
+    outline-offset: var(--rt-dimension-stroke-1);
     opacity: 1;
   }
 
@@ -159,21 +179,22 @@
   }
 
   .rt-filter-select--selected {
-    --_surface: var(--rt-color-action-secondary-surface);
-    --_surface-hover: var(--rt-color-action-secondary-surface);
-    --_border: var(--rt-color-action-secondary-surface);
+    /* Sans contour au repos : le fond est assez soutenu pour rester lisible sur une page grise. */
+    --_surface: var(--rt-color-action-secondary-surface-hover);
+    --_surface-hover: var(--rt-color-action-secondary-surface-hover);
+    --_border: var(--rt-color-action-secondary-surface-hover);
     --_border-hover: var(--rt-color-action-secondary-border);
     --_on-surface: var(--rt-color-action-secondary-on-surface);
   }
 
   .rt-filter-select--selected.rt-filter-select--open,
   .rt-filter-select--selected[data-rt-state="active"] {
-    --_chevron: var(--rt-color-action-secondary-surface-hover);
+    --_chevron: var(--rt-color-action-secondary-surface);
   }
 
   .rt-filter-select:has(.rt-filter-select__trigger:focus-visible),
   .rt-filter-select[data-rt-state="focus"] {
-    --_focus: var(--rt-effect-focus-md);
+    --_ring: var(--rt-color-focus-ring);
   }
 
   .rt-filter-select--disabled,
@@ -205,6 +226,15 @@
     box-shadow: var(--rt-effect-elevation-md);
     font-family: var(--rt-typography-font-family-base), sans-serif;
     animation: rt-filter-select-in var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
+  }
+
+  .rt-filter-select__panel--sm {
+    --_option-py: var(--rt-dimension-padding-y-8);
+  }
+
+  .rt-filter-select__panel--lg {
+    --_option-py: var(--rt-dimension-padding-y-14);
+    --_option-font: var(--rt-typography-body-md-font-size);
   }
 
   .rt-filter-select__header {
@@ -256,7 +286,8 @@
   }
 
   .rt-filter-select__close:focus-visible {
-    box-shadow: var(--rt-effect-focus-md);
+    outline: var(--rt-dimension-stroke-2) solid var(--rt-color-focus-ring);
+    outline-offset: var(--rt-dimension-stroke-1);
   }
 
   .rt-filter-select__options {
@@ -285,12 +316,12 @@
     display: flex;
     align-items: center;
     gap: var(--rt-dimension-gap-10);
-    padding: var(--rt-dimension-padding-y-8) var(--rt-dimension-padding-x-8);
+    padding: var(--_option-py, var(--rt-dimension-padding-y-10)) var(--rt-dimension-padding-x-8);
     border-radius: var(--rt-dimension-radius-6);
     outline: none;
     background-color: var(--_row);
     color: var(--_row-on);
-    font-size: var(--rt-typography-body-sm-font-size);
+    font-size: var(--_option-font, var(--rt-typography-body-sm-font-size));
     font-weight: var(--rt-typography-font-weight-medium);
     line-height: var(--rt-dimension-icon-size-16);
     cursor: pointer;
@@ -305,23 +336,23 @@
   }
 
   .rt-filter-select__option[data-state="checked"] {
-    --_row: var(--rt-color-action-secondary-surface);
-    --_row-on: var(--rt-color-action-secondary-on-surface);
-    --_mark: var(--rt-color-action-primary-surface);
-    --_mark-border: var(--rt-color-action-primary-surface);
-    --_mark-on: var(--rt-color-action-primary-on-surface);
-
-    font-weight: var(--rt-typography-font-weight-bold);
+    /* Un choix coché reste léger : fond pâle, bleu doux, même graisse que les autres. */
+    --_row: var(--rt-color-scene-highlight-surface);
+    --_row-on: var(--rt-color-scene-highlight-on-surface-subtle);
+    --_mark: var(--rt-color-scene-highlight-on-surface-subtle);
+    --_mark-border: var(--rt-color-scene-highlight-on-surface-subtle);
+    --_mark-on: var(--rt-color-scene-default-surface);
   }
 
   .rt-filter-select__option[data-state="checked"]:hover,
   .rt-filter-select__option[data-state="checked"][data-highlighted] {
-    --_row: var(--rt-color-action-secondary-surface-hover);
+    --_row: var(--rt-color-scene-ambient-surface-strong);
   }
 
   .rt-filter-select__option:focus-visible,
   .rt-filter-select__options:focus-visible .rt-filter-select__option[data-highlighted] {
-    box-shadow: var(--rt-effect-focus-md);
+    outline: var(--rt-dimension-stroke-2) solid var(--rt-color-focus-ring);
+    outline-offset: calc(-1 * var(--rt-dimension-stroke-2));
   }
 
   .rt-filter-select__option[data-disabled] {

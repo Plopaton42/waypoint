@@ -3,16 +3,69 @@
 // playground. Ce fichier ne fait pas partie du composant livré.
 import { computed, ref } from "vue"
 import MobileFrame from "../../apps/docs/src/ui/MobileFrame.vue"
+import Tag from "../tag/Tag.vue"
 import FilterSelect from "./FilterSelect.vue"
 
 const props = defineProps<{ bound: Record<string, unknown> }>()
+// Les cartes de bon de travaux ne sont pas un composant Roadtrip : c'est l'écran d'un atelier.
 const requests = [
-  { id: "BT-2041", vehicle: "Peugeot 208 · GH-482-KL", status: "en-attente" },
-  { id: "BT-2038", vehicle: "Renault Clio · FT-119-ZA", status: "ok" },
-  { id: "BT-2035", vehicle: "Citroën C3 · GA-630-MP", status: "ok" },
-  { id: "BT-2031", vehicle: "Toyota Yaris · FX-905-RB", status: "refuse" },
-  { id: "BT-2027", vehicle: "Dacia Sandero · GK-274-TD", status: "non-envoyee" },
+  {
+    id: "BT 1124",
+    keys: "01",
+    slot: "10:00 – 12:00",
+    vehicle: "Mercedes-Benz Classe A",
+    plate: "AB-123-CD",
+    customer: "Timothée CHAVET",
+    status: "en-attente",
+    work: "BT en cours",
+  },
+  {
+    id: "BT 3213",
+    keys: "03",
+    slot: "11:00 – 13:00",
+    vehicle: "Peugeot 208 PureTech",
+    plate: "CA-34E-EZ",
+    customer: "Raphaël NADAL",
+    status: "ok",
+    work: "BT en pause",
+  },
+  {
+    id: "BT 2038",
+    keys: "02",
+    slot: "14:00 – 15:30",
+    vehicle: "Renault Clio",
+    plate: "FT-119-ZA",
+    customer: "Inès MOREAU",
+    status: "ok",
+    work: "BT en cours",
+  },
+  {
+    id: "BT 2031",
+    keys: "01",
+    slot: "15:30 – 17:00",
+    vehicle: "Toyota Yaris",
+    plate: "FX-905-RB",
+    customer: "Hugo LEFEBVRE",
+    status: "refuse",
+    work: "BT en pause",
+  },
+  {
+    id: "BT 2027",
+    keys: "01",
+    slot: "16:00 – 18:00",
+    vehicle: "Dacia Sandero",
+    plate: "GK-274-TD",
+    customer: "Camille DESCHAMPS",
+    status: "non-envoyee",
+    work: "BT en cours",
+  },
 ]
+const intents = {
+  "non-envoyee": "default",
+  "en-attente": "warning",
+  ok: "success",
+  refuse: "danger",
+} as const
 const names: Record<string, string> = {
   "non-envoyee": "Demande non envoyée",
   "en-attente": "En attente d’accord",
@@ -67,12 +120,43 @@ const shared = computed(() =>
       <div class="mobile-section-title">
         <strong>Demandes</strong><span>{{ visible.length }} sur {{ requests.length }}</span>
       </div>
-      <div v-for="request in visible" :key="request.id" class="agenda-row">
-        <span>{{ request.id }}</span>
-        <div>
-          <strong>{{ request.vehicle }}</strong><small>{{ names[request.status] }}</small>
+      <article v-for="request in visible" :key="request.id" class="bt-card">
+        <header class="bt-card__head">
+          <strong>{{ request.id }}</strong>
+          <span class="bt-card__keys">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"
+              />
+              <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
+            </svg>
+            {{ request.keys }}
+          </span>
+          <span class="bt-card__slot">{{ request.slot }}</span>
+        </header>
+        <div class="bt-card__body">
+          <div class="bt-card__vehicle">
+            <strong>{{ request.vehicle }}</strong><span>{{ request.plate }}</span>
+          </div>
+          <p class="bt-card__customer">{{ request.customer }}</p>
+          <div class="bt-card__tags">
+            <Tag
+              size="sm"
+              :intent="intents[request.status as keyof typeof intents]"
+              :label="names[request.status] ?? ''"
+            />
+            <Tag size="sm" intent="info" :label="request.work" />
+          </div>
         </div>
-      </div>
+      </article>
       <p v-if="!visible.length" class="mobile-empty">Aucune demande pour ce filtre.</p>
     </template>
   </MobileFrame>

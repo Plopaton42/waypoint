@@ -354,3 +354,77 @@
   gap: 8px;
   margin-bottom: 16px;
 }
+
+/* Carte de bon de travaux, telle qu'on la trouve dans l'outil d'atelier : ce n'est pas un
+   composant Roadtrip, seulement le décor de la scène. */
+.bt-card {
+  overflow: hidden;
+  border: 1px solid #e3e6ec;
+  border-radius: 12px;
+  background: #fff;
+  color: #172035;
+}
+.bt-card + .bt-card {
+  margin-top: 10px;
+}
+.bt-card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 1px solid #e3e6ec;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.bt-card__head strong {
+  margin-right: auto;
+  font-weight: 700;
+}
+.bt-card__keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.bt-card__keys svg {
+  width: 16px;
+  height: 16px;
+}
+.bt-card__body {
+  display: grid;
+  gap: 6px;
+  padding: 11px 12px 12px;
+}
+.bt-card__vehicle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bt-card__vehicle strong {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bt-card__vehicle span {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #f1f2f5;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.bt-card__customer {
+  margin: 0;
+  color: #6b7385;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.bt-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
