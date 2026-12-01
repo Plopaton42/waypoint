@@ -1,0 +1,118 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "mouse-pointer-click",
+  "thumbnail": {
+    "props": {
+      "variant": "secondary",
+      "size": "lg",
+      "icon": true
+    }
+  },
+  "chooser": {
+    "lead": "Deux questions : le guide propose la présence du bouton et sa taille.",
+    "steps": [
+      {
+        "title": "Quelle présence ?",
+        "options": [
+          {
+            "id": "ghost",
+            "label": "Discrète",
+            "hint": "Barre d'outils, en-tête, ligne de tableau.",
+            "set": {
+              "variant": "ghost"
+            },
+            "why": "« ghost » n'a pas de fond : l'icône n'apparaît en relief qu'au survol."
+          },
+          {
+            "id": "outlined",
+            "label": "Marquée",
+            "hint": "Action isolée qu'on doit repérer.",
+            "set": {
+              "variant": "outlined"
+            },
+            "why": "« outlined » cercle l'icône : elle se lit comme un bouton sans libellé."
+          },
+          {
+            "id": "secondary",
+            "label": "Teintée",
+            "hint": "Action liée à la vue en cours.",
+            "set": {
+              "variant": "secondary"
+            },
+            "why": "« secondary » pose un fond bleu léger."
+          },
+          {
+            "id": "primary",
+            "label": "Principale",
+            "hint": "Rare : l'action centrale d'un écran étroit.",
+            "set": {
+              "variant": "primary"
+            },
+            "why": "« primary » en icône seule ne se justifie que si l'icône est universelle."
+          }
+        ]
+      },
+      {
+        "title": "Quelle taille ?",
+        "options": [
+          {
+            "id": "sm",
+            "label": "Compacte",
+            "hint": "Dans une ligne dense, à côté d'un texte.",
+            "set": {
+              "size": "sm"
+            },
+            "why": "« sm » fait 32 px : la plus petite cible confortable."
+          },
+          {
+            "id": "md",
+            "label": "Standard",
+            "hint": "Le cas général.",
+            "set": {
+              "size": "md"
+            },
+            "why": "« md » s'aligne sur un Button de taille md."
+          },
+          {
+            "id": "lg",
+            "label": "Tactile",
+            "hint": "Mobile, action au pouce.",
+            "set": {
+              "size": "lg"
+            },
+            "why": "« lg » donne une cible large sous le pouce."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Une icône que tout le monde lit",
+      "do": {
+        "caption": "Une icône seule pour une action universelle, discrète dans son contexte.",
+        "examples": [
+          {
+            "variant": "ghost",
+            "icon": true
+          }
+        ]
+      },
+      "dont": {
+        "caption": "L'action principale d'une page réduite à une icône : on ne sait pas ce qu'elle fait.",
+        "examples": [
+          {
+            "variant": "primary",
+            "size": "xl",
+            "icon": true
+          }
+        ]
+      }
+    }
+  ],
+  "context": {
+    "props": {
+      "variant": "ghost"
+    }
+  }
+}

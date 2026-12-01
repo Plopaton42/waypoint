@@ -63,8 +63,10 @@ const TOKENS = {
     "calendar/(cell)/today/surface": "color/action/primary/surface",
   },
   dimensions: {
-    "calendar/[control]/padding/px": "dimension/padding-x/16",
-    "calendar/[control]/padding/py": "dimension/padding-y/20",
+    "calendar/[control]/padding/px/md": "dimension/padding-x/16",
+    "calendar/[control]/padding/py/md": "dimension/padding-y/20",
+    "calendar/[control]/padding/px/sm": "dimension/padding-x/12",
+    "calendar/[control]/padding/py/sm": "dimension/padding-y/12",
     "calendar/[control]/gap/default": "dimension/gap/4",
     "calendar/[control]/gap/(grid)": "dimension/gap/2",
     "calendar/[control]/gap/(period)": "dimension/gap/8",
@@ -232,18 +234,19 @@ if (!set) {
   )
   const MONTHS = ["Janv.", "Févr.", "Mars", "Avr.", "Mai", "Juin", "Juil.", "Août", "Sept.", "Oct.", "Nov.", "Déc."]
   const variants = []
+  for (const size of ["md", "sm"])
   for (const granularity of ["day", "month", "year"]) {
     for (const selection of ["single", "range"]) {
       const calendar = figma.createComponent()
-      calendar.name = `selection=${selection}, granularity=${granularity}`
+      calendar.name = `size=${size}, selection=${selection}, granularity=${granularity}`
       calendar.layoutMode = "VERTICAL"
       calendar.primaryAxisSizingMode = "AUTO"
       calendar.counterAxisSizingMode = "AUTO"
       calendar.setBoundVariable("itemSpacing", variable("calendar/[control]/gap/default"))
       for (const side of ["paddingLeft", "paddingRight"])
-        calendar.setBoundVariable(side, variable("calendar/[control]/padding/px"))
+        calendar.setBoundVariable(side, variable(`calendar/[control]/padding/px/${size}`))
       for (const side of ["paddingTop", "paddingBottom"])
-        calendar.setBoundVariable(side, variable("calendar/[control]/padding/py"))
+        calendar.setBoundVariable(side, variable(`calendar/[control]/padding/py/${size}`))
       radius(calendar, "calendar/[control]/radius/default")
       calendar.fills = [paint("calendar/default/surface")]
       calendar.strokes = [paint("calendar/default/border")]
@@ -337,7 +340,7 @@ if (!set) {
   }
   set = figma.combineAsVariants(variants, page)
   dress(set, "Calendar")
-  set.resize(2 * 270 + 24 + 48 + 8, set.height)
+  set.resize(4 * 270 + 3 * 24 + 48 + 8, set.height)
   set.description = "Choisit une date ou une période dans une grille : des jours, des mois ou des années."
   count("set")
 }

@@ -101,12 +101,24 @@
       },
       "padding": {
         "px": {
-          "$type": "number",
-          "$value": "{dimension.padding-x.16}"
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.padding-x.16}"
+          },
+          "sm": {
+            "$type": "number",
+            "$value": "{dimension.padding-x.12}"
+          }
         },
         "py": {
-          "$type": "number",
-          "$value": "{dimension.padding-y.20}"
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.padding-y.20}"
+          },
+          "sm": {
+            "$type": "number",
+            "$value": "{dimension.padding-y.12}"
+          }
         }
       },
       "radius": {

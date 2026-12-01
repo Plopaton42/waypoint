@@ -1,10 +1,30 @@
 <script setup lang="ts">
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot } from "reka-ui"
-import { computed, ref, watch } from "vue"
+import { computed, h, ref, watch, type FunctionalComponent } from "vue"
 import Calendar from "../calendar/Calendar.vue"
+import IconButton from "../icon-button/IconButton.vue"
 import Tag from "../tag/Tag.vue"
 
 type Granularity = "day" | "month" | "year"
+
+// Les deux chevrons des flèches, dessinés pour prendre la taille et le trait du bouton.
+const chevron =
+  (path: string): FunctionalComponent =>
+  (attrs) =>
+    h(
+      "svg",
+      {
+        viewBox: "0 0 24 24",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        ...attrs,
+      },
+      [h("path", { d: path })],
+    )
+const Previous = chevron("m15 18-6-6 6-6")
+const Next = chevron("m9 18 6-6-6-6")
 
 const props = withDefaults(
   defineProps<{
@@ -236,25 +256,15 @@ const pickEnd = (value: string | undefined) => {
     ]"
     role="group"
   >
-    <button
-      type="button"
+    <IconButton
       class="rt-date-nav__button"
+      :variant="variant"
+      size="sm"
+      :icon="Previous"
       :disabled="!canPrevious"
-      :aria-label="previousLabel"
+      :ariaLabel="previousLabel"
       @click="move(-1)"
-    >
-      <svg
-        class="rt-date-nav__icon"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="m15 18-6-6 6-6" />
-      </svg>
-    </button>
+    />
     <PopoverRoot v-model:open="picking">
       <!-- La zone de date est l'ancre du calendrier : un champ, un bouton ou un simple texte. -->
       <PopoverAnchor
@@ -307,6 +317,7 @@ const pickEnd = (value: string | undefined) => {
           @interact-outside="keep"
         >
           <Calendar
+            size="sm"
             :selection="end === undefined ? 'single' : 'range'"
             :granularity="granularity"
             :model-value="draft.start"
@@ -320,24 +331,14 @@ const pickEnd = (value: string | undefined) => {
         </PopoverContent>
       </PopoverPortal>
     </PopoverRoot>
-    <button
-      type="button"
+    <IconButton
       class="rt-date-nav__button"
+      :variant="variant"
+      size="sm"
+      :icon="Next"
       :disabled="!canNext"
-      :aria-label="nextLabel"
+      :ariaLabel="nextLabel"
       @click="move(1)"
-    >
-      <svg
-        class="rt-date-nav__icon"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="m9 18 6-6-6-6" />
-      </svg>
-    </button>
+    />
   </div>
 </template>

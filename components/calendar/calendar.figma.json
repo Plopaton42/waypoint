@@ -5,8 +5,14 @@
     "name": "button/parite-contrat",
     "fileKey": "7J2h3B7wMmfOwrDFnQDZPL"
   },
-  "variants": 6,
+  "variants": 12,
   "props": [
+    {
+      "name": "size",
+      "type": "VARIANT",
+      "values": ["md", "sm"],
+      "default": "md"
+    },
     {
       "name": "selection",
       "type": "VARIANT",

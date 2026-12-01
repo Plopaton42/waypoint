@@ -25,6 +25,7 @@ type Granularity = "day" | "month" | "year"
 
 const props = withDefaults(
   defineProps<{
+    size?: "sm" | "md"
     selection?: "single" | "range"
     granularity?: Granularity
     modelValue?: string
@@ -34,7 +35,7 @@ const props = withDefaults(
     max?: string
     locale?: string
   }>(),
-  { selection: "single", granularity: "day", locale: "fr-FR" },
+  { size: "md", selection: "single", granularity: "day", locale: "fr-FR" },
 )
 const emit = defineEmits<{
   "update:modelValue": [value: string]
@@ -278,7 +279,7 @@ const onKeydown = async (event: KeyboardEvent, index: number) => {
 </script>
 
 <template>
-  <div class="rt-calendar" :class="`rt-calendar--${panel}`">
+  <div class="rt-calendar" :class="[`rt-calendar--${size}`, `rt-calendar--${panel}`]">
     <DateNav
       variant="ghost"
       fill

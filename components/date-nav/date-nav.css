@@ -27,64 +27,9 @@
     background-color: var(--rt-date-nav-default-surface);
   }
 
-  /* Les flèches : un bouton à icône seule, taille sm, aux couleurs de la variante de Button. */
+  /* Les flèches sont des IconButton : elles gardent leur taille quand la barre s'étire. */
   .rt-date-nav__button {
-    --_surface: var(--rt-button-outlined-surface);
-    --_surface-hover: var(--rt-button-outlined-surface-hover);
-    --_on-surface: var(--rt-button-outlined-on-surface);
-    --_border: var(--rt-button-outlined-border);
-    --_focus: 0 0 transparent;
-
-    display: inline-flex;
-    box-sizing: border-box;
     flex: none;
-    align-items: center;
-    justify-content: center;
-    min-height: var(--rt-button-control-min-height-sm);
-    margin: 0;
-    padding: var(--rt-button-control-padding-icon-only-py-sm)
-      var(--rt-button-control-padding-icon-only-px-sm);
-    border: 0;
-    border-radius: var(--rt-button-control-radius-sm);
-    background-color: var(--_surface);
-    box-shadow:
-      inset 0 0 0 var(--rt-button-control-border-size-default-sm) var(--_border),
-      var(--rt-effect-utilities-style-button-alt),
-      var(--_focus);
-    color: var(--_on-surface);
-    cursor: pointer;
-    transition:
-      background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
-      color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
-      box-shadow var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
-      transform var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
-  }
-
-  .rt-date-nav__icon {
-    width: var(--rt-button-control-icon-number-sm);
-    height: var(--rt-button-control-icon-number-sm);
-    stroke-width: var(--rt-icon-stroke-sm);
-  }
-
-  .rt-date-nav--secondary .rt-date-nav__button {
-    --_surface: var(--rt-button-secondary-surface);
-    --_surface-hover: var(--rt-button-secondary-surface-hover);
-    --_on-surface: var(--rt-button-secondary-on-surface);
-    --_border: transparent;
-  }
-
-  .rt-date-nav--tertiary .rt-date-nav__button {
-    --_surface: var(--rt-button-tertiary-surface);
-    --_surface-hover: var(--rt-button-tertiary-surface-hover);
-    --_on-surface: var(--rt-button-tertiary-on-surface);
-    --_border: transparent;
-  }
-
-  .rt-date-nav--ghost .rt-date-nav__button {
-    --_surface: var(--rt-button-ghost-surface);
-    --_surface-hover: var(--rt-button-ghost-surface-hover);
-    --_on-surface: var(--rt-button-ghost-on-surface);
-    --_border: transparent;
   }
 
   /* La date. Inerte par défaut ; active, elle se presse comme un bouton. */
@@ -193,40 +138,21 @@
     }
   }
 
-  /* États. `data-rt-state` force un état pour la doc et la QA visuelle. */
-  .rt-date-nav__button:hover,
-  .rt-date-nav[data-rt-state="hover"] .rt-date-nav__button {
-    background-color: var(--_surface-hover);
-  }
-
-  .rt-date-nav__button:active:not(:disabled),
-  .rt-date-nav--active .rt-date-nav__display:active,
-  .rt-date-nav[data-rt-state="active"] .rt-date-nav__button {
+  /* La date active se presse comme un bouton, et montre son focus. */
+  .rt-date-nav--active .rt-date-nav__display:active {
     transform: scale(var(--rt-motion-scale-press));
     transition-duration: var(--rt-motion-duration-150);
     transition-timing-function: var(--rt-motion-easing-standard);
   }
 
-  .rt-date-nav__button:focus-visible,
   .rt-date-nav__display:focus-visible,
-  .rt-date-nav__display--editable:focus-within,
-  .rt-date-nav[data-rt-state="focus"] .rt-date-nav__button:first-of-type {
+  .rt-date-nav__display--editable:focus-within {
     --_focus: var(--rt-effect-focus-md);
 
     outline: none;
   }
 
-  .rt-date-nav__button:disabled,
-  .rt-date-nav[data-rt-state="disabled"] .rt-date-nav__button {
-    --_border: transparent;
-
-    background-color: var(--rt-color-scene-default-surface-disabled);
-    color: var(--rt-color-scene-default-on-surface-disabled);
-    cursor: not-allowed;
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .rt-date-nav__button,
     .rt-date-nav__display {
       transition: none;
     }

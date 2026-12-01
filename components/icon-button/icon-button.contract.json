@@ -1,0 +1,147 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "icon-button",
+  "title": "IconButton",
+  "status": "draft",
+  "category": "action",
+  "summary": "Déclenche une action par une icône seule, quand la place manque pour un libellé.",
+  "tokens": [
+    "--rt-button-control-padding-icon-only-px-sm",
+    "--rt-button-control-padding-icon-only-px-md",
+    "--rt-button-control-padding-icon-only-px-lg",
+    "--rt-button-control-padding-icon-only-px-xl",
+    "--rt-button-control-padding-icon-only-px-xxl",
+    "--rt-button-control-padding-icon-only-py-sm",
+    "--rt-button-control-padding-icon-only-py-md",
+    "--rt-button-control-padding-icon-only-py-lg",
+    "--rt-button-control-padding-icon-only-py-xl",
+    "--rt-button-control-padding-icon-only-py-xxl"
+  ],
+  "props": [
+    {
+      "name": "intent",
+      "category": "intent",
+      "type": "enum",
+      "values": ["default", "destructive", "alternative"],
+      "default": "default",
+      "platform": "vue",
+      "description": "Coloration sémantique. `destructive` pour une action risquée ou irréversible, `alternative` pour une mise en avant, en forme de pilule."
+    },
+    {
+      "name": "variant",
+      "category": "variant",
+      "type": "enum",
+      "values": ["primary", "secondary", "tertiary", "outlined", "ghost", "inverted"],
+      "default": "primary",
+      "platform": "vue",
+      "description": "Niveau d'emphase visuelle. `inverted` est la variante pleine et sombre, pour un bouton posé sur une image ou une carte."
+    },
+    {
+      "name": "size",
+      "category": "size",
+      "type": "enum",
+      "values": ["sm", "md", "lg", "xl", "xxl"],
+      "default": "md",
+      "platform": "vue",
+      "description": "Taille du bouton."
+    },
+    {
+      "name": "disabled",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Bouton indisponible : il sort de l'ordre de tabulation."
+    },
+    {
+      "name": "icon",
+      "category": "content",
+      "type": "component",
+      "required": true,
+      "platform": "vue",
+      "description": "L'icône, seul contenu du bouton."
+    },
+    {
+      "name": "type",
+      "category": "behavior",
+      "type": "enum",
+      "values": ["button", "submit", "reset"],
+      "default": "button",
+      "platform": "vue",
+      "description": "Attribut `type` du bouton natif."
+    },
+    {
+      "name": "href",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Rend un lien `<a>` vers cette adresse."
+    },
+    {
+      "name": "ariaLabel",
+      "category": "behavior",
+      "type": "string",
+      "required": true,
+      "platform": "vue",
+      "description": "Nom accessible du bouton : ce que fait l'icône, en un verbe (« Fermer », « Mois suivant »)."
+    }
+  ],
+  "combinations": [
+    {
+      "when": {
+        "intent": "destructive"
+      },
+      "allow": {
+        "variant": ["primary", "secondary"]
+      }
+    },
+    {
+      "when": {
+        "intent": "alternative"
+      },
+      "allow": {
+        "variant": ["primary", "secondary", "tertiary"]
+      }
+    }
+  ],
+  "a11y": {
+    "element": "button, ou a quand href est fourni",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Donne le focus au bouton."
+      },
+      {
+        "keys": "Entrée, Espace",
+        "action": "Déclenche l'action."
+      }
+    ],
+    "rules": [
+      "L'icône seule ne dit rien à un lecteur d'écran : `ariaLabel` est obligatoire et nomme l'action (WCAG 4.1.2).",
+      "L'icône est décorative (aria-hidden) : le nom vient de `ariaLabel`.",
+      "La plus petite taille mesure 32 par 32 px, au-dessus du minimum de 24 px (WCAG 2.5.8).",
+      "Le focus clavier est visible (anneau de focus, WCAG 2.4.7).",
+      "Désactivé, le bouton porte l'attribut natif disabled."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "hover, active, focus",
+      "property": "background-color, color, box-shadow",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "pression",
+      "property": "transform : compression à 96 %, l'icône de fin glisse de 2 px",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "relâchement",
+      "property": "transform : retour à la taille d'origine avec un léger rebond",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-bounce"
+    }
+  ]
+}

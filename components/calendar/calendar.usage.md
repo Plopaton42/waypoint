@@ -29,3 +29,7 @@ Les flèches de l'en-tête changent de mois. Le titre remonte : un clic sur « A
 `min` et `max` désactivent les dates hors plage et bloquent la navigation au-delà. Pour interdire le passé, `min` reçoit la date du jour. Une date désactivée reste visible : on comprend qu'elle existe et qu'elle n'est pas disponible.
 
 `today` marque la date du jour d'un point. Elle ne limite rien : c'est un repère.
+
+## La taille
+
+`md` est la taille par défaut, pour un calendrier posé dans une page. `sm` resserre le cadre autour de la grille, pour un calque ou un panneau étroit : les dates gardent la même taille et les mêmes cibles, seul le retrait diminue.

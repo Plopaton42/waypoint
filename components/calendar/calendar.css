@@ -6,11 +6,16 @@
     box-sizing: border-box;
     flex-direction: column;
     gap: var(--rt-calendar-control-gap-default);
-    padding: var(--rt-calendar-control-padding-py) var(--rt-calendar-control-padding-px);
+    padding: var(--rt-calendar-control-padding-py-md) var(--rt-calendar-control-padding-px-md);
     border: var(--rt-calendar-control-border-width) solid var(--rt-calendar-default-border);
     border-radius: var(--rt-calendar-control-radius-default);
     background-color: var(--rt-calendar-default-surface);
     font-family: var(--rt-typography-font-family-base), sans-serif;
+  }
+
+  /* Taille compacte : le même calendrier, serré dans son cadre. */
+  .rt-calendar--sm {
+    padding: var(--rt-calendar-control-padding-py-sm) var(--rt-calendar-control-padding-px-sm);
   }
 
   /* Vue jour : un tableau de sept colonnes de la taille d'une cellule, qui fixe la largeur. */

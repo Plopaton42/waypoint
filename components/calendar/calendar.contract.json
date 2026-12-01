@@ -7,6 +7,15 @@
   "summary": "Choisit une date ou une période dans une grille : des jours, des mois ou des années.",
   "props": [
     {
+      "name": "size",
+      "category": "size",
+      "type": "enum",
+      "values": ["sm", "md"],
+      "default": "md",
+      "platform": "both",
+      "description": "Place prise par le calendrier : `md` par défaut, `sm` avec un cadre resserré, pour un panneau étroit ou un calque."
+    },
+    {
       "name": "state",
       "category": "state",
       "type": "enum",
@@ -208,6 +217,7 @@
         "nodeId": "22249:10405",
         "variants": 13
       }
-    ]
+    ],
+    "variants": 12
   }
 }

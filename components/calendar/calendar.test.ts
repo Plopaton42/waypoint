@@ -39,6 +39,11 @@ describe("Calendar", () => {
     expect(cells[5]?.attributes("aria-label")).toBe("samedi 1 août 2026")
   })
 
+  it("porte sa taille, md par défaut", () => {
+    expect(mountCalendar().classes()).toContain("rt-calendar--md")
+    expect(mountCalendar({ size: "sm" }).classes()).toContain("rt-calendar--sm")
+  })
+
   it("marque la date choisie et la date du jour", () => {
     const calendar = mountCalendar()
     const chosen = calendar.find(".rt-calendar__cell[data-selected]")

@@ -8,7 +8,7 @@
     }
   },
   "chooser": {
-    "lead": "Deux décisions structurent le calendrier : l'unité choisie et le nombre de bornes.",
+    "lead": "Trois décisions structurent le calendrier : l'unité choisie, le nombre de bornes et la place disponible.",
     "steps": [
       {
         "title": "Que choisit-on ?",
@@ -64,6 +64,29 @@
               "end": "2026-08-18"
             },
             "why": "En période, les deux bornes sont pleines et l'intervalle teinté."
+          }
+        ]
+      },
+      {
+        "title": "Quelle place ?",
+        "options": [
+          {
+            "id": "md",
+            "label": "Confortable",
+            "hint": "Posé dans une page ou un formulaire.",
+            "set": {
+              "size": "md"
+            },
+            "why": "« md » laisse de l'air autour de la grille."
+          },
+          {
+            "id": "sm",
+            "label": "Compacte",
+            "hint": "Dans un calque, un panneau étroit, un écran mobile.",
+            "set": {
+              "size": "sm"
+            },
+            "why": "« sm » resserre le cadre : la grille garde ses cibles de 32 px."
           }
         ]
       }
