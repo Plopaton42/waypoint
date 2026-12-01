@@ -1,0 +1,151 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "calendar-days",
+  "stage": {
+    "width": 640
+  },
+  "thumbnail": {
+    "props": {
+      "count": 3,
+      "format": "day/month",
+      "showDayName": false,
+      "showSublabel": false
+    }
+  },
+  "chooser": {
+    "lead": "Trois questions : le guide propose le format, la densité et le signalement.",
+    "steps": [
+      {
+        "title": "Quelle granularité ?",
+        "options": [
+          {
+            "id": "day",
+            "label": "Des jours",
+            "hint": "Planning au jour le jour.",
+            "set": {
+              "format": "day/month/year"
+            },
+            "why": "Le format jour avance d'un jour par date et situe chacune : Aujourd'hui, Demain."
+          },
+          {
+            "id": "month",
+            "label": "Des mois",
+            "hint": "Vue mensuelle, facturation.",
+            "set": {
+              "format": "month/year"
+            },
+            "why": "Le format mois avance d'un mois par date."
+          },
+          {
+            "id": "year",
+            "label": "Des années",
+            "hint": "Historique long, bilans annuels.",
+            "set": {
+              "format": "year"
+            },
+            "why": "Le format année avance d'une année par date."
+          }
+        ]
+      },
+      {
+        "title": "Quelle densité ?",
+        "options": [
+          {
+            "id": "full",
+            "label": "En lettres",
+            "hint": "« Lundi 12 Octobre 2026 » : lisible, plus large.",
+            "set": {
+              "numeric": false
+            },
+            "why": "En lettres, le jour de la semaine aide à se repérer d'un coup d'œil."
+          },
+          {
+            "id": "numeric",
+            "label": "En chiffres",
+            "hint": "« 12/10/2026 » : compact, pour mobile ou tableau.",
+            "set": {
+              "numeric": true
+            },
+            "why": "« numeric » retire le jour de la semaine et passe en chiffres : à réserver aux espaces étroits."
+          }
+        ]
+      },
+      {
+        "title": "Faut-il signaler du contenu ?",
+        "options": [
+          {
+            "id": "none",
+            "label": "Non",
+            "hint": "Choix d'une date, sans plus.",
+            "set": {
+              "showBadge": false
+            },
+            "why": "Sans compteur, la bande ne fait que proposer des dates."
+          },
+          {
+            "id": "badge",
+            "label": "Oui, un compteur",
+            "hint": "Nombre de créneaux ou de rendez-vous par date.",
+            "set": {
+              "showBadge": true
+            },
+            "why": "Le compteur (showBadge) reste un nombre court."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Quelques dates à la fois",
+      "do": {
+        "caption": "Trois à cinq dates : chacune reste lisible.",
+        "examples": [
+          {
+            "count": 3,
+            "format": "day/month"
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Trop de dates : la bande défile et on ne voit plus l'ensemble.",
+        "examples": [
+          {
+            "count": 9,
+            "format": "day/month"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Le format le plus court qui suffit",
+      "do": {
+        "caption": "L'année est évidente : on ne l'écrit pas.",
+        "examples": [
+          {
+            "count": 3,
+            "format": "day/month"
+          }
+        ]
+      },
+      "dont": {
+        "caption": "L'année répétée sur chaque date d'une même semaine.",
+        "examples": [
+          {
+            "count": 3,
+            "format": "day/month/year"
+          }
+        ]
+      }
+    }
+  ],
+  "context": {
+    "props": {
+      "format": "day/month",
+      "showDayName": false,
+      "showBadge": true,
+      "fill": true,
+      "count": 5
+    }
+  }
+}
