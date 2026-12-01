@@ -6,7 +6,7 @@
       "side": "bottom"
     },
     "slots": {
-      "default": "empty"
+      "default": "menu"
     }
   },
   "chooser": {

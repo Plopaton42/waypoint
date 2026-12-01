@@ -35,7 +35,8 @@
     animation: rt-tooltip-out var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
   }
 
-  /* Le pointeur d'une bulle seule : un carré tourné, centré sur le bord que nomme `side`,
+  /* Le pointeur d'une bulle seule : un carré tourné, centré sur le contour du bord que nomme `side`
+     (les pourcentages partent de l'intérieur du contour, d'où le demi-trait ajouté),
      placé au début, au centre ou à la fin de ce bord par `align`. */
   .rt-tooltip__tip {
     position: absolute;
@@ -50,22 +51,22 @@
   }
 
   .rt-tooltip--bottom > .rt-tooltip__tip {
-    top: 100%;
+    top: calc(100% + var(--_stroke) / 2);
     rotate: 45deg;
   }
 
   .rt-tooltip--top > .rt-tooltip__tip {
-    top: 0;
+    top: calc(var(--_stroke) / -2);
     rotate: -135deg;
   }
 
   .rt-tooltip--right > .rt-tooltip__tip {
-    left: 100%;
+    left: calc(100% + var(--_stroke) / 2);
     rotate: -45deg;
   }
 
   .rt-tooltip--left > .rt-tooltip__tip {
-    left: 0;
+    left: calc(var(--_stroke) / -2);
     rotate: 135deg;
   }
 

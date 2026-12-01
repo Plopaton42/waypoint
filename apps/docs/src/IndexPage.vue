@@ -74,7 +74,7 @@ const previews = new Map(
         <a v-for="item in list" :key="item.id" :href="`#/${item.id}`" class="catalog-card">
           <div class="catalog-card__preview">
             <div class="catalog-card__inert">
-              <FitPreview>
+              <FitPreview :max-height="80">
                 <div
                   class="demo-inline"
                   :style="
