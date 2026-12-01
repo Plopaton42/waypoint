@@ -76,6 +76,14 @@
       "description": "Écrit la date en chiffres (13/08/26), pour un espace étroit."
     },
     {
+      "name": "editable",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "La date se tape au clavier (jj/mm/aa). Seulement en chiffres (`numeric`), sur un jour seul : sinon la prop est sans effet."
+    },
+    {
       "name": "fill",
       "category": "modifier",
       "type": "boolean",
@@ -201,6 +209,14 @@
         "action": "Sur une flèche : recule ou avance d'un pas. Sur la date active : ouvre le calendrier."
       },
       {
+        "keys": "Chiffres",
+        "action": "Avec `editable` : tape la date, les séparateurs se posent seuls. Entrée valide, Échap annule."
+      },
+      {
+        "keys": "Flèche haut, Flèche bas",
+        "action": "Avec `editable`, dans le champ : avance ou recule d'un jour."
+      },
+      {
         "keys": "Échap",
         "action": "Ferme le calendrier et rend le focus à la date."
       }
@@ -212,7 +228,9 @@
       "Chaque cible fait 32 par 32 px, au-dessus du minimum de 24 px (WCAG 2.5.8).",
       "Le focus clavier est visible sur les flèches et sur la date active (anneau de focus, WCAG 2.4.7).",
       "Le calendrier s'ouvre dans un calque qui prend le focus, se ferme à Échap ou au clic à côté, et rend le focus à la date.",
-      "La date n'est un bouton que si `active` : inerte, elle reste un texte et ne prend pas le focus."
+      "La date n'est un bouton que si `active` : inerte, elle reste un texte et ne prend pas le focus.",
+      "Le champ de saisie est nommé avec son format (« Date (jj/mm/aa) ») : le format ne repose pas sur le seul texte d'exemple (WCAG 3.3.2).",
+      "Une date tapée incomplète, inexistante ou hors bornes n'est pas retenue : le champ reprend la date en cours."
     ]
   },
   "motion": [

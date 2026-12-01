@@ -5,6 +5,9 @@ import { afterEach, describe, expect, it } from "vitest"
 import Calendar from "./Calendar.vue"
 
 enableAutoUnmount(afterEach)
+const flush = async () => {
+  for (let pass = 0; pass < 3; pass++) await new Promise((resolve) => setTimeout(resolve))
+}
 const mountCalendar = (props: Record<string, unknown> = {}) =>
   mount(Calendar, {
     props: { modelValue: "2026-08-18", today: "2026-08-13", ...props },
@@ -19,7 +22,7 @@ describe("Calendar", () => {
   it("rend le mois de la valeur, du lundi au dimanche", () => {
     const calendar = mountCalendar()
     expect(title(calendar)).toBe("Août 2026")
-    expect(calendar.findAll(".rt-calendar__weekdays span").map((day) => day.text())).toEqual([
+    expect(calendar.findAll(".rt-calendar__weekday").map((day) => day.text())).toEqual([
       "Lu",
       "Ma",
       "Me",
@@ -38,16 +41,19 @@ describe("Calendar", () => {
 
   it("marque la date choisie et la date du jour", () => {
     const calendar = mountCalendar()
-    const chosen = calendar.find('[aria-pressed="true"]')
+    const chosen = calendar.find(".rt-calendar__cell[data-selected]")
     expect(chosen.text()).toBe("18")
     expect(chosen.classes()).toContain("rt-calendar__cell--selected")
-    expect(calendar.find('[aria-current="date"]').text()).toBe("13")
+    expect(calendar.find(".rt-calendar__today").element.parentElement?.textContent?.trim()).toBe(
+      "13",
+    )
     expect(calendar.findAll('.rt-calendar__cell[tabindex="0"]')).toHaveLength(1)
   })
 
   it("émet la date choisie", async () => {
     const calendar = mountCalendar()
     await cellOf(calendar, "20")?.trigger("click")
+    await flush()
     expect(calendar.emitted("update:modelValue")).toEqual([["2026-08-20"]])
   })
 
@@ -59,19 +65,24 @@ describe("Calendar", () => {
     ])
     // Une période complète : le clic suivant recommence.
     await cellOf(calendar, "10")?.trigger("click")
+    await flush()
     expect(calendar.emitted("update:modelValue")).toEqual([["2026-08-10"]])
     expect(calendar.emitted("update:end")).toEqual([[undefined]])
     // Seconde borne avant la première : elles sont remises dans l'ordre.
     await calendar.setProps({ modelValue: "2026-08-10", end: undefined })
+    // La seconde borne se choisit sous le pointeur : le survol dessine la période à venir.
+    await cellOf(calendar, "4")?.trigger("mouseenter")
     await cellOf(calendar, "4")?.trigger("click")
+    await flush()
     expect(calendar.emitted("update:end")?.at(-1)).toEqual(["2026-08-10"])
     expect(calendar.emitted("update:modelValue")?.at(-1)).toEqual(["2026-08-04"])
   })
 
   it("désactive les dates hors bornes et bloque la navigation", () => {
     const calendar = mountCalendar({ min: "2026-08-13", max: "2026-08-31" })
-    expect(cellOf(calendar, "12")?.attributes("disabled")).toBeDefined()
-    expect(cellOf(calendar, "13")?.attributes("disabled")).toBeUndefined()
+    expect(cellOf(calendar, "12")?.attributes("data-disabled")).toBeDefined()
+    expect(cellOf(calendar, "12")?.attributes("aria-disabled")).toBe("true")
+    expect(cellOf(calendar, "13")?.attributes("data-disabled")).toBeUndefined()
     const [previous, , next] = calendar.findAll(".rt-date-nav button")
     expect(previous?.attributes("disabled")).toBeDefined()
     expect(next?.attributes("disabled")).toBeDefined()
@@ -105,10 +116,10 @@ describe("Calendar", () => {
 
   it("les flèches du clavier parcourent la grille", async () => {
     const calendar = mountCalendar()
-    const chosen = calendar.find('[aria-pressed="true"]')
+    const chosen = calendar.find(".rt-calendar__cell[data-selected]")
     ;(chosen.element as HTMLElement).focus()
-    await chosen.trigger("keydown", { key: "ArrowDown" })
-    await new Promise((resolve) => setTimeout(resolve))
+    await chosen.trigger("keydown", { key: "ArrowDown", code: "ArrowDown" })
+    await flush()
     expect(document.activeElement?.textContent?.trim()).toBe("25")
   })
 

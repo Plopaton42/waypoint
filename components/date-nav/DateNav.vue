@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui"
+import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot } from "reka-ui"
 import { computed, ref, watch } from "vue"
 import Calendar from "../calendar/Calendar.vue"
 import Tag from "../tag/Tag.vue"
@@ -13,6 +13,7 @@ const props = withDefaults(
     active?: boolean
     granularity?: Granularity
     numeric?: boolean
+    editable?: boolean
     fill?: boolean
     modelValue: string
     end?: string
@@ -31,6 +32,7 @@ const props = withDefaults(
     active: false,
     granularity: "day",
     numeric: false,
+    editable: false,
     fill: false,
     calendar: true,
     locale: "fr-FR",
@@ -115,9 +117,92 @@ const move = (direction: -1 | 1) => {
   if (next.end) emit("update:end", next.end)
 }
 
+// Saisie au clavier : en chiffres, sur un jour seul, la date devient un champ. L'ordre des
+// parties (jour, mois, année) et leur séparateur viennent de la langue.
+const typed = computed(
+  () => props.editable && props.numeric && props.granularity === "day" && props.end === undefined,
+)
+const pattern = computed(() => {
+  const parts = new Intl.DateTimeFormat(props.locale, {
+    day: "2-digit",
+    month: "2-digit",
+    year: "2-digit",
+    timeZone: "UTC",
+  }).formatToParts(parse("2026-08-13"))
+  return {
+    order: parts.filter((part) => part.type !== "literal").map((part) => part.type),
+    separator: parts.find((part) => part.type === "literal")?.value ?? "/",
+  }
+})
+const HINT: Record<string, string> = { day: "jj", month: "mm", year: "aa" }
+const hint = computed(() =>
+  pattern.value.order.map((type) => HINT[type]).join(pattern.value.separator),
+)
+const typing = ref(label.value)
+watch(label, (next) => (typing.value = next))
+const mask = (event: Event) => {
+  const field = event.target as HTMLInputElement
+  const digits = field.value.replace(/\D/g, "").slice(0, 6)
+  typing.value = [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4, 6)]
+    .filter(Boolean)
+    .join(pattern.value.separator)
+  field.value = typing.value
+}
+/** La date tapée, si elle est complète, existe au calendrier et tient dans les bornes. */
+const entered = () => {
+  const digits = typing.value.replace(/\D/g, "")
+  if (digits.length !== 6) return undefined
+  const read = Object.fromEntries(
+    pattern.value.order.map((type, index) => [
+      type,
+      Number(digits.slice(index * 2, index * 2 + 2)),
+    ]),
+  )
+  const date = new Date(Date.UTC(2000 + (read.year ?? 0), (read.month ?? 1) - 1, read.day ?? 1))
+  if (date.getUTCMonth() !== (read.month ?? 1) - 1 || date.getUTCDate() !== read.day)
+    return undefined
+  const value = iso(date)
+  return (props.min && value < props.min) || (props.max && value > props.max) ? undefined : value
+}
+const commit = () => {
+  const value = entered()
+  if (value && value !== props.modelValue) emit("update:modelValue", value)
+  else typing.value = label.value
+}
+const onField = (event: KeyboardEvent) => {
+  if (event.key === "Enter") {
+    commit()
+    picking.value = false
+  } else if (event.key === "Escape") {
+    typing.value = label.value
+    picking.value = false
+  } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+    // Les flèches haut et bas avancent ou reculent d'un jour, dans les bornes.
+    event.preventDefault()
+    const direction = event.key === "ArrowUp" ? 1 : -1
+    if (direction > 0 ? canNext.value : canPrevious.value) move(direction)
+  }
+}
+
 // Le calendrier intégré : la date active l'ouvre. Une période se compose dans un brouillon,
 // et n'est rendue qu'une fois ses deux bornes choisies.
 const picking = ref(false)
+const root = ref<HTMLElement>()
+const displayEl = () => root.value?.querySelector<HTMLElement>(".rt-date-nav__display")
+const press = () => {
+  emit("open")
+  if (props.calendar) picking.value = !picking.value
+}
+/** Un clic sur la date elle-même ne compte pas comme un clic à côté du calendrier. */
+const keep = (event: Event) => {
+  const target = (event as CustomEvent<{ originalEvent: Event }>).detail?.originalEvent?.target
+  if (target instanceof Node && displayEl()?.contains(target)) event.preventDefault()
+}
+const back = (event: Event) => {
+  event.preventDefault()
+  const el = displayEl()
+  ;(el?.querySelector("input") ?? el)?.focus()
+}
 const draft = ref<{ start?: string; end?: string }>({})
 watch(picking, (open) => {
   if (open) draft.value = { start: props.modelValue, end: props.end }
@@ -139,6 +224,7 @@ const pickEnd = (value: string | undefined) => {
 
 <template>
   <div
+    ref="root"
     class="rt-date-nav"
     :class="[
       `rt-date-nav--${variant}`,
@@ -169,36 +255,56 @@ const pickEnd = (value: string | undefined) => {
         <path d="m15 18-6-6 6-6" />
       </svg>
     </button>
-    <PopoverRoot v-if="active && calendar" v-model:open="picking">
-      <PopoverTrigger as-child>
-        <button
-          type="button"
-          class="rt-date-nav__display"
-          :class="{
-            'rt-date-nav__display--badge': badge !== undefined && badge !== '',
-            'rt-date-nav__display--tag': tag && (badge === undefined || badge === ''),
-          }"
-          aria-haspopup="dialog"
-          @click="emit('open')"
-        >
-          <span class="rt-date-nav__value" aria-live="polite">{{ label }}</span>
-          <span v-if="badge !== undefined && badge !== ''" class="rt-date-nav__badge">{{
-            badge
-          }}</span>
-          <Tag
-            v-else-if="tag"
-            intent="info"
-            :variant="active ? 'ghost' : 'soft'"
-            size="sm"
-            :label="tag"
-          />
-        </button>
-      </PopoverTrigger>
-      <PopoverPortal>
+    <PopoverRoot v-model:open="picking">
+      <!-- La zone de date est l'ancre du calendrier : un champ, un bouton ou un simple texte. -->
+      <PopoverAnchor
+        :as="!typed && active ? 'button' : 'div'"
+        class="rt-date-nav__display"
+        :class="{
+          'rt-date-nav__display--editable': typed,
+          'rt-date-nav__display--badge': badge !== undefined && badge !== '',
+          'rt-date-nav__display--tag': tag && (badge === undefined || badge === ''),
+        }"
+        :type="!typed && active ? 'button' : undefined"
+        :aria-haspopup="!typed && active && calendar ? 'dialog' : undefined"
+        :aria-expanded="!typed && active && calendar ? picking : undefined"
+        @click="!typed && active && press()"
+      >
+        <input
+          v-if="typed"
+          class="rt-date-nav__value rt-date-nav__input"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          :placeholder="hint"
+          :aria-label="`Date (${hint})`"
+          :value="typing"
+          @input="mask"
+          @focus="active && calendar && (picking = true)"
+          @click="active && calendar && (picking = true)"
+          @blur="commit"
+          @keydown="onField"
+        />
+        <span v-else class="rt-date-nav__value" aria-live="polite">{{ label }}</span>
+        <span v-if="badge !== undefined && badge !== ''" class="rt-date-nav__badge">{{
+          badge
+        }}</span>
+        <Tag
+          v-else-if="tag"
+          intent="info"
+          :variant="active ? 'ghost' : 'soft'"
+          size="sm"
+          :label="tag"
+        />
+      </PopoverAnchor>
+      <PopoverPortal v-if="active && calendar">
         <PopoverContent
           class="rt-date-nav__calendar"
           :side-offset="8"
           aria-label="Choisir une date"
+          @open-auto-focus="typed && $event.preventDefault()"
+          @close-auto-focus="back"
+          @interact-outside="keep"
         >
           <Calendar
             :selection="end === undefined ? 'single' : 'range'"
@@ -214,27 +320,6 @@ const pickEnd = (value: string | undefined) => {
         </PopoverContent>
       </PopoverPortal>
     </PopoverRoot>
-    <component
-      :is="active ? 'button' : 'div'"
-      v-else
-      class="rt-date-nav__display"
-      :class="{
-        'rt-date-nav__display--badge': badge !== undefined && badge !== '',
-        'rt-date-nav__display--tag': tag && (badge === undefined || badge === ''),
-      }"
-      :type="active ? 'button' : undefined"
-      @click="active && emit('open')"
-    >
-      <span class="rt-date-nav__value" aria-live="polite">{{ label }}</span>
-      <span v-if="badge !== undefined && badge !== ''" class="rt-date-nav__badge">{{ badge }}</span>
-      <Tag
-        v-else-if="tag"
-        intent="info"
-        :variant="active ? 'ghost' : 'soft'"
-        size="sm"
-        :label="tag"
-      />
-    </component>
     <button
       type="button"
       class="rt-date-nav__button"

@@ -24,6 +24,10 @@ Pour saisir une date précise dans un formulaire, prendre un champ de date. Pour
 
 Avec `active`, la date devient un bouton qui ouvre le calendrier du design system, à la bonne granularité et entre les mêmes bornes. Une date choisie ferme le calendrier ; une période ne sort qu'avec ses deux bornes. Pour brancher un autre sélecteur, `calendar` passe à `false` et l'événement `open` suffit.
 
+## La saisie
+
+Avec `editable`, la date se tape : `13/08/26`, les séparateurs se posent seuls, Entrée valide. C'est le plus rapide pour qui connaît sa date. La saisie n'existe qu'en chiffres (`numeric`) et sur un jour seul. Une date incomplète, inexistante ou hors bornes n'est pas retenue : le champ reprend la date en cours. Dans le champ, les flèches haut et bas avancent ou reculent d'un jour.
+
 ## Les bornes
 
 `min` et `max` ferment la navigation : à la borne, la flèche se désactive d'elle-même. Une flèche active qui ne mène nulle part est un clic perdu.

@@ -13,25 +13,34 @@
     font-family: var(--rt-typography-font-family-base), sans-serif;
   }
 
-  /* Sept colonnes de la taille d'une cellule : la grille fixe la largeur du calendrier. */
-  .rt-calendar__weekdays,
-  .rt-calendar__grid {
-    display: grid;
-    grid-template-columns: repeat(7, var(--_cell));
-    gap: var(--rt-dimension-gap-2);
+  /* Vue jour : un tableau de sept colonnes de la taille d'une cellule, qui fixe la largeur. */
+  .rt-calendar__table {
+    margin: calc(-1 * var(--rt-dimension-gap-2));
+    border-collapse: separate;
+    border-spacing: var(--rt-dimension-gap-2);
   }
 
-  .rt-calendar__weekdays {
+  .rt-calendar__table td,
+  .rt-calendar__table th {
+    padding: 0;
+  }
+
+  .rt-calendar__weekday {
+    width: var(--_cell);
+    height: var(--_cell);
     color: var(--rt-color-scene-default-on-surface-extra-subtle);
     font-size: var(--rt-typography-body-md-font-size);
     font-weight: var(--rt-typography-font-weight-regular);
-    line-height: var(--_cell);
     text-align: center;
   }
 
+  .rt-calendar__table .rt-calendar__cell {
+    width: var(--_cell);
+  }
+
   /* Mois et années : douze cellules larges sur trois colonnes, dans la même largeur. */
-  .rt-calendar--month .rt-calendar__grid,
-  .rt-calendar--year .rt-calendar__grid {
+  .rt-calendar__grid {
+    display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: var(--rt-dimension-gap-8);
     width: calc(7 * var(--_cell) + 6 * var(--rt-dimension-gap-2));
@@ -71,8 +80,7 @@
       transform var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
   }
 
-  .rt-calendar--month .rt-calendar__cell,
-  .rt-calendar--year .rt-calendar__cell {
+  .rt-calendar__grid .rt-calendar__cell {
     height: var(--rt-dimension-height-content-h-40);
     font-size: var(--rt-typography-body-sm-font-size);
   }
@@ -83,7 +91,8 @@
   }
 
   /* Entre les deux bornes d'une période. */
-  .rt-calendar__cell--in-range {
+  .rt-calendar__cell--in-range,
+  .rt-calendar__cell[data-highlighted]:not(.rt-calendar__cell--selected) {
     --_surface: var(--rt-color-action-secondary-surface);
     --_surface-hover: var(--rt-color-action-secondary-surface-hover);
     --_on-surface: var(--rt-color-action-primary-surface);
@@ -115,11 +124,11 @@
     background-color: var(--rt-color-action-primary-on-surface);
   }
 
-  .rt-calendar__cell:hover:not(:disabled) {
+  .rt-calendar__cell:hover:not(:disabled, [data-disabled]) {
     background-color: var(--_surface-hover);
   }
 
-  .rt-calendar__cell:active:not(:disabled) {
+  .rt-calendar__cell:active:not(:disabled, [data-disabled]) {
     transform: scale(var(--rt-motion-scale-press));
     transition-duration: var(--rt-motion-duration-150);
     transition-timing-function: var(--rt-motion-easing-standard);
@@ -132,7 +141,8 @@
     outline: none;
   }
 
-  .rt-calendar__cell:disabled {
+  .rt-calendar__cell:disabled,
+  .rt-calendar__cell[data-disabled] {
     --_surface: var(--rt-color-scene-default-surface-inverse);
     --_on-surface: var(--rt-color-scene-default-on-surface-disabled);
 

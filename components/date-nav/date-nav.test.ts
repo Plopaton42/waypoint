@@ -101,9 +101,11 @@ describe("DateNav", () => {
     await nav.find(".rt-date-nav__display").trigger("click")
     await flush()
     const click = async (label: string) => {
-      ;[...document.body.querySelectorAll<HTMLElement>(".rt-calendar__cell")]
-        .find((cell) => cell.textContent?.trim() === label)
-        ?.click()
+      const cell = [...document.body.querySelectorAll<HTMLElement>(".rt-calendar__cell")].find(
+        (candidate) => candidate.textContent?.trim() === label,
+      )
+      cell?.dispatchEvent(new MouseEvent("mouseenter"))
+      cell?.click()
       await flush()
     }
     await click("3")
@@ -119,6 +121,35 @@ describe("DateNav", () => {
     await flush()
     expect(nav.emitted("open")).toHaveLength(1)
     expect(document.body.querySelector(".rt-date-nav__calendar")).toBeNull()
+  })
+
+  it("editable : la date se tape, les séparateurs se posent seuls", async () => {
+    const nav = mountNav({ numeric: true, editable: true })
+    const field = nav.find("input")
+    expect(field.attributes("aria-label")).toBe("Date (jj/mm/aa)")
+    expect((field.element as HTMLInputElement).value).toBe("13/08/26")
+    await field.setValue("240926")
+    expect((field.element as HTMLInputElement).value).toBe("24/09/26")
+    await field.trigger("keydown", { key: "Enter" })
+    expect(nav.emitted("update:modelValue")).toEqual([["2026-09-24"]])
+  })
+
+  it("editable : une date inexistante ou hors bornes n'est pas retenue", async () => {
+    const nav = mountNav({ numeric: true, editable: true, max: "2026-08-31" })
+    const field = nav.find("input")
+    await field.setValue("310226")
+    await field.trigger("blur")
+    await field.setValue("010926")
+    await field.trigger("blur")
+    expect(nav.emitted("update:modelValue")).toBeUndefined()
+    expect((field.element as HTMLInputElement).value).toBe("13/08/26")
+  })
+
+  it("editable : sans effet hors du mode numérique ou sur une période", () => {
+    expect(mountNav({ editable: true }).find("input").exists()).toBe(false)
+    expect(
+      mountNav({ editable: true, numeric: true, end: "2026-08-20" }).find("input").exists(),
+    ).toBe(false)
   })
 
   it("affiche le compteur, sinon l'étiquette", () => {

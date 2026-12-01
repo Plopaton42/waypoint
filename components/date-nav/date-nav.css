@@ -117,6 +117,28 @@
     cursor: pointer;
   }
 
+  /* Saisie au clavier : la date est un champ sans cadre, l'anneau de focus entoure la zone. */
+  .rt-date-nav__input {
+    width: 9ch;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background-color: transparent;
+    color: inherit;
+    font-family: inherit;
+    text-align: center;
+  }
+
+  .rt-date-nav__input::placeholder {
+    color: var(--rt-color-scene-default-on-surface-extra-subtle);
+    font-weight: var(--rt-typography-font-weight-medium);
+  }
+
+  .rt-date-nav--fill .rt-date-nav__input {
+    flex: 1;
+  }
+
   /* Le retrait de fin se resserre quand un compteur ou une étiquette suit la date. */
   .rt-date-nav__display--badge {
     padding-inline-end: var(--rt-dimension-padding-x-6);
@@ -187,6 +209,7 @@
 
   .rt-date-nav__button:focus-visible,
   .rt-date-nav__display:focus-visible,
+  .rt-date-nav__display--editable:focus-within,
   .rt-date-nav[data-rt-state="focus"] .rt-date-nav__button:first-of-type {
     --_focus: var(--rt-effect-focus-md);
 

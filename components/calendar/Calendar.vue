@@ -1,5 +1,24 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from "vue"
+import { parseDate, type DateValue } from "@internationalized/date"
+import {
+  CalendarCell,
+  CalendarCellTrigger,
+  CalendarGrid,
+  CalendarGridBody,
+  CalendarGridHead,
+  CalendarGridRow,
+  CalendarHeadCell,
+  CalendarRoot,
+  RangeCalendarCell,
+  RangeCalendarCellTrigger,
+  RangeCalendarGrid,
+  RangeCalendarGridBody,
+  RangeCalendarGridHead,
+  RangeCalendarGridRow,
+  RangeCalendarHeadCell,
+  RangeCalendarRoot,
+} from "reka-ui"
+import { computed, nextTick, ref, watch, type Component } from "vue"
 import DateNav from "../date-nav/DateNav.vue"
 
 type Granularity = "day" | "month" | "year"
@@ -102,25 +121,72 @@ const cells = computed<Cell[]>(() => {
         capital(format(date, { month: "long", year: "numeric" })),
       )
     })
-  // Vue jour : semaines du lundi au dimanche, cinq lignes, six quand le mois les demande.
-  const offset = (new Date(Date.UTC(year.value, month.value, 1)).getUTCDay() + 6) % 7
-  const length = new Date(Date.UTC(year.value, month.value + 1, 0)).getUTCDate()
-  return Array.from({ length: offset + length > 35 ? 42 : 35 }, (_, index) => {
-    const date = new Date(Date.UTC(year.value, month.value, 1 - offset + index))
-    return cell(
-      iso(date),
-      "day",
-      String(date.getUTCDate()),
-      format(date, { dateStyle: "full" }),
-      date.getUTCMonth() !== month.value,
-    )
-  })
+  return []
 })
-const weekdays = computed(() =>
-  Array.from({ length: 7 }, (_, index) =>
-    capital(format(new Date(Date.UTC(2024, 0, 1 + index)), { weekday: "short" }).slice(0, 2)),
-  ),
+
+// La vue jour s'appuie sur Reka UI : grille, clavier (flèches, Début, Fin, Page préc. et suiv.),
+// focus et annonce des dates. Une date seule et une période ont chacune leur jeu de primitives.
+const Day = computed((): Record<string, Component> =>
+  props.selection === "range"
+    ? {
+        Root: RangeCalendarRoot,
+        Grid: RangeCalendarGrid,
+        Head: RangeCalendarGridHead,
+        Body: RangeCalendarGridBody,
+        Row: RangeCalendarGridRow,
+        HeadCell: RangeCalendarHeadCell,
+        Cell: RangeCalendarCell,
+        Trigger: RangeCalendarCellTrigger,
+      }
+    : {
+        Root: CalendarRoot,
+        Grid: CalendarGrid,
+        Head: CalendarGridHead,
+        Body: CalendarGridBody,
+        Row: CalendarGridRow,
+        HeadCell: CalendarHeadCell,
+        Cell: CalendarCell,
+        Trigger: CalendarCellTrigger,
+      },
 )
+const date = (value?: string) => (value ? parseDate(value) : undefined)
+const dayValue = computed(() =>
+  props.selection === "range"
+    ? { start: date(props.modelValue), end: date(props.end) }
+    : date(props.modelValue),
+)
+const weekday = (label: string) => capital(label.slice(0, 2))
+const placed = (value?: DateValue) => value && (cursor.value = floor(value.toString(), "month"))
+
+// Une date seule sort telle quelle. Une période sort en deux temps : son début au premier clic,
+// puis ses deux bornes, remises dans l'ordre, au second.
+const acting = ref(false)
+let complete = false
+const act = () => {
+  acting.value = true
+  complete = false
+  window.setTimeout(() => (acting.value = false))
+}
+const onDay = (value: unknown) => {
+  if (props.selection === "single") {
+    if (value) emit("update:modelValue", String(value))
+    return
+  }
+  const range = value as { start?: DateValue; end?: DateValue } | undefined
+  if (!range?.start || !range.end) return
+  complete = true
+  emit("update:modelValue", range.start.toString())
+  emit("update:end", range.end.toString())
+}
+const onStart = (value?: DateValue) => {
+  if (!value || !acting.value) return
+  // Le début et la période complète arrivent dans le même tour : on laisse passer la période.
+  window.setTimeout(() => {
+    if (complete) return
+    emit("update:modelValue", value.toString())
+    emit("update:end", undefined)
+  })
+}
 
 const select = (target: Cell) => {
   if (target.disabled) return
@@ -135,7 +201,7 @@ const select = (target: Cell) => {
     return
   }
   if (props.selection === "single") return emit("update:modelValue", target.value)
-  // Période : le premier clic pose le début, le second la fin, dans l'ordre du calendrier.
+  // Période de mois ou d'années : le premier clic pose le début, le second la fin, dans l'ordre.
   if (!props.modelValue || props.end) {
     emit("update:modelValue", target.value)
     emit("update:end", undefined)
@@ -182,9 +248,10 @@ const scroll = (value: string) =>
   ))
 const climb = () => (panel.value = panel.value === "day" ? "month" : "year")
 
-// Clavier : une seule cellule dans l'ordre de tabulation, les flèches parcourent la grille.
+// Panneaux des mois et des années : une seule cellule dans l'ordre de tabulation, les flèches
+// parcourent les autres. La vue jour, elle, laisse ce travail à Reka UI.
 const grid = ref<HTMLElement>()
-const columns = computed(() => (panel.value === "day" ? 7 : 3))
+const columns = 3
 const entry = computed(() => {
   const list = cells.value
   const pick = (test: (target: Cell) => boolean) => list.findIndex((c) => test(c) && !c.disabled)
@@ -197,8 +264,8 @@ const onKeydown = async (event: KeyboardEvent, index: number) => {
   const move: Record<string, number> = {
     ArrowLeft: -1,
     ArrowRight: 1,
-    ArrowUp: -columns.value,
-    ArrowDown: columns.value,
+    ArrowUp: -columns,
+    ArrowDown: columns,
   }
   const delta = move[event.key]
   if (!delta) return
@@ -228,10 +295,67 @@ const onKeydown = async (event: KeyboardEvent, index: number) => {
       @update:model-value="scroll"
       @open="climb"
     />
-    <div v-if="panel === 'day'" class="rt-calendar__weekdays" aria-hidden="true">
-      <span v-for="day in weekdays" :key="day">{{ day }}</span>
-    </div>
-    <div ref="grid" class="rt-calendar__grid" role="group" aria-label="Calendrier">
+    <component
+      :is="Day.Root"
+      v-if="panel === 'day'"
+      v-slot="{ grid: months, weekDays }"
+      class="rt-calendar__days"
+      :model-value="dayValue"
+      :placeholder="date(cursor)"
+      :min-value="date(min)"
+      :max-value="date(max)"
+      :locale="locale"
+      :week-starts-on="1"
+      weekday-format="short"
+      prevent-deselect
+      calendar-label="Calendrier"
+      @click.capture="act"
+      @keydown.capture="act"
+      @update:model-value="onDay"
+      @update:start-value="onStart"
+      @update:placeholder="placed"
+    >
+      <component
+        :is="Day.Grid"
+        v-for="shown in months"
+        :key="shown.value.toString()"
+        class="rt-calendar__table"
+      >
+        <component :is="Day.Head">
+          <component :is="Day.Row">
+            <component
+              :is="Day.HeadCell"
+              v-for="day in weekDays"
+              :key="day"
+              class="rt-calendar__weekday"
+            >
+              {{ weekday(day) }}
+            </component>
+          </component>
+        </component>
+        <component :is="Day.Body">
+          <component :is="Day.Row" v-for="(week, index) in shown.rows" :key="index">
+            <component :is="Day.Cell" v-for="day in week" :key="day.toString()" :date="day">
+              <component
+                :is="Day.Trigger"
+                class="rt-calendar__cell"
+                :class="{
+                  'rt-calendar__cell--selected': stateOf(day.toString(), 'day') === 'selected',
+                  'rt-calendar__cell--in-range': stateOf(day.toString(), 'day') === 'in-range',
+                  'rt-calendar__cell--outside': day.month !== shown.value.month,
+                }"
+                :day="day"
+                :month="shown.value"
+              >
+                {{ day.day }}
+                <span v-if="day.toString() === now" class="rt-calendar__today" aria-hidden="true" />
+              </component>
+            </component>
+          </component>
+        </component>
+      </component>
+    </component>
+    <div v-else ref="grid" class="rt-calendar__grid" role="group" aria-label="Calendrier">
       <button
         v-for="(target, index) in cells"
         :key="target.value"
@@ -240,7 +364,6 @@ const onKeydown = async (event: KeyboardEvent, index: number) => {
         :class="{
           'rt-calendar__cell--selected': target.state === 'selected',
           'rt-calendar__cell--in-range': target.state === 'in-range',
-          'rt-calendar__cell--outside': target.outside,
         }"
         :aria-label="target.name"
         :aria-pressed="target.state === 'selected'"
