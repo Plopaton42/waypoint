@@ -72,6 +72,16 @@ const flatten = async (wrapperId, slotId) => {
 await figma.setCurrentPageAsync(await figma.getNodeByIdAsync("18932:10587"))
 const set = await figma.getNodeByIdAsync("21578:1092")
 
+// La variante outlined a un fond de surface (blanc), pas un fond transparent : son token pointe
+// vers la surface de scène, et non vers la surface d'action outlined, qui est transparente.
+const outlinedSurface = variable("accordion/outlined/default/surface")
+const sceneSurface = variable("color/scene/default/surface")
+for (const mode of Object.keys(outlinedSurface.valuesByMode)) {
+  if (outlinedSurface.valuesByMode[mode]?.id === sceneSurface.id) continue
+  outlinedSurface.setValueForMode(mode, figma.variables.createVariableAlias(sceneSurface))
+  count("aliases")
+}
+
 // Le titre et la description deviennent des props TEXT, comme en code.
 const key = (name, value) =>
   Object.keys(set.componentPropertyDefinitions).find((k) => k.split("#")[0] === name) ??
@@ -88,6 +98,12 @@ for (const variant of set.children) {
       text.componentPropertyReferences = { ...text.componentPropertyReferences, characters: property }
       count("text")
     }
+  }
+  // Le fond de l'en-tête vient du token seul : pas d'opacité de calque posée par-dessus.
+  const header = variant.findOne((n) => n.name === "Header")
+  if (header && Array.isArray(header.fills) && header.fills.some((paint) => paint.opacity !== 1)) {
+    header.fills = header.fills.map((paint) => ({ ...paint, opacity: 1 }))
+    count("fillOpacity")
   }
   // Le contour est lié sur ses quatre côtés, pas seulement en haut.
   if (variant.strokes.length)

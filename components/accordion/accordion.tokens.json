@@ -132,7 +132,7 @@
       "default": {
         "surface": {
           "$type": "color",
-          "$value": "{color.action.outlined.surface}"
+          "$value": "{color.scene.default.surface}"
         }
       },
       "hover": {
