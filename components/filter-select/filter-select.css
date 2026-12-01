@@ -76,11 +76,6 @@
     --_pe: var(--_px);
   }
 
-  /* Allumée, la croix reste visible : elle ne s'efface pas au survol comme un chevron. */
-  .rt-filter-select--toggle.rt-filter-select--selected .rt-filter-select__chevron {
-    opacity: 1;
-  }
-
   .rt-filter-select--toggle .rt-filter-select__count {
     color: inherit;
     line-height: var(--_box);
@@ -189,14 +184,15 @@
       opacity: 1;
     }
 
-    .rt-filter-select--selected:hover .rt-filter-select__chevron {
+    .rt-filter-select--selected:not(.rt-filter-select--toggle):hover .rt-filter-select__chevron {
       opacity: 0;
     }
   }
 
   .rt-filter-select--selected:has(.rt-filter-select__clear:focus-visible)
     .rt-filter-select__chevron,
-  .rt-filter-select--selected[data-rt-state="hover"] .rt-filter-select__chevron {
+  .rt-filter-select--selected:not(.rt-filter-select--toggle)[data-rt-state="hover"]
+    .rt-filter-select__chevron {
     opacity: 0;
   }
 
