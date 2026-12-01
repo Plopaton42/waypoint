@@ -28,10 +28,13 @@
       "name": "state",
       "category": "state",
       "type": "enum",
-      "values": ["default", "hover"],
+      "values": ["default", "hover", "focus"],
       "default": "default",
       "platform": "figma",
-      "description": "Prévisualise le survol de l'en-tête. En code : `:hover`."
+      "description": "Prévisualise le survol de l'en-tête. En code : `:hover`. L'état `focus` n'est pas encore dessiné dans Figma.",
+      "figma": {
+        "values": ["default", "hover"]
+      }
     },
     {
       "name": "expanded",

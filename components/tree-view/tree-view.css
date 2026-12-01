@@ -106,13 +106,13 @@
   }
 
   .rt-tree-view__node:hover .rt-tree-view__row,
-  .rt-tree-view__node[data-rt-state="hover"] .rt-tree-view__row {
+  .rt-tree-view[data-rt-state="hover"] .rt-tree-view__row {
     --_surface: var(--_surface-hover);
     --_on-surface: var(--rt-tree-item-row-hover-on-surface);
   }
 
   .rt-tree-view__row.rt-tree-view__row--selected,
-  .rt-tree-view__node[data-rt-state="active"] .rt-tree-view__row {
+  .rt-tree-view[data-rt-state="active"] .rt-tree-view__row {
     --_surface: var(--rt-tree-item-row-selected-surface);
     --_surface-hover: var(--rt-tree-item-row-selected-surface);
     --_on-surface: var(--rt-tree-item-row-selected-on-surface);
@@ -120,7 +120,7 @@
   }
 
   .rt-tree-view__node[data-disabled] .rt-tree-view__row,
-  .rt-tree-view__node[data-rt-state="disabled"] .rt-tree-view__row {
+  .rt-tree-view[data-rt-state="disabled"] .rt-tree-view__row {
     --_surface: var(--rt-tree-item-row-disabled-surface);
     --_surface-hover: var(--rt-tree-item-row-disabled-surface);
     --_on-surface: var(--rt-tree-item-row-disabled-on-surface);
@@ -129,7 +129,7 @@
   }
 
   .rt-tree-view__node:focus-visible .rt-tree-view__row,
-  .rt-tree-view__node[data-rt-state="focus"] .rt-tree-view__row {
+  .rt-tree-view[data-rt-state="focus"] .rt-tree-view__row {
     --_focus: var(--rt-effect-focus-md);
   }
 

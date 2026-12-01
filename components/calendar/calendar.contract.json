@@ -147,6 +147,14 @@
       "default": "fr-FR",
       "platform": "vue",
       "description": "Langue des mois et des jours (balise BCP 47)."
+    },
+    {
+      "name": "ariaLabel",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Nom accessible de la grille des mois ou des années. Par défaut « Calendrier ».",
+      "default": "Calendrier"
     }
   ],
   "events": [

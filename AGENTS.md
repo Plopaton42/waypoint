@@ -76,7 +76,7 @@ La vitrine (`apps/docs`) est générée depuis les dossiers de composants : ajou
 4. Tout le style est dans `<nom>.css`, en classes `.rt-<nom>`. Le `.vue` n'a pas de bloc `<style>`.
 5. API Vue : contenu court en props, comme dans Figma (`label`, `leadingIcon`, `trailingIcon`) ; slot réservé au contenu libre (corps d'Accordion, de Card). `v-model` pour la valeur, `disabled` en booléen. Pas de prop `state`. Les props qui n'existent que dans Figma sont déclarées dans le contrat (`platform: figma`) et absentes du Vue.
 6. Clavier, focus, calques et groupes s'appuient sur Reka UI. Aucun composant ne réimplémente ces comportements.
-7. Accessibilité : WCAG 2.2 AA, bloquant.
+7. Accessibilité : WCAG 2.2 AA, bloquant. Les scripts contrôlent axe sur le rendu et la présence d'une prop de nommage (`label` ou `ariaLabel`) sur tout composant piloté au clavier ; l'agent `.claude/agents/a11y-review.md` relit le reste (textes lus en dur, clavier testé, focus, contrastes, cible, mouvement).
 8. Ce qui peut être vérifié par un script l'est par un script dans `tools/`, lancé par `pnpm verify`.
 9. Tout changement passe par une branche et une PR. Jamais de push direct sur `main`. Une PR dont la CI est verte est fusionnée automatiquement. Une PR qui crée ou modifie l'apparence d'un composant s'ouvre en brouillon : Simon la juge sur l'aperçu, puis elle passe en prête et se fusionne.
 10. Les différences de marque vivent dans les tokens (`data-brand`), jamais dans les composants.

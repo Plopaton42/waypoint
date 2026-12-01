@@ -162,7 +162,8 @@
     outline: none;
   }
 
-  .rt-accordion:has(.rt-accordion__header:focus-visible) {
+  .rt-accordion:has(.rt-accordion__header:focus-visible),
+  .rt-accordion[data-rt-state="focus"] {
     box-shadow: var(--rt-effect-focus-md);
   }
 

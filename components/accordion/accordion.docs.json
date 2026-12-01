@@ -151,7 +151,8 @@
   ],
   "context": {
     "props": {
-      "description": "Description"
+      "description": "Description",
+      "expanded": true
     }
   }
 }

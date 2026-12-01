@@ -1,11 +1,20 @@
 <script setup lang="ts">
 // Scène « En contexte » de la vitrine : le composant dans un écran réaliste, avec les props du
 // playground. Ce fichier ne fait pas partie du composant livré.
-import { ref } from "vue"
+import { computed, ref } from "vue"
 import MobileFrame from "../../apps/docs/src/ui/MobileFrame.vue"
 import Switch from "./Switch.vue"
 
-defineProps<{ bound: Record<string, unknown> }>()
+const props = defineProps<{ bound: Record<string, unknown> }>()
+// Seule la première ligne est le switch du playground : les autres gardent leur propre valeur,
+// sans renvoyer leurs changements au panneau.
+const shared = computed(() =>
+  Object.fromEntries(
+    Object.entries(props.bound).filter(
+      ([key]) => key !== "modelValue" && key !== "onUpdate:modelValue",
+    ),
+  ),
+)
 const settings = ref([
   { label: "Notifications", active: true },
   { label: "Mode avion", active: false },
@@ -29,7 +38,7 @@ const settings = ref([
           <Switch v-bind="bound" label="Switch configuré" />
         </div>
         <div v-for="item in settings" :key="item.label" class="settings-row">
-          <Switch v-bind="bound" v-model="item.active" :label="item.label" />
+          <Switch v-bind="shared" v-model="item.active" :label="item.label" />
         </div>
       </div>
     </template>

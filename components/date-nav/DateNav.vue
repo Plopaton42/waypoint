@@ -45,6 +45,7 @@ const props = withDefaults(
     locale?: string
     previousLabel?: string
     nextLabel?: string
+    ariaLabel?: string
   }>(),
   {
     variant: "outlined",
@@ -255,6 +256,7 @@ const pickEnd = (value: string | undefined) => {
       },
     ]"
     role="group"
+    :aria-label="ariaLabel"
   >
     <Button
       class="rt-date-nav__button"

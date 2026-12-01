@@ -34,8 +34,9 @@ const props = withDefaults(
     min?: string
     max?: string
     locale?: string
+    ariaLabel?: string
   }>(),
-  { size: "md", selection: "single", granularity: "day", locale: "fr-FR" },
+  { size: "md", selection: "single", granularity: "day", locale: "fr-FR", ariaLabel: "Calendrier" },
 )
 const emit = defineEmits<{
   "update:modelValue": [value: string]
@@ -356,7 +357,7 @@ const onKeydown = async (event: KeyboardEvent, index: number) => {
         </component>
       </component>
     </component>
-    <div v-else ref="grid" class="rt-calendar__grid" role="group" aria-label="Calendrier">
+    <div v-else ref="grid" class="rt-calendar__grid" role="group" :aria-label="ariaLabel">
       <button
         v-for="(target, index) in cells"
         :key="target.value"

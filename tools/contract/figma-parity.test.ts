@@ -10,7 +10,7 @@ type ContractProp = {
   values?: string[]
   default?: unknown
   platform: string
-  figma?: { name?: string; type?: string; default?: unknown; atom?: string }
+  figma?: { name?: string; type?: string; default?: unknown; atom?: string; values?: string[] }
 }
 type Node = { nodeId: string; variants?: number }
 type Contract = {
@@ -104,7 +104,8 @@ describe("parité contrat / Figma", () => {
           if (prop.type === "enum") {
             // L'ordre d'affichage des valeurs se règle à la main dans Figma : on compare les ensembles.
             expect([...(figma?.values ?? [])].sort(), `${prop.name} valeurs`).toEqual(
-              [...(prop.values ?? [])].sort(),
+              // Un état que Figma ne dessine pas encore se déclare (`figma.values`).
+              [...(prop.figma?.values ?? prop.values ?? [])].sort(),
             )
             expect(figma?.default, `${prop.name} défaut`).toBe(prop.figma?.default ?? prop.default)
           } else if (prop.type === "boolean" && prop.default !== undefined) {
@@ -125,7 +126,11 @@ describe("parité contrat / Figma", () => {
         const free = expected
           .filter((prop) => figmaType(prop) === "VARIANT")
           .filter((prop) => !(paired && ["intent", "variant"].includes(prop.name)))
-          .reduce((count, prop) => count * (prop.type === "enum" ? prop.values!.length : 2), 1)
+          .reduce(
+            (count, prop) =>
+              count * (prop.type === "enum" ? (prop.figma?.values ?? prop.values!).length : 2),
+            1,
+          )
         let pairs = 1
         if (paired) {
           const values = (name: string) => expected.find((prop) => prop.name === name)!.values!

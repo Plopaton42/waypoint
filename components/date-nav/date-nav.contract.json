@@ -178,6 +178,13 @@
       "default": "Période suivante",
       "platform": "vue",
       "description": "Nom accessible de la flèche suivante."
+    },
+    {
+      "name": "ariaLabel",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Nom accessible du groupe (« Jour affiché », « Période du rapport »), quand aucun titre visible ne le nomme."
     }
   ],
   "events": [

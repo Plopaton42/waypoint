@@ -79,6 +79,9 @@ const bind = (overrides: Overrides = {}, forced = state.value) => {
     if (kind === "update" && name && !(name in overrides))
       bound[`onUpdate:${name}`] = (value: string | boolean | number) => (values[name] = value)
   }
+  // La clé reste toujours présente : sur une racine Reka, un attribut qui disparaît de l'objet
+  // n'est pas retiré du DOM, alors qu'une valeur `undefined` l'est.
+  bound["data-rt-state"] = undefined
   if (forced === "disabled" && "disabled" in values) bound.disabled = true
   else if (forced !== "default") bound["data-rt-state"] = forced
   return bound

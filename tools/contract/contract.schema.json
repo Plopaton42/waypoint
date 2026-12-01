@@ -280,7 +280,7 @@
           "enum": ["both", "vue", "figma"]
         },
         "figma": {
-          "description": "À renseigner si le nom, le type ou le défaut diffère côté Figma.",
+          "description": "À renseigner si le nom, le type, le défaut ou les valeurs diffèrent côté Figma.",
           "type": "object",
           "additionalProperties": false,
           "properties": {
@@ -298,6 +298,13 @@
               "description": "Atome privé qui porte la prop dans Figma, quand ce n'est pas le composant public.",
               "type": "string",
               "pattern": "^\\."
+            },
+            "values": {
+              "description": "Valeurs présentes dans Figma quand il en manque par rapport au contrat (un état pas encore dessiné). Un écart déclaré, à résorber.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           }
         },

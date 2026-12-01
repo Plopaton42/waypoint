@@ -135,6 +135,13 @@ export function checkContract(contract, folder, tokens) {
       )
   }
 
+  // Un composant qui se pilote au clavier se nomme : il expose `label` ou `ariaLabel` côté Vue.
+  const named = props.some(
+    (prop) => prop.platform !== "figma" && ["label", "ariaLabel"].includes(prop.name),
+  )
+  if ((c.a11y?.keyboard ?? []).length > 0 && !named)
+    errors.push("a11y : composant interactif sans prop `label` ni `ariaLabel` pour le nommer")
+
   const byName = new Map(props.map((prop) => [prop.name, prop]))
   for (const rule of c.combinations ?? []) {
     for (const [name, value] of Object.entries({ ...rule.when, ...rule.allow })) {

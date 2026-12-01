@@ -55,6 +55,13 @@ const valid = () => ({
       platform: "vue",
       description: "Désactive l'action.",
     },
+    {
+      name: "label",
+      category: "content",
+      type: "string",
+      platform: "both",
+      description: "Libellé de l'action.",
+    },
   ],
   combinations: [{ when: { intent: "destructive" }, allow: { variant: ["primary"] } }],
   tokens: ["--rt-color-action-primary-surface"],
@@ -144,5 +151,13 @@ describe("contrat de composant", () => {
     expect(check((c) => void (c.motion[0]!.duration = "--rt-motion-duration-999")).join()).toMatch(
       /inexistant/,
     )
+  })
+
+  it("exige une prop de nommage sur un composant piloté au clavier", () => {
+    expect(
+      check((contract) => {
+        contract.props = contract.props.filter((prop) => prop.name !== "label")
+      }),
+    ).toEqual(["a11y : composant interactif sans prop `label` ni `ariaLabel` pour le nommer"])
   })
 })

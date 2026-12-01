@@ -10,13 +10,14 @@
       "name": "state",
       "category": "state",
       "type": "enum",
-      "values": ["default", "hover", "active", "disabled"],
+      "values": ["default", "hover", "active", "focus", "disabled"],
       "default": "default",
       "platform": "figma",
       "figma": {
-        "atom": ".tree_item"
+        "atom": ".tree_item",
+        "values": ["default", "hover", "active", "disabled"]
       },
-      "description": "Prévisualise les états d'une ligne. En code : `:hover`, la ligne choisie ou dépliée, et `disabled` sur l'élément."
+      "description": "Prévisualise les états d'une ligne. En code : `:hover`, la ligne choisie ou dépliée, et `disabled` sur l'élément. L'état `focus` n'est pas encore dessiné dans Figma."
     },
     {
       "name": "outlined",

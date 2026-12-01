@@ -1,11 +1,20 @@
 <script setup lang="ts">
 // Scène « En contexte » de la vitrine : le composant dans un écran réaliste, avec les props du
 // playground. Ce fichier ne fait pas partie du composant livré.
-import { ref } from "vue"
+import { computed, ref } from "vue"
 import MobileFrame from "../../apps/docs/src/ui/MobileFrame.vue"
 import Accordion from "./Accordion.vue"
 
-defineProps<{ bound: Record<string, unknown> }>()
+const props = defineProps<{ bound: Record<string, unknown> }>()
+// La première question est l'accordion du playground : les autres s'ouvrent seules, sans
+// renvoyer leur état au panneau.
+const shared = computed(() =>
+  Object.fromEntries(
+    Object.entries(props.bound).filter(
+      ([key]) => key !== "expanded" && key !== "onUpdate:expanded",
+    ),
+  ),
+)
 const faq = ref([
   {
     label: "Comment modifier ma réservation ?",
@@ -46,9 +55,16 @@ const faq = ref([
     <template #content>
       <div class="accordion-list">
         <Accordion
-          v-for="item in faq"
-          :key="item.label"
           v-bind="bound"
+          :label="faq[0]!.label"
+          :description="bound.description ? faq[0]!.description : undefined"
+        >
+          {{ faq[0]!.answer }}
+        </Accordion>
+        <Accordion
+          v-for="item in faq.slice(1)"
+          :key="item.label"
+          v-bind="shared"
           v-model:expanded="item.open"
           :label="item.label"
           :description="bound.description ? item.description : undefined"
