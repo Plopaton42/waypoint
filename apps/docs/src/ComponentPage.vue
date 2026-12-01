@@ -190,14 +190,14 @@ const setView = (next: "isolated" | "mobile") => {
 }
 const docItems = [
   { id: "playground", label: "Playground" },
-  { id: "inspecteur", label: "Inspecteur" },
-  { id: "specs", label: "Props" },
-  { id: "integration", label: "Intégration" },
   ...(docs.chooser ? [{ id: "choisir", label: "Comment choisir" }] : []),
   ...(docs.doDont?.length ? [{ id: "do-dont", label: "Do & Don’t" }] : []),
   { id: "usage", label: "Usage" },
   { id: "variantes", label: "Variantes" },
   { id: "comportement", label: "Comportement" },
+  { id: "inspecteur", label: "Inspecteur" },
+  { id: "specs", label: "Props" },
+  { id: "integration", label: "Intégration" },
 ]
 </script>
 
@@ -335,58 +335,6 @@ const docItems = [
     </div>
 
     <DocSection
-      id="inspecteur"
-      kicker="INSPECTEUR"
-      title="Parties, mesures et tokens"
-      lead="Le composant réel, agrandi. Chaque valeur est lue dans le navigateur, et le token qui la pilote est retrouvé dans le CSS du composant : un clic le copie."
-    >
-      <Inspector
-        v-model:state="inspected"
-        :name="contract.name"
-        :title="contract.title"
-        :states="states"
-      >
-        <div
-          :style="docs.stage?.width ? { width: `${Math.min(docs.stage.width, 360)}px` } : undefined"
-        >
-          <component :is="Demo" v-bind="cell({}, inspected)" />
-        </div>
-      </Inspector>
-    </DocSection>
-
-    <DocSection id="specs" kicker="SPÉCIFICATIONS" title="Props et tokens">
-      <div class="specs">
-        <div class="specs__meta">
-          <DocTag tone="green">Contrat · {{ contract.name }}.contract.json</DocTag>
-          <DocTag v-if="contract.figma" tone="blue" mono>{{ contract.figma.nodeId }}</DocTag>
-          <DocTag tone="violet">{{ tokenRows.length }} tokens</DocTag>
-        </div>
-        <DocTabs v-model="specTab" :items="specTabs" />
-        <SpecTable
-          v-if="specTab === 'props'"
-          :columns="['Prop', 'Valeurs', 'Défaut', 'Où', 'Rôle']"
-          :rows="propRows"
-        />
-        <SpecTable
-          v-else-if="specTab === 'tokens'"
-          :columns="['Token', 'Valeur résolue']"
-          :rows="tokenRows"
-        />
-      </div>
-    </DocSection>
-
-    <DocSection
-      id="integration"
-      kicker="INTÉGRATION"
-      title="Pour les devs"
-      lead="Le code de l’exemple en cours, les types, les slots et événements, et le HTML rendu."
-    >
-      <DevGuide :contract="contract" :values="values" :slot-choice="slotChoice">
-        <component :is="Demo" v-bind="cell()" />
-      </DevGuide>
-    </DocSection>
-
-    <DocSection
       v-if="docs.chooser"
       id="choisir"
       kicker="COMMENT CHOISIR"
@@ -478,6 +426,58 @@ const docItems = [
           <component :is="Demo" v-bind="cell({}, behaved)" />
         </div>
       </Behavior>
+    </DocSection>
+
+    <DocSection
+      id="inspecteur"
+      kicker="INSPECTEUR"
+      title="Parties, mesures et tokens"
+      lead="Le composant réel, agrandi. Chaque valeur est lue dans le navigateur, et le token qui la pilote est retrouvé dans le CSS du composant : un clic le copie."
+    >
+      <Inspector
+        v-model:state="inspected"
+        :name="contract.name"
+        :title="contract.title"
+        :states="states"
+      >
+        <div
+          :style="docs.stage?.width ? { width: `${Math.min(docs.stage.width, 360)}px` } : undefined"
+        >
+          <component :is="Demo" v-bind="cell({}, inspected)" />
+        </div>
+      </Inspector>
+    </DocSection>
+
+    <DocSection id="specs" kicker="SPÉCIFICATIONS" title="Props et tokens">
+      <div class="specs">
+        <div class="specs__meta">
+          <DocTag tone="green">Contrat · {{ contract.name }}.contract.json</DocTag>
+          <DocTag v-if="contract.figma" tone="blue" mono>{{ contract.figma.nodeId }}</DocTag>
+          <DocTag tone="violet">{{ tokenRows.length }} tokens</DocTag>
+        </div>
+        <DocTabs v-model="specTab" :items="specTabs" />
+        <SpecTable
+          v-if="specTab === 'props'"
+          :columns="['Prop', 'Valeurs', 'Défaut', 'Où', 'Rôle']"
+          :rows="propRows"
+        />
+        <SpecTable
+          v-else-if="specTab === 'tokens'"
+          :columns="['Token', 'Valeur résolue']"
+          :rows="tokenRows"
+        />
+      </div>
+    </DocSection>
+
+    <DocSection
+      id="integration"
+      kicker="INTÉGRATION"
+      title="Pour les devs"
+      lead="Le code de l’exemple en cours, les types, les slots et événements, et le HTML rendu."
+    >
+      <DevGuide :contract="contract" :values="values" :slot-choice="slotChoice">
+        <component :is="Demo" v-bind="cell()" />
+      </DevGuide>
     </DocSection>
   </main>
 </template>

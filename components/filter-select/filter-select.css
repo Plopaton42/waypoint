@@ -9,6 +9,7 @@
     --_box: var(--rt-dimension-icon-size-20);
     --_icon: var(--rt-dimension-icon-size-16);
     --_font: var(--rt-typography-body-sm-font-size);
+    --_count: var(--rt-typography-caption-md-font-size);
     --_chevron: transparent;
     --_chevron-hover: var(--rt-color-scene-ambient-surface-strong);
     --_badge: var(--rt-color-action-secondary-surface-hover);
@@ -36,6 +37,7 @@
     --_pe: var(--rt-dimension-padding-x-6);
     --_box: var(--rt-dimension-icon-size-24);
     --_icon: var(--rt-dimension-icon-size-20);
+    --_count: var(--rt-typography-body-sm-font-size);
   }
 
   .rt-filter-select--lg {
@@ -45,6 +47,7 @@
     --_box: var(--rt-dimension-icon-size-28);
     --_icon: var(--rt-dimension-icon-size-24);
     --_font: var(--rt-typography-body-md-font-size);
+    --_count: var(--rt-typography-body-md-font-size);
   }
 
   .rt-filter-select__trigger {
@@ -93,7 +96,7 @@
     border-radius: var(--rt-dimension-radius-4);
     background-color: var(--_badge);
     color: var(--rt-color-action-secondary-on-surface);
-    font-size: var(--rt-typography-caption-md-font-size);
+    font-size: var(--_count);
     font-weight: var(--rt-typography-font-weight-bold);
     line-height: var(--_box);
     text-align: center;
