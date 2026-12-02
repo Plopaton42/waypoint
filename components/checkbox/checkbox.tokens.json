@@ -7,6 +7,16 @@
           "$value": "{color.scene.ambient.border-subtle}"
         }
       },
+      "hover": {
+        "border": {
+          "$type": "color",
+          "$value": "{color.scene.ambient.border}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.ambient.surface-alt}"
+        }
+      },
       "selected": {
         "border": {
           "$type": "color",

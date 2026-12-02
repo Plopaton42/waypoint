@@ -7,6 +7,16 @@
           "$value": "{color.scene.ambient.border-subtle}"
         }
       },
+      "hover": {
+        "border": {
+          "$type": "color",
+          "$value": "{color.scene.ambient.border}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.ambient.surface-alt}"
+        }
+      },
       "selected": {
         "border": {
           "$type": "color",
@@ -121,20 +131,6 @@
               "$value": "{dimension.padding-y.8}"
             }
           }
-        },
-        "(control)": {
-          "lg": {
-            "$type": "number",
-            "$value": "{dimension.padding-x.6}"
-          },
-          "md": {
-            "$type": "number",
-            "$value": "{dimension.padding-x.6}"
-          },
-          "sm": {
-            "$type": "number",
-            "$value": "{dimension.padding-x.4}"
-          }
         }
       },
       "radius": {
@@ -156,6 +152,20 @@
           "sm": {
             "$type": "number",
             "$value": "{dimension.icon-size.16}"
+          }
+        },
+        "(dot)": {
+          "lg": {
+            "$type": "number",
+            "$value": "{dimension.padding-x.10}"
+          },
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.padding-x.8}"
+          },
+          "sm": {
+            "$type": "number",
+            "$value": "{dimension.padding-x.6}"
           }
         }
       }

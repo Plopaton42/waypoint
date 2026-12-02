@@ -98,13 +98,13 @@
   "../components/radio/radio.tokens.json": {
     "collection": "Components",
     "mode": "Value, filtre radio/",
-    "count": 32,
-    "fnv1a": "f24c2e37"
+    "count": 34,
+    "fnv1a": "e33c27f6"
   },
   "../components/checkbox/checkbox.tokens.json": {
     "collection": "Components",
     "mode": "Value, filtre checkbox/",
-    "count": 33,
-    "fnv1a": "431ea823"
+    "count": 35,
+    "fnv1a": "7505b6c5"
   }
 }

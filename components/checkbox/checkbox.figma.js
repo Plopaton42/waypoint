@@ -70,6 +70,18 @@ const line = async (kind, o) => {
     root.strokeAlign = "INSIDE"
     root.setBoundVariable("strokeWeight", variable(C + "border-width"))
     if (lit) root.fills = fill("(container)/selected/surface")
+    // La carte porte le survol (hors choix fait) et le focus.
+    if (hover && !on) {
+      root.fills = fill("(container)/hover/surface")
+      root.strokes = fill("(container)/hover/border")
+    }
+    if (o.state === "focus") {
+      await root.setEffectStyleIdAsync(effect("focus/md"))
+      // Figma ne dessine l'anneau (une ombre à étendue) que sur un cadre rogné qui a un fond :
+      // sans choix fait, la carte reçoit un fond à 1 % d'opacité, invisible.
+      root.clipsContent = true
+      if (!lit) root.fills = [{ ...paint(T + "(container)/hover/surface"), opacity: 0.01 }]
+    }
   }
 
   const control = frame("control", "HORIZONTAL")
@@ -94,19 +106,17 @@ const line = async (kind, o) => {
   )
   control.strokeAlign = "INSIDE"
   control.setBoundVariable("strokeWeight", variable(C + "border-width"))
-  if (o.state === "focus") await control.setEffectStyleIdAsync(effect("focus/md"))
+  if (o.state === "focus" && !o.contained) await control.setEffectStyleIdAsync(effect("focus/md"))
   else if (on && !off) await control.setEffectStyleIdAsync(effect("utilities-style/button"))
   const ink = fill(off ? "(control)/disabled/on-surface" : "(control)/selected/on-surface")
   if (on && kind === "radio") {
-    for (const side of ["paddingLeft", "paddingRight", "paddingTop", "paddingBottom"])
-      control.setBoundVariable(side, variable(C + "padding/(control)/" + o.size))
     const dot = figma.createFrame()
     dot.name = "dot"
     dot.fills = ink
     radius(dot, "dimension/radius/full")
     control.appendChild(dot)
-    dot.layoutSizingHorizontal = "FILL"
-    dot.layoutSizingVertical = "FILL"
+    dot.setBoundVariable("width", variable(C + "size/(dot)/" + o.size))
+    dot.setBoundVariable("height", variable(C + "size/(dot)/" + o.size))
   } else if (on) {
     const k = (SIZES[o.size] - 4) / 12
     const mark = figma.createVector()

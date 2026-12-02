@@ -3,7 +3,7 @@
     --_size: var(--rt-radio-control-size-control-md);
     --_gap: var(--rt-radio-control-gap-md);
     --_py: var(--rt-radio-control-padding-container-py-md);
-    --_inset: var(--rt-radio-control-padding-control-md);
+    --_dot: var(--rt-radio-control-size-dot-md);
     --_label: var(--rt-text-body-700-body-small);
     --_description: var(--rt-text-body-250-body-small);
   }
@@ -12,14 +12,14 @@
     --_size: var(--rt-radio-control-size-control-sm);
     --_gap: var(--rt-radio-control-gap-sm);
     --_py: var(--rt-radio-control-padding-container-py-sm);
-    --_inset: var(--rt-radio-control-padding-control-sm);
+    --_dot: var(--rt-radio-control-size-dot-sm);
   }
 
   .rt-radio--lg {
     --_size: var(--rt-radio-control-size-control-lg);
     --_gap: var(--rt-radio-control-gap-lg);
     --_py: var(--rt-radio-control-padding-container-py-lg);
-    --_inset: var(--rt-radio-control-padding-control-lg);
+    --_dot: var(--rt-radio-control-size-dot-lg);
     --_label: var(--rt-text-body-700-body-medium);
     --_description: var(--rt-text-body-250-body-medium);
   }
@@ -74,9 +74,10 @@
     display: inline-flex;
     box-sizing: border-box;
     flex: none;
+    align-items: center;
+    justify-content: center;
     width: var(--_size);
     height: var(--_size);
-    padding: var(--_inset);
     border: var(--rt-radio-control-border-width) solid var(--rt-radio-control-default-border);
     border-radius: var(--rt-dimension-radius-full);
     outline: none;
@@ -88,10 +89,11 @@
       border-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
   }
 
-  /* Le point : il remplit le contrôle, retrait compris. */
+  /* Le point : centré dans le contrôle, à sa propre taille. */
   .rt-radio__dot {
-    width: 100%;
-    height: 100%;
+    flex: none;
+    width: var(--_dot);
+    height: var(--_dot);
     border-radius: var(--rt-dimension-radius-full);
     background-color: currentcolor;
   }
@@ -171,6 +173,25 @@
     transition:
       background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
       border-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  /* La carte réagit en entier : le survol sur son fond et son contour, le focus autour d'elle. */
+  .rt-radio--contained .rt-radio__item:hover:not(:has(.rt-radio__control[data-disabled])),
+  .rt-radio--contained[data-rt-state="hover"]
+    .rt-radio__item:not(:has(.rt-radio__control[data-disabled])) {
+    border-color: var(--rt-radio-container-hover-border);
+    background-color: var(--rt-radio-container-hover-surface);
+  }
+
+  .rt-radio--contained .rt-radio__item:has(.rt-radio__input:focus-visible),
+  .rt-radio--contained[data-rt-state="focus"] .rt-radio__item {
+    outline: var(--rt-dimension-stroke-2) solid var(--rt-color-focus-ring);
+    outline-offset: var(--rt-dimension-stroke-2);
+  }
+
+  .rt-radio--contained .rt-radio__input:focus-visible + .rt-radio__control,
+  .rt-radio--contained[data-rt-state="focus"] .rt-radio__control {
+    outline: none;
   }
 
   .rt-radio--contained

@@ -158,6 +158,24 @@
       border-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
   }
 
+  /* La carte réagit en entier : le survol sur son fond et son contour, le focus autour d'elle. */
+  .rt-checkbox--contained:hover:not(:has(.rt-checkbox__control[data-disabled])),
+  .rt-checkbox--contained[data-rt-state="hover"] {
+    border-color: var(--rt-checkbox-container-hover-border);
+    background-color: var(--rt-checkbox-container-hover-surface);
+  }
+
+  .rt-checkbox--contained:has(.rt-checkbox__control:focus-visible),
+  .rt-checkbox--contained[data-rt-state="focus"] {
+    outline: var(--rt-dimension-stroke-2) solid var(--rt-color-focus-ring);
+    outline-offset: var(--rt-dimension-stroke-2);
+  }
+
+  .rt-checkbox--contained .rt-checkbox__control:focus-visible,
+  .rt-checkbox--contained[data-rt-state="focus"] .rt-checkbox__control {
+    outline: none;
+  }
+
   .rt-checkbox--contained:has(.rt-checkbox__control[data-state="checked"]:not([data-disabled])) {
     border-color: var(--rt-checkbox-container-selected-border);
     background-color: var(--rt-checkbox-container-selected-surface);
