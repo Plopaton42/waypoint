@@ -164,7 +164,9 @@
 
   .rt-accordion:has(.rt-accordion__header:focus-visible),
   .rt-accordion[data-rt-state="focus"] {
-    box-shadow: var(--rt-effect-focus-md);
+    /* L'anneau de focus est détaché : entre lui et le composant, on voit le fond de la page. */
+    outline: var(--rt-dimension-stroke-2) solid var(--rt-color-focus-ring);
+    outline-offset: var(--rt-dimension-stroke-2);
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -145,8 +145,6 @@ const shared = computed(() =>
           :disabled="shared.disabled as boolean"
           :dismissible="shared.dismissible as boolean"
           label="Urgent"
-          :badge="requests.filter((request) => request.urgent).length"
-          badge-intent="danger"
         />
       </div>
       <div class="mobile-section-title">

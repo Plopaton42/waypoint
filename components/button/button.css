@@ -99,8 +99,9 @@
 
   .rt-button:focus-visible,
   .rt-button[data-rt-state="focus"] {
-    outline: none;
-    box-shadow: var(--rt-effect-focus-lg);
+    /* L'anneau de focus est détaché : entre lui et le composant, on voit le fond de la page. */
+    outline: var(--rt-dimension-stroke-3) solid var(--rt-color-focus-ring);
+    outline-offset: var(--rt-dimension-stroke-3);
   }
 
   .rt-button:disabled,

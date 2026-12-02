@@ -62,8 +62,6 @@
     --_surface: transparent;
     --_surface-hover: var(--rt-calendar-cell-hover-surface);
     --_on-surface: var(--rt-calendar-cell-default-on-surface);
-    --_focus: 0 0 transparent;
-
     position: relative;
     display: flex;
     box-sizing: border-box;
@@ -76,7 +74,6 @@
     border: 0;
     border-radius: var(--rt-calendar-control-radius-cell);
     background-color: var(--_surface);
-    box-shadow: var(--_focus);
     color: var(--_on-surface);
     font: inherit;
     font-size: var(--rt-typography-body-md-font-size);
@@ -147,10 +144,10 @@
 
   .rt-calendar__cell:focus-visible,
   .rt-calendar[data-rt-state="focus"] .rt-calendar__cell--selected {
-    --_focus: var(--rt-effect-focus-md);
-
     z-index: 1;
-    outline: none;
+    /* L'anneau de focus est détaché : entre lui et la date, on voit le fond du calendrier. */
+    outline: var(--rt-dimension-stroke-2) solid var(--rt-color-focus-ring);
+    outline-offset: var(--rt-dimension-stroke-2);
   }
 
   .rt-calendar__cell:disabled,

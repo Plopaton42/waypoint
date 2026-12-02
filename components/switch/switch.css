@@ -145,8 +145,9 @@
 
   .rt-switch__control:focus-visible,
   .rt-switch[data-rt-state="focus"] .rt-switch__control {
-    outline: none;
-    box-shadow: var(--rt-effect-focus-md);
+    /* L'anneau de focus est détaché : entre lui et le composant, on voit le fond de la page. */
+    outline: var(--rt-dimension-stroke-2) solid var(--rt-color-focus-ring);
+    outline-offset: var(--rt-dimension-stroke-2);
   }
 
   .rt-switch__control:disabled,

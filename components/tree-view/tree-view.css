@@ -80,7 +80,6 @@
     --_on-surface: var(--rt-tree-item-row-default-on-surface);
     --_description: var(--rt-tree-item-row-default-description);
     --_border: transparent;
-    --_focus: 0 0 transparent;
 
     display: flex;
     box-sizing: border-box;
@@ -93,7 +92,6 @@
     border: var(--rt-dimension-stroke-1) solid var(--_border);
     border-radius: var(--rt-tree-item-control-radius-row-md);
     background-color: var(--_surface);
-    box-shadow: var(--_focus);
     color: var(--_on-surface);
     transition:
       background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
@@ -130,7 +128,9 @@
 
   .rt-tree-view__node:focus-visible .rt-tree-view__row,
   .rt-tree-view[data-rt-state="focus"] .rt-tree-view__row {
-    --_focus: var(--rt-effect-focus-md);
+    /* L'anneau de focus est détaché : entre lui et le composant, on voit le fond de la page. */
+    outline: var(--rt-dimension-stroke-2) solid var(--rt-color-focus-ring);
+    outline-offset: var(--rt-dimension-stroke-2);
   }
 
   .rt-tree-view__icon,

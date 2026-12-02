@@ -34,8 +34,6 @@
 
   /* La date. Inerte par défaut ; active, elle se presse comme un bouton. */
   .rt-date-nav__display {
-    --_focus: 0 0 transparent;
-
     display: inline-flex;
     box-sizing: border-box;
     align-items: center;
@@ -48,7 +46,6 @@
     border: 0;
     border-radius: var(--rt-date-nav-control-radius-display);
     background-color: transparent;
-    box-shadow: var(--_focus);
     color: var(--rt-date-nav-display-on-surface);
     font: inherit;
     transition:
@@ -146,9 +143,9 @@
 
   .rt-date-nav__display:focus-visible,
   .rt-date-nav__display--editable:focus-within {
-    --_focus: var(--rt-effect-focus-md);
-
-    outline: none;
+    /* L'anneau de focus est détaché : entre lui et le composant, on voit le fond de la page. */
+    outline: var(--rt-dimension-stroke-2) solid var(--rt-color-focus-ring);
+    outline-offset: var(--rt-dimension-stroke-2);
   }
 
   @media (prefers-reduced-motion: reduce) {
