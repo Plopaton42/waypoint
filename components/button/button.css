@@ -7,7 +7,7 @@
     --_on-surface: var(--rt-button-primary-on-surface);
     --_relief: linear-gradient(to bottom, var(--rt-button-primary-border), transparent);
     --_border: var(--_relief);
-    --_border-pressed: var(--_border);
+    --_border-pressed: var(--_relief);
     --_border-width: var(--rt-button-control-border-size-style-md);
     --_border-width-pressed: var(--rt-button-control-border-size-pressed-md);
     --_effect: var(--rt-effect-utilities-style-button);
@@ -41,16 +41,19 @@
       transform var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
   }
 
-  /* Contour intérieur : un anneau de l'épaisseur du contour, peint par --_border. */
+  /* Contour intérieur : un anneau de l'épaisseur du contour, peint par --_border. L'anneau est une
+     vraie bordure : le navigateur l'arrondit au pixel sur ses quatre côtés, là où une épaisseur à
+     virgule (1,5 px au survol) donnait un trait plus épais en bas et à droite qu'en haut. */
   .rt-button::before {
     position: absolute;
     inset: 0;
-    padding: var(--_border-width);
+    box-sizing: border-box;
+    border: var(--_border-width) solid transparent;
     border-radius: inherit;
-    background: var(--_border);
+    background: var(--_border) border-box;
     content: "";
     mask:
-      linear-gradient(black, black) content-box exclude,
+      linear-gradient(black, black) padding-box exclude,
       linear-gradient(black, black);
     pointer-events: none;
   }
@@ -140,6 +143,7 @@
     --_surface-active: var(--rt-button-outlined-surface-hover);
     --_on-surface: var(--rt-button-outlined-on-surface);
     --_border: var(--rt-button-outlined-border);
+    --_border-pressed: var(--rt-button-outlined-border);
     --_effect: none;
   }
 
