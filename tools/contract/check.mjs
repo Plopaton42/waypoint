@@ -18,7 +18,8 @@ const validateDocs = new Ajv({ allErrors: true }).compile(docsSchema)
 const CATEGORY_ORDER = ["intent", "variant", "size", "state", "modifier", "content", "behavior"]
 const SIZE_SCALE = ["xxs", "xs", "sm", "md", "lg", "xl", "xxl"]
 const INTENT_ACTION = ["default", "destructive", "alternative"]
-const INTENT_FEEDBACK = ["default", "info", "success", "warning", "danger"]
+// `special` : hors jugement, pour ce qui sort du lot (nouveauté, contenu généré, sélection unique).
+const INTENT_FEEDBACK = ["default", "info", "success", "warning", "danger", "special"]
 const STATE_FIGMA = ["default", "hover", "focus", "active", "disabled"]
 const STATE_VUE = ["default", "active", "disabled"]
 const FIGMA_ONLY = ["state", "iconOnly", "iconSwap"]

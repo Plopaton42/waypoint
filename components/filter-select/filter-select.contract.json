@@ -98,7 +98,7 @@
       "name": "badgeIntent",
       "category": "content",
       "type": "enum",
-      "values": ["default", "info", "success", "warning", "danger"],
+      "values": ["default", "info", "success", "warning", "danger", "special"],
       "default": "info",
       "platform": "vue",
       "description": "Couleur du badge, selon ce que le nombre veut dire."

@@ -16,7 +16,7 @@ Pour un statut écrit (« En cours », « Validé »), prendre un Tag : un badge
 
 ## La couleur
 
-Par défaut le badge est neutre, pour une simple quantité. `info` le détache du texte sans alerter. `success`, `warning` et `danger` portent un jugement : on les réserve aux nombres qui demandent une réaction, des retards ou des refus par exemple. Le sens ne repose jamais sur la couleur seule : le libellé voisin dit ce que le nombre compte.
+Par défaut le badge est neutre, pour une simple quantité. `info` le détache du texte sans alerter. `success`, `warning` et `danger` portent un jugement : on les réserve aux nombres qui demandent une réaction, des retards ou des refus par exemple. `special`, en violet, n'est pas un statut : il distingue ce qui sort du lot, une nouveauté ou un contenu généré, et se garde rare pour le rester. Le sens ne repose jamais sur la couleur seule : le libellé voisin dit ce que le nombre compte.
 
 ## Le poids
 

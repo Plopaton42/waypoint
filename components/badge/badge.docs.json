@@ -35,6 +35,15 @@
             "why": "En info, le compteur se détache du texte sans alerter."
           },
           {
+            "id": "special",
+            "label": "Quelque chose qui sort du lot",
+            "hint": "Nouveautés, suggestions générées, sélection à part.",
+            "set": {
+              "intent": "special"
+            },
+            "why": "En special, le violet distingue sans juger : ce n'est ni une réussite ni une alerte."
+          },
+          {
             "id": "alert",
             "label": "Un problème à traiter",
             "hint": "Retards, refus, erreurs.",

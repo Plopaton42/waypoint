@@ -10,10 +10,10 @@
       "name": "intent",
       "category": "intent",
       "type": "enum",
-      "values": ["default", "info", "success", "warning", "danger"],
+      "values": ["default", "info", "success", "warning", "danger", "special"],
       "default": "default",
       "platform": "vue",
-      "description": "Couleur du compteur, selon ce que le nombre veut dire : neutre par défaut, `info` pour une simple indication, `success`, `warning` et `danger` quand le nombre appelle un jugement."
+      "description": "Couleur du compteur, selon ce que le nombre veut dire : neutre par défaut, `info` pour une simple indication, `success`, `warning` et `danger` quand le nombre appelle un jugement, `special` (violet) pour ce qui sort du lot sans être un statut : une nouveauté, un contenu généré, une sélection à part."
     },
     {
       "name": "variant",

@@ -69,6 +69,13 @@
     --_on-solid: var(--rt-color-feedback-red-on-surface-alt);
   }
 
+  .rt-badge--special {
+    --_surface: var(--rt-color-feedback-violet-surface);
+    --_on-surface: var(--rt-color-feedback-violet-on-surface);
+    --_solid: var(--rt-color-feedback-violet-surface-alt);
+    --_on-solid: var(--rt-color-feedback-violet-on-surface-alt);
+  }
+
   /* Plein : la couleur passe sur le fond. */
   .rt-badge--solid {
     background-color: var(--_solid);

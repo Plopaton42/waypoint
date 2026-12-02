@@ -16,6 +16,11 @@ describe("Badge", () => {
     expect(badge.attributes("role")).toBeUndefined()
   })
 
+  it("porte l'intent special", () => {
+    const wrapper = mount(Badge, { props: { count: 3, intent: "special" } })
+    expect(wrapper.classes()).toContain("rt-badge--special")
+  })
+
   it("applique intent, variant et size", () => {
     const badge = mount(Badge, {
       props: { count: 2, intent: "danger", variant: "solid", size: "xl" },

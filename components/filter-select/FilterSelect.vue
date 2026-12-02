@@ -36,7 +36,7 @@ const props = withDefaults(
     label: string
     leadingIcon?: Component
     badge?: number
-    badgeIntent?: "default" | "info" | "success" | "warning" | "danger"
+    badgeIntent?: "default" | "info" | "success" | "warning" | "danger" | "special"
     items?: FilterSelectItem[]
     clearLabel?: string
     closeLabel?: string

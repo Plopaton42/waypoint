@@ -3,7 +3,7 @@ import { computed } from "vue"
 
 const props = withDefaults(
   defineProps<{
-    intent?: "default" | "info" | "success" | "warning" | "danger"
+    intent?: "default" | "info" | "success" | "warning" | "danger" | "special"
     variant?: "soft" | "solid" | "inverted"
     size?: "sm" | "md" | "lg" | "xl"
     count: number
