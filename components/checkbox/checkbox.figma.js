@@ -1,0 +1,343 @@
+// Construit dans Figma les component sets Checkbox et Radio (avec son atome .radio_item) depuis
+// leurs contrats, chacun sur sa page, dans une section à la convention du fichier. Les deux
+// composants partagent leur dessin (contrôle, texte, cadre) : ce script les construit ensemble,
+// et radio.figma.js y renvoie. Il crée ce qui manque et ne touche à rien de ce qui existe. Les
+// essais des pages « radio. » et « checkbox » restent en place.
+// À exécuter dans Figma (Plugin API, via le MCP Figma `use_figma`), sur une BRANCHE du fichier
+// « Roadtrip - Components », une fois les tokens checkbox/* et radio/* créés. Il renvoie les
+// instantanés à enregistrer dans checkbox.figma.json et radio.figma.json.
+/* global figma */
+/* eslint-disable no-undef */
+const byName = {}
+for (const v of await figma.variables.getLocalVariablesAsync()) byName[v.name] = v
+const variable = (name) => {
+  if (!byName[name]) throw new Error("Variable absente : " + name)
+  return byName[name]
+}
+const read = (node) => ({
+  nodeId: node.id,
+  variants: node.children.length,
+  props: Object.entries(node.componentPropertyDefinitions).map(([name, definition]) => ({
+    name: name.split("#")[0],
+    type: definition.type,
+    values: definition.variantOptions,
+    default: definition.defaultValue,
+  })),
+})
+const paint = (name) =>
+  figma.variables.setBoundVariableForPaint({ type: "SOLID", color: { r: 0, g: 0, b: 0 } }, "color", variable(name))
+const textStyles = await figma.getLocalTextStylesAsync()
+const effectStyles = await figma.getLocalEffectStylesAsync()
+const effect = (name) => effectStyles.find((style) => style.name === name).id
+for (const style of textStyles.filter((s) => /^body\//.test(s.name))) await figma.loadFontAsync(style.fontName)
+const CORNERS = ["topLeftRadius", "topRightRadius", "bottomLeftRadius", "bottomRightRadius"]
+const radius = (node, name) => CORNERS.forEach((corner) => node.setBoundVariable(corner, variable(name)))
+const frame = (name, direction) => {
+  const node = figma.createFrame()
+  node.name = name
+  node.fills = []
+  node.layoutMode = direction
+  node.primaryAxisSizingMode = "AUTO"
+  node.counterAxisSizingMode = "AUTO"
+  return node
+}
+// `md` en premier : la première variante est le défaut du set, comme dans le contrat.
+const SIZES = { md: 20, sm: 16, lg: 24 }
+const PAGE_BACKGROUND = [{ type: "SOLID", color: { r: 0x27 / 255, g: 0x27 / 255, b: 0x27 / 255 } }]
+
+// Une ligne : le contrôle (case ou bouton radio), son texte, et le cadre s'il y en a un.
+const line = async (kind, o) => {
+  const T = kind + "/"
+  const C = T + "[control]/"
+  const fill = (name) => [paint(T + name)]
+  const on = o.selected || o.indeterminate
+  const off = o.state === "disabled"
+  const hover = o.state === "hover"
+  const root = figma.createComponent()
+  root.layoutMode = "HORIZONTAL"
+  root.primaryAxisSizingMode = "AUTO"
+  root.counterAxisSizingMode = "AUTO"
+  root.fills = []
+  root.setBoundVariable("itemSpacing", variable(C + "gap/" + o.size))
+  if (o.contained) {
+    for (const side of ["paddingLeft", "paddingRight"])
+      root.setBoundVariable(side, variable(C + "padding/(container)/px"))
+    for (const side of ["paddingTop", "paddingBottom"])
+      root.setBoundVariable(side, variable(C + "padding/(container)/py/" + o.size))
+    radius(root, C + "radius/(container)")
+    const lit = o.selected && !off
+    root.strokes = fill(lit ? "(container)/selected/border" : "(container)/default/border")
+    root.strokeAlign = "INSIDE"
+    root.setBoundVariable("strokeWeight", variable(C + "border-width"))
+    if (lit) root.fills = fill("(container)/selected/surface")
+  }
+
+  const control = frame("control", "HORIZONTAL")
+  control.primaryAxisAlignItems = "CENTER"
+  control.counterAxisAlignItems = "CENTER"
+  control.primaryAxisSizingMode = "FIXED"
+  control.counterAxisSizingMode = "FIXED"
+  control.resize(SIZES[o.size], SIZES[o.size])
+  control.setBoundVariable("width", variable(C + "size/(control)/" + o.size))
+  control.setBoundVariable("height", variable(C + "size/(control)/" + o.size))
+  radius(control, kind === "radio" ? "dimension/radius/full" : C + "radius/(control)/" + o.size)
+  const surface = off
+    ? "(control)/disabled/surface"
+    : on
+      ? `(control)/selected/${hover ? "hover/" : ""}surface`
+      : o.invalid
+        ? "(control)/invalid/surface"
+        : `(control)/${hover ? "hover" : "default"}/surface`
+  control.fills = fill(surface)
+  control.strokes = fill(
+    off ? "(control)/disabled/border" : on ? surface : o.invalid ? "(control)/invalid/border" : "(control)/default/border",
+  )
+  control.strokeAlign = "INSIDE"
+  control.setBoundVariable("strokeWeight", variable(C + "border-width"))
+  if (o.state === "focus") await control.setEffectStyleIdAsync(effect("focus/md"))
+  else if (on && !off) await control.setEffectStyleIdAsync(effect("utilities-style/button"))
+  const ink = fill(off ? "(control)/disabled/on-surface" : "(control)/selected/on-surface")
+  if (on && kind === "radio") {
+    for (const side of ["paddingLeft", "paddingRight", "paddingTop", "paddingBottom"])
+      control.setBoundVariable(side, variable(C + "padding/(control)/" + o.size))
+    const dot = figma.createFrame()
+    dot.name = "dot"
+    dot.fills = ink
+    radius(dot, "dimension/radius/full")
+    control.appendChild(dot)
+    dot.layoutSizingHorizontal = "FILL"
+    dot.layoutSizingVertical = "FILL"
+  } else if (on) {
+    const k = (SIZES[o.size] - 4) / 12
+    const mark = figma.createVector()
+    mark.name = o.indeterminate ? "dash" : "check"
+    mark.vectorPaths = [
+      {
+        windingRule: "NONE",
+        data: o.indeterminate
+          ? `M ${2.5 * k} ${6 * k} L ${9.5 * k} ${6 * k}`
+          : `M ${10 * k} ${3 * k} L ${4.5 * k} ${8.5 * k} L ${2 * k} ${6 * k}`,
+      },
+    ]
+    mark.strokes = ink
+    mark.strokeCap = "ROUND"
+    mark.strokeJoin = "ROUND"
+    mark.setBoundVariable("strokeWeight", variable(o.size === "sm" ? "dimension/stroke/1_5" : "dimension/stroke/2"))
+    control.appendChild(mark)
+  }
+
+  const text = frame("text", "VERTICAL")
+  const big = o.size === "lg" ? "medium" : "small"
+  const write = async (name, characters, style, color) => {
+    const node = figma.createText()
+    await node.setTextStyleIdAsync(textStyles.find((s) => s.name === style).id)
+    node.characters = characters
+    node.fills = fill(color)
+    node.name = name
+    text.appendChild(node)
+    return node
+  }
+  await write("label", o.label, `body/700/body-${big}`, off ? "disabled/on-surface" : "default/on-surface")
+  await write("description", o.description, `body/250/body-${big}`, off ? "disabled/on-surface" : "(description)/on-surface")
+  if (o.invalid && kind === "checkbox")
+    await write("error", "Le devis doit être accepté pour continuer.", `body/400/body-${big}`, "(error)/on-surface")
+  // Le texte avant le contrôle : même ligne, ordre inversé.
+  if (o.labelPosition === "start") root.appendChild(text)
+  root.appendChild(control)
+  if (o.labelPosition !== "start") root.appendChild(text)
+  return root
+}
+const dress = (set, name, width) => {
+  set.name = name
+  set.layoutMode = "HORIZONTAL"
+  set.layoutWrap = "WRAP"
+  set.itemSpacing = 24
+  set.counterAxisSpacing = 24
+  set.paddingTop = set.paddingBottom = set.paddingLeft = set.paddingRight = 24
+  set.primaryAxisSizingMode = "FIXED"
+  set.counterAxisSizingMode = "AUTO"
+  set.cornerRadius = 5
+  set.fills = []
+  set.strokes = [{ type: "SOLID", color: { r: 0.592, g: 0.278, b: 1 } }]
+  set.dashPattern = [10, 5]
+  set.resize(width, set.height)
+}
+// Texte, description et libellé masquable : les mêmes props sur la case et sur le choix radio.
+const wire = (set, label, description) => {
+  const keys = {
+    label: set.addComponentProperty("label", "TEXT", label),
+    description: set.addComponentProperty("description", "TEXT", description),
+    showLabel: set.addComponentProperty("showLabel", "BOOLEAN", true),
+    showDescription: set.addComponentProperty("showDescription", "BOOLEAN", true),
+  }
+  for (const variant of set.children) {
+    const find = (name) => variant.findOne((n) => n.name === name)
+    find("text").componentPropertyReferences = { visible: keys.showLabel }
+    find("label").componentPropertyReferences = { characters: keys.label }
+    find("description").componentPropertyReferences = { characters: keys.description, visible: keys.showDescription }
+  }
+}
+const pageOf = (name, after) => {
+  let page = figma.root.children.find((p) => p.name === name)
+  if (!page) {
+    page = figma.createPage()
+    page.name = name
+    page.backgrounds = PAGE_BACKGROUND
+    const index = figma.root.children.findIndex((p) => p.name === after)
+    if (index >= 0) figma.root.insertChild(index + 1, page)
+  }
+  return page
+}
+// La section, à la convention du fichier : clonée de la page date nav, puis vidée et remplie.
+const sectionOf = async (page, name, placed) => {
+  let section = page.findOne((n) => n.type === "SECTION" && n.name === `${name} component`)
+  if (section) return section
+  section = (await figma.getNodeByIdAsync("21313:37445")).clone()
+  page.appendChild(section)
+  section.name = `${name} component`
+  section.x = section.y = 0
+  const containers = section.children.filter((n) => n.type === "FRAME")
+  for (const extra of containers.slice(placed.length)) extra.remove()
+  let x = containers[0].x
+  for (const [index, [title, node, description]] of placed.entries()) {
+    const container = containers[index]
+    container.name = title
+    const slot = container.findOne((n) => n.name === "Slot")
+    for (const child of [...slot.children]) child.remove()
+    slot.appendChild(node)
+    const extra = container.width - slot.width + slot.paddingLeft + slot.paddingRight
+    if (container.width < node.width + extra) container.resize(node.width + extra, container.height)
+    container.x = x
+    x += container.width + 57
+    for (const text of container.children[0].findAll((n) => n.type === "TEXT")) {
+      for (const font of text.getRangeAllFontNames(0, text.characters.length)) await figma.loadFontAsync(font)
+      const old = text.characters
+      if (/^\.+$/.test(old.trim())) text.characters = description
+      else if (old.length > 2 && /^[❖◇] /.test(old)) {
+        text.insertCharacters(old.length, title, "BEFORE")
+        text.deleteCharacters(2, old.length)
+      }
+    }
+  }
+  section.resizeWithoutConstraints(
+    Math.max(...section.children.map((child) => child.x + child.width)) + 67,
+    Math.max(...section.children.map((child) => child.y + child.height)) + 72,
+  )
+  return section
+}
+const STATES = ["default", "hover", "focus", "disabled"]
+const out = {}
+
+// 1. Checkbox : la case, dans chaque état, cochée, non cochée ou en partie, avec ou sans cadre.
+{
+  const page = pageOf("🚧 checkbox", "checkbox")
+  await figma.setCurrentPageAsync(page)
+  let set = page.findOne((n) => n.type === "COMPONENT_SET" && n.name === "Checkbox")
+  if (!set) {
+    const base = { label: "Rappel par SMS", description: "La veille du rendez-vous." }
+    const combos = []
+    for (const size of Object.keys(SIZES))
+      for (const state of STATES)
+        for (const [checked, indeterminate] of [[false, false], [true, false], [false, true]])
+          for (const contained of [false, true])
+            combos.push({ size, state, checked, indeterminate, contained, labelPosition: "end", invalid: false })
+    for (const size of Object.keys(SIZES))
+      for (const contained of [false, true]) {
+        for (const checked of [false, true])
+          combos.push({ size, state: "default", checked, indeterminate: false, contained, labelPosition: "start", invalid: false })
+        combos.push({ size, state: "default", checked: false, indeterminate: false, contained, labelPosition: "end", invalid: true })
+      }
+    const variants = []
+    for (const c of combos) {
+      const variant = await line("checkbox", { ...base, ...c, selected: c.checked })
+      variant.name = `size=${c.size}, state=${c.state}, checked=${c.checked}, indeterminate=${c.indeterminate}, invalid=${c.invalid}, labelPosition=${c.labelPosition}, contained=${c.contained}`
+      variants.push(variant)
+    }
+    set = figma.combineAsVariants(variants, page)
+    dress(set, "Checkbox", 1400)
+    set.description = "Case à cocher : un choix qui s'active ou non, seul ou parmi d'autres qui se cumulent."
+    wire(set, base.label, base.description)
+    const error = set.addComponentProperty("errorMessage", "TEXT", "Le devis doit être accepté pour continuer.")
+    for (const variant of set.children) {
+      const node = variant.findOne((n) => n.name === "error")
+      if (node) node.componentPropertyReferences = { characters: error }
+    }
+  }
+  await sectionOf(page, "checkbox", [["checkbox", set, "Case à cocher : un choix qui s'active ou non."]])
+  out.checkbox = read(set)
+}
+
+// 2. Radio : l'atome .radio_item (un choix), puis le groupe, qui en empile trois.
+{
+  const page = pageOf("🚧 radio", "radio.")
+  await figma.setCurrentPageAsync(page)
+  let atom = page.findOne((n) => n.type === "COMPONENT_SET" && n.name === ".radio_item")
+  let set = page.findOne((n) => n.type === "COMPONENT_SET" && n.name === "Radio")
+  const nameOf = (c) =>
+    `size=${c.size}, state=${c.state}, selected=${c.selected}, invalid=${c.invalid}, labelPosition=${c.labelPosition}, contained=${c.contained}`
+  if (!atom) {
+    const base = { label: "En centre", description: "Vous déposez le véhicule." }
+    const combos = []
+    for (const size of Object.keys(SIZES))
+      for (const state of STATES)
+        for (const selected of [false, true])
+          for (const contained of [false, true])
+            combos.push({ size, state, selected, contained, labelPosition: "end", invalid: false })
+    for (const size of Object.keys(SIZES))
+      for (const contained of [false, true]) {
+        for (const selected of [false, true])
+          combos.push({ size, state: "default", selected, contained, labelPosition: "start", invalid: false })
+        combos.push({ size, state: "default", selected: false, contained, labelPosition: "end", invalid: true })
+      }
+    const variants = []
+    for (const c of combos) {
+      const variant = await line("radio", { ...base, ...c })
+      variant.name = nameOf(c)
+      variants.push(variant)
+    }
+    atom = figma.combineAsVariants(variants, page)
+    dress(atom, ".radio_item", 1400)
+    atom.description = "Un choix d'un groupe de boutons radio. Atome privé de Radio."
+    wire(atom, base.label, base.description)
+  }
+  if (!set) {
+    const ITEMS = [
+      ["En centre", "Vous déposez le véhicule.", true, "default"],
+      ["À domicile", "Un technicien se déplace.", false, "default"],
+      ["Sur site", "Pour une flotte.", false, "disabled"],
+    ]
+    const key = (name) => Object.keys(atom.componentPropertyDefinitions).find((k) => k.split("#")[0] === name)
+    const variants = []
+    for (const size of Object.keys(SIZES))
+      for (const labelPosition of ["end", "start"])
+        for (const contained of [false, true]) {
+          const group = figma.createComponent()
+          group.name = `size=${size}, labelPosition=${labelPosition}, contained=${contained}`
+          group.layoutMode = "VERTICAL"
+          group.primaryAxisSizingMode = "AUTO"
+          group.counterAxisSizingMode = "AUTO"
+          group.fills = []
+          group.setBoundVariable("itemSpacing", variable(contained ? "dimension/gap/8" : "dimension/gap/12"))
+          for (const [label, description, selected, state] of ITEMS) {
+            // Le texte avant le contrôle n'est dessiné qu'au repos : un choix indisponible garde le sien après.
+            const position = state === "default" ? labelPosition : "end"
+            const item = atom.children
+              .find((v) => v.name === nameOf({ size, state, selected, invalid: false, labelPosition: position, contained }))
+              .createInstance()
+            group.appendChild(item)
+            item.setProperties({ [key("label")]: label, [key("description")]: description })
+            if (contained) item.layoutSizingHorizontal = "FILL"
+          }
+          variants.push(group)
+        }
+    set = figma.combineAsVariants(variants, page)
+    dress(set, "Radio", 1100)
+    set.description = "Groupe de boutons radio : un seul choix parmi quelques-uns, tous visibles."
+  }
+  await sectionOf(page, "radio", [
+    ["radio", set, "Groupe de boutons radio : un seul choix parmi quelques-uns."],
+    [".radio_item", atom, "Un choix du groupe : bouton, libellé, description."],
+  ])
+  out.radio = { ...read(set), atoms: { ".radio_item": read(atom) } }
+}
+return JSON.stringify(out)

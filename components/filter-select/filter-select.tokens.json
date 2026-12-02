@@ -42,46 +42,6 @@
         "$value": "{color.scene.default.on-surface-subtle}"
       }
     },
-    "(mark)": {
-      "default": {
-        "border": {
-          "$type": "color",
-          "$value": "{color.scene.default.border-strong}"
-        },
-        "surface": {
-          "$type": "color",
-          "$value": "{color.scene.default.surface}"
-        }
-      },
-      "disabled": {
-        "border": {
-          "$type": "color",
-          "$value": "{color.scene.default.border-disabled}"
-        }
-      },
-      "hover": {
-        "border": {
-          "$type": "color",
-          "$value": "{color.action.primary.surface}"
-        }
-      },
-      "selected": {
-        "hover": {
-          "surface": {
-            "$type": "color",
-            "$value": "{color.action.primary.surface-hover}"
-          }
-        },
-        "on-surface": {
-          "$type": "color",
-          "$value": "{color.action.primary.on-surface}"
-        },
-        "surface": {
-          "$type": "color",
-          "$value": "{color.action.primary.surface}"
-        }
-      }
-    },
     "(option)": {
       "count": {
         "on-surface": {
@@ -346,10 +306,6 @@
           "$type": "number",
           "$value": "{dimension.radius.4}"
         },
-        "(mark)": {
-          "$type": "number",
-          "$value": "{dimension.radius.4}"
-        },
         "(option)": {
           "$type": "number",
           "$value": "{dimension.radius.6}"
@@ -390,20 +346,6 @@
           "md": {
             "$type": "number",
             "$value": "{dimension.icon-size.20}"
-          },
-          "sm": {
-            "$type": "number",
-            "$value": "{dimension.icon-size.16}"
-          }
-        },
-        "(mark)": {
-          "lg": {
-            "$type": "number",
-            "$value": "{dimension.icon-size.20}"
-          },
-          "md": {
-            "$type": "number",
-            "$value": "{dimension.icon-size.16}"
           },
           "sm": {
             "$type": "number",

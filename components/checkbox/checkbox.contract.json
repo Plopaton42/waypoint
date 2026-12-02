@@ -5,6 +5,11 @@
   "status": "draft",
   "category": "form",
   "summary": "Case à cocher : un choix qui s'active ou non, seul ou parmi d'autres qui se cumulent.",
+  "figma": {
+    "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+    "nodeId": "22303:978",
+    "variants": 90
+  },
   "props": [
     {
       "name": "size",
@@ -12,7 +17,7 @@
       "type": "enum",
       "values": ["sm", "md", "lg"],
       "default": "md",
-      "platform": "vue",
+      "platform": "both",
       "description": "Taille du contrôle et du texte : 16, 20 ou 24 px. `sm` sert aux listes denses et aux choix d'un filtre."
     },
     {
@@ -29,16 +34,23 @@
       "category": "modifier",
       "type": "boolean",
       "default": false,
-      "platform": "vue",
-      "description": "Case cochée ou non (`v-model`)."
+      "platform": "both",
+      "description": "Case cochée ou non (`v-model`).",
+      "figma": {
+        "name": "checked",
+        "type": "VARIANT"
+      }
     },
     {
       "name": "indeterminate",
       "category": "modifier",
       "type": "boolean",
       "default": false,
-      "platform": "vue",
-      "description": "État « en partie » : la case résume des choix dont certains seulement sont cochés. Elle affiche un tiret."
+      "platform": "both",
+      "description": "État « en partie » : la case résume des choix dont certains seulement sont cochés. Elle affiche un tiret.",
+      "figma": {
+        "type": "VARIANT"
+      }
     },
     {
       "name": "disabled",
@@ -53,8 +65,11 @@
       "category": "modifier",
       "type": "boolean",
       "default": false,
-      "platform": "vue",
-      "description": "Signale un choix manquant ou refusé : le contrôle passe en rouge tant qu'il n'est pas coché."
+      "platform": "both",
+      "description": "Signale un choix manquant ou refusé : le contrôle passe en rouge tant qu'il n'est pas coché.",
+      "figma": {
+        "type": "VARIANT"
+      }
     },
     {
       "name": "labelPosition",
@@ -62,7 +77,7 @@
       "type": "enum",
       "values": ["end", "start"],
       "default": "end",
-      "platform": "vue",
+      "platform": "both",
       "description": "Place du texte : `end`, après le contrôle (défaut) ; `start`, avant lui, le contrôle calé en bout de ligne."
     },
     {
@@ -70,8 +85,11 @@
       "category": "modifier",
       "type": "boolean",
       "default": false,
-      "platform": "vue",
-      "description": "Entoure chaque choix d'un cadre : toute la carte est cliquable, et se teinte quand le choix est fait."
+      "platform": "both",
+      "description": "Entoure chaque choix d'un cadre : toute la carte est cliquable, et se teinte quand le choix est fait.",
+      "figma": {
+        "type": "VARIANT"
+      }
     },
     {
       "name": "decorative",
@@ -90,26 +108,51 @@
       "description": "La case doit être cochée pour valider le formulaire."
     },
     {
+      "name": "showLabel",
+      "category": "modifier",
+      "type": "boolean",
+      "default": true,
+      "platform": "figma",
+      "description": "Affiche le texte, dans Figma. Masqué, il reste la case seule : celle d'un choix de filtre. En code : `decorative`, ou une case sans `label`."
+    },
+    {
+      "name": "showDescription",
+      "category": "modifier",
+      "type": "boolean",
+      "default": true,
+      "platform": "figma",
+      "description": "Affiche la description, dans Figma. En code : la prop `description` renseignée."
+    },
+    {
       "name": "label",
       "category": "content",
       "type": "string",
-      "platform": "vue",
+      "platform": "both",
       "example": "Recevoir le rappel par SMS",
-      "description": "Texte de la case. Cliquer dessus coche la case."
+      "description": "Texte de la case. Cliquer dessus coche la case.",
+      "figma": {
+        "type": "TEXT"
+      }
     },
     {
       "name": "description",
       "category": "content",
       "type": "string",
-      "platform": "vue",
-      "description": "Précision sous le libellé."
+      "platform": "both",
+      "description": "Précision sous le libellé.",
+      "figma": {
+        "type": "TEXT"
+      }
     },
     {
       "name": "errorMessage",
       "category": "content",
       "type": "string",
-      "platform": "vue",
-      "description": "Message affiché sous la case quand `invalid` est vrai."
+      "platform": "both",
+      "description": "Message affiché sous la case quand `invalid` est vrai.",
+      "figma": {
+        "type": "TEXT"
+      }
     },
     {
       "name": "ariaLabel",

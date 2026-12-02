@@ -86,8 +86,8 @@
   "../components/filter-select/filter-select.tokens.json": {
     "collection": "Components",
     "mode": "Value, filtre filter-select/",
-    "count": 80,
-    "fnv1a": "3d220e04"
+    "count": 69,
+    "fnv1a": "878466c6"
   },
   "../components/drawer/drawer.tokens.json": {
     "collection": "Components",

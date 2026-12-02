@@ -107,3 +107,5 @@ Le rapport de fin les liste : tokens créés avec leur cible, écarts entre l'es
 - Aucune valeur en dur, aucune variable d'une librairie distante, aucun calque au nom par défaut.
 - Une mutation Figma à la fois, jamais deux en parallèle. Une capture après chaque étape qui change ce qu'on voit.
 - Un script qui échoue n'écrit rien : on corrige le script, on ne répare pas à la main.
+
+Une page neuve prend le fond `#272727` du fichier (`page.backgrounds`), jamais le blanc par défaut.

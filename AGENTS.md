@@ -51,6 +51,7 @@ Les composants vivent dans le fichier officiel `Roadtrip - Components` (fileKey 
 
 Une page composant suit la convention du fichier (modèle : la page `switch`) :
 
+- le fond de la page est `#272727`, jamais le blanc par défaut d'une page neuve ;
 - une SECTION `<nom> component`, fond `#444444`, rayon 64, qui contient un conteneur par composant ;
 - le conteneur du composant public : frame en rayon 48, avec une instance `_Header` (`Type=Composant`, pictogramme ❖, nom, description, badge de version) puis une zone de fond `#eaeeff` (padding 32) qui contient un `Slot` blanc en rayon 32 où est posé le component set ;
 - un conteneur par atome privé, même structure, `_Header` en `Type=Atoms` (pictogramme ◇), composant nommé `.<nom>` ;

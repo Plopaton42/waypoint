@@ -59,13 +59,6 @@ const COLORS = {
   "(option)/selected/on-surface": "action/secondary/on-surface",
   "(option)/disabled/on-surface": "scene/default/on-surface-disabled",
   "(option)/count/on-surface": "scene/default/on-surface-subtle",
-  "(mark)/default/surface": "scene/default/surface",
-  "(mark)/default/border": "scene/default/border-strong",
-  "(mark)/hover/border": "action/primary/surface",
-  "(mark)/selected/surface": "action/primary/surface",
-  "(mark)/selected/hover/surface": "action/primary/surface-hover",
-  "(mark)/selected/on-surface": "action/primary/on-surface",
-  "(mark)/disabled/border": "scene/default/border-disabled",
 }
 const DIMENSIONS = {
   ...bySize("height/(trigger)", ["height/content/h-28", "height/content/h-36", "height/content/h-44"]),
@@ -93,8 +86,6 @@ const DIMENSIONS = {
   "padding/(option)/px": "padding-x/8",
   "gap/(option)": "gap/10",
   "radius/(option)": "radius/6",
-  ...bySize("size/(mark)", ["icon-size/16", "icon-size/16", "icon-size/20"]),
-  "radius/(mark)": "radius/4",
   "padding/(footer)/px": "padding-x/8",
   "padding/(footer)/pt": "padding-y/4",
   "padding/(footer)/pb": "padding-y/8",
@@ -218,6 +209,16 @@ const keyOf = (node, name) =>
 
 // 3. L'atome .filter_select_option : un choix du panneau. Rond en choix unique, carré en multiple.
 if (!atom) {
+  const setOn = async (pageName, name) => {
+    const source = figma.root.children.find((p) => p.name === pageName)
+    await source?.loadAsync()
+    const found = source?.findOne((n) => n.type === "COMPONENT_SET" && n.name === name)
+    if (!found) throw new Error(`Le set ${name} manque : exécuter checkbox.figma.js d'abord`)
+    return found
+  }
+  const checkbox = await setOn("🚧 checkbox", "Checkbox")
+  const radio = await setOn("🚧 radio", ".radio_item")
+  const MARK = { sm: "sm", md: "sm", lg: "md" }
   const variants = []
   for (const size of SIZES)
     for (const state of ["default", "hover", "focus", "disabled"])
@@ -248,37 +249,19 @@ if (!atom) {
             option.strokeAlign = "INSIDE"
             option.setBoundVariable("strokeWeight", variable("dimension/stroke/2"))
           }
-          const mark = box("mark", `size/(mark)/${size}`, size === "lg" ? 20 : 16)
-          radius(mark, multiple ? C + "radius/(mark)" : "dimension/radius/full")
-          const hover = state === "hover"
-          mark.fills = fill(
-            selected ? `(mark)/selected/${hover ? "hover/" : ""}surface` : "(mark)/default/surface",
-          )
-          mark.strokes = fill(
-            state === "disabled"
-              ? "(mark)/disabled/border"
-              : selected
-                ? `(mark)/selected/${hover ? "hover/" : ""}surface`
-                : hover
-                  ? "(mark)/hover/border"
-                  : "(mark)/default/border",
-          )
-          mark.strokeAlign = "INSIDE"
-          dim(mark, "strokeWeight", "border-width")
-          if (selected) {
-            const k = (size === "lg" ? 16 : 12) / 12
-            const check = figma.createVector()
-            check.vectorPaths = [
-              { windingRule: "NONE", data: `M ${10 * k} ${3 * k} L ${4.5 * k} ${8.5 * k} L ${2 * k} ${6 * k}` },
-            ]
-            check.name = "check"
-            check.strokes = fill("(mark)/selected/on-surface")
-            check.strokeCap = "ROUND"
-            check.strokeJoin = "ROUND"
-            check.setBoundVariable("strokeWeight", variable(size === "lg" ? "dimension/stroke/2" : "dimension/stroke/1_5"))
-            mark.appendChild(check)
-          }
+          // La marque est une vraie Checkbox (choix multiple) ou un vrai choix radio (choix unique),
+          // libellé masqué : exécuter checkbox.figma.js d'abord.
+          const source = multiple ? checkbox : radio
+          const mark = source.children
+            .find(
+              (v) =>
+                v.name ===
+                `size=${MARK[size]}, state=${state === "focus" ? "default" : state}, ${multiple ? `checked=${selected}, indeterminate=false` : `selected=${selected}`}, invalid=false, labelPosition=end, contained=false`,
+            )
+            .createInstance()
+          mark.name = "mark"
           option.appendChild(mark)
+          mark.setProperties({ [keyOf(source, "showLabel")]: false })
           const text = await label(
             "BT flotte OK",
             (selected ? STYLE.strong : STYLE.label)[size],
