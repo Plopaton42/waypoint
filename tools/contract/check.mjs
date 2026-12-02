@@ -7,6 +7,7 @@ import Ajv from "ajv"
 import { pascal } from "../check-structure.mjs"
 import { componentTokenFiles } from "../tokens/build.mjs"
 import { cssVarName } from "../tokens/lines.mjs"
+import { parseStyles, slug } from "../tokens/styles.mjs"
 import { allSelections, isAllowed, resolveChooser } from "./docs.mjs"
 
 const here = fileURLToPath(new URL(".", import.meta.url))
@@ -271,6 +272,11 @@ export function loadTokens(tokensDir, componentsDir) {
     collect(tree, [], all)
     if (file.endsWith("primitives.tokens.json")) collect(tree, [], primitives)
   }
+  // Les styles de texte de Figma sont des tokens à part entière : `--rt-text-<style>`.
+  const styles = join(tokensDir, "figma-styles.txt")
+  if (existsSync(styles))
+    for (const style of parseStyles(readFileSync(styles, "utf8")).text)
+      all.add(`--rt-text-${slug(style.name)}`)
   return { all, primitives }
 }
 

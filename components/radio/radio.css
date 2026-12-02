@@ -4,8 +4,8 @@
     --_gap: var(--rt-radio-control-gap-md);
     --_py: var(--rt-radio-control-padding-container-py-md);
     --_inset: var(--rt-radio-control-padding-control-md);
-    --_font: var(--rt-typography-body-sm-font-size);
-    --_line: var(--rt-typography-body-sm-line-height);
+    --_label: var(--rt-text-body-700-body-small);
+    --_description: var(--rt-text-body-250-body-small);
   }
 
   .rt-radio--sm {
@@ -20,8 +20,8 @@
     --_gap: var(--rt-radio-control-gap-lg);
     --_py: var(--rt-radio-control-padding-container-py-lg);
     --_inset: var(--rt-radio-control-padding-control-lg);
-    --_font: var(--rt-typography-body-md-font-size);
-    --_line: var(--rt-typography-body-md-line-height);
+    --_label: var(--rt-text-body-700-body-medium);
+    --_description: var(--rt-text-body-250-body-medium);
   }
 
   /* Le groupe : une ligne par choix. */
@@ -29,7 +29,6 @@
     display: inline-flex;
     flex-direction: column;
     gap: var(--rt-dimension-gap-12);
-    font-family: var(--rt-typography-font-family-base), sans-serif;
   }
 
   .rt-radio--contained {
@@ -43,9 +42,7 @@
     align-items: flex-start;
     gap: var(--_gap);
     color: var(--rt-radio-default-on-surface);
-    font-family: var(--rt-typography-font-family-base), sans-serif;
-    font-size: var(--_font);
-    line-height: var(--_line);
+    font: var(--_label);
     cursor: pointer;
   }
 
@@ -60,7 +57,7 @@
     position: relative;
     display: inline-flex;
     flex: none;
-    margin: calc((var(--_line) - var(--_size)) / 2) 0;
+    margin: calc((1lh - var(--_size)) / 2) 0;
   }
 
   .rt-radio__input {
@@ -105,13 +102,9 @@
     min-width: 0;
   }
 
-  .rt-radio__label {
-    font-weight: var(--rt-typography-font-weight-bold);
-  }
-
   .rt-radio__description {
     color: var(--rt-radio-description-on-surface);
-    font-weight: var(--rt-typography-font-weight-regular);
+    font: var(--_description);
   }
 
   /* États. `data-rt-state` force un état pour la doc et la QA visuelle. */
