@@ -49,6 +49,7 @@ const collect = () => {
   walk(root, 0)
   parts.value = found
 }
+let previous = 0
 const measure = async () => {
   await nextTick()
   collect()
@@ -58,7 +59,13 @@ const measure = async () => {
   // Le composant est agrandi pour occuper la scène sans la dépasser.
   const natural = { w: content.offsetWidth || 1, h: content.offsetHeight || 1 }
   const room = { w: root.clientWidth - 96, h: root.clientHeight - 150 }
-  scale.value = Math.max(0.6, Math.min(3, room.w / natural.w, room.h / natural.h))
+  // Un texte qui passe à la ligne selon l'échelle fait osciller la mesure entre deux valeurs : on
+  // s'arrête dès que l'échelle revient sur celle d'avant, ou ne bouge presque plus.
+  const wanted = Math.max(0.6, Math.min(3, room.w / natural.w, room.h / natural.h))
+  if (Math.abs(wanted - scale.value) >= 0.02 && Math.abs(wanted - previous) >= 0.02) {
+    previous = scale.value
+    scale.value = wanted
+  }
   await nextTick()
   const origin = root.getBoundingClientRect()
   const next = new Map<string, Box>()

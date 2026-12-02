@@ -1,0 +1,174 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "radio",
+  "title": "Radio",
+  "status": "draft",
+  "category": "form",
+  "summary": "Groupe de boutons radio : un seul choix parmi quelques-uns, tous visibles.",
+  "props": [
+    {
+      "name": "size",
+      "category": "size",
+      "type": "enum",
+      "values": ["sm", "md", "lg"],
+      "default": "md",
+      "platform": "vue",
+      "description": "Taille du contrôle et du texte : 16, 20 ou 24 px. `sm` sert aux listes denses et aux choix d'un filtre."
+    },
+    {
+      "name": "state",
+      "category": "state",
+      "type": "enum",
+      "values": ["default", "hover", "focus", "disabled"],
+      "default": "default",
+      "platform": "figma",
+      "description": "État d'aperçu. En code, les états sont natifs : survol, focus clavier, `disabled`."
+    },
+    {
+      "name": "modelValue",
+      "category": "modifier",
+      "type": "string",
+      "platform": "vue",
+      "example": "centre",
+      "description": "Valeur du choix coché (`v-model`)."
+    },
+    {
+      "name": "disabled",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Rend tout le groupe indisponible : ni clic, ni focus."
+    },
+    {
+      "name": "invalid",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Signale un choix manquant ou refusé : le contrôle passe en rouge tant qu'il n'est pas coché."
+    },
+    {
+      "name": "labelPosition",
+      "category": "modifier",
+      "type": "enum",
+      "values": ["end", "start"],
+      "default": "end",
+      "platform": "vue",
+      "description": "Place du texte : `end`, après le contrôle (défaut) ; `start`, avant lui, le contrôle calé en bout de ligne."
+    },
+    {
+      "name": "contained",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Entoure chaque choix d'un cadre : toute la carte est cliquable, et se teinte quand le choix est fait."
+    },
+    {
+      "name": "decorative",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Rend le seul dessin du contrôle, sans rôle ni clavier, pour un composant qui porte lui-même la sémantique (un choix de FilterSelect). Coché quand `modelValue` est renseigné."
+    },
+    {
+      "name": "items",
+      "category": "content",
+      "type": "list",
+      "platform": "vue",
+      "description": "Les choix du groupe.",
+      "item": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "Valeur émise quand le choix est coché."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Texte du choix."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "Précision sous le libellé."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "description": "Choix indisponible."
+        }
+      ],
+      "demo": [
+        {
+          "value": "centre",
+          "label": "En centre",
+          "description": "Vous déposez le véhicule."
+        },
+        {
+          "value": "domicile",
+          "label": "À domicile",
+          "description": "Un technicien se déplace."
+        },
+        {
+          "value": "entreprise",
+          "label": "Sur site",
+          "description": "Pour une flotte.",
+          "disabled": true
+        }
+      ]
+    },
+    {
+      "name": "ariaLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "Choix",
+      "platform": "vue",
+      "description": "Nom du groupe pour un lecteur d'écran : la question à laquelle les choix répondent."
+    }
+  ],
+  "events": [
+    {
+      "name": "update:modelValue",
+      "payload": "string",
+      "description": "Émis quand un choix est coché."
+    }
+  ],
+  "a11y": {
+    "element": "div, un bouton radio natif par choix dans un label",
+    "role": "radiogroup",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Entre dans le groupe, sur le choix coché ou le premier."
+      },
+      {
+        "keys": "Flèches",
+        "action": "Passent au choix suivant ou précédent et le cochent."
+      },
+      {
+        "keys": "Espace",
+        "action": "Coche le choix qui a le focus."
+      }
+    ],
+    "rules": [
+      "Le groupe porte un nom (`ariaLabel`) : la question posée (WCAG 4.1.2).",
+      "Un seul arrêt de tabulation pour tout le groupe, les flèches font le reste.",
+      "Un groupe en erreur l'annonce (`aria-invalid`) : la couleur ne porte pas seule le sens (WCAG 1.4.1).",
+      "Le texte est cliquable : la cible dépasse les 24 px du contrôle (WCAG 2.5.8).",
+      "En mode `decorative`, le bouton est masqué aux lecteurs d'écran : le parent annonce l'état."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "survol, coche",
+      "property": "background-color, border-color",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    }
+  ]
+}

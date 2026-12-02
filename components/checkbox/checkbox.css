@@ -1,0 +1,181 @@
+@layer rt.components {
+  .rt-checkbox {
+    --_size: var(--rt-checkbox-control-size-control-md);
+    --_gap: var(--rt-checkbox-control-gap-md);
+    --_py: var(--rt-checkbox-control-padding-container-py-md);
+    --_radius: var(--rt-checkbox-control-radius-control-md);
+    --_font: var(--rt-typography-body-sm-font-size);
+    --_line: var(--rt-typography-body-sm-line-height);
+  }
+
+  .rt-checkbox--sm {
+    --_size: var(--rt-checkbox-control-size-control-sm);
+    --_gap: var(--rt-checkbox-control-gap-sm);
+    --_py: var(--rt-checkbox-control-padding-container-py-sm);
+    --_radius: var(--rt-checkbox-control-radius-control-sm);
+  }
+
+  .rt-checkbox--lg {
+    --_size: var(--rt-checkbox-control-size-control-lg);
+    --_gap: var(--rt-checkbox-control-gap-lg);
+    --_py: var(--rt-checkbox-control-padding-container-py-lg);
+    --_radius: var(--rt-checkbox-control-radius-control-lg);
+    --_font: var(--rt-typography-body-md-font-size);
+    --_line: var(--rt-typography-body-md-line-height);
+  }
+
+  /* Une ligne : le contrôle, puis son texte. Tout est cliquable. */
+  .rt-checkbox {
+    display: inline-flex;
+    box-sizing: border-box;
+    align-items: flex-start;
+    gap: var(--_gap);
+    color: var(--rt-checkbox-default-on-surface);
+    font-family: var(--rt-typography-font-family-base), sans-serif;
+    font-size: var(--_font);
+    line-height: var(--_line);
+    cursor: pointer;
+  }
+
+  /* Le texte avant le contrôle : le contrôle se cale en bout de ligne. */
+  .rt-checkbox--start {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+  }
+
+  .rt-checkbox__control {
+    display: inline-flex;
+    box-sizing: border-box;
+    flex: none;
+    width: var(--_size);
+    height: var(--_size);
+    margin: calc((var(--_line) - var(--_size)) / 2) 0;
+    padding: var(--rt-dimension-padding-x-2);
+    border: var(--rt-checkbox-control-border-width) solid var(--rt-checkbox-control-default-border);
+    border-radius: var(--_radius);
+    outline: none;
+    background-color: var(--rt-checkbox-control-default-surface);
+    color: var(--rt-checkbox-control-selected-on-surface);
+    cursor: inherit;
+    transition:
+      background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      border-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  .rt-checkbox__mark {
+    display: flex;
+    width: 100%;
+    height: 100%;
+  }
+
+  .rt-checkbox__mark svg {
+    width: 100%;
+    height: 100%;
+    stroke-width: var(--rt-dimension-stroke-3);
+  }
+
+  .rt-checkbox__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .rt-checkbox__label {
+    font-weight: var(--rt-typography-font-weight-bold);
+  }
+
+  .rt-checkbox__description {
+    color: var(--rt-checkbox-description-on-surface);
+    font-weight: var(--rt-typography-font-weight-regular);
+  }
+
+  .rt-checkbox__error {
+    color: var(--rt-checkbox-error-on-surface);
+    font-weight: var(--rt-typography-font-weight-regular);
+  }
+
+  /* États. `data-rt-state` force un état pour la doc et la QA visuelle. */
+  .rt-checkbox:hover .rt-checkbox__control,
+  .rt-checkbox[data-rt-state="hover"] .rt-checkbox__control {
+    background-color: var(--rt-checkbox-control-hover-surface);
+  }
+
+  .rt-checkbox__control[data-state="checked"],
+  .rt-checkbox__control[data-state="indeterminate"] {
+    border-color: var(--rt-checkbox-control-selected-surface);
+    background-color: var(--rt-checkbox-control-selected-surface);
+    box-shadow: var(--rt-effect-utilities-style-button);
+  }
+
+  .rt-checkbox:hover .rt-checkbox__control[data-state="checked"],
+  .rt-checkbox:hover .rt-checkbox__control[data-state="indeterminate"],
+  .rt-checkbox[data-rt-state="hover"] .rt-checkbox__control[data-state="checked"],
+  .rt-checkbox[data-rt-state="hover"] .rt-checkbox__control[data-state="indeterminate"] {
+    border-color: var(--rt-checkbox-control-selected-hover-surface);
+    background-color: var(--rt-checkbox-control-selected-hover-surface);
+  }
+
+  /* L'anneau de focus est détaché : entre lui et le contrôle, on voit le fond de la page. */
+  .rt-checkbox__control:focus-visible,
+  .rt-checkbox[data-rt-state="focus"] .rt-checkbox__control {
+    outline: var(--rt-dimension-stroke-2) solid var(--rt-color-focus-ring);
+    outline-offset: var(--rt-dimension-stroke-2);
+  }
+
+  .rt-checkbox--invalid
+    .rt-checkbox__control:not([data-state="checked"], [data-state="indeterminate"]) {
+    border-color: var(--rt-checkbox-control-invalid-border);
+    background-color: var(--rt-checkbox-control-invalid-surface);
+  }
+
+  /* Indisponible : le contrôle et son texte s'éteignent ensemble. */
+  .rt-checkbox:has(.rt-checkbox__control[data-disabled]),
+  .rt-checkbox.rt-checkbox--disabled,
+  .rt-checkbox[data-rt-state="disabled"] {
+    color: var(--rt-checkbox-disabled-on-surface);
+    cursor: not-allowed;
+  }
+
+  .rt-checkbox:has(.rt-checkbox__control[data-disabled]) .rt-checkbox__description,
+  .rt-checkbox[data-rt-state="disabled"] .rt-checkbox__description {
+    color: var(--rt-checkbox-disabled-on-surface);
+  }
+
+  .rt-checkbox .rt-checkbox__control[data-disabled],
+  .rt-checkbox:hover .rt-checkbox__control[data-disabled],
+  .rt-checkbox[data-rt-state="disabled"] .rt-checkbox__control {
+    border-color: var(--rt-checkbox-control-disabled-border);
+    background-color: var(--rt-checkbox-control-disabled-surface);
+    box-shadow: none;
+    color: var(--rt-checkbox-control-disabled-on-surface);
+  }
+
+  /* Avec un cadre : toute la ligne devient une carte, teintée quand le choix est fait. */
+  .rt-checkbox--contained {
+    display: flex;
+    padding: var(--_py) var(--rt-checkbox-control-padding-container-px);
+    border: var(--rt-checkbox-control-border-width) solid
+      var(--rt-checkbox-container-default-border);
+    border-radius: var(--rt-checkbox-control-radius-container);
+    transition:
+      background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      border-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  .rt-checkbox--contained:has(.rt-checkbox__control[data-state="checked"]:not([data-disabled])) {
+    border-color: var(--rt-checkbox-container-selected-border);
+    background-color: var(--rt-checkbox-container-selected-surface);
+  }
+
+  /* Décoratif : le contrôle seul, pour un composant qui porte lui-même le rôle et le clavier. */
+  .rt-checkbox--decorative {
+    display: inline-flex;
+    flex: none;
+    gap: 0;
+    cursor: inherit;
+  }
+
+  .rt-checkbox--decorative .rt-checkbox__control {
+    margin: 0;
+  }
+}

@@ -20,7 +20,9 @@ import {
 } from "vue"
 import Badge from "../badge/Badge.vue"
 import Button from "../button/Button.vue"
+import Checkbox from "../checkbox/Checkbox.vue"
 import Drawer from "../drawer/Drawer.vue"
+import Radio from "../radio/Radio.vue"
 
 export interface FilterSelectItem {
   value: string
@@ -110,7 +112,6 @@ const icon = (paths: string[]): FunctionalComponent => {
 }
 const Chevron = icon(["m6 9 6 6 6-6"])
 const Cross = icon(["M18 6 6 18", "m6 6 12 12"])
-const Check = icon(["M20 6 9 17l-5-5"])
 
 // Valeur appliquée, toujours lue comme une liste : vide, le filtre ne filtre rien.
 const applied = computed(() =>
@@ -226,6 +227,10 @@ const surface = computed(() =>
         "aria-label": props.label,
       },
 )
+// La marque d'un choix est une vraie Checkbox (choix multiple) ou un vrai Radio (choix unique), en
+// mode décoratif : le choix de liste porte déjà le rôle et le clavier.
+const isChecked = (value: string) => (props.multiple ? draft.value : applied.value).includes(value)
+const markSize = computed(() => (asDrawer.value || props.size === "lg" ? "md" : "sm"))
 // Dans un tiroir, les actions prennent la taille d'un bouton tactile.
 const actionSize = computed(() => (asDrawer.value || props.size === "lg" ? "md" : "sm"))
 </script>
@@ -346,12 +351,20 @@ const actionSize = computed(() => (asDrawer.value || props.size === "lg" ? "md" 
             :value="item.value"
             :disabled="item.disabled"
           >
-            <span
-              class="rt-filter-select__mark"
-              :class="{ 'rt-filter-select__mark--round': !multiple }"
-              aria-hidden="true"
-              ><Check
-            /></span>
+            <Checkbox
+              v-if="multiple"
+              decorative
+              :size="markSize"
+              :model-value="isChecked(item.value)"
+              :disabled="item.disabled"
+            />
+            <Radio
+              v-else
+              decorative
+              :size="markSize"
+              :model-value="isChecked(item.value) ? item.value : undefined"
+              :disabled="item.disabled"
+            />
             <span class="rt-filter-select__option-label">{{ item.label }}</span>
             <span v-if="item.count !== undefined" class="rt-filter-select__count">{{
               item.count

@@ -1,0 +1,100 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "circle-dot",
+  "thumbnail": {
+    "props": {
+      "modelValue": "centre"
+    }
+  },
+  "chooser": {
+    "lead": "Deux questions : le guide propose la forme du groupe.",
+    "steps": [
+      {
+        "title": "Que choisit-on ?",
+        "options": [
+          {
+            "id": "simple",
+            "label": "Une option courte",
+            "hint": "Oui ou non, un mode.",
+            "set": {
+              "contained": false
+            },
+            "why": "Sans cadre, le groupe reste léger dans un formulaire."
+          },
+          {
+            "id": "cards",
+            "label": "Une offre parmi plusieurs",
+            "hint": "Des choix avec leur détail.",
+            "set": {
+              "contained": true
+            },
+            "why": "Avec un cadre (contained), chaque choix est une carte : celle qui est cochée se teinte."
+          }
+        ]
+      },
+      {
+        "title": "Où va le texte ?",
+        "options": [
+          {
+            "id": "end",
+            "label": "Après le bouton",
+            "hint": "Le cas courant.",
+            "set": {
+              "labelPosition": "end"
+            },
+            "why": "Le bouton d'abord : l'œil suit la colonne."
+          },
+          {
+            "id": "start",
+            "label": "Avant le bouton",
+            "hint": "Une liste de réglages.",
+            "set": {
+              "labelPosition": "start"
+            },
+            "why": "Le texte d'abord, le bouton calé en bout de ligne."
+          }
+        ]
+      }
+    ]
+  },
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Le texte",
+      "vary": "labelPosition",
+      "base": {
+        "modelValue": "centre"
+      }
+    },
+    {
+      "section": "Le cadre",
+      "vary": "contained",
+      "base": {
+        "modelValue": "centre"
+      }
+    },
+    {
+      "section": "L'erreur",
+      "vary": "invalid"
+    },
+    {
+      "section": "La taille",
+      "vary": "size",
+      "base": {
+        "modelValue": "centre"
+      }
+    }
+  ],
+  "context": {
+    "props": {
+      "modelValue": "centre",
+      "contained": true
+    }
+  },
+  "stage": {
+    "width": 320
+  }
+}

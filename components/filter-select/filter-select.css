@@ -280,7 +280,6 @@
   .rt-filter-select__list--touch {
     --_option-height: var(--rt-filter-select-control-height-option-lg);
     --_option-font: var(--rt-typography-body-md-font-size);
-    --_option-mark: var(--rt-filter-select-control-size-mark-lg);
   }
 
   /* Dans un tiroir, le libellé des choix s'aligne sur le titre : la liste rattrape son retrait. */
@@ -365,9 +364,6 @@
   .rt-filter-select__option {
     --_row: transparent;
     --_row-on: var(--rt-filter-select-option-default-on-surface);
-    --_mark: var(--rt-filter-select-mark-default-surface);
-    --_mark-border: var(--rt-filter-select-mark-default-border);
-    --_mark-on: transparent;
 
     display: flex;
     align-items: center;
@@ -381,7 +377,7 @@
     color: var(--_row-on);
     font-size: var(--_option-font, var(--rt-typography-body-sm-font-size));
     font-weight: var(--rt-typography-font-weight-medium);
-    line-height: var(--_option-mark, var(--rt-filter-select-control-size-mark-sm));
+    line-height: var(--rt-typography-body-sm-line-height);
     cursor: pointer;
     transition:
       background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
@@ -392,15 +388,11 @@
      clavier : elle ne se montre que par l'anneau, sinon elle reste collée au premier choix. */
   .rt-filter-select__option:hover {
     --_row: var(--rt-filter-select-option-hover-surface);
-    --_mark-border: var(--rt-filter-select-mark-hover-border);
   }
 
   .rt-filter-select__option[data-state="checked"] {
     --_row: var(--rt-filter-select-option-selected-surface);
     --_row-on: var(--rt-filter-select-option-selected-on-surface);
-    --_mark: var(--rt-filter-select-mark-selected-surface);
-    --_mark-border: var(--rt-filter-select-mark-selected-surface);
-    --_mark-on: var(--rt-filter-select-mark-selected-on-surface);
 
     font-weight: var(--rt-typography-font-weight-bold);
   }
@@ -408,8 +400,6 @@
   /* Coché et survolé : le fond garde sa teinte, la case s'éclaircit. */
   .rt-filter-select__option[data-state="checked"]:hover {
     --_row: var(--rt-filter-select-option-selected-surface);
-    --_mark: var(--rt-filter-select-mark-selected-hover-surface);
-    --_mark-border: var(--rt-filter-select-mark-selected-hover-surface);
   }
 
   .rt-filter-select__options:focus-visible .rt-filter-select__option[data-highlighted],
@@ -421,37 +411,11 @@
   .rt-filter-select__option[data-disabled] {
     --_row: transparent;
     --_row-on: var(--rt-filter-select-option-disabled-on-surface);
-    --_mark-border: var(--rt-filter-select-mark-disabled-border);
 
     cursor: not-allowed;
   }
 
   /* La case à cocher d'un choix multiple, ronde pour un choix unique. */
-  .rt-filter-select__mark {
-    display: inline-flex;
-    box-sizing: border-box;
-    flex: none;
-    width: var(--_option-mark, var(--rt-filter-select-control-size-mark-sm));
-    height: var(--_option-mark, var(--rt-filter-select-control-size-mark-sm));
-    padding: var(--rt-dimension-padding-x-2);
-    border: var(--rt-filter-select-control-border-width) solid var(--_mark-border);
-    border-radius: var(--rt-filter-select-control-radius-mark);
-    background-color: var(--_mark);
-    color: var(--_mark-on);
-    transition:
-      background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
-      border-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
-  }
-
-  .rt-filter-select__mark--round {
-    border-radius: var(--rt-dimension-radius-full);
-  }
-
-  .rt-filter-select__mark svg {
-    width: 100%;
-    height: 100%;
-    stroke-width: var(--rt-dimension-stroke-3);
-  }
 
   .rt-filter-select__option-label {
     flex: 1;

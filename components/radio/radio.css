@@ -1,0 +1,200 @@
+@layer rt.components {
+  .rt-radio {
+    --_size: var(--rt-radio-control-size-control-md);
+    --_gap: var(--rt-radio-control-gap-md);
+    --_py: var(--rt-radio-control-padding-container-py-md);
+    --_inset: var(--rt-radio-control-padding-control-md);
+    --_font: var(--rt-typography-body-sm-font-size);
+    --_line: var(--rt-typography-body-sm-line-height);
+  }
+
+  .rt-radio--sm {
+    --_size: var(--rt-radio-control-size-control-sm);
+    --_gap: var(--rt-radio-control-gap-sm);
+    --_py: var(--rt-radio-control-padding-container-py-sm);
+    --_inset: var(--rt-radio-control-padding-control-sm);
+  }
+
+  .rt-radio--lg {
+    --_size: var(--rt-radio-control-size-control-lg);
+    --_gap: var(--rt-radio-control-gap-lg);
+    --_py: var(--rt-radio-control-padding-container-py-lg);
+    --_inset: var(--rt-radio-control-padding-control-lg);
+    --_font: var(--rt-typography-body-md-font-size);
+    --_line: var(--rt-typography-body-md-line-height);
+  }
+
+  /* Le groupe : une ligne par choix. */
+  .rt-radio {
+    display: inline-flex;
+    flex-direction: column;
+    gap: var(--rt-dimension-gap-12);
+    font-family: var(--rt-typography-font-family-base), sans-serif;
+  }
+
+  .rt-radio--contained {
+    gap: var(--rt-dimension-gap-8);
+  }
+
+  /* Une ligne : le contrôle, puis son texte. Tout est cliquable. */
+  .rt-radio__item {
+    display: inline-flex;
+    box-sizing: border-box;
+    align-items: flex-start;
+    gap: var(--_gap);
+    color: var(--rt-radio-default-on-surface);
+    font-family: var(--rt-typography-font-family-base), sans-serif;
+    font-size: var(--_font);
+    line-height: var(--_line);
+    cursor: pointer;
+  }
+
+  /* Le texte avant le contrôle : le contrôle se cale en bout de ligne. */
+  .rt-radio--start .rt-radio__item {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+  }
+
+  /* Le bouton natif couvre le contrôle dessiné, invisible : il reçoit le clic et le focus. */
+  .rt-radio__box {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    margin: calc((var(--_line) - var(--_size)) / 2) 0;
+  }
+
+  .rt-radio__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  .rt-radio__control {
+    display: inline-flex;
+    box-sizing: border-box;
+    flex: none;
+    width: var(--_size);
+    height: var(--_size);
+    padding: var(--_inset);
+    border: var(--rt-radio-control-border-width) solid var(--rt-radio-control-default-border);
+    border-radius: var(--rt-dimension-radius-full);
+    outline: none;
+    background-color: var(--rt-radio-control-default-surface);
+    color: var(--rt-radio-control-selected-on-surface);
+    cursor: inherit;
+    transition:
+      background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      border-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  /* Le point : il remplit le contrôle, retrait compris. */
+  .rt-radio__dot {
+    width: 100%;
+    height: 100%;
+    border-radius: var(--rt-dimension-radius-full);
+    background-color: currentcolor;
+  }
+
+  .rt-radio__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .rt-radio__label {
+    font-weight: var(--rt-typography-font-weight-bold);
+  }
+
+  .rt-radio__description {
+    color: var(--rt-radio-description-on-surface);
+    font-weight: var(--rt-typography-font-weight-regular);
+  }
+
+  /* États. `data-rt-state` force un état pour la doc et la QA visuelle. */
+  .rt-radio__item:hover .rt-radio__control,
+  .rt-radio[data-rt-state="hover"] .rt-radio__control {
+    background-color: var(--rt-radio-control-hover-surface);
+  }
+
+  .rt-radio__control[data-state="checked"],
+  .rt-radio__control[data-state="indeterminate"] {
+    border-color: var(--rt-radio-control-selected-surface);
+    background-color: var(--rt-radio-control-selected-surface);
+    box-shadow: var(--rt-effect-utilities-style-button);
+  }
+
+  .rt-radio__item:hover .rt-radio__control[data-state="checked"],
+  .rt-radio__item:hover .rt-radio__control[data-state="indeterminate"],
+  .rt-radio[data-rt-state="hover"] .rt-radio__control[data-state="checked"],
+  .rt-radio[data-rt-state="hover"] .rt-radio__control[data-state="indeterminate"] {
+    border-color: var(--rt-radio-control-selected-hover-surface);
+    background-color: var(--rt-radio-control-selected-hover-surface);
+  }
+
+  /* L'anneau de focus est détaché : entre lui et le contrôle, on voit le fond de la page. */
+  .rt-radio__input:focus-visible + .rt-radio__control,
+  .rt-radio[data-rt-state="focus"] .rt-radio__control {
+    outline: var(--rt-dimension-stroke-2) solid var(--rt-color-focus-ring);
+    outline-offset: var(--rt-dimension-stroke-2);
+  }
+
+  .rt-radio--invalid .rt-radio__control:not([data-state="checked"], [data-state="indeterminate"]) {
+    border-color: var(--rt-radio-control-invalid-border);
+    background-color: var(--rt-radio-control-invalid-surface);
+  }
+
+  /* Indisponible : le contrôle et son texte s'éteignent ensemble. */
+  .rt-radio__item:has(.rt-radio__control[data-disabled]),
+  .rt-radio__item.rt-radio--disabled,
+  .rt-radio[data-rt-state="disabled"] .rt-radio__item {
+    color: var(--rt-radio-disabled-on-surface);
+    cursor: not-allowed;
+  }
+
+  .rt-radio__item:has(.rt-radio__control[data-disabled]) .rt-radio__description,
+  .rt-radio[data-rt-state="disabled"] .rt-radio__description {
+    color: var(--rt-radio-disabled-on-surface);
+  }
+
+  .rt-radio__item .rt-radio__control[data-disabled],
+  .rt-radio__item:hover .rt-radio__control[data-disabled],
+  .rt-radio[data-rt-state="disabled"] .rt-radio__control {
+    border-color: var(--rt-radio-control-disabled-border);
+    background-color: var(--rt-radio-control-disabled-surface);
+    box-shadow: none;
+    color: var(--rt-radio-control-disabled-on-surface);
+  }
+
+  /* Avec un cadre : toute la ligne devient une carte, teintée quand le choix est fait. */
+  .rt-radio--contained .rt-radio__item {
+    display: flex;
+    padding: var(--_py) var(--rt-radio-control-padding-container-px);
+    border: var(--rt-radio-control-border-width) solid var(--rt-radio-container-default-border);
+    border-radius: var(--rt-radio-control-radius-container);
+    transition:
+      background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      border-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  .rt-radio--contained
+    .rt-radio__item:has(.rt-radio__control[data-state="checked"]:not([data-disabled])) {
+    border-color: var(--rt-radio-container-selected-border);
+    background-color: var(--rt-radio-container-selected-surface);
+  }
+
+  /* Décoratif : le contrôle seul, pour un composant qui porte lui-même le rôle et le clavier. */
+  .rt-radio--decorative {
+    display: inline-flex;
+    flex: none;
+    gap: 0;
+    cursor: inherit;
+  }
+
+  .rt-radio--decorative .rt-radio__control {
+    margin: 0;
+  }
+}
