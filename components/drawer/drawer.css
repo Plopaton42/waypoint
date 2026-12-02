@@ -1,0 +1,230 @@
+@layer rt.components {
+  /* Le voile : il assombrit la page sous le tiroir. */
+  .rt-drawer__overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background-color: var(--rt-color-scene-default-on-surface);
+    opacity: var(--rt-dimension-opacity-40);
+  }
+
+  .rt-drawer__overlay[data-state="open"] {
+    animation: rt-drawer-veil-in var(--rt-motion-duration-300) var(--rt-motion-easing-standard);
+  }
+
+  .rt-drawer__overlay[data-state="closed"] {
+    animation: rt-drawer-veil-out var(--rt-motion-duration-300) var(--rt-motion-easing-standard)
+      forwards;
+  }
+
+  /* Le tiroir : un calque au-dessus de la page, collé à un bord. */
+  .rt-drawer {
+    position: fixed;
+    z-index: 61;
+    display: flex;
+    box-sizing: border-box;
+    flex-direction: column;
+    outline: none;
+    background-color: var(--rt-color-scene-default-surface);
+    box-shadow: var(--rt-effect-elevation-lg);
+    color: var(--rt-color-scene-default-on-surface);
+    font-family: var(--rt-typography-font-family-base), sans-serif;
+    transition: transform var(--rt-motion-duration-450) var(--rt-motion-easing-standard);
+  }
+
+  /* Dans une zone bornée par `data-rt-boundary`, le tiroir et son voile restent dans cette zone. */
+  .rt-drawer--contained,
+  .rt-drawer__overlay--contained {
+    position: absolute;
+  }
+
+  /* Pendant un glissement, le tiroir suit le doigt sans délai. */
+  .rt-drawer[data-swiping] {
+    transition: none;
+  }
+
+  /* En bas : toute la largeur, la hauteur de son contenu, et toujours un peu de page visible
+     au-dessus. Il se referme en glissant vers le bas. */
+  .rt-drawer--bottom {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    max-height: calc(100% - var(--rt-dimension-gap-48));
+    padding-bottom: env(safe-area-inset-bottom);
+    border-radius: var(--rt-dimension-radius-24) var(--rt-dimension-radius-24) 0 0;
+    transform: translateY(var(--drawer-swipe-movement-y, 0));
+  }
+
+  .rt-drawer--bottom[data-state="open"] {
+    animation: rt-drawer-up var(--rt-motion-duration-450) var(--rt-motion-easing-standard);
+  }
+
+  .rt-drawer--bottom[data-state="closed"] {
+    animation: rt-drawer-down var(--rt-motion-duration-300) var(--rt-motion-easing-standard)
+      forwards;
+  }
+
+  /* À droite : toute la hauteur, 400 px de large au plus. Il se referme en glissant vers la droite. */
+  .rt-drawer--right {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(100%, calc(2 * var(--rt-dimension-gap-160) + var(--rt-dimension-gap-80)));
+    transform: translateX(var(--drawer-swipe-movement-x, 0));
+  }
+
+  .rt-drawer--right[data-state="open"] {
+    animation: rt-drawer-in var(--rt-motion-duration-450) var(--rt-motion-easing-standard);
+  }
+
+  .rt-drawer--right[data-state="closed"] {
+    animation: rt-drawer-out var(--rt-motion-duration-300) var(--rt-motion-easing-standard) forwards;
+  }
+
+  /* La poignée : elle dit que le tiroir se tire. */
+  .rt-drawer__handle {
+    flex: none;
+    width: var(--rt-dimension-gap-40);
+    height: var(--rt-dimension-stroke-4);
+    margin: var(--rt-dimension-padding-y-8) auto 0;
+    border-radius: var(--rt-dimension-radius-full);
+    background-color: var(--rt-color-scene-default-border-strong);
+  }
+
+  .rt-drawer__header {
+    display: flex;
+    flex: none;
+    align-items: flex-start;
+    gap: var(--rt-dimension-gap-8);
+    padding: var(--rt-dimension-padding-y-12) var(--rt-dimension-padding-x-12)
+      var(--rt-dimension-padding-y-12) var(--rt-dimension-padding-x-16);
+  }
+
+  .rt-drawer__heading {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--rt-dimension-gap-2);
+    min-width: 0;
+    padding: var(--rt-dimension-padding-y-4) 0;
+  }
+
+  .rt-drawer__title {
+    margin: 0;
+    font-size: var(--rt-typography-body-lg-font-size);
+    font-weight: var(--rt-typography-font-weight-bold);
+    line-height: var(--rt-typography-body-lg-line-height);
+  }
+
+  .rt-drawer__description {
+    margin: 0;
+    color: var(--rt-color-scene-default-on-surface-subtle);
+    font-size: var(--rt-typography-body-sm-font-size);
+    font-weight: var(--rt-typography-font-weight-regular);
+    line-height: var(--rt-typography-body-sm-line-height);
+  }
+
+  /* Retour et fermeture : deux boutons d'icône, aux deux bouts de l'en-tête. */
+  .rt-drawer__action {
+    display: inline-flex;
+    box-sizing: border-box;
+    flex: none;
+    width: var(--rt-dimension-height-content-h-32);
+    height: var(--rt-dimension-height-content-h-32);
+    margin: 0;
+    padding: var(--rt-dimension-padding-x-6);
+    border: 0;
+    border-radius: var(--rt-dimension-radius-8);
+    outline: none;
+    background-color: transparent;
+    color: var(--rt-color-scene-default-on-surface-subtle);
+    cursor: pointer;
+    transition: background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  .rt-drawer__action svg {
+    width: 100%;
+    height: 100%;
+    stroke-width: var(--rt-icon-stroke-md);
+  }
+
+  .rt-drawer__action:hover {
+    background-color: var(--rt-color-scene-ambient-surface-alt);
+  }
+
+  .rt-drawer__action:focus-visible {
+    outline: var(--rt-dimension-stroke-2) solid var(--rt-color-focus-ring);
+    outline-offset: var(--rt-dimension-stroke-2);
+  }
+
+  /* Le corps défile seul : l'en-tête et les actions restent en place. */
+  .rt-drawer__body {
+    flex: 1;
+    min-height: 0;
+    padding: 0 var(--rt-dimension-padding-x-16) var(--rt-dimension-padding-y-16);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Les actions, épinglées en bas. En bas d'écran, elles se partagent la largeur ; à droite,
+     elles se rangent en fin de ligne. */
+  .rt-drawer__footer {
+    display: flex;
+    flex: none;
+    gap: var(--rt-dimension-gap-8);
+    padding: var(--rt-dimension-padding-y-12) var(--rt-dimension-padding-x-16);
+    border-top: var(--rt-dimension-stroke-1) solid var(--rt-color-scene-default-border);
+  }
+
+  .rt-drawer--bottom .rt-drawer__footer > * {
+    flex: 1;
+  }
+
+  .rt-drawer--right .rt-drawer__footer {
+    justify-content: flex-end;
+  }
+
+  @keyframes rt-drawer-veil-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes rt-drawer-veil-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes rt-drawer-up {
+    from {
+      translate: 0 100%;
+    }
+  }
+
+  @keyframes rt-drawer-down {
+    to {
+      translate: 0 100%;
+    }
+  }
+
+  @keyframes rt-drawer-in {
+    from {
+      translate: 100% 0;
+    }
+  }
+
+  @keyframes rt-drawer-out {
+    to {
+      translate: 100% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rt-drawer,
+    .rt-drawer__overlay {
+      transition: none;
+      animation: none;
+    }
+  }
+}

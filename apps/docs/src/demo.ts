@@ -24,6 +24,7 @@ export const SLOT_LABEL: Record<string, string> = {
   text: "Texte",
   empty: "Vide",
   trigger: "Déclencheur",
+  actions: "Actions",
 }
 const DEMO_SLOT: Record<string, () => unknown> = {
   trigger: () => {
@@ -31,6 +32,16 @@ const DEMO_SLOT: Record<string, () => unknown> = {
     return Button
       ? h(Button, { label: "Déclencheur", variant: "tertiary" })
       : h("button", { type: "button" }, "Déclencheur")
+  },
+  // Deux actions de bas de calque : l'annulation, puis l'action principale.
+  actions: () => {
+    const Button = button()
+    return Button
+      ? [
+          h(Button, { label: "Annuler", variant: "outlined" }),
+          h(Button, { label: "Valider", variant: "primary" }),
+        ]
+      : h("button", { type: "button" }, "Valider")
   },
   text: () => h("p", { class: "demo-slot-text" }, "Contenu libre du composant."),
   settings: () => h(SlotSettings),

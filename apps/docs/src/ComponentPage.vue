@@ -91,6 +91,9 @@ const bind = (overrides: Overrides = {}, forced = state.value) => {
 // le premier actif, le second au repos.
 const cell = (overrides: Overrides = {}, forced = "default") => {
   const bound = bind(overrides, forced)
+  // Une cellule ne suit pas l'ouverture du playground : sinon, ouvrir un calque les ouvre tous.
+  delete bound.open
+  delete bound["onUpdate:open"]
   for (const prop of vueProps) {
     if (prop.type !== "list") continue
     const items = (bound[prop.name] as Record<string, unknown>[]).slice(0, 2)

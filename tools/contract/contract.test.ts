@@ -158,6 +158,8 @@ describe("contrat de composant", () => {
       check((contract) => {
         contract.props = contract.props.filter((prop) => prop.name !== "label")
       }),
-    ).toEqual(["a11y : composant interactif sans prop `label` ni `ariaLabel` pour le nommer"])
+    ).toEqual([
+      "a11y : composant interactif sans prop `label`, `ariaLabel` ni `title` pour le nommer",
+    ])
   })
 })

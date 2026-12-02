@@ -72,6 +72,15 @@
       "description": "Ajoute au panneau un en-tête avec le nom du filtre, le total des compteurs et un bouton de fermeture : quand le panneau s'ouvre loin de sa puce, ou sur mobile."
     },
     {
+      "name": "panel",
+      "category": "modifier",
+      "type": "enum",
+      "values": ["popover", "drawer", "auto"],
+      "default": "popover",
+      "platform": "vue",
+      "description": "Où s'ouvrent les choix. `popover` : un panneau ancré au filtre. `drawer` : un tiroir (Drawer), en bas sur mobile, à droite sur grand écran. `auto` : un tiroir quand la zone fait moins de 768 px de large, un panneau ancré au-delà."
+    },
+    {
       "name": "modelValue",
       "category": "modifier",
       "type": "string",

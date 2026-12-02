@@ -5,6 +5,9 @@ import { join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { loadTokens } from "../contract/check.mjs"
 
+// Variables que Reka UI pose sur un tiroir pendant un glissement : elles ne viennent pas des tokens.
+const HEADLESS = /^--drawer-swipe-movement-[xy]$/
+
 const FORBIDDEN = [
   { pattern: /#[0-9a-fA-F]{3,8}\b/, label: "couleur en dur" },
   { pattern: /\b(rgb|rgba|hsl|hsla|oklch|oklab)\(/, label: "couleur en dur" },
@@ -30,7 +33,7 @@ export function checkCss(css, name, tokens) {
       if (match) errors.push(`ligne ${index + 1} : ${label} (${match[0]})`)
     }
     for (const [, variable] of line.matchAll(/var\((--[\w-]+)/g)) {
-      if (!variable || variable.startsWith("--_")) continue
+      if (!variable || variable.startsWith("--_") || HEADLESS.test(variable)) continue
       if (!tokens.all.has(variable)) errors.push(`ligne ${index + 1} : ${variable} inexistant`)
       else if (tokens.primitives.has(variable))
         errors.push(`ligne ${index + 1} : ${variable} est une primitive`)

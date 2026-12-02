@@ -106,7 +106,8 @@
     "props": {
       "label": "Statut",
       "multiple": true,
-      "dismissible": true
+      "dismissible": true,
+      "panel": "auto"
     }
   }
 }

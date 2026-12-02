@@ -206,4 +206,31 @@ describe("FilterSelect", () => {
     expect(posed.find(".rt-badge").exists()).toBe(false)
     expect(posed.find(".rt-filter-select__badge").text()).toBe("1")
   })
+
+  it("panel=drawer : les choix s'ouvrent dans un tiroir, avec les actions dans son pied", async () => {
+    const wrapper = mountFilter({ panel: "drawer", multiple: true })
+    await wrapper.find(".rt-filter-select__trigger").trigger("click")
+    await flush()
+    const drawer = document.querySelector<HTMLElement>(".rt-drawer")!
+    expect(drawer.querySelector(".rt-drawer__title")?.textContent).toBe("Statut")
+    expect(drawer.querySelectorAll('[role="option"]')).toHaveLength(items.length)
+    expect(document.querySelector(".rt-filter-select__panel")).toBeNull()
+    option(items[0]!.label).click()
+    await flush()
+    const apply = [...drawer.querySelectorAll<HTMLButtonElement>(".rt-drawer__footer button")].at(
+      -1,
+    )!
+    apply.click()
+    await flush()
+    expect(wrapper.emitted("update:modelValue")?.at(-1)?.[0]).toEqual([items[0]!.value])
+    expect(wrapper.emitted("update:open")?.at(-1)?.[0]).toBe(false)
+  })
+
+  it("panel=auto : un panneau ancré dans une fenêtre large", async () => {
+    const wrapper = mountFilter({ panel: "auto" })
+    await wrapper.find(".rt-filter-select__trigger").trigger("click")
+    await flush()
+    expect(document.querySelector(".rt-filter-select__panel")).not.toBeNull()
+    expect(document.querySelector(".rt-drawer")).toBeNull()
+  })
 })

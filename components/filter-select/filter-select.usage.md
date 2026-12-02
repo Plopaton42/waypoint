@@ -43,3 +43,5 @@ Chaque choix a un libellé court. Le compteur à droite annonce le nombre de ré
 ## La taille
 
 Trois hauteurs : `sm` (28 px) par défaut, puis `md` (36 px) et `lg` (44 px) quand la cible doit être plus large, sur un écran tactile par exemple. L'icône, le chevron et la croix grandissent avec la puce, pour garder les mêmes proportions. Les choix du panneau suivent. Tous les filtres d'une même barre ont la même taille.
+
+Sur mobile, un panneau ancré à une petite puce est étroit et loin du pouce : `panel="auto"` ouvre alors les choix dans un tiroir en bas de l'écran, qui se referme en le tirant vers le bas, et garde le panneau ancré sur grand écran. `panel="drawer"` impose le tiroir partout.

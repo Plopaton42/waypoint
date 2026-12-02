@@ -134,6 +134,7 @@ const shared = computed(() =>
         <FilterSelect
           v-model="center"
           :size="shared.size as 'sm'"
+          :panel="shared.panel as 'auto'"
           :disabled="shared.disabled as boolean"
           :dismissible="shared.dismissible as boolean"
           label="Centre"
@@ -142,6 +143,7 @@ const shared = computed(() =>
         <FilterSelect
           v-model="urgent"
           :size="shared.size as 'sm'"
+          :panel="shared.panel as 'auto'"
           :disabled="shared.disabled as boolean"
           :dismissible="shared.dismissible as boolean"
           label="Urgent"

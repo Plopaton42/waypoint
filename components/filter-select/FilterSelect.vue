@@ -9,9 +9,18 @@ import {
   PopoverRoot,
   PopoverTrigger,
 } from "reka-ui"
-import { computed, h, ref, watch, type Component, type FunctionalComponent } from "vue"
+import {
+  computed,
+  defineComponent,
+  h,
+  ref,
+  watch,
+  type Component,
+  type FunctionalComponent,
+} from "vue"
 import Badge from "../badge/Badge.vue"
 import Button from "../button/Button.vue"
+import Drawer from "../drawer/Drawer.vue"
 
 export interface FilterSelectItem {
   value: string
@@ -22,6 +31,23 @@ export interface FilterSelectItem {
 
 // Écart entre le filtre et son panneau : le positionnement se calcule en JavaScript, en pixels.
 const GAP = 4
+// Largeur sous laquelle `panel="auto"` ouvre les choix dans un tiroir plutôt qu'un panneau ancré.
+const NARROW = 768
+
+// Le panneau ancré au filtre : le contenu, puis les actions. Le tiroir a la même forme (contenu
+// par défaut, slot `footer`) : les choix s'écrivent une fois, pour l'un comme pour l'autre.
+const Anchored = defineComponent({
+  inheritAttrs: false,
+  setup(_, { attrs, slots }) {
+    return () =>
+      h(PopoverPortal, null, () =>
+        h(PopoverContent, attrs, () => [
+          slots.default?.(),
+          slots.footer && h("div", { class: "rt-filter-select__footer" }, slots.footer()),
+        ]),
+      )
+  },
+})
 
 defineOptions({ inheritAttrs: false })
 const props = withDefaults(
@@ -31,6 +57,7 @@ const props = withDefaults(
     disabled?: boolean
     dismissible?: boolean
     showHeader?: boolean
+    panel?: "popover" | "drawer" | "auto"
     modelValue?: string | string[] | boolean
     open?: boolean
     label: string
@@ -50,6 +77,7 @@ const props = withDefaults(
     disabled: false,
     dismissible: false,
     showHeader: false,
+    panel: "popover",
     badgeIntent: "info",
     open: undefined,
     clearLabel: "Effacer le filtre",
@@ -149,12 +177,15 @@ const setOpen = (value: boolean) => {
 
 // En choix multiple, les cases se cochent dans un brouillon : rien ne change avant « Appliquer ».
 const draft = ref<string[]>([])
+const narrow = ref(false)
 watch(
   shown,
   (value) => {
     if (!value) return
     draft.value = [...applied.value]
     boundary.value = root.value?.closest<HTMLElement>("[data-rt-boundary]") ?? undefined
+    narrow.value =
+      typeof window !== "undefined" && (boundary.value?.clientWidth ?? window.innerWidth) < NARROW
   },
   { immediate: true },
 )
@@ -171,6 +202,31 @@ const apply = () => {
   setOpen(false)
 }
 const clear = () => emit("update:modelValue", props.multiple ? [] : undefined)
+
+// Les choix s'ouvrent dans un panneau ancré au filtre, ou dans un tiroir : toujours avec
+// `panel="drawer"`, sur une zone étroite seulement avec `panel="auto"`.
+const asDrawer = computed(
+  () => props.panel === "drawer" || (props.panel === "auto" && narrow.value),
+)
+const surface = computed(() =>
+  asDrawer.value
+    ? {
+        open: shown.value,
+        title: props.label,
+        closeLabel: props.closeLabel,
+        "onUpdate:open": setOpen,
+      }
+    : {
+        class: ["rt-filter-select__panel", `rt-filter-select__panel--${props.size}`],
+        align: "start",
+        sideOffset: GAP,
+        collisionBoundary: boundary.value,
+        collisionPadding: MARGIN,
+        "aria-label": props.label,
+      },
+)
+// Dans un tiroir, les actions prennent la taille d'un bouton tactile.
+const actionSize = computed(() => (asDrawer.value || props.size === "lg" ? "md" : "sm"))
 </script>
 
 <template>
@@ -256,71 +312,62 @@ const clear = () => emit("update:modelValue", props.multiple ? [] : undefined)
         </button>
       </span>
     </PopoverAnchor>
-    <PopoverPortal>
-      <PopoverContent
-        class="rt-filter-select__panel"
-        :class="`rt-filter-select__panel--${size}`"
-        align="start"
-        :side-offset="GAP"
-        :collision-boundary="boundary"
-        :collision-padding="MARGIN"
-        :aria-label="label"
-      >
-        <div v-if="showHeader" class="rt-filter-select__header">
-          <span class="rt-filter-select__title"
-            >{{ label }}
-            <span v-if="total !== undefined" class="rt-filter-select__total"
-              >({{ total }})</span
-            ></span
-          >
-          <button
-            type="button"
-            class="rt-filter-select__close"
-            :aria-label="closeLabel"
-            @click="setOpen(false)"
-          >
-            <Cross aria-hidden="true" />
-          </button>
-        </div>
-        <ListboxRoot
-          class="rt-filter-select__list"
-          :multiple="multiple"
-          :model-value="multiple ? draft : (applied[0] ?? '')"
-          selection-behavior="toggle"
-          @update:model-value="pick"
+    <component :is="asDrawer ? Drawer : Anchored" v-bind="surface">
+      <div v-if="showHeader && !asDrawer" class="rt-filter-select__header">
+        <span class="rt-filter-select__title"
+          >{{ label }}
+          <span v-if="total !== undefined" class="rt-filter-select__total"
+            >({{ total }})</span
+          ></span
         >
-          <ListboxContent class="rt-filter-select__options" :aria-label="label">
-            <ListboxItem
-              v-for="item in items"
-              :key="item.value"
-              class="rt-filter-select__option"
-              :value="item.value"
-              :disabled="item.disabled"
-            >
-              <span
-                class="rt-filter-select__mark"
-                :class="{ 'rt-filter-select__mark--round': !multiple }"
-                aria-hidden="true"
-                ><Check
-              /></span>
-              <span class="rt-filter-select__option-label">{{ item.label }}</span>
-              <span v-if="item.count !== undefined" class="rt-filter-select__count">{{
-                item.count
-              }}</span>
-            </ListboxItem>
-          </ListboxContent>
-        </ListboxRoot>
-        <div v-if="multiple" class="rt-filter-select__footer">
-          <Button
-            variant="ghost"
-            :size="size === 'lg' ? 'md' : 'sm'"
-            :label="resetLabel"
-            :disabled="draft.length === 0"
-            @click="draft = []"
-          />
-          <Button :size="size === 'lg' ? 'md' : 'sm'" :label="applyLabel" @click="apply" />
-        </div>
-      </PopoverContent>
-    </PopoverPortal>
+        <button
+          type="button"
+          class="rt-filter-select__close"
+          :aria-label="closeLabel"
+          @click="setOpen(false)"
+        >
+          <Cross aria-hidden="true" />
+        </button>
+      </div>
+      <ListboxRoot
+        class="rt-filter-select__list"
+        :class="{ 'rt-filter-select__list--touch': asDrawer }"
+        :multiple="multiple"
+        :model-value="multiple ? draft : (applied[0] ?? '')"
+        selection-behavior="toggle"
+        @update:model-value="pick"
+      >
+        <ListboxContent class="rt-filter-select__options" :aria-label="label">
+          <ListboxItem
+            v-for="item in items"
+            :key="item.value"
+            class="rt-filter-select__option"
+            :value="item.value"
+            :disabled="item.disabled"
+          >
+            <span
+              class="rt-filter-select__mark"
+              :class="{ 'rt-filter-select__mark--round': !multiple }"
+              aria-hidden="true"
+              ><Check
+            /></span>
+            <span class="rt-filter-select__option-label">{{ item.label }}</span>
+            <span v-if="item.count !== undefined" class="rt-filter-select__count">{{
+              item.count
+            }}</span>
+          </ListboxItem>
+        </ListboxContent>
+      </ListboxRoot>
+      <template v-if="multiple" #footer>
+        <Button
+          :variant="asDrawer ? 'outlined' : 'ghost'"
+          :size="actionSize"
+          :label="resetLabel"
+          :disabled="draft.length === 0"
+          @click="draft = []"
+        />
+        <Button :size="actionSize" :label="applyLabel" @click="apply" />
+      </template>
+    </component>
   </PopoverRoot>
 </template>

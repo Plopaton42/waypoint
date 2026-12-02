@@ -28,7 +28,7 @@ withDefaults(
 </script>
 
 <template>
-  <div class="mobile-context" :class="{ 'mobile-context--solid': solidHeader }">
+  <div class="mobile-context" :class="{ 'mobile-context--solid': solidHeader }" data-rt-boundary>
     <div class="mobile-status">
       <span class="mobile-time">9:41</span>
       <span class="dynamic-island" />
@@ -54,7 +54,7 @@ withDefaults(
       </div>
     </div>
     <div v-if="$slots.default" class="mobile-navigator"><slot /></div>
-    <div class="mobile-content" data-rt-boundary>
+    <div class="mobile-content">
       <slot name="content">
         <div class="mobile-section-title">
           <strong>Votre agenda</strong><span>3 événements</span>

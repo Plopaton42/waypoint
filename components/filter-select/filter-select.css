@@ -275,10 +275,18 @@
     --_option-height: var(--rt-filter-select-control-height-option-md);
   }
 
-  .rt-filter-select__panel--lg {
+  /* Dans un tiroir, les choix prennent la hauteur d'une cible tactile. */
+  .rt-filter-select__panel--lg,
+  .rt-filter-select__list--touch {
     --_option-height: var(--rt-filter-select-control-height-option-lg);
     --_option-font: var(--rt-typography-body-md-font-size);
     --_option-mark: var(--rt-filter-select-control-size-mark-lg);
+  }
+
+  /* Dans un tiroir, le libellé des choix s'aligne sur le titre : la liste rattrape son retrait. */
+  .rt-filter-select__list--touch {
+    display: block;
+    margin: 0 calc(-1 * var(--rt-filter-select-control-padding-list-px));
   }
 
   .rt-filter-select__header {
