@@ -25,9 +25,9 @@
     box-sizing: border-box;
     flex-direction: column;
     outline: none;
-    background-color: var(--rt-color-scene-default-surface);
+    background-color: var(--rt-drawer-default-surface);
     box-shadow: var(--rt-effect-elevation-lg);
-    color: var(--rt-color-scene-default-on-surface);
+    color: var(--rt-drawer-default-on-surface);
     font-family: var(--rt-typography-font-family-base), sans-serif;
     transition: transform var(--rt-motion-duration-450) var(--rt-motion-easing-standard);
   }
@@ -51,7 +51,8 @@
     left: 0;
     max-height: calc(100% - var(--rt-dimension-gap-48));
     padding-bottom: env(safe-area-inset-bottom);
-    border-radius: var(--rt-dimension-radius-24) var(--rt-dimension-radius-24) 0 0;
+    border-radius: var(--rt-drawer-control-radius-default) var(--rt-drawer-control-radius-default) 0
+      0;
     transform: translateY(var(--drawer-swipe-movement-y, 0));
   }
 
@@ -69,7 +70,7 @@
     top: 0;
     right: 0;
     bottom: 0;
-    width: min(100%, calc(2 * var(--rt-dimension-gap-160) + var(--rt-dimension-gap-80)));
+    width: min(100%, var(--rt-drawer-control-width-right));
     transform: translateX(var(--drawer-swipe-movement-x, 0));
   }
 
@@ -84,29 +85,29 @@
   /* La poignée : elle dit que le tiroir se tire. */
   .rt-drawer__handle {
     flex: none;
-    width: var(--rt-dimension-gap-40);
-    height: var(--rt-dimension-stroke-4);
-    margin: var(--rt-dimension-padding-y-8) auto 0;
+    width: var(--rt-drawer-control-width-handle);
+    height: var(--rt-drawer-control-height-handle);
+    margin: var(--rt-drawer-control-padding-handle-pt) auto 0;
     border-radius: var(--rt-dimension-radius-full);
-    background-color: var(--rt-color-scene-default-border-strong);
+    background-color: var(--rt-drawer-handle-surface);
   }
 
   .rt-drawer__header {
     display: flex;
     flex: none;
     align-items: flex-start;
-    gap: var(--rt-dimension-gap-8);
-    padding: var(--rt-dimension-padding-y-12) var(--rt-dimension-padding-x-12)
-      var(--rt-dimension-padding-y-12) var(--rt-dimension-padding-x-16);
+    gap: var(--rt-drawer-control-gap-header);
+    padding: var(--rt-drawer-control-padding-header-py) var(--rt-drawer-control-padding-header-pe)
+      var(--rt-drawer-control-padding-header-py) var(--rt-drawer-control-padding-header-px);
   }
 
   .rt-drawer__heading {
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: var(--rt-dimension-gap-2);
+    gap: var(--rt-drawer-control-gap-heading);
     min-width: 0;
-    padding: var(--rt-dimension-padding-y-4) 0;
+    padding: var(--rt-drawer-control-padding-heading-py) 0;
   }
 
   .rt-drawer__title {
@@ -118,7 +119,7 @@
 
   .rt-drawer__description {
     margin: 0;
-    color: var(--rt-color-scene-default-on-surface-subtle);
+    color: var(--rt-drawer-description-on-surface);
     font-size: var(--rt-typography-body-sm-font-size);
     font-weight: var(--rt-typography-font-weight-regular);
     line-height: var(--rt-typography-body-sm-line-height);
@@ -129,15 +130,15 @@
     display: inline-flex;
     box-sizing: border-box;
     flex: none;
-    width: var(--rt-dimension-height-content-h-32);
-    height: var(--rt-dimension-height-content-h-32);
+    width: var(--rt-drawer-control-size-action);
+    height: var(--rt-drawer-control-size-action);
     margin: 0;
-    padding: var(--rt-dimension-padding-x-6);
+    padding: var(--rt-drawer-control-padding-action);
     border: 0;
-    border-radius: var(--rt-dimension-radius-8);
+    border-radius: var(--rt-drawer-control-radius-action);
     outline: none;
     background-color: transparent;
-    color: var(--rt-color-scene-default-on-surface-subtle);
+    color: var(--rt-drawer-action-on-surface);
     cursor: pointer;
     transition: background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
   }
@@ -149,7 +150,7 @@
   }
 
   .rt-drawer__action:hover {
-    background-color: var(--rt-color-scene-ambient-surface-alt);
+    background-color: var(--rt-drawer-action-hover-surface);
   }
 
   .rt-drawer__action:focus-visible {
@@ -161,7 +162,7 @@
   .rt-drawer__body {
     flex: 1;
     min-height: 0;
-    padding: 0 var(--rt-dimension-padding-x-16) var(--rt-dimension-padding-y-16);
+    padding: 0 var(--rt-drawer-control-padding-body-px) var(--rt-drawer-control-padding-body-pb);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -171,9 +172,9 @@
   .rt-drawer__footer {
     display: flex;
     flex: none;
-    gap: var(--rt-dimension-gap-8);
-    padding: var(--rt-dimension-padding-y-12) var(--rt-dimension-padding-x-16);
-    border-top: var(--rt-dimension-stroke-1) solid var(--rt-color-scene-default-border);
+    gap: var(--rt-drawer-control-gap-footer);
+    padding: var(--rt-drawer-control-padding-footer-py) var(--rt-drawer-control-padding-footer-px);
+    border-top: var(--rt-drawer-control-border-width) solid var(--rt-drawer-footer-border);
   }
 
   .rt-drawer--bottom .rt-drawer__footer > * {

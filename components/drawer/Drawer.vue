@@ -58,7 +58,7 @@ const icon = (paths: string[]): FunctionalComponent => {
   return Icon
 }
 const Cross = icon(["M18 6 6 18", "m6 6 12 12"])
-const Back = icon(["m12 19-7-7 7-7", "M19 12H5"])
+const Back = icon(["m15 18-6-6 6-6"])
 
 // Ouverture, pilotable par `v-model:open`.
 const shown = ref(props.open ?? false)

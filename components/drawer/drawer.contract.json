@@ -5,6 +5,10 @@
   "status": "draft",
   "category": "overlay",
   "summary": "Tiroir qui glisse depuis un bord de l'écran pour porter un contenu ou un parcours : en bas sur mobile, à droite sur grand écran.",
+  "figma": {
+    "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+    "nodeId": "22296:565"
+  },
   "props": [
     {
       "name": "side",
@@ -12,8 +16,12 @@
       "type": "enum",
       "values": ["auto", "bottom", "right"],
       "default": "auto",
-      "platform": "vue",
-      "description": "Bord d'où sort le tiroir. `auto` : en bas quand la zone fait moins de 768 px de large, à droite au-delà. `bottom` et `right` forcent le bord."
+      "platform": "both",
+      "description": "Bord d'où sort le tiroir. `auto` : en bas quand la zone fait moins de 768 px de large, à droite au-delà. `bottom` et `right` forcent le bord. Dans Figma : `bottom` ou `right`, `auto` n'a pas de dessin propre.",
+      "figma": {
+        "values": ["bottom", "right"],
+        "default": "bottom"
+      }
     },
     {
       "name": "open",
@@ -27,7 +35,7 @@
       "category": "modifier",
       "type": "boolean",
       "default": true,
-      "platform": "vue",
+      "platform": "both",
       "description": "Affiche la poignée en haut du tiroir du bas : elle dit qu'il se referme en le tirant vers le bas. Sans effet à droite."
     },
     {
@@ -35,7 +43,7 @@
       "category": "modifier",
       "type": "boolean",
       "default": false,
-      "platform": "vue",
+      "platform": "both",
       "description": "Affiche le bouton de retour dans l'en-tête, pour un parcours en plusieurs étapes. Son clic émet `back`."
     },
     {
@@ -43,24 +51,46 @@
       "category": "modifier",
       "type": "boolean",
       "default": true,
-      "platform": "vue",
+      "platform": "both",
       "description": "Affiche le bouton de fermeture dans l'en-tête."
+    },
+    {
+      "name": "showDescription",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "description": "Affiche la description, dans Figma. En code : la prop `description` renseignée."
+    },
+    {
+      "name": "showFooter",
+      "category": "modifier",
+      "type": "boolean",
+      "default": true,
+      "platform": "figma",
+      "description": "Affiche le pied d'actions, dans Figma. En code : le slot `footer` rempli."
     },
     {
       "name": "title",
       "category": "content",
       "type": "string",
       "required": true,
-      "platform": "vue",
+      "platform": "both",
       "example": "Filtrer les bons",
-      "description": "Titre du tiroir, affiché dans l'en-tête. C'est aussi son nom pour un lecteur d'écran."
+      "description": "Titre du tiroir, affiché dans l'en-tête. C'est aussi son nom pour un lecteur d'écran.",
+      "figma": {
+        "type": "TEXT"
+      }
     },
     {
       "name": "description",
       "category": "content",
       "type": "string",
-      "platform": "vue",
-      "description": "Phrase d'aide sous le titre."
+      "platform": "both",
+      "description": "Phrase d'aide sous le titre.",
+      "figma": {
+        "type": "TEXT"
+      }
     },
     {
       "name": "backLabel",

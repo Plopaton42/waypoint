@@ -119,11 +119,13 @@ export function checkContract(contract, folder, tokens) {
     // Une prop interne à un atome privé (`figma.atom`) reste dans Figma : elle n'a pas d'équivalent Vue.
     // Sur un composant composé (prop de type list), les `showX` du component set racine
     // prévisualisent les éléments : en code, ils se pilotent élément par élément.
-    // Un `showX` reste aussi dans Figma quand le Vue a la prop de contenu `x` : son absence vaut false.
+    // Un `showX` reste aussi dans Figma quand le Vue a la prop de contenu `x`, ou le slot `x` :
+    // son absence vaut false.
     const content = prop.name.slice(4, 5).toLowerCase() + prop.name.slice(5)
     const preview =
       /^show[A-Z]/.test(prop.name) &&
-      props.some((other) => other.type === "list" || (other.name === content && other !== prop))
+      (props.some((other) => other.type === "list" || (other.name === content && other !== prop)) ||
+        (c.slots ?? []).some((/** @type {{ name: string }} */ slot) => slot.name === content))
     const internal = Boolean(/** @type {any} */ (prop).figma?.atom) || preview
     if (
       prop.platform === "figma" &&

@@ -1,0 +1,148 @@
+{
+  "drawer": {
+    "(action)": {
+      "hover": {
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.ambient.surface-alt}"
+        }
+      },
+      "on-surface": {
+        "$type": "color",
+        "$value": "{color.scene.default.on-surface-subtle}"
+      }
+    },
+    "(description)": {
+      "on-surface": {
+        "$type": "color",
+        "$value": "{color.scene.default.on-surface-subtle}"
+      }
+    },
+    "(footer)": {
+      "border": {
+        "$type": "color",
+        "$value": "{color.scene.default.border}"
+      }
+    },
+    "(handle)": {
+      "surface": {
+        "$type": "color",
+        "$value": "{color.scene.default.border-strong}"
+      }
+    },
+    "[control]": {
+      "border-width": {
+        "$type": "number",
+        "$value": "{dimension.stroke.1}"
+      },
+      "gap": {
+        "(footer)": {
+          "$type": "number",
+          "$value": "{dimension.gap.8}"
+        },
+        "(header)": {
+          "$type": "number",
+          "$value": "{dimension.gap.8}"
+        },
+        "(heading)": {
+          "$type": "number",
+          "$value": "{dimension.gap.2}"
+        }
+      },
+      "height": {
+        "(handle)": {
+          "$type": "number",
+          "$value": "{dimension.stroke.4}"
+        }
+      },
+      "padding": {
+        "(action)": {
+          "$type": "number",
+          "$value": "{dimension.padding-x.6}"
+        },
+        "(body)": {
+          "pb": {
+            "$type": "number",
+            "$value": "{dimension.padding-y.16}"
+          },
+          "px": {
+            "$type": "number",
+            "$value": "{dimension.padding-x.16}"
+          }
+        },
+        "(footer)": {
+          "px": {
+            "$type": "number",
+            "$value": "{dimension.padding-x.16}"
+          },
+          "py": {
+            "$type": "number",
+            "$value": "{dimension.padding-y.12}"
+          }
+        },
+        "(handle)": {
+          "pt": {
+            "$type": "number",
+            "$value": "{dimension.padding-y.8}"
+          }
+        },
+        "(header)": {
+          "pe": {
+            "$type": "number",
+            "$value": "{dimension.padding-x.12}"
+          },
+          "px": {
+            "$type": "number",
+            "$value": "{dimension.padding-x.16}"
+          },
+          "py": {
+            "$type": "number",
+            "$value": "{dimension.padding-y.12}"
+          }
+        },
+        "(heading)": {
+          "py": {
+            "$type": "number",
+            "$value": "{dimension.padding-y.4}"
+          }
+        }
+      },
+      "radius": {
+        "(action)": {
+          "$type": "number",
+          "$value": "{dimension.radius.8}"
+        },
+        "default": {
+          "$type": "number",
+          "$value": "{dimension.radius.24}"
+        }
+      },
+      "size": {
+        "(action)": {
+          "$type": "number",
+          "$value": "{dimension.height.content.h-32}"
+        }
+      },
+      "width": {
+        "(handle)": {
+          "$type": "number",
+          "$value": "{dimension.gap.40}"
+        },
+        "right": {
+          "$type": "number",
+          "$value": 400
+        }
+      }
+    },
+    "default": {
+      "on-surface": {
+        "$type": "color",
+        "$value": "{color.scene.default.on-surface}"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "{color.scene.default.surface}"
+      }
+    }
+  }
+}

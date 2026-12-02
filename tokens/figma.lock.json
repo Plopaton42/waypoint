@@ -88,5 +88,11 @@
     "mode": "Value, filtre filter-select/",
     "count": 80,
     "fnv1a": "3d220e04"
+  },
+  "../components/drawer/drawer.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre drawer/",
+    "count": 27,
+    "fnv1a": "447d1381"
   }
 }
