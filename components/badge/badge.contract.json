@@ -5,6 +5,10 @@
   "status": "draft",
   "category": "display",
   "summary": "Affiche un nombre à côté d'un libellé : des éléments à traiter, des résultats, des choix posés.",
+  "figma": {
+    "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+    "nodeId": "22290:654"
+  },
   "props": [
     {
       "name": "intent",
@@ -12,7 +16,7 @@
       "type": "enum",
       "values": ["default", "info", "success", "warning", "danger", "special"],
       "default": "default",
-      "platform": "vue",
+      "platform": "both",
       "description": "Couleur du compteur, selon ce que le nombre veut dire : neutre par défaut, `info` pour une simple indication, `success`, `warning` et `danger` quand le nombre appelle un jugement, `special` (violet) pour ce qui sort du lot sans être un statut : une nouveauté, un contenu généré, une sélection à part."
     },
     {
@@ -21,7 +25,7 @@
       "type": "enum",
       "values": ["soft", "solid", "inverted"],
       "default": "soft",
-      "platform": "vue",
+      "platform": "both",
       "description": "`soft` : fond pâle, le cas courant. `solid` : fond plein, pour un nombre qui doit se voir de loin. `inverted` : fond de surface, à poser sur un élément déjà teinté."
     },
     {
@@ -30,7 +34,7 @@
       "type": "enum",
       "values": ["sm", "md", "lg", "xl"],
       "default": "md",
-      "platform": "vue",
+      "platform": "both",
       "description": "Côté du badge : 16, 20, 24 ou 28 px. Il suit la taille du composant qui le porte."
     },
     {
@@ -38,9 +42,12 @@
       "category": "content",
       "type": "number",
       "required": true,
-      "platform": "vue",
+      "platform": "both",
       "example": 4,
-      "description": "Le nombre affiché."
+      "description": "Le nombre affiché.",
+      "figma": {
+        "type": "TEXT"
+      }
     },
     {
       "name": "max",

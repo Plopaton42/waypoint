@@ -1,19 +1,15 @@
 @layer rt.components {
   .rt-badge {
-    --_size: var(--rt-dimension-icon-size-20);
+    --_size: var(--rt-badge-control-size-md);
     --_font: var(--rt-typography-body-sm-font-size);
-    --_surface: var(--rt-color-scene-default-surface-inverse);
-    --_on-surface: var(--rt-color-scene-default-on-surface-subtle);
-    --_solid: var(--rt-color-scene-default-on-surface);
-    --_on-solid: var(--rt-color-scene-default-surface);
 
     display: inline-block;
     box-sizing: border-box;
     flex: none;
     min-width: var(--_size);
     height: var(--_size);
-    padding: 0 var(--rt-dimension-padding-x-4);
-    border-radius: var(--rt-dimension-radius-4);
+    padding: 0 var(--rt-badge-control-padding-px);
+    border-radius: var(--rt-badge-control-radius);
     background-color: var(--_surface);
     color: var(--_on-surface);
     font-family: var(--rt-typography-font-family-base), sans-serif;
@@ -27,63 +23,108 @@
 
   /* Tailles : 16, 20, 24 et 28 px de côté. */
   .rt-badge--sm {
-    --_size: var(--rt-dimension-icon-size-16);
+    --_size: var(--rt-badge-control-size-sm);
     --_font: var(--rt-typography-caption-md-font-size);
   }
 
   .rt-badge--lg {
-    --_size: var(--rt-dimension-icon-size-24);
+    --_size: var(--rt-badge-control-size-lg);
   }
 
   .rt-badge--xl {
-    --_size: var(--rt-dimension-icon-size-28);
+    --_size: var(--rt-badge-control-size-xl);
     --_font: var(--rt-typography-body-md-font-size);
   }
 
-  /* Couleurs : une famille feedback par intent. */
-  .rt-badge--info {
-    --_surface: var(--rt-color-feedback-blue-surface);
-    --_on-surface: var(--rt-color-feedback-blue-on-surface);
-    --_solid: var(--rt-color-feedback-blue-surface-alt);
-    --_on-solid: var(--rt-color-feedback-blue-on-surface-alt);
+  /* Couleurs : une paire fond / nombre par couleur et par poids. `soft` : fond pâle. `solid` :
+     fond plein. `inverted` : fond de surface, à poser sur un élément déjà teinté. */
+  .rt-badge--default.rt-badge--soft {
+    --_surface: var(--rt-badge-default-soft-surface);
+    --_on-surface: var(--rt-badge-default-soft-on-surface);
   }
 
-  .rt-badge--success {
-    --_surface: var(--rt-color-feedback-green-surface);
-    --_on-surface: var(--rt-color-feedback-green-on-surface);
-    --_solid: var(--rt-color-feedback-green-surface-alt);
-    --_on-solid: var(--rt-color-feedback-green-on-surface-alt);
+  .rt-badge--default.rt-badge--solid {
+    --_surface: var(--rt-badge-default-solid-surface);
+    --_on-surface: var(--rt-badge-default-solid-on-surface);
   }
 
-  .rt-badge--warning {
-    --_surface: var(--rt-color-feedback-orange-surface);
-    --_on-surface: var(--rt-color-feedback-orange-on-surface);
-    --_solid: var(--rt-color-feedback-orange-surface-alt);
-    --_on-solid: var(--rt-color-feedback-orange-on-surface-alt);
+  .rt-badge--default.rt-badge--inverted {
+    --_surface: var(--rt-badge-default-inverted-surface);
+    --_on-surface: var(--rt-badge-default-inverted-on-surface);
   }
 
-  .rt-badge--danger {
-    --_surface: var(--rt-color-feedback-red-surface);
-    --_on-surface: var(--rt-color-feedback-red-on-surface);
-    --_solid: var(--rt-color-feedback-red-surface-alt);
-    --_on-solid: var(--rt-color-feedback-red-on-surface-alt);
+  .rt-badge--info.rt-badge--soft {
+    --_surface: var(--rt-badge-info-soft-surface);
+    --_on-surface: var(--rt-badge-info-soft-on-surface);
   }
 
-  .rt-badge--special {
-    --_surface: var(--rt-color-feedback-violet-surface);
-    --_on-surface: var(--rt-color-feedback-violet-on-surface);
-    --_solid: var(--rt-color-feedback-violet-surface-alt);
-    --_on-solid: var(--rt-color-feedback-violet-on-surface-alt);
+  .rt-badge--info.rt-badge--solid {
+    --_surface: var(--rt-badge-info-solid-surface);
+    --_on-surface: var(--rt-badge-info-solid-on-surface);
   }
 
-  /* Plein : la couleur passe sur le fond. */
-  .rt-badge--solid {
-    background-color: var(--_solid);
-    color: var(--_on-solid);
+  .rt-badge--info.rt-badge--inverted {
+    --_surface: var(--rt-badge-info-inverted-surface);
+    --_on-surface: var(--rt-badge-info-inverted-on-surface);
   }
 
-  /* Sur une surface déjà teintée : fond de surface, nombre en couleur. */
-  .rt-badge--inverted {
-    background-color: var(--rt-color-scene-default-surface);
+  .rt-badge--success.rt-badge--soft {
+    --_surface: var(--rt-badge-success-soft-surface);
+    --_on-surface: var(--rt-badge-success-soft-on-surface);
+  }
+
+  .rt-badge--success.rt-badge--solid {
+    --_surface: var(--rt-badge-success-solid-surface);
+    --_on-surface: var(--rt-badge-success-solid-on-surface);
+  }
+
+  .rt-badge--success.rt-badge--inverted {
+    --_surface: var(--rt-badge-success-inverted-surface);
+    --_on-surface: var(--rt-badge-success-inverted-on-surface);
+  }
+
+  .rt-badge--warning.rt-badge--soft {
+    --_surface: var(--rt-badge-warning-soft-surface);
+    --_on-surface: var(--rt-badge-warning-soft-on-surface);
+  }
+
+  .rt-badge--warning.rt-badge--solid {
+    --_surface: var(--rt-badge-warning-solid-surface);
+    --_on-surface: var(--rt-badge-warning-solid-on-surface);
+  }
+
+  .rt-badge--warning.rt-badge--inverted {
+    --_surface: var(--rt-badge-warning-inverted-surface);
+    --_on-surface: var(--rt-badge-warning-inverted-on-surface);
+  }
+
+  .rt-badge--danger.rt-badge--soft {
+    --_surface: var(--rt-badge-danger-soft-surface);
+    --_on-surface: var(--rt-badge-danger-soft-on-surface);
+  }
+
+  .rt-badge--danger.rt-badge--solid {
+    --_surface: var(--rt-badge-danger-solid-surface);
+    --_on-surface: var(--rt-badge-danger-solid-on-surface);
+  }
+
+  .rt-badge--danger.rt-badge--inverted {
+    --_surface: var(--rt-badge-danger-inverted-surface);
+    --_on-surface: var(--rt-badge-danger-inverted-on-surface);
+  }
+
+  .rt-badge--special.rt-badge--soft {
+    --_surface: var(--rt-badge-special-soft-surface);
+    --_on-surface: var(--rt-badge-special-soft-on-surface);
+  }
+
+  .rt-badge--special.rt-badge--solid {
+    --_surface: var(--rt-badge-special-solid-surface);
+    --_on-surface: var(--rt-badge-special-solid-on-surface);
+  }
+
+  .rt-badge--special.rt-badge--inverted {
+    --_surface: var(--rt-badge-special-inverted-surface);
+    --_on-surface: var(--rt-badge-special-inverted-on-surface);
   }
 }

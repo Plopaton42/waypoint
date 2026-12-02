@@ -5,6 +5,18 @@
   "status": "draft",
   "category": "form",
   "summary": "Filtre une liste sur un critère : une puce qui ouvre un panneau de choix, unique ou multiple, ou qui s'allume seule quand il n'y a qu'un choix.",
+  "figma": {
+    "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+    "nodeId": "22292:1381",
+    "variants": 27,
+    "atoms": [
+      {
+        "name": ".filter_select_option",
+        "nodeId": "22292:734",
+        "variants": 42
+      }
+    ]
+  },
   "props": [
     {
       "name": "size",
@@ -12,7 +24,7 @@
       "type": "enum",
       "values": ["sm", "md", "lg"],
       "default": "sm",
-      "platform": "vue",
+      "platform": "both",
       "description": "Hauteur de la puce et de ses choix : `sm` (28 px) par défaut, `md` (36 px) et `lg` (44 px) pour des cibles plus larges, au doigt notamment. L'icône, le chevron et la croix grandissent avec la puce."
     },
     {
@@ -29,8 +41,11 @@
       "category": "modifier",
       "type": "boolean",
       "default": false,
-      "platform": "vue",
-      "description": "Plusieurs choix à la fois : des cases à cocher, un compteur sur la puce, et la sélection ne s'applique qu'avec « Appliquer ». Sans lui, un seul choix, appliqué au clic."
+      "platform": "both",
+      "description": "Plusieurs choix à la fois : des cases à cocher, un compteur sur la puce, et la sélection ne s'applique qu'avec « Appliquer ». Sans lui, un seul choix, appliqué au clic.",
+      "figma": {
+        "type": "VARIANT"
+      }
     },
     {
       "name": "disabled",
@@ -45,7 +60,7 @@
       "category": "modifier",
       "type": "boolean",
       "default": false,
-      "platform": "vue",
+      "platform": "both",
       "description": "Ajoute une croix à un filtre posé, pour le retirer d'un geste. Sur un filtre à panneau, elle remplace le chevron au survol et au clavier ; sur un filtre sans panneau, elle reste affichée tant qu'il est allumé."
     },
     {
@@ -53,16 +68,20 @@
       "category": "modifier",
       "type": "boolean",
       "default": false,
-      "platform": "vue",
+      "platform": "both",
       "description": "Ajoute au panneau un en-tête avec le nom du filtre, le total des compteurs et un bouton de fermeture : quand le panneau s'ouvre loin de sa puce, ou sur mobile."
     },
     {
       "name": "modelValue",
       "category": "modifier",
       "type": "string",
-      "platform": "vue",
+      "platform": "both",
       "description": "Valeur appliquée, pilotée en `v-model` : la `value` du choix, ou un tableau de `value` avec `multiple`. Vide, le filtre ne filtre rien. Sans `items`, c'est un booléen : la puce est allumée ou éteinte.",
-      "example": ""
+      "example": "",
+      "figma": {
+        "name": "selected",
+        "type": "VARIANT"
+      }
     },
     {
       "name": "open",
@@ -76,16 +95,32 @@
       "category": "content",
       "type": "string",
       "required": true,
-      "platform": "vue",
+      "platform": "both",
       "description": "Nom du critère (« Escales », « Statut »). Avec un choix unique posé, la puce affiche le choix à sa place.",
-      "example": "Statut"
+      "example": "Statut",
+      "figma": {
+        "type": "TEXT"
+      }
     },
     {
       "name": "leadingIcon",
       "category": "content",
       "type": "component",
-      "platform": "vue",
-      "description": "Icône avant le libellé."
+      "platform": "both",
+      "description": "Icône avant le libellé.",
+      "figma": {
+        "type": "BOOLEAN"
+      }
+    },
+    {
+      "name": "iconSwap",
+      "category": "content",
+      "type": "component",
+      "platform": "figma",
+      "figma": {
+        "type": "INSTANCE_SWAP"
+      },
+      "description": "Choix de l'icône dans Figma. En code, c'est la valeur de `leadingIcon`."
     },
     {
       "name": "badge",
@@ -102,6 +137,41 @@
       "default": "info",
       "platform": "vue",
       "description": "Couleur du badge, selon ce que le nombre veut dire."
+    },
+    {
+      "name": "showBadge",
+      "category": "content",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "description": "Affiche le badge de la puce, dans Figma. En code : la prop `badge` renseignée."
+    },
+    {
+      "name": "showCount",
+      "category": "content",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "description": "Affiche le compteur des choix cochés, dans Figma. En code : un choix multiple posé."
+    },
+    {
+      "name": "showChevron",
+      "category": "content",
+      "type": "boolean",
+      "default": true,
+      "platform": "figma",
+      "description": "Affiche le chevron, dans Figma. En code : il disparaît quand `items` a un choix au plus."
+    },
+    {
+      "name": "count",
+      "category": "content",
+      "type": "string",
+      "platform": "figma",
+      "figma": {
+        "type": "TEXT",
+        "atom": ".filter_select_option"
+      },
+      "description": "Nombre de résultats d'un choix, dans Figma. En code : champ `count` de chaque élément."
     },
     {
       "name": "items",

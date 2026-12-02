@@ -24,11 +24,15 @@ StyleDictionary.registerTransform({
   transform: (token) => cssVarName(token.path).slice(2),
 })
 
-// Figma stocke des nombres sans unité : l'échelle `spacing` est en pixels.
+// Figma stocke des nombres sans unité : l'échelle `spacing` est en pixels, comme une dimension
+// de composant (`[control]`) qui porte sa propre valeur faute de primitive de cette taille.
 StyleDictionary.registerTransform({
   name: "rt/px",
   type: "value",
-  filter: (token) => token.$type === "number" && token.path[0] === "spacing",
+  filter: (token) =>
+    token.$type === "number" &&
+    (token.path[0] === "spacing" ||
+      (typeof token.original.$value === "number" && token.path.includes("[control]"))),
   transform: (token) => `${token.$value}px`,
 })
 

@@ -1,0 +1,121 @@
+{
+  "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+  "nodeId": "22292:1381",
+  "branch": {
+    "name": "button/parite-contrat",
+    "fileKey": "7J2h3B7wMmfOwrDFnQDZPL"
+  },
+  "variants": 27,
+  "props": [
+    {
+      "name": "label",
+      "type": "TEXT",
+      "default": "Statut"
+    },
+    {
+      "name": "leadingIcon",
+      "type": "BOOLEAN",
+      "default": false
+    },
+    {
+      "name": "iconSwap",
+      "type": "INSTANCE_SWAP"
+    },
+    {
+      "name": "showCount",
+      "type": "BOOLEAN",
+      "default": false
+    },
+    {
+      "name": "showBadge",
+      "type": "BOOLEAN",
+      "default": false
+    },
+    {
+      "name": "showChevron",
+      "type": "BOOLEAN",
+      "default": true
+    },
+    {
+      "name": "dismissible",
+      "type": "BOOLEAN",
+      "default": false
+    },
+    {
+      "name": "showHeader",
+      "type": "BOOLEAN",
+      "default": false
+    },
+    {
+      "name": "size",
+      "type": "VARIANT",
+      "values": ["sm", "md", "lg"],
+      "default": "sm"
+    },
+    {
+      "name": "state",
+      "type": "VARIANT",
+      "values": ["default", "hover", "focus", "disabled", "active"],
+      "default": "default"
+    },
+    {
+      "name": "selected",
+      "type": "VARIANT",
+      "values": ["false", "true"],
+      "default": "false"
+    },
+    {
+      "name": "multiple",
+      "type": "VARIANT",
+      "values": ["false", "true"],
+      "default": "false"
+    }
+  ],
+  "atoms": {
+    ".filter_select_option": {
+      "nodeId": "22292:734",
+      "variants": 42,
+      "props": [
+        {
+          "name": "label",
+          "type": "TEXT",
+          "default": "BT flotte OK"
+        },
+        {
+          "name": "showCount",
+          "type": "BOOLEAN",
+          "default": true
+        },
+        {
+          "name": "count",
+          "type": "TEXT",
+          "default": "8"
+        },
+        {
+          "name": "size",
+          "type": "VARIANT",
+          "values": ["sm", "md", "lg"],
+          "default": "sm"
+        },
+        {
+          "name": "state",
+          "type": "VARIANT",
+          "values": ["default", "hover", "focus", "disabled"],
+          "default": "default"
+        },
+        {
+          "name": "selected",
+          "type": "VARIANT",
+          "values": ["false", "true"],
+          "default": "false"
+        },
+        {
+          "name": "multiple",
+          "type": "VARIANT",
+          "values": ["false", "true"],
+          "default": "false"
+        }
+      ]
+    }
+  }
+}

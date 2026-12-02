@@ -1,27 +1,27 @@
 @layer rt.components {
   /* Le filtre : une puce qui ouvre un panneau de choix. */
   .rt-filter-select {
-    --_surface: var(--rt-color-scene-default-surface);
-    --_surface-hover: var(--rt-color-scene-ambient-surface-alt);
-    --_border: var(--rt-color-scene-default-border);
-    --_border-hover: var(--rt-color-scene-ambient-border);
-    --_on-surface: var(--rt-color-scene-default-on-surface-subtle);
-    --_box: var(--rt-dimension-icon-size-20);
-    --_icon: var(--rt-dimension-icon-size-16);
+    --_surface: var(--rt-filter-select-trigger-default-surface);
+    --_surface-hover: var(--rt-filter-select-trigger-hover-surface);
+    --_border: var(--rt-filter-select-trigger-default-border);
+    --_border-hover: var(--rt-filter-select-trigger-hover-border);
+    --_on-surface: var(--rt-filter-select-trigger-default-on-surface);
+    --_box: var(--rt-filter-select-control-size-chevron-sm);
+    --_icon: var(--rt-filter-select-control-size-icon-sm);
     --_font: var(--rt-typography-body-sm-font-size);
     --_count: var(--rt-typography-caption-md-font-size);
     --_chevron: transparent;
-    --_chevron-hover: var(--rt-color-scene-ambient-surface-strong);
-    --_badge: var(--rt-color-action-secondary-surface-hover);
-    --_py: var(--rt-dimension-padding-y-4);
-    --_px: var(--rt-dimension-padding-x-8);
-    --_pe: var(--rt-dimension-padding-x-4);
+    --_chevron-hover: var(--rt-filter-select-chevron-active-surface);
+    --_badge: var(--rt-filter-select-counter-surface);
+    --_height: var(--rt-filter-select-control-height-trigger-sm);
+    --_px: var(--rt-filter-select-control-padding-trigger-px-sm);
+    --_pe: var(--rt-filter-select-control-padding-trigger-pe-sm);
     --_ring: transparent;
 
     position: relative;
     display: inline-flex;
     max-width: 100%;
-    border-radius: var(--rt-dimension-radius-8);
+    border-radius: var(--rt-filter-select-control-radius-trigger);
     /* L'anneau de focus est détaché de la puce : entre les deux, on voit le fond de la page. */
     outline: var(--rt-dimension-stroke-2) solid var(--_ring);
     outline-offset: var(--rt-dimension-stroke-2);
@@ -29,23 +29,23 @@
     transition: outline-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
   }
 
-  /* Tailles : 28 px par défaut, puis 36 et 44 px. Icône, chevron et croix grandissent avec la
+  /* Tailles : 28 px de haut par défaut, puis 36 et 44 px, contour compris. Icône, chevron et croix grandissent avec la
      puce, pour garder les mêmes proportions. */
   .rt-filter-select--md {
-    --_py: var(--rt-dimension-padding-y-6);
-    --_px: var(--rt-dimension-padding-x-10);
-    --_pe: var(--rt-dimension-padding-x-6);
-    --_box: var(--rt-dimension-icon-size-24);
-    --_icon: var(--rt-dimension-icon-size-20);
+    --_height: var(--rt-filter-select-control-height-trigger-md);
+    --_px: var(--rt-filter-select-control-padding-trigger-px-md);
+    --_pe: var(--rt-filter-select-control-padding-trigger-pe-md);
+    --_box: var(--rt-filter-select-control-size-chevron-md);
+    --_icon: var(--rt-filter-select-control-size-icon-md);
     --_count: var(--rt-typography-body-sm-font-size);
   }
 
   .rt-filter-select--lg {
-    --_py: var(--rt-dimension-padding-y-8);
-    --_px: var(--rt-dimension-padding-x-12);
-    --_pe: var(--rt-dimension-padding-x-8);
-    --_box: var(--rt-dimension-icon-size-28);
-    --_icon: var(--rt-dimension-icon-size-24);
+    --_height: var(--rt-filter-select-control-height-trigger-lg);
+    --_px: var(--rt-filter-select-control-padding-trigger-px-lg);
+    --_pe: var(--rt-filter-select-control-padding-trigger-pe-lg);
+    --_box: var(--rt-filter-select-control-size-chevron-lg);
+    --_icon: var(--rt-filter-select-control-size-icon-lg);
     --_font: var(--rt-typography-body-md-font-size);
     --_count: var(--rt-typography-body-md-font-size);
   }
@@ -54,12 +54,13 @@
     display: inline-flex;
     box-sizing: border-box;
     align-items: center;
-    gap: var(--rt-dimension-gap-6);
+    gap: var(--rt-filter-select-control-gap-trigger);
     min-width: 0;
+    min-height: var(--_height);
     margin: 0;
-    padding: var(--_py) var(--_pe) var(--_py) var(--_px);
-    border: var(--rt-dimension-stroke-1) solid var(--_border);
-    border-radius: var(--rt-dimension-radius-8);
+    padding: 0 var(--_pe) 0 var(--_px);
+    border: var(--rt-filter-select-control-border-width) solid var(--_border);
+    border-radius: var(--rt-filter-select-control-radius-trigger);
     outline: none;
     background-color: var(--_surface);
     color: var(--_on-surface);
@@ -97,10 +98,10 @@
     flex: none;
     box-sizing: border-box;
     min-width: var(--_box);
-    padding: 0 var(--rt-dimension-padding-x-4);
-    border-radius: var(--rt-dimension-radius-4);
+    padding: 0 var(--rt-filter-select-control-padding-counter-px);
+    border-radius: var(--rt-filter-select-control-radius-chevron);
     background-color: var(--_badge);
-    color: var(--rt-color-action-secondary-on-surface);
+    color: var(--rt-filter-select-counter-on-surface);
     font-size: var(--_count);
     font-weight: var(--rt-typography-font-weight-bold);
     line-height: var(--_box);
@@ -117,7 +118,7 @@
     width: var(--_box);
     height: var(--_box);
     padding: var(--rt-dimension-padding-x-2);
-    border-radius: var(--rt-dimension-radius-4);
+    border-radius: var(--rt-filter-select-control-radius-chevron);
   }
 
   .rt-filter-select__chevron {
@@ -150,13 +151,14 @@
      s'efface, la croix apparaît au même endroit, sans fond tant qu'on ne la survole pas. */
   .rt-filter-select__clear {
     position: absolute;
-    top: calc(var(--_py) + var(--rt-dimension-stroke-1));
-    right: calc(var(--_pe) + var(--rt-dimension-stroke-1));
-    margin: 0;
+    top: 0;
+    right: calc(var(--_pe) + var(--rt-filter-select-control-border-width));
+    bottom: 0;
+    margin: auto 0;
     border: 0;
     outline: none;
     background-color: transparent;
-    color: var(--rt-color-action-secondary-on-surface);
+    color: var(--rt-filter-select-trigger-selected-on-surface);
     opacity: 0;
     cursor: pointer;
     transition:
@@ -210,28 +212,28 @@
 
   .rt-filter-select--open,
   .rt-filter-select[data-rt-state="active"] {
-    --_chevron: var(--rt-color-scene-ambient-surface-strong);
+    --_chevron: var(--rt-filter-select-chevron-active-surface);
   }
 
   /* Posée : fond pâle et contour. Au survol, le fond se soutient. */
   .rt-filter-select--selected {
-    --_surface: var(--rt-color-action-secondary-surface);
-    --_surface-hover: var(--rt-color-action-secondary-surface-hover);
-    --_border: var(--rt-color-action-secondary-border);
-    --_border-hover: var(--rt-color-action-secondary-border);
-    --_on-surface: var(--rt-color-action-secondary-on-surface);
-    --_chevron-hover: var(--rt-color-action-secondary-surface);
+    --_surface: var(--rt-filter-select-trigger-selected-surface);
+    --_surface-hover: var(--rt-filter-select-trigger-selected-hover-surface);
+    --_border: var(--rt-filter-select-trigger-selected-border);
+    --_border-hover: var(--rt-filter-select-trigger-selected-border);
+    --_on-surface: var(--rt-filter-select-trigger-selected-on-surface);
+    --_chevron-hover: var(--rt-filter-select-chevron-selected-active-surface);
   }
 
   /* Survolée, la puce posée prend la teinte de sa pastille : la pastille s'éclaircit. */
   .rt-filter-select--selected:hover,
   .rt-filter-select--selected[data-rt-state="hover"] {
-    --_badge: var(--rt-color-action-secondary-surface);
+    --_badge: var(--rt-filter-select-counter-hover-surface);
   }
 
   .rt-filter-select--selected.rt-filter-select--open,
   .rt-filter-select--selected[data-rt-state="active"] {
-    --_chevron: var(--rt-color-action-secondary-surface);
+    --_chevron: var(--rt-filter-select-chevron-selected-active-surface);
   }
 
   .rt-filter-select:has(.rt-filter-select__trigger:focus-visible),
@@ -241,11 +243,11 @@
 
   .rt-filter-select--disabled,
   .rt-filter-select[data-rt-state="disabled"] {
-    --_surface: var(--rt-color-scene-default-surface-disabled);
-    --_surface-hover: var(--rt-color-scene-default-surface-disabled);
-    --_border: var(--rt-color-scene-default-border-disabled);
-    --_border-hover: var(--rt-color-scene-default-border-disabled);
-    --_on-surface: var(--rt-color-scene-default-on-surface-disabled);
+    --_surface: var(--rt-filter-select-trigger-disabled-surface);
+    --_surface-hover: var(--rt-filter-select-trigger-disabled-surface);
+    --_border: var(--rt-filter-select-trigger-disabled-border);
+    --_border-hover: var(--rt-filter-select-trigger-disabled-border);
+    --_on-surface: var(--rt-filter-select-trigger-disabled-on-surface);
   }
 
   .rt-filter-select--disabled .rt-filter-select__trigger,
@@ -259,36 +261,38 @@
     display: flex;
     box-sizing: border-box;
     flex-direction: column;
-    /* 280 px de large au moins, la largeur du panneau dessiné. */
-    min-width: calc(2 * var(--rt-dimension-padding-x-128) + var(--rt-dimension-padding-x-24));
-    border: var(--rt-dimension-stroke-1) solid var(--rt-color-scene-default-border);
-    border-radius: var(--rt-dimension-radius-12);
+    min-width: var(--rt-filter-select-control-min-width-panel);
+    border: var(--rt-filter-select-control-border-width) solid var(--rt-filter-select-panel-border);
+    border-radius: var(--rt-filter-select-control-radius-panel);
     outline: none;
-    background-color: var(--rt-color-scene-default-surface);
+    background-color: var(--rt-filter-select-panel-surface);
     box-shadow: var(--rt-effect-elevation-md);
     font-family: var(--rt-typography-font-family-base), sans-serif;
     animation: rt-filter-select-in var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
   }
 
   .rt-filter-select__panel--md {
-    --_option-py: var(--rt-dimension-padding-y-10);
+    --_option-height: var(--rt-filter-select-control-height-option-md);
   }
 
   .rt-filter-select__panel--lg {
-    --_option-py: var(--rt-dimension-padding-y-12);
+    --_option-height: var(--rt-filter-select-control-height-option-lg);
     --_option-font: var(--rt-typography-body-md-font-size);
-    --_option-mark: var(--rt-dimension-icon-size-20);
+    --_option-mark: var(--rt-filter-select-control-size-mark-lg);
   }
 
   .rt-filter-select__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--rt-dimension-gap-8);
-    padding: var(--rt-dimension-padding-y-8) var(--rt-dimension-padding-x-8)
-      var(--rt-dimension-padding-y-8) var(--rt-dimension-padding-x-12);
-    border-bottom: var(--rt-dimension-stroke-1) solid var(--rt-color-scene-ambient-border);
-    color: var(--rt-color-scene-default-on-surface-subtle);
+    gap: var(--rt-filter-select-control-gap-header);
+    padding: var(--rt-filter-select-control-padding-header-py)
+      var(--rt-filter-select-control-padding-header-pe)
+      var(--rt-filter-select-control-padding-header-py)
+      var(--rt-filter-select-control-padding-header-px);
+    border-bottom: var(--rt-filter-select-control-border-width) solid
+      var(--rt-filter-select-header-border);
+    color: var(--rt-filter-select-header-on-surface);
   }
 
   .rt-filter-select__title {
@@ -305,12 +309,12 @@
     display: inline-flex;
     box-sizing: border-box;
     flex: none;
-    width: var(--rt-dimension-icon-size-24);
-    height: var(--rt-dimension-icon-size-24);
+    width: var(--rt-filter-select-control-size-close);
+    height: var(--rt-filter-select-control-size-close);
     margin: 0;
     padding: var(--rt-dimension-padding-x-4);
     border: 0;
-    border-radius: var(--rt-dimension-radius-4);
+    border-radius: var(--rt-filter-select-control-radius-chevron);
     outline: none;
     background-color: transparent;
     color: inherit;
@@ -336,37 +340,40 @@
   .rt-filter-select__options {
     display: flex;
     flex-direction: column;
-    gap: var(--rt-dimension-gap-4);
-    padding: var(--rt-dimension-padding-y-4) var(--rt-dimension-padding-x-8);
+    gap: var(--rt-filter-select-control-gap-list);
+    padding: var(--rt-filter-select-control-padding-list-py)
+      var(--rt-filter-select-control-padding-list-px);
     outline: none;
   }
 
   .rt-filter-select__list:first-child .rt-filter-select__options {
-    padding-top: var(--rt-dimension-padding-y-8);
+    padding-top: var(--rt-filter-select-control-padding-list-edge);
   }
 
   .rt-filter-select__list:last-child .rt-filter-select__options {
-    padding-bottom: var(--rt-dimension-padding-y-8);
+    padding-bottom: var(--rt-filter-select-control-padding-list-edge);
   }
 
   .rt-filter-select__option {
     --_row: transparent;
-    --_row-on: var(--rt-color-scene-default-on-surface-subtle);
-    --_mark: var(--rt-color-scene-default-surface);
-    --_mark-border: var(--rt-color-scene-default-border-strong);
+    --_row-on: var(--rt-filter-select-option-default-on-surface);
+    --_mark: var(--rt-filter-select-mark-default-surface);
+    --_mark-border: var(--rt-filter-select-mark-default-border);
     --_mark-on: transparent;
 
     display: flex;
     align-items: center;
-    gap: var(--rt-dimension-gap-10);
-    padding: var(--_option-py, var(--rt-dimension-padding-y-8)) var(--rt-dimension-padding-x-8);
-    border-radius: var(--rt-dimension-radius-6);
+    box-sizing: border-box;
+    gap: var(--rt-filter-select-control-gap-option);
+    min-height: var(--_option-height, var(--rt-filter-select-control-height-option-sm));
+    padding: 0 var(--rt-filter-select-control-padding-option-px);
+    border-radius: var(--rt-filter-select-control-radius-option);
     outline: none;
     background-color: var(--_row);
     color: var(--_row-on);
     font-size: var(--_option-font, var(--rt-typography-body-sm-font-size));
     font-weight: var(--rt-typography-font-weight-medium);
-    line-height: var(--_option-mark, var(--rt-dimension-icon-size-16));
+    line-height: var(--_option-mark, var(--rt-filter-select-control-size-mark-sm));
     cursor: pointer;
     transition:
       background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
@@ -376,25 +383,25 @@
   /* Le survol est celui de la souris. La surbrillance de Reka (`data-highlighted`) suit le
      clavier : elle ne se montre que par l'anneau, sinon elle reste collée au premier choix. */
   .rt-filter-select__option:hover {
-    --_row: var(--rt-color-scene-ambient-surface-alt);
-    --_mark-border: var(--rt-color-action-primary-surface);
+    --_row: var(--rt-filter-select-option-hover-surface);
+    --_mark-border: var(--rt-filter-select-mark-hover-border);
   }
 
   .rt-filter-select__option[data-state="checked"] {
-    --_row: var(--rt-color-action-secondary-surface);
-    --_row-on: var(--rt-color-action-secondary-on-surface);
-    --_mark: var(--rt-color-action-primary-surface);
-    --_mark-border: var(--rt-color-action-primary-surface);
-    --_mark-on: var(--rt-color-action-primary-on-surface);
+    --_row: var(--rt-filter-select-option-selected-surface);
+    --_row-on: var(--rt-filter-select-option-selected-on-surface);
+    --_mark: var(--rt-filter-select-mark-selected-surface);
+    --_mark-border: var(--rt-filter-select-mark-selected-surface);
+    --_mark-on: var(--rt-filter-select-mark-selected-on-surface);
 
     font-weight: var(--rt-typography-font-weight-bold);
   }
 
   /* Coché et survolé : le fond garde sa teinte, la case s'éclaircit. */
   .rt-filter-select__option[data-state="checked"]:hover {
-    --_row: var(--rt-color-action-secondary-surface);
-    --_mark: var(--rt-color-action-primary-surface-hover);
-    --_mark-border: var(--rt-color-action-primary-surface-hover);
+    --_row: var(--rt-filter-select-option-selected-surface);
+    --_mark: var(--rt-filter-select-mark-selected-hover-surface);
+    --_mark-border: var(--rt-filter-select-mark-selected-hover-surface);
   }
 
   .rt-filter-select__options:focus-visible .rt-filter-select__option[data-highlighted],
@@ -405,8 +412,8 @@
 
   .rt-filter-select__option[data-disabled] {
     --_row: transparent;
-    --_row-on: var(--rt-color-scene-default-on-surface-disabled);
-    --_mark-border: var(--rt-color-scene-default-border-disabled);
+    --_row-on: var(--rt-filter-select-option-disabled-on-surface);
+    --_mark-border: var(--rt-filter-select-mark-disabled-border);
 
     cursor: not-allowed;
   }
@@ -416,11 +423,11 @@
     display: inline-flex;
     box-sizing: border-box;
     flex: none;
-    width: var(--_option-mark, var(--rt-dimension-icon-size-16));
-    height: var(--_option-mark, var(--rt-dimension-icon-size-16));
+    width: var(--_option-mark, var(--rt-filter-select-control-size-mark-sm));
+    height: var(--_option-mark, var(--rt-filter-select-control-size-mark-sm));
     padding: var(--rt-dimension-padding-x-2);
-    border: var(--rt-dimension-stroke-1) solid var(--_mark-border);
-    border-radius: var(--rt-dimension-radius-4);
+    border: var(--rt-filter-select-control-border-width) solid var(--_mark-border);
+    border-radius: var(--rt-filter-select-control-radius-mark);
     background-color: var(--_mark);
     color: var(--_mark-on);
     transition:
@@ -448,18 +455,19 @@
 
   .rt-filter-select__count {
     flex: none;
-    color: var(--rt-color-scene-default-on-surface-subtle);
+    color: var(--rt-filter-select-option-count-on-surface);
     font-size: var(--rt-typography-caption-md-font-size);
-    font-weight: var(--rt-typography-font-weight-medium);
+    font-weight: var(--rt-typography-font-weight-regular);
   }
 
   .rt-filter-select__footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--rt-dimension-gap-8);
-    padding: var(--rt-dimension-padding-y-4) var(--rt-dimension-padding-x-8)
-      var(--rt-dimension-padding-y-8);
+    gap: var(--rt-filter-select-control-gap-footer);
+    padding: var(--rt-filter-select-control-padding-footer-pt)
+      var(--rt-filter-select-control-padding-footer-px)
+      var(--rt-filter-select-control-padding-footer-pb);
   }
 
   @keyframes rt-filter-select-in {
