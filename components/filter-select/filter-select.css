@@ -76,11 +76,6 @@
     --_pe: var(--_px);
   }
 
-  .rt-filter-select--toggle .rt-filter-select__count {
-    color: inherit;
-    line-height: var(--_box);
-  }
-
   .rt-filter-select__value {
     overflow: hidden;
     font-size: var(--_font);

@@ -88,6 +88,22 @@
       "description": "Icône avant le libellé."
     },
     {
+      "name": "badge",
+      "category": "content",
+      "type": "number",
+      "platform": "vue",
+      "description": "Nombre affiché dans la puce, dans un Badge : des bons affectés, des résultats derrière le filtre. En choix multiple posé, le compteur des choix prend sa place."
+    },
+    {
+      "name": "badgeIntent",
+      "category": "content",
+      "type": "enum",
+      "values": ["default", "info", "success", "warning", "danger"],
+      "default": "info",
+      "platform": "vue",
+      "description": "Couleur du badge, selon ce que le nombre veut dire."
+    },
+    {
       "name": "items",
       "category": "content",
       "type": "list",

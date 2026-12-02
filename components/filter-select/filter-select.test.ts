@@ -185,11 +185,25 @@ describe("FilterSelect", () => {
     const filter = mount(FilterSelect, {
       props: { label: "Urgent", items: [{ value: "urgent", label: "Urgent", count: 2 }] },
     })
-    expect(filter.find(".rt-filter-select__count").text()).toBe("2")
+    expect(filter.find(".rt-badge").text()).toBe("2")
     await filter.find(".rt-filter-select__trigger").trigger("click")
     expect(filter.emitted("update:modelValue")).toEqual([["urgent"]])
     await filter.setProps({ modelValue: "urgent" })
     await filter.find(".rt-filter-select__trigger").trigger("click")
     expect(filter.emitted("update:modelValue")?.at(-1)).toEqual([undefined])
+  })
+
+  it("affiche un badge dans la puce, sauf quand le compteur des choix le remplace", () => {
+    const filter = mountFilter({ badge: 7, badgeIntent: "warning" })
+    expect(filter.find(".rt-badge").text()).toBe("7")
+    expect(filter.find(".rt-badge").classes()).toEqual(
+      expect.arrayContaining(["rt-badge--warning", "rt-badge--soft", "rt-badge--md"]),
+    )
+    expect(mountFilter({ badge: 7, size: "lg" }).find(".rt-badge").classes()).toContain(
+      "rt-badge--xl",
+    )
+    const posed = mountFilter({ badge: 7, multiple: true, modelValue: ["ok"] })
+    expect(posed.find(".rt-badge").exists()).toBe(false)
+    expect(posed.find(".rt-filter-select__badge").text()).toBe("1")
   })
 })

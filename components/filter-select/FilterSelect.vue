@@ -10,6 +10,7 @@ import {
   PopoverTrigger,
 } from "reka-ui"
 import { computed, h, ref, watch, type Component, type FunctionalComponent } from "vue"
+import Badge from "../badge/Badge.vue"
 import Button from "../button/Button.vue"
 
 export interface FilterSelectItem {
@@ -34,6 +35,8 @@ const props = withDefaults(
     open?: boolean
     label: string
     leadingIcon?: Component
+    badge?: number
+    badgeIntent?: "default" | "info" | "success" | "warning" | "danger"
     items?: FilterSelectItem[]
     clearLabel?: string
     closeLabel?: string
@@ -47,6 +50,7 @@ const props = withDefaults(
     disabled: false,
     dismissible: false,
     showHeader: false,
+    badgeIntent: "info",
     open: undefined,
     clearLabel: "Effacer le filtre",
     closeLabel: "Fermer",
@@ -121,6 +125,15 @@ const root = ref<HTMLElement>()
 const boundary = ref<HTMLElement>()
 const MARGIN = 8
 
+// Le badge de la puce : un nombre donné par l'écran (des bons affectés, des résultats). Il suit
+// la taille de la puce. En choix multiple posé, le compteur des choix prend sa place.
+const BADGE_SIZE = { sm: "md", md: "lg", lg: "xl" } as const
+const counter = computed(() =>
+  props.multiple && selected.value && !toggle.value
+    ? undefined
+    : (props.badge ?? (toggle.value ? props.items[0]?.count : undefined)),
+)
+
 // Ouverture, pilotable par `v-model:open`.
 const shown = ref(props.open ?? false)
 watch(
@@ -186,9 +199,12 @@ const clear = () => emit("update:modelValue", props.multiple ? [] : undefined)
         aria-hidden="true"
       />
       <span class="rt-filter-select__value">{{ label }}</span>
-      <span v-if="items[0]?.count !== undefined" class="rt-filter-select__count">{{
-        items[0].count
-      }}</span>
+      <Badge
+        v-if="counter !== undefined"
+        :count="counter"
+        :intent="badgeIntent"
+        :size="BADGE_SIZE[size]"
+      />
       <!-- Avec `dismissible`, la puce allumée montre la croix : le clic l'éteint. -->
       <span v-if="selected && dismissible" class="rt-filter-select__chevron" aria-hidden="true"
         ><Cross
@@ -220,6 +236,12 @@ const clear = () => emit("update:modelValue", props.multiple ? [] : undefined)
           <span v-if="multiple && selected" class="rt-filter-select__badge" aria-hidden="true">{{
             chosen.length
           }}</span>
+          <Badge
+            v-else-if="counter !== undefined"
+            :count="counter"
+            :intent="badgeIntent"
+            :size="BADGE_SIZE[size]"
+          />
           <span class="rt-filter-select__chevron" aria-hidden="true"><Chevron /></span>
         </PopoverTrigger>
         <!-- Avec `dismissible`, la croix remplace le chevron d'un filtre posé, au survol ou au clavier. -->

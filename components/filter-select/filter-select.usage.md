@@ -32,6 +32,10 @@ Un filtre se retire toujours depuis son panneau, ou en recliquant sur une puce s
 
 Chaque choix a un libellé court. Le compteur à droite annonce le nombre de résultats pour ce choix : il aide à ne pas poser un filtre qui vide la liste. S'il est renseigné sur un choix, il l'est sur tous. Un choix indisponible reste visible et grisé.
 
+## Un nombre dans la puce
+
+`badge` affiche un nombre dans la puce, posée ou non : le nombre de bons affectés derrière « Mes bons », de résultats derrière un critère. Il ne s'active que là où ce nombre aide à décider, pas sur tous les filtres d'une barre. `badgeIntent` règle sa couleur, bleue par défaut. En choix multiple, une fois le filtre posé, le compteur des choix cochés prend sa place : la puce ne porte jamais deux nombres.
+
 ## L'en-tête du panneau
 
 `showHeader` ajoute le nom du critère, le total des compteurs et un bouton de fermeture. On le pose quand le panneau s'ouvre loin de sa puce ou la recouvre, sur mobile par exemple.

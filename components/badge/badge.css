@@ -1,0 +1,82 @@
+@layer rt.components {
+  .rt-badge {
+    --_size: var(--rt-dimension-icon-size-20);
+    --_font: var(--rt-typography-body-sm-font-size);
+    --_surface: var(--rt-color-scene-default-surface-inverse);
+    --_on-surface: var(--rt-color-scene-default-on-surface-subtle);
+    --_solid: var(--rt-color-scene-default-on-surface);
+    --_on-solid: var(--rt-color-scene-default-surface);
+
+    display: inline-block;
+    box-sizing: border-box;
+    flex: none;
+    min-width: var(--_size);
+    height: var(--_size);
+    padding: 0 var(--rt-dimension-padding-x-4);
+    border-radius: var(--rt-dimension-radius-4);
+    background-color: var(--_surface);
+    color: var(--_on-surface);
+    font-family: var(--rt-typography-font-family-base), sans-serif;
+    font-size: var(--_font);
+    font-weight: var(--rt-typography-font-weight-bold);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--_size);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* Tailles : 16, 20, 24 et 28 px de côté. */
+  .rt-badge--sm {
+    --_size: var(--rt-dimension-icon-size-16);
+    --_font: var(--rt-typography-caption-md-font-size);
+  }
+
+  .rt-badge--lg {
+    --_size: var(--rt-dimension-icon-size-24);
+  }
+
+  .rt-badge--xl {
+    --_size: var(--rt-dimension-icon-size-28);
+    --_font: var(--rt-typography-body-md-font-size);
+  }
+
+  /* Couleurs : une famille feedback par intent. */
+  .rt-badge--info {
+    --_surface: var(--rt-color-feedback-blue-surface);
+    --_on-surface: var(--rt-color-feedback-blue-on-surface);
+    --_solid: var(--rt-color-feedback-blue-surface-alt);
+    --_on-solid: var(--rt-color-feedback-blue-on-surface-alt);
+  }
+
+  .rt-badge--success {
+    --_surface: var(--rt-color-feedback-green-surface);
+    --_on-surface: var(--rt-color-feedback-green-on-surface);
+    --_solid: var(--rt-color-feedback-green-surface-alt);
+    --_on-solid: var(--rt-color-feedback-green-on-surface-alt);
+  }
+
+  .rt-badge--warning {
+    --_surface: var(--rt-color-feedback-orange-surface);
+    --_on-surface: var(--rt-color-feedback-orange-on-surface);
+    --_solid: var(--rt-color-feedback-orange-surface-alt);
+    --_on-solid: var(--rt-color-feedback-orange-on-surface-alt);
+  }
+
+  .rt-badge--danger {
+    --_surface: var(--rt-color-feedback-red-surface);
+    --_on-surface: var(--rt-color-feedback-red-on-surface);
+    --_solid: var(--rt-color-feedback-red-surface-alt);
+    --_on-solid: var(--rt-color-feedback-red-on-surface-alt);
+  }
+
+  /* Plein : la couleur passe sur le fond. */
+  .rt-badge--solid {
+    background-color: var(--_solid);
+    color: var(--_on-solid);
+  }
+
+  /* Sur une surface déjà teintée : fond de surface, nombre en couleur. */
+  .rt-badge--inverted {
+    background-color: var(--rt-color-scene-default-surface);
+  }
+}
