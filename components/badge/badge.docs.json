@@ -136,6 +136,42 @@
       }
     }
   ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "La couleur",
+      "vary": "intent",
+      "base": {
+        "count": 4
+      }
+    },
+    {
+      "section": "Le poids",
+      "vary": "variant",
+      "base": {
+        "count": 4,
+        "intent": "info"
+      }
+    },
+    {
+      "section": "La taille et le plafond",
+      "vary": "size",
+      "base": {
+        "count": 4
+      },
+      "examples": [
+        {
+          "label": "au-delà de max",
+          "props": {
+            "count": 128
+          }
+        }
+      ]
+    }
+  ],
   "context": {
     "props": {
       "intent": "info"

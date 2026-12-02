@@ -139,6 +139,37 @@
       }
     }
   ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Les repères",
+      "examples": [
+        {
+          "label": "jour, repère et compteur",
+          "props": {
+            "showDayName": true,
+            "showSublabel": true,
+            "showBadge": true
+          }
+        },
+        {
+          "label": "dates seules",
+          "props": {
+            "showDayName": false,
+            "showSublabel": false,
+            "showBadge": false
+          }
+        }
+      ]
+    },
+    {
+      "section": "La largeur",
+      "vary": "fill"
+    }
+  ],
   "context": {
     "props": {
       "format": "day/month",

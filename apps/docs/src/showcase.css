@@ -1094,3 +1094,115 @@ body {
   background: transparent;
   box-shadow: none;
 }
+
+/* Scène bornée : un calque (tiroir) s'y ouvre au lieu de couvrir la page. */
+.layer-zone {
+  position: relative;
+  width: 100%;
+  min-width: 280px;
+  height: 420px;
+  overflow: hidden;
+  border: 1px solid #e3e8f4;
+  border-radius: 12px;
+  background-color: #fff;
+}
+
+.layer-zone > button {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+}
+
+/* La miniature de l'index : une scène basse, que la carte réduit à sa taille. */
+.catalog-card__preview .layer-zone {
+  width: 300px;
+  height: 210px !important;
+}
+
+/* Les contenus de démonstration sont dessinés pour une bulle : dans un tiroir, ils prennent sa largeur. */
+.rt-drawer .rt-drawer__body > .pmenu,
+.rt-drawer .rt-drawer__body > .pops,
+.rt-drawer .rt-drawer__body > .demo-slot-text {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+
+/* Usage : chaque section a son texte, et à côté le composant réel qui l'illustre. */
+.usage-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+}
+
+.usage-block:first-of-type {
+  border-top: 0;
+  padding-top: 4px;
+}
+
+.usage-block--plain {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.usage-block .doc-prose > :first-child {
+  margin-top: 0;
+}
+
+.usage-figure {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background-color: #f7f9fe;
+}
+
+.usage-figure .fit {
+  justify-self: center;
+}
+
+.usage-figure__cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 24px;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.usage-cell {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  margin: 0;
+  max-width: 100%;
+}
+
+.usage-cell__stage {
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+}
+
+.usage-cell figcaption,
+.usage-figure__caption {
+  margin: 0;
+  color: #5b6477;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.usage-cell figcaption {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@media (max-width: 900px) {
+  .usage-block {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -149,6 +149,49 @@
       }
     }
   ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Le titre et la description",
+      "examples": [
+        {
+          "label": "titre seul",
+          "props": {
+            "label": "Livraison"
+          }
+        },
+        {
+          "label": "avec description",
+          "props": {
+            "label": "Livraison",
+            "description": "Sous 48 h en centre"
+          }
+        }
+      ]
+    },
+    {
+      "section": "La variante",
+      "vary": "variant"
+    },
+    {
+      "section": "La taille",
+      "vary": "size"
+    },
+    {
+      "section": "Le contenu",
+      "vary": "tintedBody",
+      "base": {
+        "expanded": true
+      }
+    },
+    {
+      "section": "L'ouverture",
+      "vary": "expanded"
+    }
+  ],
   "context": {
     "props": {
       "description": "Description",

@@ -153,6 +153,24 @@
       }
     }
   ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Les nœuds",
+      "vary": "showDescription"
+    },
+    {
+      "section": "L'ouverture de départ",
+      "vary": "expanded"
+    },
+    {
+      "section": "Le contour",
+      "vary": "outlined"
+    }
+  ],
   "context": {
     "props": {
       "expanded": true,

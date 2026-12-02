@@ -108,8 +108,25 @@ export const demoProps = (entry: Entry, example: Record<string, unknown> = {}) =
 
 /** Le composant d'une entrée, rendu avec ses slots de démonstration (`choice` : contenu par slot). */
 export const demoOf = (entry: Entry, choice: Record<string, string> = {}): FunctionalComponent => {
-  const Demo: FunctionalComponent = (attrs) =>
-    h(entry.component as Component, attrs, demoSlots(entry, choice))
+  const stage = entry.docs.stage
+  const Demo: FunctionalComponent = (attrs) => {
+    const slots = demoSlots(entry, choice)
+    if (!stage?.boundary) return h(entry.component as Component, attrs, slots)
+    // Scène bornée : le calque s'ouvre dans la scène, pas par-dessus la page. Sans ouverture
+    // pilotée (grilles, miniature), il est montré ouvert, figé, sans son déclencheur.
+    const fixed = (attrs as Record<string, unknown>).open === undefined
+    if (fixed) delete slots.trigger
+    return h(
+      "div",
+      {
+        class: "layer-zone",
+        "data-rt-boundary": "",
+        inert: fixed || undefined,
+        style: stage.height ? { height: `${stage.height}px` } : undefined,
+      },
+      h(entry.component as Component, fixed ? { ...attrs, open: true } : attrs, slots),
+    )
+  }
   Demo.inheritAttrs = false
   return Demo
 }

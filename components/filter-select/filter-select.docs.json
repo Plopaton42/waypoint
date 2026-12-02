@@ -36,25 +36,47 @@
         ]
       },
       {
-        "title": "Où s'ouvre le panneau ?",
+        "title": "Où s'ouvrent les choix ?",
         "options": [
           {
-            "id": "anchored",
-            "label": "Sous la puce",
-            "hint": "Le cas courant sur un écran large.",
+            "id": "auto",
+            "label": "Selon l'écran",
+            "hint": "La règle par défaut.",
             "set": {
+              "panel": "auto",
               "showHeader": false
             },
-            "why": "Ancré sous sa puce, le panneau n'a pas besoin de titre."
+            "why": "En `auto`, les choix s'ouvrent dans un tiroir en bas de l'écran sous 768 px de large, et dans un panneau ancré au filtre au-delà."
           },
           {
-            "id": "detached",
-            "label": "Loin de la puce, ou sur mobile",
+            "id": "anchored",
+            "label": "Toujours sous la puce",
+            "hint": "Un tableau dense, même sur tablette.",
+            "set": {
+              "panel": "popover",
+              "showHeader": false
+            },
+            "why": "`popover` garde le panneau ancré quelle que soit la largeur."
+          },
+          {
+            "id": "titled",
+            "label": "Sous la puce, avec un titre",
             "hint": "Le panneau couvre la puce.",
             "set": {
+              "panel": "popover",
               "showHeader": true
             },
             "why": "L'en-tête (showHeader) rappelle le critère et donne un bouton pour fermer."
+          },
+          {
+            "id": "drawer",
+            "label": "Toujours dans un tiroir",
+            "hint": "Des choix nombreux.",
+            "set": {
+              "panel": "drawer",
+              "showHeader": false
+            },
+            "why": "`drawer` ouvre le tiroir partout : en bas sur mobile, à droite sur grand écran."
           }
         ]
       }
@@ -100,6 +122,59 @@
           }
         ]
       }
+    }
+  ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Un choix ou plusieurs",
+      "vary": "multiple",
+      "base": {
+        "label": "Statut"
+      }
+    },
+    {
+      "section": "Retirer un filtre",
+      "vary": "dismissible",
+      "base": {
+        "label": "Statut"
+      },
+      "caption": "La croix remplace le chevron au survol d'un filtre posé."
+    },
+    {
+      "section": "Un nombre dans la puce",
+      "examples": [
+        {
+          "label": "badge",
+          "props": {
+            "label": "À traiter",
+            "badge": 7
+          }
+        },
+        {
+          "label": "badgeIntent=\"danger\"",
+          "props": {
+            "label": "Urgent",
+            "badge": 3,
+            "badgeIntent": "danger"
+          }
+        }
+      ]
+    },
+    {
+      "section": "La taille",
+      "vary": "size",
+      "base": {
+        "label": "Statut"
+      }
+    },
+    {
+      "section": "Mobile et grand écran",
+      "scene": true,
+      "caption": "Dans un écran étroit, les choix s'ouvrent dans un tiroir : touchez un filtre."
     }
   ],
   "context": {

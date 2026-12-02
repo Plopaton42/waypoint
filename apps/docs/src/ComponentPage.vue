@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowRight } from "lucide-vue-next"
 import { marked } from "marked"
-import { computed, h, onMounted, reactive, ref, type FunctionalComponent } from "vue"
+import { computed, onMounted, reactive, ref } from "vue"
 import { demoList, demoOf, demoProps, demoSlots, SLOT_LABEL, slotDefaults, Wireframe } from "./demo"
 import { STATUS_LABEL, type DocProps, type Entry, type Prop } from "./registry"
 import Behavior from "./ui/Behavior.vue"
@@ -13,6 +13,7 @@ import DocSection from "./ui/DocSection.vue"
 import DocTabs from "./ui/DocTabs.vue"
 import DocTag from "./ui/DocTag.vue"
 import FigmaLink from "./ui/FigmaLink.vue"
+import FitPreview from "./ui/FitPreview.vue"
 import Inspector from "./ui/Inspector.vue"
 import SpecTable from "./ui/SpecTable.vue"
 
@@ -23,9 +24,7 @@ const contract = props.entry.contract
 // plusieurs contenus, le playground laisse choisir.
 const slotChoice = reactive<Record<string, string>>(slotDefaults(props.entry))
 const slotOptions = (contract.slots ?? []).filter((slot) => Array.isArray(slot.demo))
-const Demo: FunctionalComponent = (attrs) =>
-  h(props.entry.component, attrs, demoSlots(props.entry, slotChoice))
-Demo.inheritAttrs = false
+const Demo = demoOf(props.entry, slotChoice)
 const Static = demoOf(props.entry)
 const view = ref<"isolated" | "mobile">("isolated")
 // État montré dans l'inspecteur et dans le comportement : chacun le sien.
@@ -60,7 +59,7 @@ const reset = () => {
   Object.assign(slotChoice, slotDefaults(props.entry))
 }
 
-type Overrides = Record<string, string | boolean>
+type Overrides = Record<string, string | boolean | number>
 const bind = (overrides: Overrides = {}, forced = state.value) => {
   const bound: Record<string, unknown> = {}
   for (const prop of vueProps) {
@@ -178,10 +177,45 @@ const specTabs = [
   { id: "tokens", label: "Tokens" },
 ]
 
-// Le titre du fichier d'usage répète celui de la page : on ne le rend pas.
-const usage = computed(() =>
-  marked.parse(props.entry.usage.replace(/^# .*\n+/, ""), { async: false }),
-)
+// Le titre du fichier d'usage répète celui de la page : on ne le rend pas. Chaque section (`## …`)
+// devient un bloc : son texte, et à côté l'illustration que <nom>.docs.json lui donne (`usage`).
+const usage = computed(() => {
+  const [intro = "", ...parts] = props.entry.usage.replace(/^# .*\n+/, "").split(/^## /m)
+  return {
+    intro: intro.trim() ? marked.parse(intro, { async: false }) : "",
+    blocks: parts.map((part) => {
+      const title = part.split("\n", 1)[0]!.trim()
+      const figure = docs.usage?.find((item) => item.section === title)
+      return {
+        title,
+        html: marked.parse(`## ${part}`, { async: false }),
+        figure,
+        cells: cellsOf(figure),
+      }
+    }),
+  }
+})
+type Figure = NonNullable<typeof docs.usage>[number]
+const cellsOf = (figure?: Figure) => {
+  if (!figure || figure.scene) return []
+  const cells = (figure.examples ?? []).map((example) => ({
+    label: example.label,
+    props: { ...figure.base, ...example.props },
+  }))
+  const prop = vueProps.find((candidate) => candidate.name === figure.vary)
+  if (prop) {
+    const values = prop.type === "boolean" ? [false, true] : (prop.values ?? [])
+    for (const value of values)
+      cells.push({
+        label:
+          prop.type === "boolean"
+            ? `${value ? "avec" : "sans"} ${prop.name}`
+            : `${prop.name}="${value}"`,
+        props: { ...figure.base, [prop.name]: value },
+      })
+  }
+  return cells
+}
 // Passer « En contexte » pose les réglages de la scène (`context` de la doc) ; revenir à
 // « Isolé » rend les valeurs par défaut.
 const setView = (next: "isolated" | "mobile") => {
@@ -363,7 +397,41 @@ const docItems = [
 
     <DocSection id="usage" kicker="USAGE" title="Quand l’utiliser, et où">
       <!-- eslint-disable-next-line vue/no-v-html : contenu du repo, pas une saisie utilisateur -->
-      <div class="doc-prose" v-html="usage" />
+      <div v-if="usage.intro" class="doc-prose" v-html="usage.intro" />
+      <article
+        v-for="block in usage.blocks"
+        :key="block.title"
+        class="usage-block"
+        :class="{ 'usage-block--plain': !block.figure }"
+      >
+        <!-- eslint-disable-next-line vue/no-v-html : contenu du repo, pas une saisie utilisateur -->
+        <div class="doc-prose" v-html="block.html" />
+        <div v-if="block.figure" class="usage-figure">
+          <FitPreview v-if="block.figure.scene && entry.context" :max-height="460">
+            <component
+              :is="entry.context"
+              :bound="bind(docs.context?.props ?? {})"
+              :slots="demoSlots(entry, { ...slotChoice, ...docs.context?.slots })"
+            />
+          </FitPreview>
+          <div v-else class="usage-figure__cells">
+            <figure v-for="item in block.cells" :key="item.label" class="usage-cell">
+              <div
+                class="usage-cell__stage"
+                :style="
+                  docs.stage?.width ? { width: `${Math.min(docs.stage.width, 300)}px` } : undefined
+                "
+              >
+                <component :is="Static" v-bind="cell(item.props)" />
+              </div>
+              <figcaption>{{ item.label }}</figcaption>
+            </figure>
+          </div>
+          <p v-if="block.figure.caption" class="usage-figure__caption">
+            {{ block.figure.caption }}
+          </p>
+        </div>
+      </article>
     </DocSection>
 
     <section v-if="sizes.length" id="variantes" class="variants doc-section">

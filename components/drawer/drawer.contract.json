@@ -28,7 +28,8 @@
       "category": "modifier",
       "type": "boolean",
       "platform": "vue",
-      "description": "Pilote l'ouverture (`v-model:open`). Sans lui, le tiroir s'ouvre par son déclencheur."
+      "description": "Pilote l'ouverture (`v-model:open`). Sans lui, le tiroir s'ouvre par son déclencheur.",
+      "example": true
     },
     {
       "name": "showHandle",

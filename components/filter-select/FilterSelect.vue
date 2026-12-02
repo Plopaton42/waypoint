@@ -31,7 +31,8 @@ export interface FilterSelectItem {
 
 // Écart entre le filtre et son panneau : le positionnement se calcule en JavaScript, en pixels.
 const GAP = 4
-// Largeur sous laquelle `panel="auto"` ouvre les choix dans un tiroir plutôt qu'un panneau ancré.
+// Largeur sous laquelle les choix s'ouvrent dans un tiroir plutôt qu'un panneau ancré (`panel="auto"`,
+// le défaut). Seuil provisoire, à remplacer par le point de rupture du design system.
 const NARROW = 768
 
 // Le panneau ancré au filtre : le contenu, puis les actions. Le tiroir a la même forme (contenu
@@ -77,7 +78,7 @@ const props = withDefaults(
     disabled: false,
     dismissible: false,
     showHeader: false,
-    panel: "popover",
+    panel: "auto",
     badgeIntent: "info",
     open: undefined,
     clearLabel: "Effacer le filtre",

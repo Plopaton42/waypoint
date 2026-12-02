@@ -61,10 +61,18 @@ export type DoDontPair = {
 export type Docs = {
   chooser?: Chooser
   doDont?: DoDontPair[]
+  usage?: {
+    section: string
+    scene?: boolean
+    vary?: string
+    base?: DocProps
+    examples?: { label: string; props: DocProps }[]
+    caption?: string
+  }[]
   thumbnail?: { width?: number; props?: Record<string, unknown>; slots?: Record<string, string> }
   icon?: string
   context?: { props?: Record<string, string | boolean | number>; slots?: Record<string, string> }
-  stage?: { width?: number }
+  stage?: { width?: number; boundary?: boolean; height?: number }
 }
 
 export type Entry = {

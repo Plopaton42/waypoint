@@ -44,4 +44,10 @@ Chaque choix a un libellé court. Le compteur à droite annonce le nombre de ré
 
 Trois hauteurs : `sm` (28 px) par défaut, puis `md` (36 px) et `lg` (44 px) quand la cible doit être plus large, sur un écran tactile par exemple. L'icône, le chevron et la croix grandissent avec la puce, pour garder les mêmes proportions. Les choix du panneau suivent. Tous les filtres d'une même barre ont la même taille.
 
-Sur mobile, un panneau ancré à une petite puce est étroit et loin du pouce : `panel="auto"` ouvre alors les choix dans un tiroir en bas de l'écran, qui se referme en le tirant vers le bas, et garde le panneau ancré sur grand écran. `panel="drawer"` impose le tiroir partout.
+## Mobile et grand écran
+
+La règle par défaut : sous 768 px de large, les choix s'ouvrent dans un tiroir en bas de l'écran ; au-delà, dans un panneau ancré au filtre. Sur mobile, un panneau ancré à une petite puce est étroit et loin du pouce, alors que le tiroir prend toute la largeur, donne des lignes de 44 px de haut et se referme en le tirant vers le bas. Il n'y a rien à écrire pour l'obtenir : `panel` vaut `auto`.
+
+La largeur mesurée est celle de la fenêtre, ou celle de la zone qu'un parent borne avec `data-rt-boundary`. Le seuil de 768 px est provisoire, en attendant le point de rupture du design system.
+
+Le développeur garde la main quand l'écran le demande : `panel="popover"` garde le panneau ancré partout, par exemple dans une barre de filtres d'un tableau dense affiché sur tablette ; `panel="drawer"` impose le tiroir partout, en bas sur mobile et à droite sur grand écran, par exemple pour un filtre aux choix nombreux.

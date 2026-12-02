@@ -121,12 +121,59 @@
         "width": {
           "type": "integer",
           "minimum": 40
+        },
+        "boundary": {
+          "description": "La scène borne les calques (`data-rt-boundary`) : un tiroir s'y ouvre au lieu de couvrir la page, et les props restent à portée.",
+          "type": "boolean"
+        },
+        "height": {
+          "description": "Hauteur de la scène bornée, en pixels.",
+          "type": "integer",
+          "minimum": 120
         }
       }
     },
     "icon": {
       "description": "Icône du composant dans la recherche, parmi celles de apps/docs/src/icons.ts.",
       "type": "string"
+    },
+    "usage": {
+      "description": "Illustrations de l'usage : une par section de <nom>.usage.md. Le texte reste dans le fichier d'usage, l'illustration se rend avec le composant réel.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["section"],
+        "properties": {
+          "section": {
+            "description": "Titre exact de la section (`## …`) du fichier d'usage.",
+            "type": "string"
+          },
+          "scene": {
+            "description": "Illustre la section par la scène « En contexte ».",
+            "type": "boolean"
+          },
+          "vary": {
+            "description": "Prop à dérouler : une cellule par valeur (enum) ou sans / avec (booléen).",
+            "type": "string"
+          },
+          "base": {
+            "description": "Props posées sur toutes les cellules.",
+            "type": "object"
+          },
+          "examples": {
+            "description": "Cellules écrites à la main : un libellé et des props.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["label", "props"],
+              "properties": { "label": { "type": "string" }, "props": { "type": "object" } }
+            }
+          },
+          "caption": { "type": "string" }
+        }
+      }
     },
     "context": {
       "description": "Réglages posés en passant sur « En contexte » : props et contenu des slots.",

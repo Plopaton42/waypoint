@@ -159,6 +159,34 @@
       }
     }
   ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Le libellé",
+      "vary": "labelPosition",
+      "base": {
+        "label": "Notifications"
+      }
+    },
+    {
+      "section": "La taille",
+      "vary": "size",
+      "base": {
+        "label": "Notifications"
+      }
+    },
+    {
+      "section": "L'icône",
+      "vary": "showIcon",
+      "base": {
+        "label": "Notifications",
+        "modelValue": true
+      }
+    }
+  ],
   "context": {
     "props": {
       "fill": true,

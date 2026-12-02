@@ -75,10 +75,10 @@
       "name": "panel",
       "category": "modifier",
       "type": "enum",
-      "values": ["popover", "drawer", "auto"],
-      "default": "popover",
+      "values": ["auto", "popover", "drawer"],
+      "default": "auto",
       "platform": "vue",
-      "description": "Où s'ouvrent les choix. `popover` : un panneau ancré au filtre. `drawer` : un tiroir (Drawer), en bas sur mobile, à droite sur grand écran. `auto` : un tiroir quand la zone fait moins de 768 px de large, un panneau ancré au-delà."
+      "description": "Où s'ouvrent les choix. `auto`, la règle par défaut : un tiroir (Drawer) en bas de l'écran quand la zone fait moins de 768 px de large, un panneau ancré au filtre au-delà. `popover` impose le panneau ancré, `drawer` impose le tiroir, quelle que soit la largeur."
     },
     {
       "name": "modelValue",

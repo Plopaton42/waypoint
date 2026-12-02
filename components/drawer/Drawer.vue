@@ -68,7 +68,10 @@ watch(
     if (value !== undefined) shown.value = value
   },
 )
+// Un tiroir déjà ouvert quand il arrive dans la page ne prend pas le focus : personne ne l'a demandé.
+const quiet = ref(shown.value)
 const setOpen = (value: boolean) => {
+  quiet.value = false
   shown.value = value
   emit("update:open", value)
 }
@@ -91,6 +94,22 @@ onMounted(() => {
   window.addEventListener("resize", measure)
 })
 onBeforeUnmount(() => window.removeEventListener("resize", measure))
+// Le glissement qui ferme le tiroir capture le pointeur dès l'appui, sauf sur un bouton, un lien ou
+// un champ. Un élément cliquable qui n'est pas l'un d'eux (un choix de liste, un onglet, une ligne
+// de menu) perdrait son clic : sur lui, l'appui ne lance pas de glissement.
+const CLICKABLE =
+  '[role="option"],[role="menuitem"],[role="menuitemradio"],[role="menuitemcheckbox"],[role="tab"],[role="checkbox"],[role="radio"],[role="switch"],[role="link"],[role="treeitem"],[tabindex]:not([tabindex="-1"])'
+// Dans une zone bornée, le tiroir n'est pas modal : un clic ailleurs dans la page ne le ferme pas,
+// seul le voile de la zone le fait.
+const outside = (event: Event) => {
+  const target = (event as CustomEvent<{ originalEvent: Event }>).detail?.originalEvent?.target
+  if (boundary.value && !(target instanceof Node && boundary.value.contains(target)))
+    event.preventDefault()
+}
+const guard = (event: PointerEvent) => {
+  if ((event.target as HTMLElement | null)?.closest(CLICKABLE)) event.stopPropagation()
+}
+
 // `auto` : en bas sur un écran étroit, à droite sur un écran large.
 const placed = computed(() =>
   props.side === "auto" ? (wide.value ? "right" : "bottom") : props.side,
@@ -118,6 +137,8 @@ const placed = computed(() =>
       />
       <DrawerContent
         class="rt-drawer"
+        :initial-focus="quiet ? false : undefined"
+        @interact-outside="outside"
         :class="[`rt-drawer--${placed}`, { 'rt-drawer--contained': boundary }]"
         v-bind="{ ...(description ? {} : { 'aria-describedby': undefined }), ...$attrs }"
       >
@@ -142,7 +163,7 @@ const placed = computed(() =>
             <Cross />
           </DrawerClose>
         </header>
-        <div class="rt-drawer__body"><slot /></div>
+        <div class="rt-drawer__body" @pointerdown="guard"><slot /></div>
         <footer v-if="$slots.footer" class="rt-drawer__footer"><slot name="footer" /></footer>
       </DrawerContent>
     </DrawerPortal>

@@ -157,6 +157,16 @@
       }
     }
   ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Le placement",
+      "vary": "side"
+    }
+  ],
   "context": {
     "props": {
       "align": "start"

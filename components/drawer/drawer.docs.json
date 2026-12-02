@@ -3,7 +3,12 @@
   "icon": "app-window",
   "thumbnail": {
     "props": {
-      "title": "Filtrer"
+      "title": "Filtrer",
+      "side": "bottom"
+    },
+    "slots": {
+      "default": "text",
+      "footer": "actions"
     }
   },
   "chooser": {
@@ -68,6 +73,32 @@
       }
     ]
   },
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Ergonomie",
+      "examples": [
+        {
+          "label": "une étape : titre, fermeture, actions",
+          "props": {
+            "side": "bottom",
+            "title": "Trier les bons"
+          }
+        },
+        {
+          "label": "un parcours : retour et fermeture",
+          "props": {
+            "side": "bottom",
+            "showBack": true,
+            "title": "Étape 2 sur 3"
+          }
+        }
+      ]
+    }
+  ],
   "context": {
     "props": {
       "side": "bottom",
@@ -78,5 +109,10 @@
       "default": "menu",
       "footer": "actions"
     }
+  },
+  "stage": {
+    "width": 720,
+    "boundary": true,
+    "height": 480
   }
 }

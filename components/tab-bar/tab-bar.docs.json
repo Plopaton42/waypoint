@@ -157,6 +157,20 @@
       }
     }
   ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Les onglets",
+      "vary": "showSublabel"
+    },
+    {
+      "section": "La variante",
+      "vary": "variant"
+    }
+  ],
   "context": {
     "props": {
       "showBadge": true,

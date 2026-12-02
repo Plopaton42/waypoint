@@ -236,6 +236,38 @@
       }
     }
   ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Ergonomie",
+      "examples": [
+        {
+          "label": "action principale",
+          "props": {
+            "label": "Valider"
+          }
+        },
+        {
+          "label": "action secondaire",
+          "props": {
+            "label": "Annuler",
+            "variant": "outlined"
+          }
+        },
+        {
+          "label": "action irréversible",
+          "props": {
+            "label": "Supprimer",
+            "intent": "destructive"
+          }
+        }
+      ],
+      "caption": "Une seule action principale par zone, et le verbe dit ce qui se passe."
+    }
+  ],
   "context": {
     "props": {
       "label": "Continuer",

@@ -203,6 +203,53 @@
       }
     }
   ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Le sens",
+      "vary": "intent",
+      "base": {
+        "label": "Statut"
+      }
+    },
+    {
+      "section": "L'emphase",
+      "vary": "variant",
+      "base": {
+        "label": "Statut",
+        "intent": "info"
+      }
+    },
+    {
+      "section": "Le texte",
+      "examples": [
+        {
+          "label": "un ou deux mots",
+          "props": {
+            "label": "Nouveau"
+          }
+        },
+        {
+          "label": "avec une icône",
+          "props": {
+            "label": "Validé",
+            "intent": "success",
+            "leadingIcon": true
+          }
+        }
+      ]
+    },
+    {
+      "section": "La taille",
+      "vary": "size",
+      "base": {
+        "label": "Statut"
+      }
+    }
+  ],
   "context": {
     "props": {
       "label": "Nouveau"

@@ -167,6 +167,40 @@
       }
     }
   ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "La valeur",
+      "vary": "granularity"
+    },
+    {
+      "section": "Le calendrier",
+      "vary": "calendar"
+    },
+    {
+      "section": "La saisie",
+      "vary": "editable"
+    },
+    {
+      "section": "Les détails",
+      "examples": [
+        {
+          "label": "badge et tag",
+          "props": {
+            "badge": "3",
+            "tag": "Complet"
+          }
+        }
+      ]
+    },
+    {
+      "section": "La largeur",
+      "vary": "fill"
+    }
+  ],
   "context": {
     "props": {
       "fill": true,

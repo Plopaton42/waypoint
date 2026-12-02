@@ -135,6 +135,24 @@
       }
     }
   ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "La valeur",
+      "vary": "selection"
+    },
+    {
+      "section": "Se déplacer",
+      "vary": "granularity"
+    },
+    {
+      "section": "La taille",
+      "vary": "size"
+    }
+  ],
   "context": {
     "props": {
       "min": "2026-08-13"

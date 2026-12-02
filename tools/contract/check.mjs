@@ -176,7 +176,12 @@ export function checkContract(contract, folder, tokens) {
  * @param {unknown} contract contrat du même composant, déjà valide
  * @returns {string[]} une ligne par erreur
  */
-export function checkDocs(docs, contract) {
+/**
+ * @param {unknown} docs
+ * @param {unknown} contract
+ * @param {string} [usage] texte de <nom>.usage.md, pour contrôler les sections illustrées
+ */
+export function checkDocs(docs, contract, usage) {
   if (!validateDocs(docs)) {
     return (validateDocs.errors ?? []).map(
       (error) => `docs, schéma : ${error.instancePath || "/"} ${error.message}`,
@@ -207,6 +212,24 @@ export function checkDocs(docs, contract) {
   for (const pair of d.doDont ?? [])
     for (const side of ["do", "dont"])
       for (const example of pair[side].examples) checkProps(example, `« ${pair.title} »`)
+
+  // Une illustration d'usage vise une section qui existe, et ne montre que des props du contrat.
+  const sections = new Set((usage ?? "").match(/^## .+$/gm)?.map((line) => line.slice(3).trim()))
+  for (const figure of d.usage ?? []) {
+    const at = `usage « ${figure.section} »`
+    if (usage !== undefined && !sections.has(figure.section))
+      errors.push(`docs, ${at} : section absente de <nom>.usage.md`)
+    if (figure.vary) {
+      const prop = props.get(figure.vary)
+      if (!prop || !["enum", "boolean"].includes(prop.type))
+        errors.push(
+          `docs, ${at} : « ${figure.vary} » n'est pas une prop enum ou booléenne du contrat`,
+        )
+    }
+    if (figure.base) checkProps(figure.base, at)
+    for (const example of figure.examples ?? [])
+      checkProps({ ...figure.base, ...example.props }, at)
+  }
 
   const steps = d.chooser?.steps ?? []
   for (const step of steps) {
@@ -263,8 +286,15 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const contract = JSON.parse(readFileSync(file, "utf8"))
     const errors = checkContract(contract, name, tokens)
     const docsFile = join(root, name, `${name}.docs.json`)
+    const usageFile = join(root, name, `${name}.usage.md`)
     if (errors.length === 0 && existsSync(docsFile))
-      errors.push(...checkDocs(JSON.parse(readFileSync(docsFile, "utf8")), contract))
+      errors.push(
+        ...checkDocs(
+          JSON.parse(readFileSync(docsFile, "utf8")),
+          contract,
+          existsSync(usageFile) ? readFileSync(usageFile, "utf8") : undefined,
+        ),
+      )
     for (const error of errors) {
       console.error(`components/${name} : ${error}`)
       failed++
