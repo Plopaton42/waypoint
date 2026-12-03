@@ -8,7 +8,8 @@
     },
     "slots": {
       "default": "text",
-      "footer": "actions"
+      "footer": "actions",
+      "trigger": "empty"
     }
   },
   "chooser": {

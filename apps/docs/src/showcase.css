@@ -1119,6 +1119,11 @@ body {
   height: 210px !important;
 }
 
+/* Dans la miniature, le corps du tiroir ne défile pas : pas de barre de défilement dans une vignette. */
+.catalog-card__preview .rt-drawer__body {
+  overflow: hidden;
+}
+
 /* Les contenus de démonstration sont dessinés pour une bulle : dans un tiroir, ils prennent sa largeur. */
 .rt-drawer .rt-drawer__body > .pmenu,
 .rt-drawer .rt-drawer__body > .pops,

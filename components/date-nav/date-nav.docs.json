@@ -4,7 +4,8 @@
   "thumbnail": {
     "props": {
       "modelValue": "2026-08-13",
-      "numeric": true
+      "numeric": true,
+      "bordered": true
     }
   },
   "chooser": {

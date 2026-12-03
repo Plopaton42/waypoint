@@ -46,8 +46,6 @@ const DEMO_SLOT: Record<string, () => unknown> = {
   text: () => h("p", { class: "demo-slot-text" }, "Contenu libre du composant."),
   settings: () => h(SlotSettings),
   menu: () => h(SlotMenu),
-  // Le slot vide se montre comme dans Figma : un emplacement à remplir.
-  empty: () => h("div", { class: "demo-slot-empty" }, "slot"),
 }
 /** Choix par défaut de chaque slot : la première valeur d'une liste. */
 export const slotDefaults = (entry: Entry) =>
@@ -59,10 +57,10 @@ export const slotDefaults = (entry: Entry) =>
 /** Slots de démonstration : le contenu choisi pour chaque slot, ou son défaut. */
 export const demoSlots = (entry: Entry, choice: Record<string, string> = {}) =>
   Object.fromEntries(
-    Object.entries({ ...slotDefaults(entry), ...choice }).map(([name, kind]) => [
-      name,
-      DEMO_SLOT[kind] ?? DEMO_SLOT.text!,
-    ]),
+    Object.entries({ ...slotDefaults(entry), ...choice })
+      // Un slot vide n'est pas passé au composant : son emplacement disparaît.
+      .filter(([, kind]) => kind !== "empty")
+      .map(([name, kind]) => [name, DEMO_SLOT[kind] ?? DEMO_SLOT.text!]),
   )
 
 /** Valeur de démonstration d'une prop de type list : un champ `component` à true reçoit l'icône. */
