@@ -272,7 +272,8 @@ describe("TreeView au clavier", () => {
   it("Entrée, Espace : une ligne indisponible ne répond pas", async () => {
     const user = userEvent.setup()
     const tree = mountKeyboardTree({ expanded: true, level: "2" })
-    node(tree, "Été").element.focus()
+    const summer = node(tree, "Été").element as HTMLElement
+    summer.focus()
     await user.keyboard("{Enter}")
     await user.keyboard(" ")
     expect(tree.emitted("update:modelValue")).toBeUndefined()
