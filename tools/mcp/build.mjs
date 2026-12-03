@@ -102,7 +102,7 @@ export function buildCatalog(root) {
       category: contract.category,
       status: contract.status,
       summary: contract.summary,
-      import: `import ${pascal(name)} from "@plopaton42/waypoint-vue/${pascal(name)}.vue"`,
+      import: `import { ${pascal(name)} } from "@plopaton42/waypoint-vue"`,
       css: `@plopaton42/waypoint-css/${name}.css`,
       // Seules les props utilisables en code : les props Figma-only sont listées à part.
       props: props
