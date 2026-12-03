@@ -1,14 +1,5 @@
 <script setup lang="ts">
-import {
-  ListboxContent,
-  ListboxItem,
-  ListboxRoot,
-  PopoverAnchor,
-  PopoverContent,
-  PopoverPortal,
-  PopoverRoot,
-  PopoverTrigger,
-} from "reka-ui"
+import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui"
 import {
   computed,
   defineComponent,
@@ -20,9 +11,9 @@ import {
 } from "vue"
 import Badge from "../badge/Badge.vue"
 import Button from "../button/Button.vue"
-import CheckboxMark from "../checkbox/CheckboxMark.vue"
+import Checkbox from "../checkbox/Checkbox.vue"
 import Drawer from "../drawer/Drawer.vue"
-import RadioMark from "../radio/RadioMark.vue"
+import Radio from "../radio/Radio.vue"
 
 export interface FilterSelectItem {
   value: string
@@ -191,13 +182,14 @@ watch(
   },
   { immediate: true },
 )
-const pick = (value: unknown) => {
-  if (props.multiple) {
-    draft.value = Array.isArray(value) ? (value as string[]) : []
-    return
-  }
-  emit("update:modelValue", typeof value === "string" ? value : undefined)
+// Choix unique : le choix s'applique au clic et referme. Choix multiple : chaque case modifie le
+// brouillon, appliqué par le bouton du pied.
+const pick = (value: string) => {
+  emit("update:modelValue", value)
   setOpen(false)
+}
+const tick = (value: string, on: boolean) => {
+  draft.value = on ? [...draft.value, value] : draft.value.filter((item) => item !== value)
 }
 const apply = () => {
   emit("update:modelValue", [...draft.value])
@@ -227,10 +219,9 @@ const surface = computed(() =>
         "aria-label": props.label,
       },
 )
-// La marque d'un choix est une vraie Checkbox (choix multiple) ou un vrai Radio (choix unique), en
-// mode décoratif : le choix de liste porte déjà le rôle et le clavier.
-const isChecked = (value: string) => (props.multiple ? draft.value : applied.value).includes(value)
-const markSize = computed(() => (asDrawer.value || props.size === "lg" ? "md" : "sm"))
+// Les choix sont de vrais Radio (choix unique) et Checkbox (choix multiple), en ligne légère. Dans
+// un tiroir, ils prennent la hauteur d'une cible tactile.
+const rowSize = computed(() => (asDrawer.value ? "lg" : props.size))
 // Dans un tiroir, les actions prennent la taille d'un bouton tactile.
 const actionSize = computed(() => (asDrawer.value || props.size === "lg" ? "md" : "sm"))
 </script>
@@ -335,41 +326,34 @@ const actionSize = computed(() => (asDrawer.value || props.size === "lg" ? "md" 
           <Cross aria-hidden="true" />
         </button>
       </div>
-      <ListboxRoot
-        class="rt-filter-select__list"
-        :class="{ 'rt-filter-select__list--touch': asDrawer }"
-        :multiple="multiple"
-        :model-value="multiple ? draft : (applied[0] ?? '')"
-        selection-behavior="toggle"
-        @update:model-value="pick"
-      >
-        <ListboxContent class="rt-filter-select__options" :aria-label="label">
-          <ListboxItem
-            v-for="item in items"
-            :key="item.value"
-            class="rt-filter-select__option"
-            :value="item.value"
-            :disabled="item.disabled"
-          >
-            <CheckboxMark
-              v-if="multiple"
-              :size="markSize"
-              :checked="isChecked(item.value)"
+      <div class="rt-filter-select__list" :class="{ 'rt-filter-select__list--touch': asDrawer }">
+        <div class="rt-filter-select__options">
+          <div v-if="multiple" class="rt-filter-select__group" role="group" :aria-label="label">
+            <Checkbox
+              v-for="item in items"
+              :key="item.value"
+              variant="row"
+              fill
+              :size="rowSize"
+              :label="item.label"
+              :count="item.count"
               :disabled="item.disabled"
+              :model-value="draft.includes(item.value)"
+              @update:model-value="tick(item.value, $event)"
             />
-            <RadioMark
-              v-else
-              :size="markSize"
-              :checked="isChecked(item.value)"
-              :disabled="item.disabled"
-            />
-            <span class="rt-filter-select__option-label">{{ item.label }}</span>
-            <span v-if="item.count !== undefined" class="rt-filter-select__count">{{
-              item.count
-            }}</span>
-          </ListboxItem>
-        </ListboxContent>
-      </ListboxRoot>
+          </div>
+          <Radio
+            v-else
+            variant="row"
+            fill
+            :size="rowSize"
+            :items="items"
+            :model-value="applied[0]"
+            :aria-label="label"
+            @update:model-value="pick"
+          />
+        </div>
+      </div>
       <template v-if="multiple" #footer>
         <Button
           :variant="asDrawer ? 'outlined' : 'ghost'"

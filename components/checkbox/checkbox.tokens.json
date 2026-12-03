@@ -96,6 +96,12 @@
         }
       }
     },
+    "(count)": {
+      "on-surface": {
+        "$type": "color",
+        "$value": "{color.scene.default.on-surface-subtle}"
+      }
+    },
     "(description)": {
       "on-surface": {
         "$type": "color",
@@ -108,12 +114,40 @@
         "$value": "{color.feedback.red.on-surface}"
       }
     },
+    "(row)": {
+      "default": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.on-surface-subtle}"
+        }
+      },
+      "hover": {
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.ambient.surface-alt}"
+        }
+      },
+      "selected": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.action.secondary.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.action.secondary.surface}"
+        }
+      }
+    },
     "[control]": {
       "border-width": {
         "$type": "number",
         "$value": "{dimension.stroke.1}"
       },
       "gap": {
+        "(row)": {
+          "$type": "number",
+          "$value": "{dimension.gap.10}"
+        },
         "lg": {
           "$type": "number",
           "$value": "{dimension.gap.12}"
@@ -125,6 +159,22 @@
         "sm": {
           "$type": "number",
           "$value": "{dimension.gap.8}"
+        }
+      },
+      "height": {
+        "(row)": {
+          "lg": {
+            "$type": "number",
+            "$value": "{dimension.height.content.h-44}"
+          },
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.height.content.h-36}"
+          },
+          "sm": {
+            "$type": "number",
+            "$value": "{dimension.height.content.h-32}"
+          }
         }
       },
       "padding": {
@@ -147,6 +197,12 @@
               "$value": "{dimension.padding-y.8}"
             }
           }
+        },
+        "(row)": {
+          "px": {
+            "$type": "number",
+            "$value": "{dimension.padding-x.8}"
+          }
         }
       },
       "radius": {
@@ -167,6 +223,10 @@
             "$type": "number",
             "$value": "{dimension.radius.4}"
           }
+        },
+        "(row)": {
+          "$type": "number",
+          "$value": "{dimension.radius.6}"
         }
       },
       "size": {

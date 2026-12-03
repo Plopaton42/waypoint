@@ -18,30 +18,30 @@
             "label": "Dans un écran, un formulaire",
             "hint": "Une option à activer, avec son détail.",
             "set": {
-              "contained": true,
+              "variant": "card",
               "size": "md"
             },
             "why": "La carte est la forme de base : toute sa surface se clique et se teinte une fois cochée."
           },
           {
-            "id": "form",
-            "label": "Dans une liste serrée",
-            "hint": "Plusieurs options courtes à la suite.",
+            "id": "row",
+            "label": "Dans une liste de critères",
+            "hint": "Les choix d'un filtre.",
             "set": {
-              "contained": false,
+              "variant": "row",
               "size": "md"
             },
-            "why": "Sans cadre (contained à false), la case s'aligne sur les lignes voisines."
+            "why": "En ligne légère (row), la case se teinte au survol et une fois cochée, sans cadre. Elle peut porter un compteur."
           },
           {
             "id": "dense",
-            "label": "Dans un tableau, un filtre",
+            "label": "Dans un tableau, un formulaire dense",
             "hint": "Une ligne de 32 px.",
             "set": {
-              "contained": false,
+              "variant": "plain",
               "size": "sm"
             },
-            "why": "En sm et sans cadre, la case tient dans une ligne dense."
+            "why": "Avec plain et en sm, la case tient dans une ligne dense."
           }
         ]
       },
@@ -132,8 +132,8 @@
       }
     },
     {
-      "section": "Le cadre",
-      "vary": "contained",
+      "section": "La forme",
+      "vary": "variant",
       "base": {
         "label": "Rappel par SMS",
         "description": "La veille du rendez-vous.",

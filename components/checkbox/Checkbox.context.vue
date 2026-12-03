@@ -11,7 +11,7 @@ const props = defineProps<{ bound: Record<string, unknown> }>()
 const shared = computed<Record<string, unknown>>(() =>
   Object.fromEntries(
     Object.entries(props.bound).filter(([key]) =>
-      ["size", "labelPosition", "contained", "fill"].includes(key),
+      ["variant", "size", "labelPosition", "fill"].includes(key),
     ),
   ),
 )

@@ -17,18 +17,27 @@
             "label": "Un choix à bien lire",
             "hint": "Un mode, une offre, avec son détail.",
             "set": {
-              "contained": true
+              "variant": "card"
             },
             "why": "La carte est la forme de base : toute sa surface se clique, et celle du choix fait se teinte."
           },
           {
+            "id": "row",
+            "label": "Un critère dans une liste",
+            "hint": "Les choix d'un filtre, d'un menu.",
+            "set": {
+              "variant": "row"
+            },
+            "why": "En ligne légère (row), le choix se teinte au survol et une fois fait, sans cadre. Chaque ligne peut porter un compteur."
+          },
+          {
             "id": "simple",
-            "label": "Une option dans une liste dense",
+            "label": "Une option dans un formulaire dense",
             "hint": "Un réglage parmi beaucoup d'autres.",
             "set": {
-              "contained": false
+              "variant": "plain"
             },
-            "why": "Sans cadre (contained à false), le groupe reste léger. La cible se réduit au bouton et à son texte."
+            "why": "Avec plain, il reste le bouton et son texte. La cible se réduit d'autant."
           }
         ]
       },
@@ -70,8 +79,8 @@
       }
     },
     {
-      "section": "Le cadre",
-      "vary": "contained",
+      "section": "La forme",
+      "vary": "variant",
       "base": {
         "modelValue": "centre"
       }

@@ -20,7 +20,13 @@ const flush = async () => {
   await new Promise((resolve) => setTimeout(resolve, 0))
   await nextTick()
 }
-const options = () => [...document.querySelectorAll<HTMLElement>('[role="option"]')]
+// Un choix est une ligne de Radio (choix unique) ou une Checkbox (choix multiple).
+const options = () => [
+  ...document.querySelectorAll<HTMLElement>(
+    ".rt-filter-select__options .rt-radio__item, .rt-filter-select__options .rt-checkbox",
+  ),
+]
+const checked = (node: HTMLElement) => node.querySelector('[data-state="checked"]') !== null
 const option = (label: string) => options().find((node) => node.textContent?.includes(label))!
 const button = (label: string) =>
   [...document.querySelectorAll<HTMLButtonElement>(".rt-filter-select__footer button")].find(
@@ -50,18 +56,18 @@ describe("FilterSelect", () => {
   it("ouvre une liste d'options avec leurs compteurs", async () => {
     const filter = mountFilter({ open: true })
     await flush()
-    expect(document.querySelector('[role="listbox"]')).not.toBeNull()
+    expect(document.querySelector('.rt-filter-select__options [role="radiogroup"]')).not.toBeNull()
     expect(
       options().map((node) => [
-        node.querySelector(".rt-filter-select__option-label")?.textContent,
-        node.querySelector(".rt-filter-select__count")?.textContent,
+        node.querySelector(".rt-radio__label")?.textContent,
+        node.querySelector(".rt-radio__count")?.textContent,
       ]),
     ).toEqual([
       ["En attente", "3"],
       ["Accordé", "8"],
       ["Refusé", "5"],
     ])
-    expect(option("Refusé").getAttribute("aria-disabled")).toBe("true")
+    expect(option("Refusé").querySelector("input")?.disabled).toBe(true)
     expect(filter.find(".rt-filter-select").classes()).toContain("rt-filter-select--open")
     // Choix unique : pas de pied de panneau.
     expect(document.querySelector(".rt-filter-select__footer")).toBeNull()
@@ -89,7 +95,7 @@ describe("FilterSelect", () => {
   it("en choix multiple, n'applique qu'avec le bouton Appliquer", async () => {
     const filter = mountFilter({ multiple: true, modelValue: ["attente"], open: true })
     await flush()
-    expect(option("En attente").getAttribute("aria-selected")).toBe("true")
+    expect(checked(option("En attente"))).toBe(true)
     option("Accordé").click()
     await flush()
     expect(filter.emitted("update:modelValue")).toBeUndefined()
@@ -104,7 +110,7 @@ describe("FilterSelect", () => {
     await flush()
     button("Réinitialiser").click()
     await flush()
-    expect(options().filter((node) => node.getAttribute("aria-selected") === "true")).toEqual([])
+    expect(options().filter(checked)).toEqual([])
     expect(filter.emitted("update:modelValue")).toBeUndefined()
   })
 
@@ -213,7 +219,7 @@ describe("FilterSelect", () => {
     await flush()
     const drawer = document.querySelector<HTMLElement>(".rt-drawer")!
     expect(drawer.querySelector(".rt-drawer__title")?.textContent).toBe("Statut")
-    expect(drawer.querySelectorAll('[role="option"]')).toHaveLength(items.length)
+    expect(drawer.querySelectorAll(".rt-checkbox")).toHaveLength(items.length)
     expect(document.querySelector(".rt-filter-select__panel")).toBeNull()
     option(items[0]!.label).click()
     await flush()

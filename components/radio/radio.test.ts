@@ -48,18 +48,18 @@ describe("Radio", () => {
     wrapper.unmount()
   })
 
-  it("applique size, labelPosition, contained et invalid", () => {
+  it("applique size, labelPosition, variant et invalid", () => {
     const wrapper = mountRadio({
       size: "sm",
       labelPosition: "start",
-      contained: true,
+      variant: "row",
       invalid: true,
     })
     expect(wrapper.classes()).toEqual(
       expect.arrayContaining([
         "rt-radio--sm",
         "rt-radio--start",
-        "rt-radio--contained",
+        "rt-radio--row",
         "rt-radio--invalid",
       ]),
     )
@@ -69,10 +69,10 @@ describe("Radio", () => {
 
   it("la carte est la forme de base, et se retire", () => {
     const card = mountRadio()
-    expect(card.classes()).toContain("rt-radio--contained")
+    expect(card.classes()).toContain("rt-radio--card")
     card.unmount()
-    const bare = mountRadio({ contained: false, fill: true })
-    expect(bare.classes()).not.toContain("rt-radio--contained")
+    const bare = mountRadio({ variant: "plain", fill: true })
+    expect(bare.classes()).not.toContain("rt-radio--card")
     expect(bare.classes()).toContain("rt-radio--fill")
     bare.unmount()
   })

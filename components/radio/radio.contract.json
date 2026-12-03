@@ -8,16 +8,25 @@
   "figma": {
     "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
     "nodeId": "22303:1664",
-    "variants": 12,
+    "variants": 15,
     "atoms": [
       {
         "name": ".radio_item",
         "nodeId": "22303:1459",
-        "variants": 66
+        "variants": 90
       }
     ]
   },
   "props": [
+    {
+      "name": "variant",
+      "category": "variant",
+      "type": "enum",
+      "values": ["card", "row", "plain"],
+      "default": "card",
+      "platform": "both",
+      "description": "`card` : chaque choix est une carte, la forme de base, dont toute la surface se clique et se teinte une fois le choix fait. `row` : une ligne légère de liste, teintée au survol et au choix, celle des choix d'un filtre. `plain` : le contrôle et son texte seuls, pour une liste dense."
+    },
     {
       "name": "size",
       "category": "size",
@@ -77,17 +86,6 @@
       "description": "Place du texte : `end`, après le contrôle (défaut) ; `start`, avant lui, le contrôle calé en bout de ligne."
     },
     {
-      "name": "contained",
-      "category": "modifier",
-      "type": "boolean",
-      "default": true,
-      "platform": "both",
-      "description": "Chaque choix est une carte : c'est la forme de base, toute la surface se clique et se teinte une fois le choix fait. À `false`, il reste le contrôle et son texte, pour une liste dense.",
-      "figma": {
-        "type": "VARIANT"
-      }
-    },
-    {
       "name": "fill",
       "category": "modifier",
       "type": "boolean",
@@ -130,6 +128,17 @@
       "description": "Affiche la description du choix, dans Figma."
     },
     {
+      "name": "showCount",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "description": "Affiche le compteur, dans Figma. En code : le champ `count` d'un choix renseigné.",
+      "figma": {
+        "atom": ".radio_item"
+      }
+    },
+    {
       "name": "items",
       "category": "content",
       "type": "list",
@@ -152,6 +161,11 @@
           "name": "description",
           "type": "string",
           "description": "Précision sous le libellé."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "description": "Compteur en bout de ligne : le nombre de résultats derrière ce choix, dans un filtre."
         },
         {
           "name": "disabled",
@@ -199,6 +213,17 @@
         "atom": ".radio_item"
       },
       "description": "Précision sous le libellé, dans Figma. En code : champ `description` de chaque élément."
+    },
+    {
+      "name": "count",
+      "category": "content",
+      "type": "string",
+      "platform": "figma",
+      "figma": {
+        "type": "TEXT",
+        "atom": ".radio_item"
+      },
+      "description": "Compteur d'un choix, dans Figma. En code : le champ `count` d'un élément de `items`."
     },
     {
       "name": "ariaLabel",

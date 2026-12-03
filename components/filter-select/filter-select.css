@@ -271,17 +271,6 @@
     animation: rt-filter-select-in var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
   }
 
-  .rt-filter-select__panel--md {
-    --_option-height: var(--rt-filter-select-control-height-option-md);
-  }
-
-  /* Dans un tiroir, les choix prennent la hauteur d'une cible tactile. */
-  .rt-filter-select__panel--lg,
-  .rt-filter-select__list--touch {
-    --_option-height: var(--rt-filter-select-control-height-option-lg);
-    --_option-font: var(--rt-typography-body-md-font-size);
-  }
-
   /* Dans un tiroir, le libellé des choix s'aligne sur le titre : la liste rattrape son retrait. */
   .rt-filter-select__list--touch {
     display: block;
@@ -361,75 +350,10 @@
     padding-bottom: var(--rt-filter-select-control-padding-list-edge);
   }
 
-  .rt-filter-select__option {
-    --_row: transparent;
-    --_row-on: var(--rt-filter-select-option-default-on-surface);
-
+  .rt-filter-select__group {
     display: flex;
-    align-items: center;
-    box-sizing: border-box;
-    gap: var(--rt-filter-select-control-gap-option);
-    min-height: var(--_option-height, var(--rt-filter-select-control-height-option-sm));
-    padding: 0 var(--rt-filter-select-control-padding-option-px);
-    border-radius: var(--rt-filter-select-control-radius-option);
-    outline: none;
-    background-color: var(--_row);
-    color: var(--_row-on);
-    font-size: var(--_option-font, var(--rt-typography-body-sm-font-size));
-    font-weight: var(--rt-typography-font-weight-medium);
-    line-height: var(--rt-typography-body-sm-line-height);
-    cursor: pointer;
-    transition:
-      background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
-      color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
-  }
-
-  /* Le survol est celui de la souris. La surbrillance de Reka (`data-highlighted`) suit le
-     clavier : elle ne se montre que par l'anneau, sinon elle reste collée au premier choix. */
-  .rt-filter-select__option:hover {
-    --_row: var(--rt-filter-select-option-hover-surface);
-  }
-
-  .rt-filter-select__option[data-state="checked"] {
-    --_row: var(--rt-filter-select-option-selected-surface);
-    --_row-on: var(--rt-filter-select-option-selected-on-surface);
-
-    font-weight: var(--rt-typography-font-weight-bold);
-  }
-
-  /* Coché et survolé : le fond garde sa teinte, la case s'éclaircit. */
-  .rt-filter-select__option[data-state="checked"]:hover {
-    --_row: var(--rt-filter-select-option-selected-surface);
-  }
-
-  .rt-filter-select__options:focus-visible .rt-filter-select__option[data-highlighted],
-  .rt-filter-select__option:focus-visible {
-    outline: var(--rt-dimension-stroke-2) solid var(--rt-color-focus-ring);
-    outline-offset: calc(-1 * var(--rt-dimension-stroke-2));
-  }
-
-  .rt-filter-select__option[data-disabled] {
-    --_row: transparent;
-    --_row-on: var(--rt-filter-select-option-disabled-on-surface);
-
-    cursor: not-allowed;
-  }
-
-  /* La case à cocher d'un choix multiple, ronde pour un choix unique. */
-
-  .rt-filter-select__option-label {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .rt-filter-select__count {
-    flex: none;
-    color: var(--rt-filter-select-option-count-on-surface);
-    font-size: var(--rt-typography-caption-md-font-size);
-    font-weight: var(--rt-typography-font-weight-regular);
+    flex-direction: column;
+    gap: var(--rt-filter-select-control-gap-list);
   }
 
   .rt-filter-select__footer {

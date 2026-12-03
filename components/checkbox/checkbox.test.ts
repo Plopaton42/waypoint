@@ -40,21 +40,19 @@ describe("Checkbox", () => {
     expect(control.attributes("aria-describedby")).toContain(error.attributes("id"))
   })
 
-  it("applique size, labelPosition et contained", () => {
+  it("applique size, labelPosition et variant", () => {
     const wrapper = mount(Checkbox, {
-      props: { label: "Rappel", size: "lg", labelPosition: "start", contained: true },
+      props: { label: "Rappel", size: "lg", labelPosition: "start", variant: "row" },
     })
     expect(wrapper.classes()).toEqual(
-      expect.arrayContaining(["rt-checkbox--lg", "rt-checkbox--start", "rt-checkbox--contained"]),
+      expect.arrayContaining(["rt-checkbox--lg", "rt-checkbox--start", "rt-checkbox--row"]),
     )
   })
 
   it("la carte est la forme de base, et se retire", () => {
-    expect(mount(Checkbox, { props: { label: "Rappel" } }).classes()).toContain(
-      "rt-checkbox--contained",
-    )
-    const bare = mount(Checkbox, { props: { label: "Rappel", contained: false, fill: true } })
-    expect(bare.classes()).not.toContain("rt-checkbox--contained")
+    expect(mount(Checkbox, { props: { label: "Rappel" } }).classes()).toContain("rt-checkbox--card")
+    const bare = mount(Checkbox, { props: { label: "Rappel", variant: "plain", fill: true } })
+    expect(bare.classes()).not.toContain("rt-checkbox--card")
     expect(bare.classes()).toContain("rt-checkbox--fill")
   })
 

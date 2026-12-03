@@ -281,8 +281,8 @@
     }
   ],
   "a11y": {
-    "element": "button, qui ouvre un panneau role=dialog contenant une liste role=listbox",
-    "role": "button (aria-haspopup=dialog, aria-expanded), dialog, listbox, option",
+    "element": "button, qui ouvre un panneau role=dialog contenant un groupe de boutons radio (choix unique) ou de cases à cocher (choix multiple)",
+    "role": "button (aria-haspopup=dialog, aria-expanded), dialog, radiogroup et radio, ou group et checkbox",
     "keyboard": [
       {
         "keys": "Entrée, Espace",
@@ -290,11 +290,7 @@
       },
       {
         "keys": "Flèche bas, Flèche haut",
-        "action": "Passe à l'option suivante ou précédente."
-      },
-      {
-        "keys": "Début, Fin",
-        "action": "Va à la première ou à la dernière option."
+        "action": "En choix unique, passe au choix suivant ou précédent. En choix multiple, Tab passe d'une case à l'autre."
       },
       {
         "keys": "Échap",
@@ -307,7 +303,7 @@
     ],
     "rules": [
       "La puce est un bouton nommé par le critère et les choix posés (« Statut : En attente d'accord »), avec aria-expanded.",
-      "La liste porte role=listbox, chaque choix role=option et aria-selected ; les cases et les ronds sont décoratifs.",
+      "Les choix sont de vrais Radio (choix unique, role=radiogroup) et Checkbox (choix multiple, dans un role=group nommé par le critère), en ligne légère : chacun porte son rôle, son état et son clavier.",
       "Un filtre posé ne repose pas sur la couleur seule : le choix ou le compteur s'affiche dans la puce.",
       "Avec `dismissible`, la croix d'un filtre à panneau est un bouton à part, atteignable au clavier, nommé par `clearLabel` et le critère.",
       "Le focus entre dans le panneau à l'ouverture et revient à la puce à la fermeture.",

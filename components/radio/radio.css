@@ -24,6 +24,26 @@
     --_description: var(--rt-text-body-250-body-medium);
   }
 
+  /* En ligne légère, le contrôle est d'un cran plus petit : la ligne porte la taille. */
+  .rt-radio--row {
+    --_size: var(--rt-radio-control-size-control-sm);
+    --_dot: var(--rt-radio-control-size-dot-sm);
+    --_gap: var(--rt-radio-control-gap-row);
+    --_row: var(--rt-radio-control-height-row-md);
+    --_row-label: var(--rt-text-body-500-body-small);
+  }
+
+  .rt-radio--row.rt-radio--sm {
+    --_row: var(--rt-radio-control-height-row-sm);
+  }
+
+  .rt-radio--row.rt-radio--lg {
+    --_size: var(--rt-radio-control-size-control-md);
+    --_dot: var(--rt-radio-control-size-dot-md);
+    --_row: var(--rt-radio-control-height-row-lg);
+    --_row-label: var(--rt-text-body-500-body-medium);
+  }
+
   /* Le groupe : une ligne par choix. */
   .rt-radio {
     display: inline-flex;
@@ -31,7 +51,7 @@
     gap: var(--rt-dimension-gap-12);
   }
 
-  .rt-radio--contained {
+  .rt-radio--card {
     gap: var(--rt-dimension-gap-8);
   }
 
@@ -113,11 +133,26 @@
     }
   }
 
+  /* Le texte, puis le compteur s'il y en a un, calé en bout de ligne. */
+  .rt-radio__body {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--_gap);
+    min-width: 0;
+  }
+
   .rt-radio__text {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
     min-width: 0;
+  }
+
+  .rt-radio__count {
+    flex: none;
+    color: var(--rt-radio-count-on-surface);
+    font: var(--rt-text-caption-400-caption-medium);
   }
 
   .rt-radio__description {
@@ -189,7 +224,7 @@
   }
 
   /* Avec un cadre : toute la ligne devient une carte, teintée quand le choix est fait. */
-  .rt-radio--contained .rt-radio__item {
+  .rt-radio--card .rt-radio__item {
     display: flex;
     padding: var(--_py) var(--rt-radio-control-padding-container-px);
     border: var(--rt-radio-control-border-width) solid var(--rt-radio-container-default-border);
@@ -200,36 +235,89 @@
   }
 
   /* La carte réagit en entier : le survol sur son fond et son contour, le focus autour d'elle. */
-  .rt-radio--contained .rt-radio__item:hover:not(:has(.rt-radio__control[data-disabled])),
-  .rt-radio--contained[data-rt-state="hover"]
+  .rt-radio--card .rt-radio__item:hover:not(:has(.rt-radio__control[data-disabled])),
+  .rt-radio--card[data-rt-state="hover"]
     .rt-radio__item:not(:has(.rt-radio__control[data-disabled])) {
     border-color: var(--rt-radio-container-hover-border);
     background-color: var(--rt-radio-container-hover-surface);
   }
 
-  .rt-radio--contained .rt-radio__item:has(.rt-radio__input:focus-visible),
-  .rt-radio--contained[data-rt-state="focus"] .rt-radio__item {
+  .rt-radio--card .rt-radio__item:has(.rt-radio__input:focus-visible),
+  .rt-radio--card[data-rt-state="focus"] .rt-radio__item {
     outline: var(--rt-dimension-stroke-2) solid var(--rt-color-focus-ring);
     outline-offset: var(--rt-dimension-stroke-2);
   }
 
-  .rt-radio--contained .rt-radio__input:focus-visible + .rt-radio__control,
-  .rt-radio--contained[data-rt-state="focus"] .rt-radio__control {
+  .rt-radio--card .rt-radio__input:focus-visible + .rt-radio__control,
+  .rt-radio--card[data-rt-state="focus"] .rt-radio__control {
     outline: none;
   }
 
-  .rt-radio--contained
+  .rt-radio--card
     .rt-radio__item:has(.rt-radio__control[data-state="checked"]:not([data-disabled])) {
     border-color: var(--rt-radio-container-selected-border);
     background-color: var(--rt-radio-container-selected-surface);
   }
 
   /* Le choix fait d'un groupe indisponible garde une carte pleine, éteinte. */
-  .rt-radio--contained .rt-radio__item:has(.rt-radio__control[data-state="checked"][data-disabled]),
-  .rt-radio--contained[data-rt-state="disabled"]
+  .rt-radio--card .rt-radio__item:has(.rt-radio__control[data-state="checked"][data-disabled]),
+  .rt-radio--card[data-rt-state="disabled"]
     .rt-radio__item:has(.rt-radio__control[data-state="checked"]) {
     border-color: var(--rt-radio-container-disabled-border);
     background-color: var(--rt-radio-container-disabled-surface);
+  }
+
+  /* En ligne légère : une ligne de liste, teintée au survol et quand le choix est fait. C'est la
+     forme des choix d'un filtre. */
+  .rt-radio--row {
+    gap: var(--rt-dimension-gap-4);
+  }
+
+  .rt-radio--row .rt-radio__item {
+    display: flex;
+    align-items: center;
+    min-height: var(--_row);
+    padding: var(--rt-dimension-padding-y-4) var(--rt-radio-control-padding-row-px);
+    border-radius: var(--rt-radio-control-radius-row);
+    color: var(--rt-radio-row-default-on-surface);
+    font: var(--_row-label);
+    transition:
+      background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  .rt-radio--row .rt-radio__box {
+    margin: 0;
+  }
+
+  .rt-radio--row .rt-radio__item:hover:not(:has(.rt-radio__control[data-disabled])),
+  .rt-radio--row[data-rt-state="hover"]
+    .rt-radio__item:not(:has(.rt-radio__control[data-disabled])) {
+    background-color: var(--rt-radio-row-hover-surface);
+  }
+
+  .rt-radio--row
+    .rt-radio__item:has(.rt-radio__control[data-state="checked"]:not([data-disabled])) {
+    background-color: var(--rt-radio-row-selected-surface);
+    color: var(--rt-radio-row-selected-on-surface);
+    font: var(--_label);
+  }
+
+  /* Dans une liste qui défile, l'anneau de focus reste à l'intérieur de la ligne. */
+  .rt-radio--row .rt-radio__item:has(.rt-radio__input:focus-visible),
+  .rt-radio--row[data-rt-state="focus"] .rt-radio__item {
+    outline: var(--rt-dimension-stroke-2) solid var(--rt-color-focus-ring);
+    outline-offset: calc(-1 * var(--rt-dimension-stroke-2));
+  }
+
+  .rt-radio--row .rt-radio__input:focus-visible + .rt-radio__control,
+  .rt-radio--row[data-rt-state="focus"] .rt-radio__control {
+    outline: none;
+  }
+
+  .rt-radio--row .rt-radio__item:has(.rt-radio__control[data-disabled]),
+  .rt-radio--row[data-rt-state="disabled"] .rt-radio__item {
+    color: var(--rt-radio-disabled-on-surface);
   }
 
   /* La marque seule (RadioMark) : le contrôle sans texte, pour un composant qui porte lui-même le

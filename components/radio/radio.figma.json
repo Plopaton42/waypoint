@@ -5,7 +5,7 @@
     "fileKey": "7J2h3B7wMmfOwrDFnQDZPL"
   },
   "nodeId": "22303:1664",
-  "variants": 12,
+  "variants": 15,
   "props": [
     {
       "name": "size",
@@ -20,16 +20,16 @@
       "default": "end"
     },
     {
-      "name": "contained",
+      "name": "variant",
       "type": "VARIANT",
-      "values": ["false", "true"],
-      "default": "true"
+      "values": ["card", "plain", "row"],
+      "default": "card"
     }
   ],
   "atoms": {
     ".radio_item": {
       "nodeId": "22303:1459",
-      "variants": 66,
+      "variants": 90,
       "props": [
         {
           "name": "label",
@@ -82,10 +82,20 @@
           "default": "end"
         },
         {
-          "name": "contained",
+          "name": "variant",
           "type": "VARIANT",
-          "values": ["false", "true"],
-          "default": "true"
+          "values": ["card", "plain", "row"],
+          "default": "card"
+        },
+        {
+          "name": "showCount",
+          "type": "BOOLEAN",
+          "default": false
+        },
+        {
+          "name": "count",
+          "type": "TEXT",
+          "default": "12"
         }
       ]
     }

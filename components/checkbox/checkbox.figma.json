@@ -5,7 +5,7 @@
     "fileKey": "7J2h3B7wMmfOwrDFnQDZPL"
   },
   "nodeId": "22303:978",
-  "variants": 90,
+  "variants": 126,
   "props": [
     {
       "name": "label",
@@ -69,10 +69,20 @@
       "default": "end"
     },
     {
-      "name": "contained",
+      "name": "variant",
       "type": "VARIANT",
-      "values": ["false", "true"],
-      "default": "true"
+      "values": ["card", "plain", "row"],
+      "default": "card"
+    },
+    {
+      "name": "showCount",
+      "type": "BOOLEAN",
+      "default": false
+    },
+    {
+      "name": "count",
+      "type": "TEXT",
+      "default": "12"
     }
   ]
 }

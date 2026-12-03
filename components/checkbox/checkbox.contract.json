@@ -8,9 +8,18 @@
   "figma": {
     "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
     "nodeId": "22303:978",
-    "variants": 90
+    "variants": 126
   },
   "props": [
+    {
+      "name": "variant",
+      "category": "variant",
+      "type": "enum",
+      "values": ["card", "row", "plain"],
+      "default": "card",
+      "platform": "both",
+      "description": "`card` : la case est dans une carte, la forme de base, dont toute la surface se clique et se teinte une fois le choix fait. `row` : une ligne légère de liste, teintée au survol et au choix, celle des choix d'un filtre. `plain` : le contrôle et son texte seuls, pour une liste dense."
+    },
     {
       "name": "size",
       "category": "size",
@@ -81,17 +90,6 @@
       "description": "Place du texte : `end`, après le contrôle (défaut) ; `start`, avant lui, le contrôle calé en bout de ligne."
     },
     {
-      "name": "contained",
-      "category": "modifier",
-      "type": "boolean",
-      "default": true,
-      "platform": "both",
-      "description": "La case est dans une carte : c'est la forme de base, toute la surface se clique et se teinte une fois le choix fait. À `false`, il reste le contrôle et son texte, pour une liste dense.",
-      "figma": {
-        "type": "VARIANT"
-      }
-    },
-    {
       "name": "fill",
       "category": "modifier",
       "type": "boolean",
@@ -124,6 +122,14 @@
       "description": "Affiche la description, dans Figma. En code : la prop `description` renseignée."
     },
     {
+      "name": "showCount",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "description": "Affiche le compteur, dans Figma. En code : la prop `count` renseignée."
+    },
+    {
       "name": "label",
       "category": "content",
       "type": "string",
@@ -143,6 +149,17 @@
       "figma": {
         "type": "TEXT"
       }
+    },
+    {
+      "name": "count",
+      "category": "content",
+      "type": "number",
+      "platform": "both",
+      "figma": {
+        "type": "TEXT",
+        "default": "12"
+      },
+      "description": "Compteur en bout de ligne : le nombre de résultats derrière ce choix, dans un filtre."
     },
     {
       "name": "errorMessage",

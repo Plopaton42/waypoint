@@ -5,28 +5,29 @@ export interface RadioItem {
   value: string
   label: string
   description?: string
+  count?: number
   disabled?: boolean
 }
 
 const props = withDefaults(
   defineProps<{
+    variant?: "card" | "row" | "plain"
     size?: "sm" | "md" | "lg"
     modelValue?: string
     disabled?: boolean
     invalid?: boolean
     labelPosition?: "start" | "end"
-    contained?: boolean
     fill?: boolean
     items?: RadioItem[]
     ariaLabel?: string
   }>(),
   {
+    variant: "card",
     size: "md",
     modelValue: undefined,
     disabled: false,
     invalid: false,
     labelPosition: "end",
-    contained: true,
     fill: false,
     items: () => [],
     ariaLabel: "Choix",
@@ -39,10 +40,10 @@ const emit = defineEmits<{ "update:modelValue": [value: string] }>()
 const name = useId()
 
 const classes = computed(() => [
+  `rt-radio--${props.variant}`,
   `rt-radio--${props.size}`,
   {
     "rt-radio--start": props.labelPosition === "start",
-    "rt-radio--contained": props.contained,
     "rt-radio--fill": props.fill,
     "rt-radio--invalid": props.invalid,
   },
@@ -80,9 +81,12 @@ const classes = computed(() => [
           <span v-if="modelValue === item.value" class="rt-radio__dot" />
         </span>
       </span>
-      <span class="rt-radio__text">
-        <span class="rt-radio__label">{{ item.label }}</span>
-        <span v-if="item.description" class="rt-radio__description">{{ item.description }}</span>
+      <span class="rt-radio__body">
+        <span class="rt-radio__text">
+          <span class="rt-radio__label">{{ item.label }}</span>
+          <span v-if="item.description" class="rt-radio__description">{{ item.description }}</span>
+        </span>
+        <span v-if="item.count !== undefined" class="rt-radio__count">{{ item.count }}</span>
       </span>
     </label>
   </div>

@@ -14,9 +14,9 @@ Cochée, non cochée, et « en partie » (`indeterminate`) pour une case qui ré
 
 Le libellé dit ce qui est accepté, à l'affirmative. La description précise, en une ligne. Le texte se place après la case, ou avant elle (`labelPosition="start"`) dans une liste de réglages où les cases s'alignent à droite.
 
-## Le cadre
+## La forme
 
-La case est dans une carte : c'est la forme de base. Toute la surface se clique, la cible est large, et la carte se teinte une fois cochée. `:contained="false"` retire le cadre, pour une liste dense ou une ligne de tableau. `fill` étire la carte sur la largeur de son parent.
+`card` est la forme de base : la case est dans une carte, toute la surface se clique, la cible est large, et la carte se teinte une fois cochée. `row` est une ligne légère de liste : elle se teinte au survol et une fois cochée, et peut porter un compteur (`count`) en bout de ligne. C'est la forme des choix d'un filtre. `plain` ne garde que la case et son texte, pour un tableau ou un formulaire dense. `fill` étire la case sur la largeur de son parent.
 
 ## L'erreur
 

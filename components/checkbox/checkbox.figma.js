@@ -363,4 +363,105 @@ const out = {}
   ])
   out.radio = { ...read(set), atoms: { ".radio_item": read(atom) } }
 }
+
+// Mise à niveau, sans effet une fois faite : `contained` devient `variant` (card, plain), chaque
+// variante reçoit un compteur (`showCount`, `count`), et la ligne légère `row` s'ajoute, clonée de la
+// variante `plain` dont le contrôle est d'un cran plus petit.
+const ROW_SOURCE = { sm: "sm", md: "sm", lg: "md" }
+const parse = (name) => Object.fromEntries(name.split(", ").map((part) => part.split("=")))
+const join = (o) => Object.entries(o).map(([k, v]) => `${k}=${v}`).join(", ")
+const toVariant = (set) => {
+  for (const node of set.children) {
+    const { contained, ...rest } = parse(node.name)
+    if (contained !== undefined) node.name = join({ ...rest, variant: contained === "true" ? "card" : "plain" })
+  }
+}
+const upgrade = async (set, kind) => {
+  if (set.children.some((node) => /variant=row/.test(node.name))) return
+  toVariant(set)
+  const T = kind + "/"
+  const C = T + "[control]/"
+  const showCount = set.addComponentProperty("showCount", "BOOLEAN", false)
+  const count = set.addComponentProperty("count", "TEXT", "12")
+  const style = (name) => textStyles.find((s) => s.name === name).id
+  await figma.loadFontAsync(textStyles.find((s) => s.name === "caption/400/caption-medium").fontName)
+  for (const node of set.children) {
+    const text = figma.createText()
+    await text.setTextStyleIdAsync(style("caption/400/caption-medium"))
+    text.characters = "12"
+    text.name = "count"
+    text.fills = [paint(T + "(count)/on-surface")]
+    node.insertChild(node.children.findIndex((n) => n.name === "text") + 1, text)
+    text.componentPropertyReferences = { visible: showCount, characters: count }
+  }
+  const plain = set.children.filter((node) => {
+    const o = parse(node.name)
+    return o.variant === "plain" && o.labelPosition === "end" && o.invalid === "false"
+  })
+  for (const size of ["md", "sm", "lg"])
+    for (const source of plain.filter((node) => parse(node.name).size === ROW_SOURCE[size])) {
+      const o = parse(source.name)
+      const row = source.clone()
+      set.appendChild(row)
+      row.name = join({ ...o, size, variant: "row" })
+      const on = o.selected === "true" || o.checked === "true"
+      const off = o.state === "disabled"
+      row.counterAxisAlignItems = "CENTER"
+      for (const side of ["paddingLeft", "paddingRight"]) row.setBoundVariable(side, variable(C + "padding/(row)/px"))
+      for (const side of ["paddingTop", "paddingBottom"]) row.setBoundVariable(side, variable("dimension/padding-y/4"))
+      row.setBoundVariable("minHeight", variable(C + "height/(row)/" + size))
+      row.setBoundVariable("itemSpacing", variable(C + "gap/(row)"))
+      radius(row, C + "radius/(row)")
+      row.fills =
+        on && !off
+          ? [paint(T + "(row)/selected/surface")]
+          : o.state === "hover"
+            ? [paint(T + "(row)/hover/surface")]
+            : []
+      if (o.state === "focus") {
+        const control = row.children.find((n) => n.name === "control")
+        await control.setEffectStyleIdAsync(on ? effect("utilities-style/button") : "")
+        await row.setEffectStyleIdAsync(effect("focus/md"))
+        row.clipsContent = true
+        if (!row.fills.length) row.fills = [{ ...paint(T + "(row)/hover/surface"), opacity: 0.01 }]
+      }
+      const big = size === "lg" ? "medium" : "small"
+      const label = row.findOne((n) => n.type === "TEXT" && n.name === "label")
+      await label.setTextStyleIdAsync(style(`body/${on ? 700 : 500}/body-${big}`))
+      // Indisponible, le libellé garde le remplissage de la variante plain (opacité du token comprise).
+      if (!off) label.fills = [paint(T + (on ? "(row)/selected/on-surface" : "(row)/default/on-surface"))]
+      for (const [name, weight] of [["description", 250], ["error", 400]]) {
+        const node = row.findOne((n) => n.type === "TEXT" && n.name === name)
+        if (node) await node.setTextStyleIdAsync(style(`body/${weight}/body-${big}`))
+      }
+    }
+}
+const boxes = figma.root.children.find((p) => p.name === "🚧 checkbox")?.findOne((n) => n.type === "COMPONENT_SET" && n.name === "Checkbox")
+const radios = figma.root.children.find((p) => p.name === "🚧 radio")
+const item = radios?.findOne((n) => n.type === "COMPONENT_SET" && n.name === ".radio_item")
+const group = radios?.findOne((n) => n.type === "COMPONENT_SET" && n.name === "Radio")
+if (boxes) await upgrade(boxes, "checkbox")
+if (item) await upgrade(item, "radio")
+if (group && !group.children.some((node) => /variant=row/.test(node.name))) {
+  toVariant(group)
+  for (const size of ["md", "sm", "lg"]) {
+    const source = group.children.find((node) => node.name === join({ size, labelPosition: "end", variant: "plain" }))
+    const row = source.clone()
+    group.appendChild(row)
+    row.name = join({ size, labelPosition: "end", variant: "row" })
+    row.setBoundVariable("itemSpacing", variable("dimension/gap/4"))
+    const from = source.findAllWithCriteria({ types: ["INSTANCE"] })
+    const to = row.findAllWithCriteria({ types: ["INSTANCE"] })
+    for (let i = 0; i < to.length; i++) {
+      const main = await to[i].getMainComponentAsync()
+      to[i].swapComponent(item.children.find((node) => node.name === join({ ...parse(main.name), size, variant: "row" })))
+      to[i].layoutSizingHorizontal = "FILL"
+      to[i].setProperties(
+        Object.fromEntries(Object.entries(from[i].componentProperties).filter(([, v]) => v.type === "TEXT").map(([k, v]) => [k, v.value])),
+      )
+    }
+  }
+}
+if (boxes) out.checkbox = read(boxes)
+if (group && item) out.radio = { ...read(group), atoms: { ".radio_item": read(item) } }
 return JSON.stringify(out)
