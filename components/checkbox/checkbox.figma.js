@@ -29,7 +29,7 @@ const paint = (name) =>
 const textStyles = await figma.getLocalTextStylesAsync()
 const effectStyles = await figma.getLocalEffectStylesAsync()
 const effect = (name) => effectStyles.find((style) => style.name === name).id
-for (const style of textStyles.filter((s) => /^body\//.test(s.name))) await figma.loadFontAsync(style.fontName)
+for (const style of textStyles.filter((s) => /^(body|caption)\//.test(s.name))) await figma.loadFontAsync(style.fontName)
 const CORNERS = ["topLeftRadius", "topRightRadius", "bottomLeftRadius", "bottomRightRadius"]
 const radius = (node, name) => CORNERS.forEach((corner) => node.setBoundVariable(corner, variable(name)))
 const frame = (name, direction) => {
@@ -157,10 +157,12 @@ const line = async (kind, o) => {
     text.appendChild(node)
     return node
   }
-  await write("label", o.label, `body/700/body-${big}`, off ? "disabled/on-surface" : "default/on-surface")
-  await write("description", o.description, `body/250/body-${big}`, off ? "disabled/on-surface" : "(description)/on-surface")
+  // En sm, le texte passe en caption (12 px) : la taille se lit sur le texte, pas sur le seul contrôle.
+  const small = o.size === "sm"
+  await write("label", o.label, small ? "caption/700/caption-medium" : `body/700/body-${big}`, off ? "disabled/on-surface" : "default/on-surface")
+  await write("description", o.description, small ? "caption/400/caption-medium" : `body/250/body-${big}`, off ? "disabled/on-surface" : "(description)/on-surface")
   if (o.invalid && kind === "checkbox")
-    await write("error", "Le devis doit être accepté pour continuer.", `body/400/body-${big}`, "(error)/on-surface")
+    await write("error", "Le devis doit être accepté pour continuer.", small ? "caption/400/caption-medium" : `body/400/body-${big}`, "(error)/on-surface")
   // Le texte avant le contrôle : même ligne, ordre inversé.
   if (o.labelPosition === "start") root.appendChild(text)
   root.appendChild(control)

@@ -99,12 +99,12 @@
     "collection": "Components",
     "mode": "Value, filtre radio/",
     "count": 47,
-    "fnv1a": "d04195b0"
+    "fnv1a": "01817d4e"
   },
   "../components/checkbox/checkbox.tokens.json": {
     "collection": "Components",
     "mode": "Value, filtre checkbox/",
     "count": 48,
-    "fnv1a": "cdd8077f"
+    "fnv1a": "6b6bc835"
   }
 }

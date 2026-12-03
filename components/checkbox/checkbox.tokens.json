@@ -194,7 +194,7 @@
             },
             "sm": {
               "$type": "number",
-              "$value": "{dimension.padding-y.8}"
+              "$value": "{dimension.padding-y.6}"
             }
           }
         },

@@ -13,6 +13,8 @@
     --_gap: var(--rt-radio-control-gap-sm);
     --_py: var(--rt-radio-control-padding-container-py-sm);
     --_dot: var(--rt-radio-control-size-dot-sm);
+    --_label: var(--rt-text-caption-700-caption-medium);
+    --_description: var(--rt-text-caption-400-caption-medium);
   }
 
   .rt-radio--lg {
@@ -31,6 +33,8 @@
     --_gap: var(--rt-radio-control-gap-row);
     --_row: var(--rt-radio-control-height-row-md);
     --_row-label: var(--rt-text-body-500-body-small);
+    --_label: var(--rt-text-body-700-body-small);
+    --_description: var(--rt-text-body-250-body-small);
   }
 
   .rt-radio--row.rt-radio--sm {
@@ -42,6 +46,8 @@
     --_dot: var(--rt-radio-control-size-dot-md);
     --_row: var(--rt-radio-control-height-row-lg);
     --_row-label: var(--rt-text-body-500-body-medium);
+    --_label: var(--rt-text-body-700-body-medium);
+    --_description: var(--rt-text-body-250-body-medium);
   }
 
   /* Le groupe : une ligne par choix. */

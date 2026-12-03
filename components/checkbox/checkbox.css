@@ -14,6 +14,9 @@
     --_gap: var(--rt-checkbox-control-gap-sm);
     --_py: var(--rt-checkbox-control-padding-container-py-sm);
     --_radius: var(--rt-checkbox-control-radius-control-sm);
+    --_label: var(--rt-text-caption-700-caption-medium);
+    --_description: var(--rt-text-caption-400-caption-medium);
+    --_error: var(--rt-text-caption-400-caption-medium);
   }
 
   .rt-checkbox--lg {
@@ -33,6 +36,9 @@
     --_gap: var(--rt-checkbox-control-gap-row);
     --_row: var(--rt-checkbox-control-height-row-md);
     --_row-label: var(--rt-text-body-500-body-small);
+    --_label: var(--rt-text-body-700-body-small);
+    --_description: var(--rt-text-body-250-body-small);
+    --_error: var(--rt-text-body-400-body-small);
   }
 
   .rt-checkbox--row.rt-checkbox--sm {
@@ -44,6 +50,9 @@
     --_radius: var(--rt-checkbox-control-radius-control-md);
     --_row: var(--rt-checkbox-control-height-row-lg);
     --_row-label: var(--rt-text-body-500-body-medium);
+    --_label: var(--rt-text-body-700-body-medium);
+    --_description: var(--rt-text-body-250-body-medium);
+    --_error: var(--rt-text-body-400-body-medium);
   }
 
   /* Une ligne : le contrôle, puis son texte. Tout est cliquable. */
