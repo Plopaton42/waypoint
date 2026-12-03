@@ -63,11 +63,12 @@ const classes = computed(() => [
   },
 ])
 const id = useId()
+// La description et le message ne sont rendus qu'avec un libellé : sans lui, rien à citer.
 const described = computed(
   () =>
     [
-      props.description ? `${id}-description` : "",
-      props.invalid && props.errorMessage ? `${id}-error` : "",
+      props.label && props.description ? `${id}-description` : "",
+      props.label && props.invalid && props.errorMessage ? `${id}-error` : "",
     ]
       .filter(Boolean)
       .join(" ") || undefined,

@@ -192,6 +192,7 @@
       animation: none;
     }
 
+    .rt-tree-view__row,
     .rt-tree-view__chevron {
       transition: none;
     }

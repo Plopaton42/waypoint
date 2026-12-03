@@ -120,7 +120,8 @@ const measure = () => {
   if (box.scrollWidth > box.clientWidth && typeof box.scrollTo === "function")
     box.scrollTo({
       left: active.offsetLeft - (box.clientWidth - active.offsetWidth) / 2,
-      behavior: "smooth",
+      // Pas de défilement animé pour qui demande moins de mouvement.
+      behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     })
 }
 let observer: ResizeObserver | undefined

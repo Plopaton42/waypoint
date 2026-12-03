@@ -48,6 +48,7 @@ const emit = defineEmits<{ "update:open": [value: boolean] }>()
     v-else
     class="rt-popover"
     :class="[`rt-popover--${side}`, `rt-popover--${align}`]"
+    :role="ariaLabel ? 'group' : undefined"
     :aria-label="ariaLabel"
     v-bind="$attrs"
   >
