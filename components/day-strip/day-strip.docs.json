@@ -145,6 +145,19 @@
       "scene": true
     },
     {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "date-nav",
+          "label": "Jour après jour, en une ligne"
+        },
+        {
+          "component": "tab-bar",
+          "label": "Des vues qui ne sont pas des dates"
+        }
+      ]
+    },
+    {
       "section": "Les repères",
       "examples": [
         {

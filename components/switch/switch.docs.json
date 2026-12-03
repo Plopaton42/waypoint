@@ -165,6 +165,29 @@
       "scene": true
     },
     {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "checkbox",
+          "label": "Dans un formulaire validé à la fin",
+          "props": {
+            "variant": "plain"
+          }
+        },
+        {
+          "component": "radio",
+          "label": "Plus de deux options",
+          "props": {
+            "variant": "plain"
+          }
+        },
+        {
+          "component": "button",
+          "label": "Déclencher une action"
+        }
+      ]
+    },
+    {
       "section": "Le libellé",
       "vary": "labelPosition",
       "base": {

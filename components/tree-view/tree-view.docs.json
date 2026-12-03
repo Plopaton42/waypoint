@@ -159,6 +159,19 @@
       "scene": true
     },
     {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "tab-bar",
+          "label": "Un seul niveau"
+        },
+        {
+          "component": "accordion",
+          "label": "Replier un bloc de texte"
+        }
+      ]
+    },
+    {
       "section": "Les nœuds",
       "vary": "showDescription"
     },

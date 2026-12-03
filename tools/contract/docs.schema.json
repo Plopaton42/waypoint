@@ -168,10 +168,42 @@
               "type": "object",
               "additionalProperties": false,
               "required": ["label", "props"],
-              "properties": { "label": { "type": "string" }, "props": { "type": "object" } }
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "props": {
+                  "type": "object"
+                }
+              }
             }
           },
-          "caption": { "type": "string" }
+          "caption": {
+            "type": "string"
+          },
+          "instead": {
+            "description": "Pour une section « Quand ne pas l'utiliser » : les composants à prendre à la place, rendus pour de vrai, avec un lien vers leur page.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["component", "label"],
+              "properties": {
+                "component": {
+                  "description": "Nom du dossier du composant à prendre à la place.",
+                  "type": "string"
+                },
+                "label": {
+                  "description": "Le cas où le prendre, en quelques mots.",
+                  "type": "string"
+                },
+                "props": {
+                  "type": "object"
+                }
+              }
+            }
+          }
         }
       }
     },

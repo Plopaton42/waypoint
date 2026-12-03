@@ -163,6 +163,15 @@
       "scene": true
     },
     {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "filter-select",
+          "label": "Filtrer une liste"
+        }
+      ]
+    },
+    {
       "section": "Les onglets",
       "vary": "showSublabel"
     },

@@ -141,6 +141,19 @@
       "scene": true
     },
     {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "day-strip",
+          "label": "Quelques jours proches"
+        },
+        {
+          "component": "date-nav",
+          "label": "Un jour à la fois"
+        }
+      ]
+    },
+    {
       "section": "La valeur",
       "vary": "selection"
     },

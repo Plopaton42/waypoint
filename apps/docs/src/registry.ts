@@ -67,6 +67,7 @@ export type Docs = {
     vary?: string
     base?: DocProps
     examples?: { label: string; props: DocProps }[]
+    instead?: { component: string; label: string; props?: DocProps }[]
     caption?: string
   }[]
   thumbnail?: { width?: number; props?: Record<string, unknown>; slots?: Record<string, string> }

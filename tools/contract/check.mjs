@@ -181,8 +181,9 @@ export function checkContract(contract, folder, tokens) {
  * @param {unknown} docs
  * @param {unknown} contract
  * @param {string} [usage] texte de <nom>.usage.md, pour contrôler les sections illustrées
+ * @param {Map<string, any>} [contracts] tous les contrats, pour contrôler les composants cités
  */
-export function checkDocs(docs, contract, usage) {
+export function checkDocs(docs, contract, usage, contracts) {
   if (!validateDocs(docs)) {
     return (validateDocs.errors ?? []).map(
       (error) => `docs, schéma : ${error.instancePath || "/"} ${error.message}`,
@@ -226,6 +227,15 @@ export function checkDocs(docs, contract, usage) {
         errors.push(
           `docs, ${at} : « ${figure.vary} » n'est pas une prop enum ou booléenne du contrat`,
         )
+    }
+    // Un composant proposé à la place existe, et ses props sont celles de son contrat.
+    for (const other of figure.instead ?? []) {
+      const target = contracts?.get(other.component)
+      if (contracts && !target)
+        errors.push(`docs, ${at} : composant « ${other.component} » introuvable`)
+      for (const name of Object.keys(other.props ?? {}))
+        if (target && !target.props.some((/** @type {Prop} */ p) => p.name === name))
+          errors.push(`docs, ${at} : prop « ${name} » absente du contrat de ${other.component}`)
     }
     if (figure.base) checkProps(figure.base, at)
     for (const example of figure.examples ?? [])
@@ -285,6 +295,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const tokens = loadTokens(resolve("tokens"), root)
   let failed = 0
   let count = 0
+  /** @type {Map<string, any>} */
+  const contracts = new Map()
+  for (const name of existsSync(root) ? readdirSync(root).sort() : []) {
+    const file = join(root, name, `${name}.contract.json`)
+    if (existsSync(file)) contracts.set(name, JSON.parse(readFileSync(file, "utf8")))
+  }
   for (const name of existsSync(root) ? readdirSync(root).sort() : []) {
     const file = join(root, name, `${name}.contract.json`)
     if (!statSync(join(root, name)).isDirectory() || !existsSync(file)) continue
@@ -299,6 +315,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
           JSON.parse(readFileSync(docsFile, "utf8")),
           contract,
           existsSync(usageFile) ? readFileSync(usageFile, "utf8") : undefined,
+          contracts,
         ),
       )
     for (const error of errors) {

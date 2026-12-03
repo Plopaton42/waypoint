@@ -99,6 +99,22 @@
       "scene": true
     },
     {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "radio",
+          "label": "Un seul choix parmi plusieurs",
+          "props": {
+            "variant": "plain"
+          }
+        },
+        {
+          "component": "switch",
+          "label": "Un réglage à effet immédiat"
+        }
+      ]
+    },
+    {
       "section": "Les états",
       "examples": [
         {

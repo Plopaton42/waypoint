@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-vue-next"
 import { marked } from "marked"
 import { computed, onMounted, reactive, ref } from "vue"
 import { demoList, demoOf, demoProps, demoSlots, SLOT_LABEL, slotDefaults, Wireframe } from "./demo"
-import { STATUS_LABEL, type DocProps, type Entry, type Prop } from "./registry"
+import { entries, STATUS_LABEL, type DocProps, type Entry, type Prop } from "./registry"
 import Behavior from "./ui/Behavior.vue"
 import DevGuide from "./ui/DevGuide.vue"
 import DocChooser from "./ui/DocChooser.vue"
@@ -191,11 +191,24 @@ const usage = computed(() => {
         html: marked.parse(`## ${part}`, { async: false }),
         figure,
         cells: cellsOf(figure),
+        instead: insteadOf(figure),
       }
     }),
   }
 })
 type Figure = NonNullable<typeof docs.usage>[number]
+// « Quand ne pas l'utiliser » : les composants à prendre à la place, rendus pour de vrai.
+const insteadOf = (figure?: Figure) =>
+  (figure?.instead ?? []).flatMap((item) => {
+    const other = entries.find((entry) => entry.contract.name === item.component)
+    if (!other) return []
+    const bound = demoProps(other, item.props ?? {})
+    // Une liste de démonstration tient en trois éléments dans une vignette.
+    for (const prop of other.contract.props)
+      if (prop.type === "list" && Array.isArray(bound[prop.name]))
+        bound[prop.name] = (bound[prop.name] as unknown[]).slice(0, 3)
+    return [{ ...item, title: other.contract.title, demo: demoOf(other), bound }]
+  })
 const cellsOf = (figure?: Figure) => {
   if (!figure || figure.scene) return []
   const cells = (figure.examples ?? []).map((example) => ({
@@ -414,6 +427,17 @@ const docItems = [
               :slots="demoSlots(entry, { ...slotChoice, ...docs.context?.slots })"
             />
           </FitPreview>
+          <div v-else-if="block.instead.length" class="usage-figure__cells">
+            <figure v-for="item in block.instead" :key="item.component" class="usage-cell">
+              <div class="usage-cell__stage" inert>
+                <component :is="item.demo" v-bind="item.bound" />
+              </div>
+              <figcaption class="usage-cell__instead">
+                {{ item.label }} :
+                <a :href="`#/${item.component}`">{{ item.title }}</a>
+              </figcaption>
+            </figure>
+          </div>
           <div v-else class="usage-figure__cells">
             <figure v-for="item in block.cells" :key="item.label" class="usage-cell">
               <div

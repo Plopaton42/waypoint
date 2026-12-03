@@ -209,6 +209,15 @@
       "scene": true
     },
     {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "badge",
+          "label": "Un compteur"
+        }
+      ]
+    },
+    {
       "section": "Le sens",
       "vary": "intent",
       "base": {
