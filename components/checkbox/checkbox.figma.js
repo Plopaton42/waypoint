@@ -157,12 +157,13 @@ const line = async (kind, o) => {
     text.appendChild(node)
     return node
   }
-  // En sm, le texte passe en caption (12 px) : la taille se lit sur le texte, pas sur le seul contrôle.
+  // En sm, le libellé reste en 14 px (le plus petit texte courant) ; seule la description, texte
+  // secondaire, passe en caption (12 px).
   const small = o.size === "sm"
-  await write("label", o.label, small ? "caption/700/caption-medium" : `body/700/body-${big}`, off ? "disabled/on-surface" : "default/on-surface")
-  await write("description", o.description, small ? "caption/400/caption-medium" : `body/250/body-${big}`, off ? "disabled/on-surface" : "(description)/on-surface")
+  await write("label", o.label, `body/700/body-${big}`, off ? "disabled/on-surface" : "default/on-surface")
+  await write("description", o.description, small ? "caption/500/caption-medium" : `body/250/body-${big}`, off ? "disabled/on-surface" : "(description)/on-surface")
   if (o.invalid && kind === "checkbox")
-    await write("error", "Le devis doit être accepté pour continuer.", small ? "caption/400/caption-medium" : `body/400/body-${big}`, "(error)/on-surface")
+    await write("error", "Le devis doit être accepté pour continuer.", `body/400/body-${big}`, "(error)/on-surface")
   // Le texte avant le contrôle : même ligne, ordre inversé.
   if (o.labelPosition === "start") root.appendChild(text)
   root.appendChild(control)

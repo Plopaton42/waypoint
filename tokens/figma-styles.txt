@@ -34,6 +34,7 @@ text|button/button-sm|DM Sans|Bold|14|20px|0%|ORIGINAL|NONE
 text|button/button-xl|DM Sans|Bold|18|24px|0%|ORIGINAL|NONE
 text|button/button-xxl|DM Sans|Bold|20|26px|0%|ORIGINAL|NONE
 text|caption/400/caption-medium|DM Sans|Regular|12|130%|0%|ORIGINAL|NONE
+text|caption/500/caption-medium|DM Sans|Medium|12|130%|0%|ORIGINAL|NONE
 text|caption/700/caption-medium|DM Sans|Bold|12|130%|0%|ORIGINAL|NONE
 text|fluid-display/sm/1000/display-large|DM Sans|Regular|75|100%|0%|ORIGINAL|NONE
 text|fluid-display/sm/1000/display-medium|DM Sans|Regular|65|100%|0%|ORIGINAL|NONE
