@@ -209,6 +209,25 @@
     {
       "section": "La largeur",
       "vary": "fill"
+    },
+    {
+      "section": "Les bornes",
+      "examples": [
+        {
+          "label": "Borne basse atteinte",
+          "props": {
+            "modelValue": "2026-10-13",
+            "min": "2026-10-13"
+          }
+        },
+        {
+          "label": "Borne haute atteinte",
+          "props": {
+            "modelValue": "2026-10-13",
+            "max": "2026-10-13"
+          }
+        }
+      ]
     }
   ],
   "context": {

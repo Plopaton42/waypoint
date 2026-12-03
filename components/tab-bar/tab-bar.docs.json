@@ -178,6 +178,23 @@
     {
       "section": "La variante",
       "vary": "variant"
+    },
+    {
+      "section": "La valeur",
+      "examples": [
+        {
+          "label": "Premier onglet actif",
+          "props": {
+            "modelValue": "1"
+          }
+        },
+        {
+          "label": "Deuxième onglet actif",
+          "props": {
+            "modelValue": "2"
+          }
+        }
+      ]
     }
   ],
   "context": {

@@ -165,6 +165,23 @@
     {
       "section": "Le placement",
       "vary": "side"
+    },
+    {
+      "section": "Le texte",
+      "examples": [
+        {
+          "label": "Une précision utile",
+          "props": {
+            "label": "Enregistre le brouillon sans l'envoyer"
+          }
+        },
+        {
+          "label": "À éviter : il répète le bouton",
+          "props": {
+            "label": "Enregistrer"
+          }
+        }
+      ]
     }
   ],
   "context": {
