@@ -4,6 +4,10 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue"
 import ComponentPage from "./ComponentPage.vue"
 import IndexPage from "./IndexPage.vue"
 import IconsPage from "./pages/IconsPage.vue"
+import TokensContrast from "./pages/TokensContrast.vue"
+import TokensExplorer from "./pages/TokensExplorer.vue"
+import TokensGuide from "./pages/TokensGuide.vue"
+import TokensImpact from "./pages/TokensImpact.vue"
 import TokensPage from "./pages/TokensPage.vue"
 import { entries } from "./registry"
 import logo from "./ui/logo.svg"
@@ -38,7 +42,7 @@ const go = (id: string) => {
         >
           Roadtrip Librairies
         </a>
-        <template v-if="current || route === 'tokens' || route === 'icons'">
+        <template v-if="current || route.startsWith('tokens') || route === 'icons'">
           <ChevronRight class="dev-header__sep" aria-hidden="true" />
           <span class="dev-header__crumb is-current" aria-current="page">
             {{ current ? current.contract.title : route === "icons" ? "Icônes" : "Tokens" }}
@@ -49,6 +53,10 @@ const go = (id: string) => {
     </header>
     <ComponentPage v-if="current" :key="current.contract.name" :entry="current" />
     <TokensPage v-else-if="route === 'tokens'" />
+    <TokensExplorer v-else-if="route === 'tokens-explorer'" />
+    <TokensGuide v-else-if="route === 'tokens-guide'" />
+    <TokensImpact v-else-if="route === 'tokens-impact'" />
+    <TokensContrast v-else-if="route === 'tokens-contrast'" />
     <IconsPage v-else-if="route === 'icons'" />
     <IndexPage v-else :query="query" />
   </div>

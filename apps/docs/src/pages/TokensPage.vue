@@ -7,6 +7,8 @@ import DocTabs from "../ui/DocTabs.vue"
 import DocTag from "../ui/DocTag.vue"
 import TokenDetail from "../ui/TokenDetail.vue"
 import LibraryHero from "../ui/LibraryHero.vue"
+import TokensLabNav from "../ui/TokensLabNav.vue"
+import "./tokens-lab.css"
 import { readable, swatch } from "../data/color"
 import { smoothScrollTo } from "../ui/scroll"
 import {
@@ -123,6 +125,7 @@ const weightTab = ref("400")
 
 <template>
   <main class="showcase">
+    <div class="tl-bar"><TokensLabNav current="tokens" /></div>
     <LibraryHero
       active="tokens"
       eyebrow="DESIGN TOKENS"

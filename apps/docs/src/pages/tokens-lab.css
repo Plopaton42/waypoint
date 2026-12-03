@@ -1,0 +1,229 @@
+/* Habillage commun aux propositions de page Tokens (préfixe tl-). Fonds clairs, texte foncé. */
+.tl {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px 28px 80px;
+}
+.tl-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 28px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.tl-nav__note {
+  padding: 0 10px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.tl-nav__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+.tl-nav__item:hover {
+  background: var(--blue-surface);
+}
+.tl-nav__item.is-current {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+}
+.tl-nav__letter {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--canvas);
+  color: var(--blue);
+  font-weight: 700;
+  font-size: 13px;
+}
+.tl-nav__item.is-current .tl-nav__letter {
+  background: var(--blue);
+  color: #fff;
+}
+.tl-nav__text {
+  display: grid;
+  line-height: 1.25;
+}
+.tl-nav__text strong {
+  font-size: 13px;
+}
+.tl-nav__text small {
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+.tl-head {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.tl-head .tl-eyebrow {
+  color: var(--blue-bright);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tl-head h1.tl-title {
+  margin: 0;
+  font:
+    700 34px/1.1 "DM Sans:Bold",
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.tl-head p {
+  max-width: 760px;
+  color: var(--ink-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.tl-card {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.tl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tl-chip {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+.tl-chip:hover {
+  border-color: var(--blue-border);
+}
+.tl-chip[aria-pressed="true"] {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-weight: 600;
+}
+.tl-chip small {
+  margin-left: 6px;
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+.tl-mono {
+  font-family: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.tl-tier {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.tl-tier--primitive {
+  background: #f2f2f6;
+  color: #3d4459;
+}
+.tl-tier--semantic {
+  background: #eff6ff;
+  color: #0044cb;
+}
+.tl-tier--component {
+  background: #f1ebff;
+  color: #5917d9;
+}
+.tl-swatch {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgb(17 21 29 / 10%);
+  border-radius: 8px;
+  /* Le damier laisse voir l'opacité d'une couleur. */
+  background-image:
+    linear-gradient(var(--swatch, transparent), var(--swatch, transparent)),
+    repeating-conic-gradient(#e9ecf4 0% 25%, #fff 0% 50%);
+  background-size:
+    auto,
+    10px 10px;
+}
+.tl-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.tl-copy:hover {
+  border-color: var(--blue-border);
+  background: var(--blue-surface);
+}
+.tl-copy.is-done {
+  border-color: #008332;
+  color: #008332;
+}
+.tl-empty {
+  padding: 40px;
+  color: var(--ink-muted);
+  text-align: center;
+}
+.tl-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.tl-badge--ok {
+  background: #e3fde7;
+  color: #006a28;
+}
+.tl-badge--ui {
+  background: #fff0de;
+  color: #8a4a00;
+}
+.tl-badge--ko {
+  background: #fde0db;
+  color: #b01212;
+}
+.tl :focus-visible {
+  outline: 2px solid var(--blue-bright);
+  outline-offset: 2px;
+}
+
+/* Le bandeau des propositions, posé en tête de la page actuelle. */
+.tl-bar {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 20px 28px 0;
+}
+.tl-bar .tl-nav {
+  margin-bottom: 0;
+}
