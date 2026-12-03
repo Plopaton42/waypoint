@@ -1,15 +1,20 @@
 <script setup lang="ts">
-import { Activity, CalendarDays, ChevronLeft, House, UserRound } from "lucide-vue-next"
+import { Activity, CalendarDays, House, UserRound } from "lucide-vue-next"
+import { ref, watch } from "vue"
+import AppBar from "../../../../components/app-bar/AppBar.vue"
+import BottomNav from "../../../../components/bottom-nav/BottomNav.vue"
+import PageHeader from "../../../../components/page-header/PageHeader.vue"
 
 const tabs = [
-  { label: "Accueil", icon: House },
-  { label: "Agenda", icon: CalendarDays },
-  { label: "Activité", icon: Activity },
-  { label: "Profil", icon: UserRound },
+  { value: "Accueil", label: "Accueil", icon: House },
+  { value: "Agenda", label: "Agenda", icon: CalendarDays },
+  { value: "Activité", label: "Activité", icon: Activity },
+  { value: "Profil", label: "Profil", icon: UserRound },
 ]
-// L'en-tête d'un écran : une barre d'application (retour, nom de la rubrique, action) puis le
-// titre de l'écran. Le slot `action` remplace l'avatar par l'action propre à l'écran.
-withDefaults(
+// L'habillage d'un écran mobile, bâti sur les composants du design system : la barre d'application
+// (AppBar), le titre de l'écran (PageHeader) et la navigation du bas (BottomNav). Les slots
+// `appbar`, `header` et `nav` laissent une scène poser le sien ; `action` remplace l'avatar.
+const props = withDefaults(
   defineProps<{
     activeTab?: string
     solidHeader?: boolean
@@ -25,6 +30,11 @@ withDefaults(
     subtitle: "Voici votre programme de la journée.",
   },
 )
+const tab = ref(props.activeTab)
+watch(
+  () => props.activeTab,
+  (value) => (tab.value = value),
+)
 </script>
 
 <template>
@@ -39,19 +49,18 @@ withDefaults(
       </div>
     </div>
     <div class="mobile-header">
-      <div class="mobile-appbar">
-        <span class="mobile-appbar__back" aria-hidden="true"><ChevronLeft /></span>
-        <span class="mobile-appbar__section">{{ section }}</span>
-        <span class="mobile-appbar__action">
-          <slot name="action"
-            ><span class="mobile-appbar__avatar" aria-hidden="true">CM</span></slot
-          >
-        </span>
-      </div>
-      <div class="mobile-title">
-        <strong>{{ title }}</strong>
-        <p v-if="subtitle">{{ subtitle }}</p>
-      </div>
+      <slot name="appbar">
+        <AppBar :title="section" show-back>
+          <template #actions>
+            <slot name="action"
+              ><span class="mobile-appbar__avatar" aria-hidden="true">CM</span></slot
+            >
+          </template>
+        </AppBar>
+      </slot>
+      <slot name="header">
+        <PageHeader :title="title" :subtitle="subtitle" :level="2" />
+      </slot>
     </div>
     <div v-if="$slots.default" class="mobile-navigator"><slot /></div>
     <div class="mobile-content">
@@ -75,18 +84,11 @@ withDefaults(
         </div>
       </slot>
     </div>
-    <nav class="mobile-tabbar">
-      <button
-        v-for="tab in tabs"
-        :key="tab.label"
-        type="button"
-        :class="{ 'is-active': tab.label === activeTab }"
-        :aria-current="tab.label === activeTab ? 'page' : undefined"
-      >
-        <component :is="tab.icon" aria-hidden="true" />
-        <small>{{ tab.label }}</small>
-      </button>
-    </nav>
+    <div class="mobile-nav">
+      <slot name="nav">
+        <BottomNav v-model="tab" :items="tabs" />
+      </slot>
+    </div>
     <span class="home-indicator" />
   </div>
 </template>
@@ -95,7 +97,6 @@ withDefaults(
 /* En-tête plein blanc : titre + zone de navigation bord à bord, sans marge latérale. */
 .mobile-context--solid .mobile-header {
   background: #fff;
-  padding-bottom: 14px;
 }
 .mobile-context--solid .mobile-navigator {
   padding: 0;

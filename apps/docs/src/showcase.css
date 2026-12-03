@@ -192,7 +192,8 @@ p {
   margin: 0;
 }
 
-h1 {
+/* Le titre de la vitrine, pas celui d'un composant en démonstration (qui porte une classe). */
+h1:not([class]) {
   margin-top: 8px;
   font:
     700 38px/1.1 "DM Sans:Bold",
@@ -451,80 +452,22 @@ h1 {
 }
 
 .mobile-header {
-  display: grid;
-  gap: 14px;
-  padding: 6px 16px 16px;
   background: #fff;
 }
 
-.mobile-appbar {
-  display: grid;
-  grid-template-columns: 36px 1fr 36px;
-  align-items: center;
-  height: 40px;
-}
-
-.mobile-appbar__back,
+/* L'avatar de démonstration, dans l'emplacement d'actions de la barre d'application. */
 .mobile-appbar__avatar {
   display: grid;
   width: 34px;
   height: 34px;
+  margin-inline-end: 8px;
   place-items: center;
   border-radius: 999px;
-}
-
-.mobile-appbar__back {
-  border: 1px solid var(--line);
-  color: #172035;
-}
-
-.mobile-appbar__back svg {
-  width: 18px;
-  height: 18px;
-}
-
-.mobile-appbar__section {
-  overflow: hidden;
-  color: #172035;
-  font:
-    600 13px/1.3 "DM Sans:SemiBold",
-    sans-serif;
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mobile-appbar__action {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.mobile-appbar__avatar {
   background: var(--blue-surface);
   color: var(--blue);
   font:
     700 11px/1 "DM Sans:Bold",
     sans-serif;
-}
-
-.mobile-title {
-  padding: 0 4px;
-}
-
-.mobile-title strong {
-  display: block;
-  color: #172035;
-  font:
-    700 24px/1.15 "DM Sans:Bold",
-    sans-serif;
-  letter-spacing: -0.01em;
-}
-
-.mobile-title p {
-  margin-top: 6px;
-  color: var(--ink-muted);
-  font-size: 13px;
-  line-height: 1.4;
 }
 
 .mobile-navigator {
@@ -606,45 +549,11 @@ h1 {
   font-size: 10px;
 }
 
-.mobile-tabbar {
-  display: grid;
-  height: 84px;
+/* La navigation du bas (BottomNav) et la place de la barre d'accueil du téléphone. */
+.mobile-nav {
   flex: none;
-  grid-template-columns: repeat(4, 1fr);
-  border-top: 1px solid var(--line);
+  padding-bottom: 16px;
   background: var(--surface);
-  padding: 8px 10px 24px;
-}
-
-.mobile-tabbar button {
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  border: 0;
-  background: transparent;
-  color: #778096;
-}
-
-.mobile-tabbar button svg {
-  width: 22px;
-  height: 22px;
-  stroke-width: 1.75;
-}
-
-.mobile-tabbar button.is-active svg {
-  stroke-width: 2.25;
-}
-
-.mobile-tabbar button.is-active {
-  color: var(--blue-bright);
-}
-
-.mobile-tabbar small {
-  font:
-    600 10px/1 "DM Sans:SemiBold",
-    sans-serif;
 }
 
 .home-indicator {
@@ -1064,7 +973,7 @@ h1 {
     flex-direction: column;
   }
 
-  h1 {
+  h1:not([class]) {
     font-size: 32px;
   }
 

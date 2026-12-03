@@ -1,0 +1,69 @@
+@layer components {
+  /* La barre d'application : trois zones, le titre toujours au centre de la barre, quelle que
+     soit la largeur des deux autres. */
+  .rt-app-bar {
+    display: grid;
+    box-sizing: border-box;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--rt-dimension-gap-8);
+    min-height: var(--rt-dimension-height-content-h-56);
+    padding: 0 var(--rt-dimension-padding-x-8);
+    border-bottom: var(--rt-dimension-stroke-1) solid transparent;
+    background-color: var(--rt-color-scene-default-surface);
+    color: var(--rt-color-scene-default-on-surface);
+    transition: border-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  /* Le filet du bas sépare la barre d'un contenu qui défile dessous. */
+  .rt-app-bar--bordered {
+    border-bottom-color: var(--rt-color-scene-default-border-subtle);
+  }
+
+  .rt-app-bar__leading,
+  .rt-app-bar__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--rt-dimension-gap-4);
+    min-width: 0;
+  }
+
+  .rt-app-bar__actions {
+    justify-content: flex-end;
+  }
+
+  .rt-app-bar__logo {
+    flex: none;
+    height: var(--rt-dimension-icon-size-28);
+    margin-inline-start: var(--rt-dimension-padding-x-8);
+  }
+
+  /* Le titre tient sur une ligne et se coupe proprement. Il arrive en glissant quand l'écran change. */
+  .rt-app-bar__title {
+    overflow: hidden;
+    margin: 0;
+    font: var(--rt-text-body-700-body-medium);
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    animation: rt-app-bar-title var(--rt-motion-duration-300) var(--rt-motion-easing-standard);
+  }
+
+  @keyframes rt-app-bar-title {
+    from {
+      opacity: 0;
+      transform: translateY(var(--rt-dimension-gap-4));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rt-app-bar {
+      transition: none;
+    }
+
+    .rt-app-bar__title {
+      animation: none;
+    }
+  }
+}

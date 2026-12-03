@@ -1,0 +1,84 @@
+@layer components {
+  /* Le bloc de titre d'un écran : un surtitre éventuel, le titre, un sous-titre, et les actions de
+     l'écran en regard. `md` est la forme mobile, `lg` celle des grands écrans. */
+  .rt-page-header {
+    --_title: var(--rt-text-fluid-heading-sm-700-heading-03);
+    --_subtitle: var(--rt-text-body-400-body-small);
+    --_gap: var(--rt-dimension-gap-6);
+    --_pad-x: var(--rt-dimension-padding-x-20);
+    --_pad-y: var(--rt-dimension-padding-y-16);
+
+    display: flex;
+    flex-wrap: wrap;
+    box-sizing: border-box;
+    width: 100%;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--rt-dimension-gap-16);
+    padding: var(--_pad-y) var(--_pad-x);
+    border-bottom: var(--rt-dimension-stroke-1) solid transparent;
+    background-color: var(--rt-color-scene-default-surface);
+    color: var(--rt-color-scene-default-on-surface);
+  }
+
+  .rt-page-header--lg {
+    --_title: var(--rt-text-fluid-heading-xl-700-heading-03);
+    --_subtitle: var(--rt-text-body-400-body-medium);
+    --_gap: var(--rt-dimension-gap-8);
+    --_pad-x: var(--rt-dimension-padding-x-32);
+    --_pad-y: var(--rt-dimension-padding-y-24);
+  }
+
+  .rt-page-header--bordered {
+    border-bottom-color: var(--rt-color-scene-default-border-subtle);
+  }
+
+  /* Le texte prend la place libre ; il arrive en glissant quand l'écran change. */
+  .rt-page-header__text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--_gap);
+    min-width: 0;
+    animation: rt-page-header-enter var(--rt-motion-duration-300) var(--rt-motion-easing-standard);
+  }
+
+  .rt-page-header__overline {
+    margin: 0;
+    color: var(--rt-color-action-secondary-on-surface);
+    font: var(--rt-text-overline-overline);
+    text-transform: uppercase;
+  }
+
+  .rt-page-header__title {
+    margin: 0;
+    font: var(--_title);
+    text-wrap: balance;
+  }
+
+  .rt-page-header__subtitle {
+    margin: 0;
+    color: var(--rt-color-scene-default-on-surface-subtle);
+    font: var(--_subtitle);
+  }
+
+  .rt-page-header__actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--rt-dimension-gap-8);
+  }
+
+  @keyframes rt-page-header-enter {
+    from {
+      opacity: 0;
+      transform: translateY(var(--rt-dimension-gap-8));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rt-page-header__text {
+      animation: none;
+    }
+  }
+}

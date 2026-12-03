@@ -1,0 +1,131 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "app-window",
+  "stage": {
+    "width": 390
+  },
+  "thumbnail": {
+    "width": 300,
+    "props": {
+      "title": "Rendez-vous",
+      "showBack": true
+    },
+    "slots": {
+      "actions": "empty"
+    }
+  },
+  "chooser": {
+    "lead": "Deux questions : le guide règle la zone de gauche et le filet.",
+    "steps": [
+      {
+        "title": "Où est-on dans l'application ?",
+        "options": [
+          {
+            "id": "child",
+            "label": "Dans un écran de détail",
+            "hint": "On est arrivé là depuis un autre écran.",
+            "set": {
+              "showBack": true,
+              "title": "Rendez-vous"
+            },
+            "why": "Le retour prend la place du logo : il ramène à l'écran d'où l'on vient."
+          },
+          {
+            "id": "root",
+            "label": "À la racine d'une rubrique",
+            "hint": "Il n'y a nulle part où revenir.",
+            "set": {
+              "showBack": false,
+              "title": "Mon espace"
+            },
+            "why": "Sans retour, la gauche reste libre pour le logo de la marque."
+          }
+        ]
+      },
+      {
+        "title": "Le contenu défile-t-il sous la barre ?",
+        "options": [
+          {
+            "id": "flat",
+            "label": "Non, l'écran tient en entier",
+            "hint": "La barre se fond dans l'en-tête.",
+            "set": {
+              "bordered": false
+            },
+            "why": "Sans filet, la barre et le titre de l'écran forment un seul bloc."
+          },
+          {
+            "id": "bordered",
+            "label": "Oui",
+            "hint": "Une liste, un formulaire long.",
+            "set": {
+              "bordered": true
+            },
+            "why": "Le filet détache la barre du contenu qui passe dessous."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Un titre court",
+      "do": {
+        "caption": "Le nom de la rubrique, en un à trois mots.",
+        "examples": [
+          {
+            "title": "Rendez-vous",
+            "showBack": true
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Une phrase dans la barre : elle se coupe, et le détail a sa place dans le PageHeader.",
+        "examples": [
+          {
+            "title": "Votre rendez-vous du jeudi 10 décembre à Lille",
+            "showBack": true
+          }
+        ]
+      }
+    }
+  ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Le retour et le logo",
+      "vary": "showBack"
+    },
+    {
+      "section": "Le titre",
+      "examples": [
+        {
+          "label": "Écran racine",
+          "props": {
+            "title": "Agenda"
+          }
+        },
+        {
+          "label": "Écran de détail",
+          "props": {
+            "title": "Rendez-vous",
+            "showBack": true
+          }
+        }
+      ]
+    },
+    {
+      "section": "Le filet",
+      "vary": "bordered"
+    }
+  ],
+  "context": {
+    "props": {
+      "showBack": true,
+      "title": "Rendez-vous"
+    }
+  }
+}
