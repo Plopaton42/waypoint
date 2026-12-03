@@ -1,4 +1,4 @@
-@layer components {
+@layer rt.components {
   /* Le bloc de titre d'un écran : un surtitre éventuel, le titre, un sous-titre, et les actions de
      l'écran en regard. `md` est la forme mobile, `lg` celle des grands écrans. */
   .rt-page-header {

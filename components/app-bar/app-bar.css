@@ -1,4 +1,4 @@
-@layer components {
+@layer rt.components {
   /* La barre d'application : trois zones, le titre toujours au centre de la barre, quelle que
      soit la largeur des deux autres. */
   .rt-app-bar {

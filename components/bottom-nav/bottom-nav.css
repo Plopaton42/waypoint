@@ -1,4 +1,4 @@
-@layer components {
+@layer rt.components {
   /* La barre de navigation du bas : une colonne par destination, à parts égales. */
   .rt-bottom-nav {
     display: grid;
@@ -126,6 +126,10 @@
     .rt-bottom-nav__mark,
     .rt-bottom-nav__pill {
       transition: none;
+    }
+
+    .rt-bottom-nav__item:active:not([aria-disabled="true"]) .rt-bottom-nav__mark {
+      transform: none;
     }
   }
 }
