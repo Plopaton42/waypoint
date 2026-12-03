@@ -53,6 +53,17 @@ describe("Calendar", () => {
       "13",
     )
     expect(calendar.findAll('.rt-calendar__cell[tabindex="0"]')).toHaveLength(1)
+    // L'état est aussi dit aux lecteurs d'écran, pas seulement montré.
+    expect(chosen.attributes("aria-pressed")).toBe("true")
+    expect(
+      calendar.findAll('.rt-calendar__cell[aria-current="date"]').map((c) => c.text()),
+    ).toEqual(["13"])
+  })
+
+  it("nomme la grille des dates avec ariaLabel", () => {
+    const calendar = mountCalendar({ ariaLabel: "Date du rendez-vous" })
+    expect(calendar.html()).toContain("Date du rendez-vous")
+    expect(calendar.html()).not.toContain("Calendrier")
   })
 
   it("émet la date choisie", async () => {
