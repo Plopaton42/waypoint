@@ -1,0 +1,36 @@
+# @plopaton42/waypoint-mcp
+
+Serveur MCP du design system Roadtrip. Un agent y lit les composants, leurs props, les tokens et les règles d'usage, sans ouvrir le code.
+
+Le catalogue (`dist/catalog.json`) est généré par `tools/mcp/build.mjs` depuis les contrats, les fichiers d'usage, les guides de choix, le CSS et les tokens. Il ne s'édite pas : `pnpm build` le reconstruit, avec un `dist/llms.txt` qui résume le design system pour un agent sans MCP.
+
+## Outils
+
+| Outil             | Ce qu'il rend                                                                                                                              |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `list_components` | Les composants et leur résumé, filtrables par catégorie ou par mots, avec les règles générales                                             |
+| `get_component`   | Import, props de code (types, valeurs, défauts), slots, événements, clavier et accessibilité, animations, guide de choix, tokens consommés |
+| `get_tokens`      | Les tokens trouvés : variable CSS `--rt-*`, valeur résolue, alias. Filtres `query`, `tier`, `type`, `component`, `limit`                   |
+| `get_usage_rules` | Le texte d'usage d'un composant, ses paires à faire / à éviter, ses règles d'accessibilité                                                 |
+
+Les quatre outils sont en lecture seule. Un nom de composant s'écrit `tab-bar`, `TabBar` ou `tabbar`.
+
+## Lancer
+
+```sh
+pnpm --filter @plopaton42/waypoint-mcp build
+node packages/mcp/bin/waypoint-mcp.mjs
+```
+
+Le serveur parle sur l'entrée et la sortie standard. Déclaration type dans un client MCP :
+
+```json
+{
+  "mcpServers": {
+    "roadtrip": {
+      "command": "node",
+      "args": ["packages/mcp/bin/waypoint-mcp.mjs"]
+    }
+  }
+}
+```

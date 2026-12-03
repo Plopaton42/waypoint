@@ -1,0 +1,103 @@
+// Les quatre lectures du catalogue qu'expose le serveur MCP. Fonctions pures : elles prennent le
+// catalogue et rendent la réponse, sans rien savoir du protocole.
+
+/** @typedef {{ [key: string]: any }} Json */
+
+const flat = (/** @type {string} */ text) => text.toLowerCase().replace(/[^a-z0-9]/g, "")
+
+/**
+ * Retrouve un composant par son nom, quelle que soit sa forme : `tab-bar`, `TabBar`, `tabbar`.
+ * @param {Json} catalog
+ * @param {string} name
+ * @returns {Json | undefined}
+ */
+export const findComponent = (catalog, name) =>
+  catalog.components.find(
+    (/** @type {Json} */ c) => flat(c.name) === flat(name) || flat(c.title) === flat(name),
+  )
+
+const unknown = (/** @type {Json} */ catalog, /** @type {string} */ name) => ({
+  error: `Aucun composant « ${name} ».`,
+  available: catalog.components.map((/** @type {Json} */ c) => c.name),
+})
+
+/**
+ * @param {Json} catalog
+ * @param {{ category?: string, query?: string }} [filter]
+ */
+export function listComponents(catalog, filter = {}) {
+  const words = (filter.query ?? "").toLowerCase().split(/\s+/).filter(Boolean)
+  const components = catalog.components
+    .filter((/** @type {Json} */ c) => !filter.category || c.category === filter.category)
+    .filter((/** @type {Json} */ c) =>
+      words.every((word) => `${c.name} ${c.title} ${c.summary}`.toLowerCase().includes(word)),
+    )
+    .map((/** @type {Json} */ c) => ({
+      name: c.name,
+      component: c.component,
+      category: c.category,
+      status: c.status,
+      summary: c.summary,
+    }))
+  return { rules: catalog.rules, count: components.length, components }
+}
+
+/**
+ * Tout ce qu'il faut pour coder avec un composant : import, props, slots, événements,
+ * accessibilité, guide de choix. Les règles d'usage rédigées sont dans `get_usage_rules`.
+ * @param {Json} catalog
+ * @param {string} name
+ * @returns {Json}
+ */
+export function getComponent(catalog, name) {
+  const component = findComponent(catalog, name)
+  if (!component) return unknown(catalog, name)
+  return Object.fromEntries(
+    Object.entries(component).filter(([key]) => key !== "usage" && key !== "doDont"),
+  )
+}
+
+/**
+ * @param {Json} catalog
+ * @param {{ query?: string, tier?: string, type?: string, component?: string, limit?: number }} [filter]
+ * @returns {Json}
+ */
+export function getTokens(catalog, filter = {}) {
+  const words = (filter.query ?? "").toLowerCase().split(/\s+/).filter(Boolean)
+  const owner = filter.component ? findComponent(catalog, filter.component) : undefined
+  if (filter.component && !owner) return unknown(catalog, filter.component)
+  // Pour un composant : les tokens que son CSS consomme, les siens comme les Semantic.
+  const scope = owner ? new Set(owner.tokens) : undefined
+  const found = catalog.tokens
+    .filter((/** @type {Json} */ t) => !filter.tier || t.tier === filter.tier)
+    .filter((/** @type {Json} */ t) => !filter.type || t.type === filter.type)
+    .filter((/** @type {Json} */ t) => !scope || scope.has(t.cssVar))
+    .filter((/** @type {Json} */ t) =>
+      words.every((word) => `${t.name} ${t.cssVar} ${t.value}`.toLowerCase().includes(word)),
+    )
+  const limit = Math.min(Math.max(filter.limit ?? 60, 1), 400)
+  return {
+    count: found.length,
+    ...(found.length > limit
+      ? { note: `${limit} premiers sur ${found.length} : précisez query, tier, type ou component.` }
+      : {}),
+    tokens: found.slice(0, limit),
+  }
+}
+
+/**
+ * Les règles d'usage rédigées d'un composant, avec ses paires à faire / à éviter.
+ * @param {Json} catalog
+ * @param {string} name
+ * @returns {Json}
+ */
+export function getUsageRules(catalog, name) {
+  const component = findComponent(catalog, name)
+  if (!component) return unknown(catalog, name)
+  return {
+    name: component.name,
+    usage: component.usage,
+    doDont: component.doDont,
+    accessibility: component.a11y?.rules ?? [],
+  }
+}
