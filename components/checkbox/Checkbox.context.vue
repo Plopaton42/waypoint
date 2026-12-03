@@ -37,20 +37,23 @@ const options = ref([
     subtitle="Vidange et filtres, jeudi 10 décembre"
   >
     <template #content>
-      <div class="mobile-section-title">
-        <strong>Vos options</strong><span>{{ options.length + 1 }} options</span>
-      </div>
-      <div class="choice-list">
-        <Checkbox v-bind="bound" />
-        <Checkbox
-          v-for="option in options"
-          :key="option.label"
-          v-bind="shared"
-          v-model="option.on"
-          :label="option.label"
-          :description="option.description"
-        />
-      </div>
+      <section class="question-card">
+        <div class="question-card__head">
+          <strong>Que souhaitez-vous en plus ?</strong>
+          <span>Plusieurs choix possibles, sans supplément.</span>
+        </div>
+        <div class="choice-list">
+          <Checkbox v-bind="bound" />
+          <Checkbox
+            v-for="option in options"
+            :key="option.label"
+            v-bind="shared"
+            v-model="option.on"
+            :label="option.label"
+            :description="option.description"
+          />
+        </div>
+      </section>
     </template>
   </MobileFrame>
 </template>

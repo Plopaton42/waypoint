@@ -15,10 +15,13 @@ defineProps<{ bound: Record<string, unknown> }>()
     subtitle="Vidange et filtres, jeudi 10 décembre"
   >
     <template #content>
-      <div class="mobile-section-title">
-        <strong>Où faire la vidange ?</strong><span>1 choix</span>
-      </div>
-      <Radio v-bind="bound" />
+      <section class="question-card">
+        <div class="question-card__head">
+          <strong>Où faire la vidange ?</strong>
+          <span>Un seul choix. Vous pourrez le modifier jusqu’à la veille.</span>
+        </div>
+        <Radio v-bind="bound" />
+      </section>
     </template>
   </MobileFrame>
 </template>
