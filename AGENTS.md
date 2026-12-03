@@ -13,7 +13,7 @@ components/<nom>/     un composant = un dossier (voir components/README.md)
 tokens/               JSON DTCG importé de Figma, styles (effets, typo), motion (source : ce repo)
 packages/tokens/      livrable : variables CSS par marque, thème Tailwind v4
 packages/css/         livrable : classes .rt-*, construit depuis components/
-packages/vue/         livrable : composants Vue, construit depuis components/
+packages/vue/         livrable : composants Vue (bibliothèque ES et types), construit par tools/vue/build.mjs
 packages/mcp/         livrable : serveur MCP généré depuis les contrats
 apps/docs/            vitrine générée depuis les contrats
 tools/                scripts de contrôle et de build (tokens/, contract/, css/, check-structure)
