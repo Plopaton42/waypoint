@@ -286,11 +286,11 @@
     "keyboard": [
       {
         "keys": "Entrée, Espace",
-        "action": "Ouvre le panneau depuis la puce, ou l'allume et l'éteint quand elle n'a pas de panneau ; dans la liste, coche ou choisit l'option."
+        "action": "Ouvre le panneau depuis la puce, ou l'allume et l'éteint quand elle n'a pas de panneau. Dans la liste : en choix unique, applique le choix et referme ; en choix multiple, coche ou décoche la case."
       },
       {
         "keys": "Flèche bas, Flèche haut",
-        "action": "En choix unique, passe au choix suivant ou précédent. En choix multiple, Tab passe d'une case à l'autre."
+        "action": "En choix unique, passe au choix suivant ou précédent sans rien appliquer : Entrée applique. En choix multiple, Tab passe d'une case à l'autre."
       },
       {
         "keys": "Échap",

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { mount } from "@vue/test-utils"
+import userEvent from "@testing-library/user-event"
+import { mount, type VueWrapper } from "@vue/test-utils"
 import axe from "axe-core"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
 import Switch from "./Switch.vue"
 
 describe("Switch", () => {
@@ -71,5 +72,63 @@ describe("Switch", () => {
       expect(results.violations).toEqual([])
       wrapper.unmount()
     }
+  })
+})
+
+describe("Switch au clavier", () => {
+  let wrapper: VueWrapper
+  // Le switch suit v-model : la valeur émise est renvoyée en prop, comme le ferait le parent.
+  const mountSwitch = (props: Record<string, unknown> = {}) => {
+    wrapper = mount(Switch, {
+      props: {
+        label: "Notifications",
+        modelValue: false,
+        "onUpdate:modelValue": (value: boolean) => wrapper.setProps({ modelValue: value }),
+        ...props,
+      },
+      attachTo: document.body,
+    })
+    return wrapper
+  }
+  afterEach(() => wrapper.unmount())
+
+  it("Tab : donne le focus au switch", async () => {
+    const user = userEvent.setup()
+    const control = mountSwitch().get("button").element
+    expect(document.activeElement).toBe(document.body)
+    await user.tab()
+    expect(document.activeElement).toBe(control)
+  })
+
+  it("Tab : un switch désactivé sort de l'ordre de tabulation", async () => {
+    const user = userEvent.setup()
+    mountSwitch({ disabled: true })
+    await user.tab()
+    expect(document.activeElement).toBe(document.body)
+  })
+
+  it("Espace : bascule la valeur, dans les deux sens", async () => {
+    const user = userEvent.setup()
+    const control = mountSwitch().get("button")
+    await user.tab()
+    await user.keyboard(" ")
+    expect(wrapper.emitted("update:modelValue")).toEqual([[true]])
+    expect(control.attributes("aria-checked")).toBe("true")
+    await user.keyboard(" ")
+    expect(wrapper.emitted("update:modelValue")).toEqual([[true], [false]])
+    expect(control.attributes("aria-checked")).toBe("false")
+    expect(document.activeElement).toBe(control.element)
+  })
+
+  it("Entrée : bascule la valeur, dans les deux sens", async () => {
+    const user = userEvent.setup()
+    const control = mountSwitch().get("button")
+    await user.tab()
+    await user.keyboard("{Enter}")
+    expect(wrapper.emitted("update:modelValue")).toEqual([[true]])
+    expect(control.attributes("aria-checked")).toBe("true")
+    await user.keyboard("{Enter}")
+    expect(wrapper.emitted("update:modelValue")).toEqual([[true], [false]])
+    expect(control.attributes("aria-checked")).toBe("false")
   })
 })

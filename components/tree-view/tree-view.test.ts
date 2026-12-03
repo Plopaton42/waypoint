@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import userEvent from "@testing-library/user-event"
 import { enableAutoUnmount, mount } from "@vue/test-utils"
 import axe from "axe-core"
 import { afterEach, describe, expect, it } from "vitest"
@@ -144,5 +145,149 @@ describe("TreeView", () => {
     const tree = mountTree({ expanded: true, level: "3", modelValue: "a2" })
     const results = await axe.run(tree.element, { rules: { region: { enabled: false } } })
     expect(results.violations).toEqual([])
+  })
+})
+
+describe("TreeView au clavier", () => {
+  // L'arbre suit v-model : l'id émis est renvoyé en prop, comme le ferait le parent.
+  const mountKeyboardTree = (props: Record<string, unknown> = {}) => {
+    const tree = mountTree({
+      "onUpdate:modelValue": (value: string) => tree.setProps({ modelValue: value }),
+      ...props,
+    })
+    return tree
+  }
+  const focused = () =>
+    document.activeElement?.querySelector(".rt-tree-view__label")?.textContent ?? null
+
+  it("Tab : entre dans l'arbre sur une seule ligne, puis en sort", async () => {
+    const user = userEvent.setup()
+    const tree = mountKeyboardTree({ expanded: true, level: "2" })
+    const stops = tree
+      .findAll('[role="treeitem"]')
+      .filter((item) => item.attributes("tabindex") === "0")
+    expect(stops).toHaveLength(1)
+    await user.tab()
+    expect(document.activeElement).toBe(stops[0]!.element)
+    expect(focused()).toBe("Entretien")
+    await user.tab()
+    expect(document.activeElement).toBe(document.body)
+  })
+
+  it("Flèche bas, Flèche haut : passe à la ligne visible suivante ou précédente", async () => {
+    const user = userEvent.setup()
+    const tree = mountKeyboardTree()
+    await node(tree, "Entretien").trigger("click")
+    await user.tab()
+    expect(focused()).toBe("Entretien")
+    await user.keyboard("{ArrowDown}")
+    expect(focused()).toBe("Révision")
+    await user.keyboard("{ArrowDown}{ArrowDown}")
+    // « Pneus » est replié : sa ligne enfant n'est pas visible, on passe à « Batterie ».
+    expect(focused()).toBe("Pneus")
+    await user.keyboard("{ArrowDown}")
+    expect(focused()).toBe("Batterie")
+    await user.keyboard("{ArrowUp}")
+    expect(focused()).toBe("Pneus")
+    await user.keyboard("{ArrowUp}")
+    expect(focused()).toBe("Vidange")
+    expect(tree.emitted("update:modelValue")).toBeUndefined()
+  })
+
+  it("Flèche droite : déplie la ligne, puis va à son premier enfant", async () => {
+    const user = userEvent.setup()
+    const tree = mountKeyboardTree()
+    await user.tab()
+    await user.keyboard("{ArrowRight}")
+    expect(node(tree, "Entretien").attributes("aria-expanded")).toBe("true")
+    expect(labels(tree)).toEqual(["Entretien", "Révision", "Vidange", "Pneus", "Batterie"])
+    expect(focused()).toBe("Entretien")
+    await user.keyboard("{ArrowRight}")
+    expect(focused()).toBe("Révision")
+  })
+
+  it("Flèche gauche : replie la ligne, puis remonte à son parent", async () => {
+    const user = userEvent.setup()
+    const tree = mountKeyboardTree({ expanded: true, level: "3" })
+    await user.tab()
+    await user.keyboard("{ArrowDown}")
+    expect(focused()).toBe("Révision")
+    await user.keyboard("{ArrowLeft}")
+    expect(node(tree, "Révision").attributes("aria-expanded")).toBe("false")
+    expect(labels(tree)).not.toContain("Complète")
+    expect(focused()).toBe("Révision")
+    await user.keyboard("{ArrowLeft}")
+    expect(focused()).toBe("Entretien")
+    expect(node(tree, "Entretien").attributes("aria-expanded")).toBe("true")
+  })
+
+  it("Entrée : déplie puis replie une ligne qui a des enfants, sans la choisir", async () => {
+    const user = userEvent.setup()
+    const tree = mountKeyboardTree()
+    await user.tab()
+    await user.keyboard("{Enter}")
+    expect(node(tree, "Entretien").attributes("aria-expanded")).toBe("true")
+    expect(labels(tree)).toContain("Vidange")
+    await user.keyboard("{Enter}")
+    expect(node(tree, "Entretien").attributes("aria-expanded")).toBe("false")
+    expect(labels(tree)).not.toContain("Vidange")
+    expect(focused()).toBe("Entretien")
+    expect(tree.emitted("update:modelValue")).toBeUndefined()
+  })
+
+  it("Espace : déplie puis replie une ligne qui a des enfants, sans la choisir", async () => {
+    const user = userEvent.setup()
+    const tree = mountKeyboardTree()
+    await user.tab()
+    await user.keyboard(" ")
+    expect(node(tree, "Entretien").attributes("aria-expanded")).toBe("true")
+    expect(labels(tree)).toContain("Vidange")
+    await user.keyboard(" ")
+    expect(node(tree, "Entretien").attributes("aria-expanded")).toBe("false")
+    expect(labels(tree)).not.toContain("Vidange")
+    expect(tree.emitted("update:modelValue")).toBeUndefined()
+  })
+
+  it("Entrée : choisit une ligne qui n'a pas d'enfant", async () => {
+    const user = userEvent.setup()
+    const tree = mountKeyboardTree({ expanded: true, level: "2" })
+    await user.tab()
+    await user.keyboard("{ArrowDown}{ArrowDown}")
+    expect(focused()).toBe("Vidange")
+    await user.keyboard("{Enter}")
+    expect(tree.emitted("update:modelValue")).toEqual([["a2"]])
+    expect(node(tree, "Vidange").attributes("aria-selected")).toBe("true")
+  })
+
+  it("Espace : choisit une ligne qui n'a pas d'enfant", async () => {
+    const user = userEvent.setup()
+    const tree = mountKeyboardTree({ expanded: true, level: "2" })
+    await user.tab()
+    await user.keyboard("{ArrowDown}{ArrowDown}")
+    await user.keyboard(" ")
+    expect(tree.emitted("update:modelValue")).toEqual([["a2"]])
+    expect(node(tree, "Vidange").attributes("aria-selected")).toBe("true")
+  })
+
+  it("Entrée, Espace : une ligne indisponible ne répond pas", async () => {
+    const user = userEvent.setup()
+    const tree = mountKeyboardTree({ expanded: true, level: "2" })
+    node(tree, "Été").element.focus()
+    await user.keyboard("{Enter}")
+    await user.keyboard(" ")
+    expect(tree.emitted("update:modelValue")).toBeUndefined()
+    expect(node(tree, "Été").attributes("aria-selected")).not.toBe("true")
+  })
+
+  it("Début, Fin : va à la première ou à la dernière ligne visible", async () => {
+    const user = userEvent.setup()
+    const tree = mountKeyboardTree()
+    await node(tree, "Entretien").trigger("click")
+    await user.tab()
+    await user.keyboard("{End}")
+    expect(focused()).toBe("Batterie")
+    await user.keyboard("{Home}")
+    expect(focused()).toBe("Entretien")
+    expect(tree.emitted("update:modelValue")).toBeUndefined()
   })
 })

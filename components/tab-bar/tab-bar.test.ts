@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { enableAutoUnmount, mount } from "@vue/test-utils"
+import userEvent from "@testing-library/user-event"
+import { enableAutoUnmount, mount, type VueWrapper } from "@vue/test-utils"
 import axe from "axe-core"
 import { afterEach, describe, expect, it } from "vitest"
 import { h } from "vue"
@@ -92,5 +93,85 @@ describe("TabBar", () => {
       rules: { region: { enabled: false } },
     })
     expect(results.violations).toEqual([])
+  })
+})
+
+describe("TabBar au clavier", () => {
+  // Quatre onglets, dont un indisponible au milieu du parcours.
+  const tabsItems = [...items, { value: "annee", label: "Année" }]
+  // La barre suit v-model : la valeur émise est renvoyée en prop, comme le ferait le parent.
+  const mountKeyboardBar = (modelValue = "jour") => {
+    const bar: VueWrapper = mountBar({
+      items: tabsItems,
+      modelValue,
+      "onUpdate:modelValue": (value: string) => bar.setProps({ modelValue: value }),
+    })
+    return bar
+  }
+  const tabs = (bar: VueWrapper) =>
+    bar.findAll('[role="tab"]').map((tab) => tab.element as HTMLElement)
+  const selected = (bar: VueWrapper) =>
+    tabs(bar).map((tab) => tab.getAttribute("aria-selected") === "true")
+
+  it("Tab : entre dans la barre sur l'onglet actif, puis en sort", async () => {
+    const user = userEvent.setup()
+    const bar = mountKeyboardBar("semaine")
+    await user.tab()
+    expect(document.activeElement).toBe(tabs(bar)[1])
+    await user.tab()
+    expect(document.activeElement).toBe(document.body)
+    expect(bar.emitted("update:modelValue")).toBeUndefined()
+  })
+
+  it("Flèche droite : passe à l'onglet suivant et l'active, en sautant l'indisponible", async () => {
+    const user = userEvent.setup()
+    const bar = mountKeyboardBar()
+    await user.tab()
+    await user.keyboard("{ArrowRight}")
+    expect(document.activeElement).toBe(tabs(bar)[1])
+    expect(bar.emitted("update:modelValue")).toEqual([["semaine"]])
+    expect(selected(bar)).toEqual([false, true, false, false])
+    // « Mois » est indisponible : la flèche va à « Année ».
+    await user.keyboard("{ArrowRight}")
+    expect(document.activeElement).toBe(tabs(bar)[3])
+    expect(bar.emitted("update:modelValue")?.at(-1)).toEqual(["annee"])
+    expect(selected(bar)).toEqual([false, false, false, true])
+  })
+
+  it("Flèche droite sur le dernier onglet : revient au premier", async () => {
+    const user = userEvent.setup()
+    const bar = mountKeyboardBar("annee")
+    await user.tab()
+    await user.keyboard("{ArrowRight}")
+    expect(document.activeElement).toBe(tabs(bar)[0])
+    expect(bar.emitted("update:modelValue")).toEqual([["jour"]])
+    expect(selected(bar)).toEqual([true, false, false, false])
+  })
+
+  it("Flèche gauche : passe à l'onglet précédent et l'active, en boucle", async () => {
+    const user = userEvent.setup()
+    const bar = mountKeyboardBar("semaine")
+    await user.tab()
+    await user.keyboard("{ArrowLeft}")
+    expect(document.activeElement).toBe(tabs(bar)[0])
+    expect(bar.emitted("update:modelValue")).toEqual([["jour"]])
+    // Depuis le premier onglet, la flèche gauche boucle sur le dernier.
+    await user.keyboard("{ArrowLeft}")
+    expect(document.activeElement).toBe(tabs(bar)[3])
+    expect(bar.emitted("update:modelValue")?.at(-1)).toEqual(["annee"])
+    expect(selected(bar)).toEqual([false, false, false, true])
+  })
+
+  it("Début, Fin : va au premier ou au dernier onglet", async () => {
+    const user = userEvent.setup()
+    const bar = mountKeyboardBar("semaine")
+    await user.tab()
+    await user.keyboard("{End}")
+    expect(document.activeElement).toBe(tabs(bar)[3])
+    expect(selected(bar)).toEqual([false, false, false, true])
+    await user.keyboard("{Home}")
+    expect(document.activeElement).toBe(tabs(bar)[0])
+    expect(selected(bar)).toEqual([true, false, false, false])
+    expect(bar.emitted("update:modelValue")).toEqual([["annee"], ["jour"]])
   })
 })

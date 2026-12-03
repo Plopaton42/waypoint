@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import userEvent from "@testing-library/user-event"
 import { enableAutoUnmount, mount } from "@vue/test-utils"
 import axe from "axe-core"
 import { afterEach, beforeAll, describe, expect, it } from "vitest"
@@ -114,5 +115,86 @@ describe("Drawer", () => {
     await flush()
     const results = await axe.run(drawer()!, { rules: { region: { enabled: false } } })
     expect(results.violations).toEqual([])
+  })
+
+  describe("clavier", () => {
+    const focused = () => document.activeElement as HTMLElement | null
+    // Un tiroir fermé, avec son déclencheur, un champ dans le corps et une action dans le pied.
+    const mountWithTrigger = () =>
+      mountDrawer(
+        { open: undefined },
+        {
+          trigger: () => h("button", { type: "button", id: "opener" }, "Filtrer"),
+          default: () => h("input", { type: "text", "aria-label": "Recherche" }),
+          footer: () => h("button", { type: "button" }, "Appliquer"),
+        },
+      )
+    const opener = () => document.getElementById("opener")
+
+    it("Entrée sur le déclencheur : ouvre le tiroir, qui prend le focus", async () => {
+      const user = userEvent.setup()
+      const wrapper = mountWithTrigger()
+      await flush()
+      expect(drawer()).toBeNull()
+      await user.tab()
+      expect(focused()).toBe(opener())
+      await user.keyboard("{Enter}")
+      await flush()
+      expect(wrapper.emitted("update:open")).toEqual([[true]])
+      expect(drawer()).not.toBeNull()
+      expect(drawer()!.contains(focused())).toBe(true)
+    })
+
+    it("Espace sur le déclencheur : ouvre le tiroir", async () => {
+      const user = userEvent.setup()
+      const wrapper = mountWithTrigger()
+      await flush()
+      await user.tab()
+      await user.keyboard(" ")
+      await flush()
+      expect(wrapper.emitted("update:open")).toEqual([[true]])
+      expect(drawer()).not.toBeNull()
+      expect(drawer()!.contains(focused())).toBe(true)
+    })
+
+    it("Tab : parcourt les éléments du tiroir, sans en sortir", async () => {
+      const user = userEvent.setup()
+      mountWithTrigger()
+      await flush()
+      await user.tab()
+      await user.keyboard("{Enter}")
+      await flush()
+      const close = drawer()!.querySelector<HTMLElement>('[aria-label="Fermer"]')
+      const field = drawer()!.querySelector<HTMLElement>("input")
+      const apply = drawer()!.querySelector<HTMLElement>(".rt-drawer__footer button")
+      const seen: (HTMLElement | null)[] = []
+      for (let step = 0; step < 6; step++) {
+        await user.tab()
+        expect(drawer()!.contains(focused())).toBe(true)
+        seen.push(focused())
+      }
+      // Les trois éléments sont atteints, dans l'ordre, et le parcours boucle.
+      const start = seen.indexOf(close)
+      expect(start).toBeGreaterThanOrEqual(0)
+      expect(seen.slice(start, start + 3)).toEqual([close, field, apply])
+      expect(seen[start + 3]).not.toBe(opener())
+      await user.tab({ shift: true })
+      expect(drawer()!.contains(focused())).toBe(true)
+    })
+
+    it("Échap : ferme le tiroir et rend le focus au déclencheur", async () => {
+      const user = userEvent.setup()
+      const wrapper = mountWithTrigger()
+      await flush()
+      await user.tab()
+      await user.keyboard("{Enter}")
+      await flush()
+      expect(drawer()).not.toBeNull()
+      await user.keyboard("{Escape}")
+      await flush()
+      expect(wrapper.emitted("update:open")?.at(-1)).toEqual([false])
+      expect(drawer()?.getAttribute("data-state") ?? "closed").toBe("closed")
+      expect(focused()).toBe(opener())
+    })
   })
 })

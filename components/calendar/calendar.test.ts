@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import userEvent from "@testing-library/user-event"
 import { enableAutoUnmount, mount } from "@vue/test-utils"
 import axe from "axe-core"
 import { afterEach, describe, expect, it } from "vitest"
@@ -143,5 +144,148 @@ describe("Calendar", () => {
     const calendar = mountCalendar({ selection: "range", end: "2026-08-21", min: "2026-08-05" })
     const results = await axe.run(calendar.element, { rules: { region: { enabled: false } } })
     expect(results.violations).toEqual([])
+  })
+
+  describe("clavier", () => {
+    const focused = () => document.activeElement as HTMLElement
+    const tabTo = async (user: ReturnType<typeof userEvent.setup>, times: number) => {
+      for (let step = 0; step < times; step++) await user.tab()
+    }
+
+    // La date qui a le focus, en ISO, et la même décalée de quelques jours.
+    const day = () => focused().getAttribute("data-value") ?? ""
+    const shift = (value: string, days: number) =>
+      new Date(Date.parse(value) + days * 86_400_000).toISOString().slice(0, 10)
+
+    it("Tab : flèche précédente, titre, flèche suivante, puis une seule date de la grille", async () => {
+      const user = userEvent.setup()
+      const calendar = mountCalendar()
+      await user.tab()
+      expect(focused().getAttribute("aria-label")).toBe("Mois précédent")
+      await user.tab()
+      expect(focused()).toBe(calendar.get(".rt-date-nav__display").element)
+      await user.tab()
+      expect(focused().getAttribute("aria-label")).toBe("Mois suivant")
+      await user.tab()
+      expect(focused().classList).toContain("rt-calendar__cell")
+      // Une seule date dans l'ordre de tabulation : le Tab suivant quitte la grille.
+      await user.tab()
+      expect(calendar.element.contains(focused())).toBe(false)
+    })
+
+    // Manque : la grille prend le focus sur le 1er du mois affiché, pas sur la date choisie.
+    it.fails("Tab : entre dans la grille sur la date choisie", async () => {
+      const user = userEvent.setup()
+      mountCalendar()
+      await tabTo(user, 4)
+      expect(focused().getAttribute("aria-label")).toBe("mardi 18 août 2026")
+    })
+
+    it("Tab : entre dans le panneau des mois sur le mois choisi", async () => {
+      const user = userEvent.setup()
+      const calendar = mountCalendar({ granularity: "month" })
+      await tabTo(user, 4)
+      expect(focused().getAttribute("aria-label")).toBe("Août 2026")
+      await user.tab()
+      expect(calendar.element.contains(focused())).toBe(false)
+    })
+
+    it("Flèches : passe à la date voisine, ou à la même date une ligne plus haut ou plus bas", async () => {
+      const user = userEvent.setup()
+      mountCalendar()
+      await tabTo(user, 4)
+      const start = day()
+      expect(start).toMatch(/^2026-08-/)
+      await user.keyboard("{ArrowRight}")
+      await flush()
+      expect(day()).toBe(shift(start, 1))
+      await user.keyboard("{ArrowDown}")
+      await flush()
+      expect(day()).toBe(shift(start, 8))
+      await user.keyboard("{ArrowLeft}")
+      await flush()
+      expect(day()).toBe(shift(start, 7))
+      await user.keyboard("{ArrowUp}")
+      await flush()
+      expect(day()).toBe(start)
+    })
+
+    it("Flèches : parcourt aussi les mois et les années", async () => {
+      const user = userEvent.setup()
+      mountCalendar({ granularity: "month" })
+      await tabTo(user, 4)
+      expect(focused().getAttribute("aria-label")).toBe("Août 2026")
+      await user.keyboard("{ArrowRight}")
+      expect(focused().getAttribute("aria-label")).toBe("Septembre 2026")
+      await user.keyboard("{ArrowUp}")
+      expect(focused().getAttribute("aria-label")).toBe("Juin 2026")
+      await user.keyboard("{ArrowLeft}")
+      expect(focused().getAttribute("aria-label")).toBe("Mai 2026")
+      await user.keyboard("{ArrowDown}")
+      expect(focused().getAttribute("aria-label")).toBe("Août 2026")
+    })
+
+    it("Entrée : choisit la date atteinte aux flèches", async () => {
+      const user = userEvent.setup()
+      const calendar = mountCalendar()
+      await tabTo(user, 4)
+      await user.keyboard("{ArrowRight}")
+      await flush()
+      const reached = day()
+      expect(reached).not.toBe("2026-08-18")
+      await user.keyboard("{Enter}")
+      await flush()
+      expect(calendar.emitted("update:modelValue")).toEqual([[reached]])
+    })
+
+    it("Espace : choisit la date atteinte aux flèches", async () => {
+      const user = userEvent.setup()
+      const calendar = mountCalendar()
+      await tabTo(user, 4)
+      await user.keyboard("{ArrowDown}")
+      await flush()
+      const reached = day()
+      expect(reached).not.toBe("2026-08-18")
+      await user.keyboard(" ")
+      await flush()
+      expect(calendar.emitted("update:modelValue")).toEqual([[reached]])
+    })
+
+    it("Entrée, Espace : choisit un mois dans le panneau des mois", async () => {
+      const user = userEvent.setup()
+      const calendar = mountCalendar({ granularity: "month" })
+      await tabTo(user, 4)
+      await user.keyboard("{ArrowRight}")
+      await user.keyboard("{Enter}")
+      await user.keyboard("{ArrowRight}")
+      await user.keyboard(" ")
+      expect(calendar.emitted("update:modelValue")).toEqual([["2026-09-01"], ["2026-10-01"]])
+    })
+
+    it("Entrée sur le titre : remonte au panneau des mois, puis des années", async () => {
+      const user = userEvent.setup()
+      const calendar = mountCalendar()
+      await tabTo(user, 2)
+      await user.keyboard("{Enter}")
+      expect(title(calendar)).toBe("2026")
+      expect(calendar.classes()).toContain("rt-calendar--month")
+      expect(focused()).toBe(calendar.get(".rt-date-nav__display").element)
+      await user.keyboard("{Enter}")
+      expect(title(calendar)).toBe("2016 - 2027")
+      expect(calendar.classes()).toContain("rt-calendar--year")
+      expect(calendar.emitted("update:modelValue")).toBeUndefined()
+    })
+
+    it("Espace sur le titre : remonte au panneau des mois, puis des années", async () => {
+      const user = userEvent.setup()
+      const calendar = mountCalendar()
+      await tabTo(user, 2)
+      await user.keyboard(" ")
+      expect(title(calendar)).toBe("2026")
+      expect(calendar.classes()).toContain("rt-calendar--month")
+      await user.keyboard(" ")
+      expect(title(calendar)).toBe("2016 - 2027")
+      expect(calendar.classes()).toContain("rt-calendar--year")
+    })
   })
 })

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { mount } from "@vue/test-utils"
+import userEvent from "@testing-library/user-event"
+import { mount, type VueWrapper } from "@vue/test-utils"
 import axe from "axe-core"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
 import Radio from "./Radio.vue"
 import RadioMark from "./RadioMark.vue"
 
@@ -89,5 +90,78 @@ describe("Radio", () => {
     const results = await axe.run(wrapper.element, { rules: { region: { enabled: false } } })
     expect(results.violations).toEqual([])
     wrapper.unmount()
+  })
+})
+
+describe("Radio au clavier", () => {
+  let wrapper: VueWrapper
+  // Le groupe suit v-model : la valeur émise est renvoyée en prop, comme le ferait le parent.
+  const mountGroup = (props: Record<string, unknown> = {}) => {
+    wrapper = mount(Radio, {
+      props: {
+        items: [...items, { value: "atelier", label: "En atelier mobile" }],
+        ariaLabel: "Lieu",
+        "onUpdate:modelValue": (value: string) => wrapper.setProps({ modelValue: value }),
+        ...props,
+      },
+      attachTo: document.body,
+    })
+    return wrapper
+  }
+  const radios = () =>
+    wrapper.findAll('input[type="radio"]').map((radio) => radio.element as HTMLInputElement)
+  afterEach(() => wrapper.unmount())
+
+  it("Tab : entre dans le groupe sur le premier choix quand rien n'est coché", async () => {
+    const user = userEvent.setup()
+    mountGroup()
+    await user.tab()
+    expect(document.activeElement).toBe(radios()[0])
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined()
+  })
+
+  it("Tab : entre dans le groupe sur le choix coché, et le groupe est un seul arrêt", async () => {
+    const user = userEvent.setup()
+    mountGroup({ modelValue: "domicile" })
+    await user.tab()
+    expect(document.activeElement).toBe(radios()[1])
+    await user.tab()
+    expect(document.activeElement).toBe(document.body)
+  })
+
+  it("Flèches bas et droite : passent au choix suivant et le cochent, en sautant l'indisponible", async () => {
+    const user = userEvent.setup()
+    mountGroup({ modelValue: "centre" })
+    await user.tab()
+    await user.keyboard("{ArrowDown}")
+    expect(document.activeElement).toBe(radios()[1])
+    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual(["domicile"])
+    // « Sur site » est indisponible : la flèche va au choix d'après.
+    await user.keyboard("{ArrowRight}")
+    expect(document.activeElement).toBe(radios()[3])
+    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual(["atelier"])
+    expect(radios().map((radio) => radio.checked)).toEqual([false, false, false, true])
+  })
+
+  it("Flèches haut et gauche : passent au choix précédent et le cochent", async () => {
+    const user = userEvent.setup()
+    mountGroup({ modelValue: "atelier" })
+    await user.tab()
+    await user.keyboard("{ArrowUp}")
+    expect(document.activeElement).toBe(radios()[1])
+    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual(["domicile"])
+    await user.keyboard("{ArrowLeft}")
+    expect(document.activeElement).toBe(radios()[0])
+    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual(["centre"])
+  })
+
+  it("Espace : coche le choix qui a le focus", async () => {
+    const user = userEvent.setup()
+    mountGroup()
+    await user.tab()
+    await user.keyboard(" ")
+    expect(wrapper.emitted("update:modelValue")).toEqual([["centre"]])
+    expect(radios()[0]!.checked).toBe(true)
+    expect(wrapper.findAll(".rt-radio__control")[0]!.attributes("data-state")).toBe("checked")
   })
 })

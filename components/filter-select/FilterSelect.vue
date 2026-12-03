@@ -170,23 +170,53 @@ const setOpen = (value: boolean) => {
 
 // En choix multiple, les cases se cochent dans un brouillon : rien ne change avant « Appliquer ».
 const draft = ref<string[]>([])
+// En choix unique, le choix atteint aux flèches attend Entrée (voir `pick`).
+const pending = ref<string>()
+const walking = ref(false)
 const narrow = ref(false)
 watch(
   shown,
   (value) => {
     if (!value) return
     draft.value = [...applied.value]
+    pending.value = undefined
     boundary.value = root.value?.closest<HTMLElement>("[data-rt-boundary]") ?? undefined
     narrow.value =
       typeof window !== "undefined" && (boundary.value?.clientWidth ?? window.innerWidth) < NARROW
   },
   { immediate: true },
 )
-// Choix unique : le choix s'applique au clic et referme. Choix multiple : chaque case modifie le
-// brouillon, appliqué par le bouton du pied.
+// Choix unique : le choix s'applique au clic, à Espace ou à Entrée, et referme. Les flèches, elles,
+// parcourent la liste sans rien appliquer : un bouton radio natif se coche en recevant le focus,
+// ce choix reste en attente jusqu'à Entrée. Choix multiple : chaque case modifie le brouillon,
+// appliqué par le bouton du pied.
+const ARROWS = ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"]
 const pick = (value: string) => {
+  if (walking.value) {
+    pending.value = value
+    return
+  }
   emit("update:modelValue", value)
   setOpen(false)
+}
+const onListKey = (event: KeyboardEvent) => {
+  walking.value = ARROWS.includes(event.key)
+  if (event.key !== "Enter") return
+  const target = event.target as HTMLElement
+  if (props.multiple) {
+    // Entrée coche comme Espace : la case de Reka ne réagit qu'à Espace.
+    const box = target.closest<HTMLElement>('[role="checkbox"]')
+    if (!box) return
+    event.preventDefault()
+    box.click()
+  } else if (target.matches('input[type="radio"]')) {
+    event.preventDefault()
+    // Sans choix en attente, Entrée prend le choix qui a le focus.
+    const inputs = [...(event.currentTarget as HTMLElement).querySelectorAll("input[type=radio]")]
+    const value = pending.value ?? props.items?.[inputs.indexOf(target)]?.value
+    walking.value = false
+    if (value) pick(value)
+  }
 }
 const tick = (value: string, on: boolean) => {
   draft.value = on ? [...draft.value, value] : draft.value.filter((item) => item !== value)
@@ -327,7 +357,12 @@ const actionSize = computed(() => (asDrawer.value || props.size === "lg" ? "md" 
         </button>
       </div>
       <div class="rt-filter-select__list" :class="{ 'rt-filter-select__list--touch': asDrawer }">
-        <div class="rt-filter-select__options">
+        <div
+          class="rt-filter-select__options"
+          @keydown.capture="onListKey"
+          @keyup.capture="walking = false"
+          @pointerdown.capture="walking = false"
+        >
           <div v-if="multiple" class="rt-filter-select__group" role="group" :aria-label="label">
             <Checkbox
               v-for="item in items"
@@ -348,7 +383,7 @@ const actionSize = computed(() => (asDrawer.value || props.size === "lg" ? "md" 
             fill
             :size="rowSize"
             :items="items"
-            :model-value="applied[0]"
+            :model-value="pending ?? applied[0]"
             :aria-label="label"
             @update:model-value="pick"
           />
