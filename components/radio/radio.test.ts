@@ -3,6 +3,7 @@ import { mount } from "@vue/test-utils"
 import axe from "axe-core"
 import { describe, expect, it } from "vitest"
 import Radio from "./Radio.vue"
+import RadioMark from "./RadioMark.vue"
 
 const items = [
   { value: "centre", label: "En centre", description: "Vous déposez le véhicule." },
@@ -66,8 +67,18 @@ describe("Radio", () => {
     wrapper.unmount()
   })
 
-  it("decorative : le dessin seul, coché quand modelValue est renseigné", () => {
-    const wrapper = mount(Radio, { props: { decorative: true, modelValue: "on" } })
+  it("la carte est la forme de base, et se retire", () => {
+    const card = mountRadio()
+    expect(card.classes()).toContain("rt-radio--contained")
+    card.unmount()
+    const bare = mountRadio({ contained: false, fill: true })
+    expect(bare.classes()).not.toContain("rt-radio--contained")
+    expect(bare.classes()).toContain("rt-radio--fill")
+    bare.unmount()
+  })
+
+  it("RadioMark : le dessin seul, masqué aux lecteurs d'écran", () => {
+    const wrapper = mount(RadioMark, { props: { checked: true } })
     expect(wrapper.find('input[type="radio"]').exists()).toBe(false)
     expect(wrapper.attributes("aria-hidden")).toBe("true")
     expect(wrapper.find(".rt-radio__control").attributes("data-state")).toBe("checked")

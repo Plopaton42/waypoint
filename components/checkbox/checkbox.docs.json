@@ -14,34 +14,34 @@
         "title": "Où vit la case ?",
         "options": [
           {
-            "id": "form",
-            "label": "Dans un formulaire",
-            "hint": "Une option à activer.",
-            "set": {
-              "contained": false,
-              "size": "md"
-            },
-            "why": "Sans cadre, la case s'aligne sur les autres champs."
-          },
-          {
             "id": "card",
-            "label": "Parmi des choix à comparer",
-            "hint": "Des options avec leur détail.",
+            "label": "Dans un écran, un formulaire",
+            "hint": "Une option à activer, avec son détail.",
             "set": {
               "contained": true,
               "size": "md"
             },
-            "why": "Avec un cadre (contained), toute la carte se clique et se teinte une fois cochée."
+            "why": "La carte est la forme de base : toute sa surface se clique et se teinte une fois cochée."
+          },
+          {
+            "id": "form",
+            "label": "Dans une liste serrée",
+            "hint": "Plusieurs options courtes à la suite.",
+            "set": {
+              "contained": false,
+              "size": "md"
+            },
+            "why": "Sans cadre (contained à false), la case s'aligne sur les lignes voisines."
           },
           {
             "id": "dense",
-            "label": "Dans une liste dense",
-            "hint": "Un tableau, un filtre.",
+            "label": "Dans un tableau, un filtre",
+            "hint": "Une ligne de 32 px.",
             "set": {
               "contained": false,
               "size": "sm"
             },
-            "why": "En sm, la case tient dans une ligne de 32 px."
+            "why": "En sm et sans cadre, la case tient dans une ligne dense."
           }
         ]
       },
@@ -165,7 +165,8 @@
     "props": {
       "label": "Recevoir le rappel par SMS",
       "description": "La veille du rendez-vous.",
-      "modelValue": true
+      "modelValue": true,
+      "fill": true
     }
   },
   "stage": {

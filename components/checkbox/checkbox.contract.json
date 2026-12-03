@@ -84,20 +84,20 @@
       "name": "contained",
       "category": "modifier",
       "type": "boolean",
-      "default": false,
+      "default": true,
       "platform": "both",
-      "description": "Entoure chaque choix d'un cadre : toute la carte est cliquable, et se teinte quand le choix est fait.",
+      "description": "La case est dans une carte : c'est la forme de base, toute la surface se clique et se teinte une fois le choix fait. À `false`, il reste le contrôle et son texte, pour une liste dense.",
       "figma": {
         "type": "VARIANT"
       }
     },
     {
-      "name": "decorative",
+      "name": "fill",
       "category": "modifier",
       "type": "boolean",
       "default": false,
       "platform": "vue",
-      "description": "Rend le seul dessin du contrôle, sans rôle ni clavier, pour un composant qui porte lui-même la sémantique (un choix de FilterSelect). "
+      "description": "Prend toute la largeur du parent : dans un formulaire ou une liste, les cartes s'alignent sur les autres champs. Dans Figma, c'est le réglage de largeur du calque."
     },
     {
       "name": "required",
@@ -113,7 +113,7 @@
       "type": "boolean",
       "default": true,
       "platform": "figma",
-      "description": "Affiche le texte, dans Figma. Masqué, il reste la case seule : celle d'un choix de filtre. En code : `decorative`, ou une case sans `label`."
+      "description": "Affiche le texte, dans Figma. Masqué, il reste la case seule : celle d'un choix de filtre. En code, ce dessin seul est réservé aux composants du design system (un choix de FilterSelect)."
     },
     {
       "name": "showDescription",
@@ -186,16 +186,33 @@
       "La case porte un nom : son `label`, ou `ariaLabel` quand le texte est ailleurs (WCAG 4.1.2).",
       "La description et le message d'erreur sont rattachés à la case (`aria-describedby`).",
       "Une case en erreur l'annonce (`aria-invalid`), et le message dit quoi faire : la couleur ne porte pas seule le sens (WCAG 1.4.1).",
-      "Le texte est cliquable : la cible dépasse les 24 px du contrôle (WCAG 2.5.8).",
-      "En mode `decorative`, la case est masquée aux lecteurs d'écran : le parent annonce l'état."
+      "Le texte est cliquable : la cible dépasse les 24 px du contrôle (WCAG 2.5.8)."
     ]
   },
   "motion": [
     {
-      "trigger": "survol, coche",
-      "property": "background-color, border-color",
+      "trigger": "survol, choix",
+      "property": "background-color, border-color : le contrôle et la carte changent de teinte",
       "duration": "--rt-motion-duration-150",
       "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "choix",
+      "property": "stroke-dashoffset : la coche se trace d'un trait",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "pression",
+      "property": "transform : le contrôle se comprime à 96 %",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "relâchement",
+      "property": "transform : retour à la taille d'origine avec un léger rebond",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-bounce"
     }
   ]
 }

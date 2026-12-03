@@ -12,7 +12,7 @@ Chaque choix a un libellé court, et au besoin une description d'une ligne. Le t
 
 ## Le cadre
 
-`contained` fait de chaque choix une carte : toute la surface se clique, et la carte cochée se teinte. À garder pour des offres à comparer.
+Chaque choix est une carte : c'est la forme de base. Toute la surface se clique, la cible est large, et la carte du choix fait se teinte. `:contained="false"` retire le cadre, pour une liste dense où les cartes pèseraient trop. `fill` étire le groupe sur la largeur de son parent : dans un formulaire, les cartes s'alignent sur les autres champs.
 
 ## L'erreur
 

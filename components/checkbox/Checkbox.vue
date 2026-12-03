@@ -11,7 +11,7 @@ const props = withDefaults(
     invalid?: boolean
     labelPosition?: "start" | "end"
     contained?: boolean
-    decorative?: boolean
+    fill?: boolean
     required?: boolean
     label?: string
     description?: string
@@ -25,8 +25,8 @@ const props = withDefaults(
     disabled: false,
     invalid: false,
     labelPosition: "end",
-    contained: false,
-    decorative: false,
+    contained: true,
+    fill: false,
     required: false,
   },
 )
@@ -44,23 +44,19 @@ const icon = (d: string): FunctionalComponent => {
         "stroke-linejoin": "round",
         "aria-hidden": "true",
       },
-      h("path", { d }),
+      h("path", { d, pathLength: 1 }),
     )
   return Icon
 }
 const Check = icon("M20 6 9 17l-5-5")
 const Dash = icon("M5 12h14")
 
-// En mode `decorative`, le composant ne rend que le dessin de la case, sans rôle ni clavier : le
-// parent porte la sémantique. Trois états : coché, non coché, et « en partie » quand la case résume des choix mêlés.
-const state = computed(() =>
-  props.indeterminate ? "indeterminate" : props.modelValue ? "checked" : "unchecked",
-)
 const classes = computed(() => [
   `rt-checkbox--${props.size}`,
   {
     "rt-checkbox--start": props.labelPosition === "start",
     "rt-checkbox--contained": props.contained,
+    "rt-checkbox--fill": props.fill,
     "rt-checkbox--invalid": props.invalid,
     "rt-checkbox--disabled": props.disabled,
   },
@@ -78,23 +74,7 @@ const described = computed(
 </script>
 
 <template>
-  <span
-    v-if="decorative"
-    class="rt-checkbox rt-checkbox--decorative"
-    :class="classes"
-    aria-hidden="true"
-  >
-    <span
-      class="rt-checkbox__control"
-      :data-state="state"
-      :data-disabled="disabled ? '' : undefined"
-    >
-      <span v-if="state !== 'unchecked'" class="rt-checkbox__mark">
-        <Dash v-if="indeterminate" /><Check v-else />
-      </span>
-    </span>
-  </span>
-  <label v-else class="rt-checkbox" :class="classes">
+  <label class="rt-checkbox" :class="classes">
     <CheckboxRoot
       class="rt-checkbox__control"
       :model-value="indeterminate ? 'indeterminate' : modelValue"

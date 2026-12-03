@@ -16,7 +16,7 @@ Le libellé dit ce qui est accepté, à l'affirmative. La description précise, 
 
 ## Le cadre
 
-`contained` fait de la case une carte : toute la surface se clique, et la carte se teinte une fois cochée. À garder pour des options à comparer, avec leur description.
+La case est dans une carte : c'est la forme de base. Toute la surface se clique, la cible est large, et la carte se teinte une fois cochée. `:contained="false"` retire le cadre, pour une liste dense ou une ligne de tableau. `fill` étire la carte sur la largeur de son parent.
 
 ## L'erreur
 

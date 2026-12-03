@@ -35,6 +35,12 @@
     gap: var(--rt-dimension-gap-8);
   }
 
+  /* Pleine largeur : le groupe prend la place de son parent, chaque carte aussi. */
+  .rt-radio--fill {
+    display: flex;
+    width: 100%;
+  }
+
   /* Une ligne : le contrôle, puis son texte. Tout est cliquable. */
   .rt-radio__item {
     display: inline-flex;
@@ -86,20 +92,30 @@
     cursor: inherit;
     transition:
       background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
-      border-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+      border-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      transform var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
   }
 
-  /* Le point : centré dans le contrôle, à sa propre taille. */
+  /* Le point : centré dans le contrôle, à sa propre taille. Il arrive en grossissant, avec un
+     léger rebond. */
   .rt-radio__dot {
     flex: none;
     width: var(--_dot);
     height: var(--_dot);
     border-radius: var(--rt-dimension-radius-full);
     background-color: currentcolor;
+    animation: rt-radio-dot var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
+  }
+
+  @keyframes rt-radio-dot {
+    from {
+      transform: scale(0);
+    }
   }
 
   .rt-radio__text {
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     min-width: 0;
   }
@@ -128,6 +144,14 @@
   .rt-radio[data-rt-state="hover"] .rt-radio__control[data-state="indeterminate"] {
     border-color: var(--rt-radio-control-selected-hover-surface);
     background-color: var(--rt-radio-control-selected-hover-surface);
+  }
+
+  /* Pression : le contrôle se comprime vite, puis revient en ressort au relâchement (la transition
+     de retour est celle de la règle de base). */
+  .rt-radio__item:active .rt-radio__control:not([data-disabled]) {
+    transform: scale(var(--rt-motion-scale-press));
+    transition-duration: var(--rt-motion-duration-150);
+    transition-timing-function: var(--rt-motion-easing-standard);
   }
 
   /* L'anneau de focus est détaché : entre lui et le contrôle, on voit le fond de la page. */
@@ -200,15 +224,31 @@
     background-color: var(--rt-radio-container-selected-surface);
   }
 
-  /* Décoratif : le contrôle seul, pour un composant qui porte lui-même le rôle et le clavier. */
-  .rt-radio--decorative {
+  /* Le choix fait d'un groupe indisponible garde une carte pleine, éteinte. */
+  .rt-radio--contained .rt-radio__item:has(.rt-radio__control[data-state="checked"][data-disabled]),
+  .rt-radio--contained[data-rt-state="disabled"]
+    .rt-radio__item:has(.rt-radio__control[data-state="checked"]) {
+    border-color: var(--rt-radio-container-disabled-border);
+    background-color: var(--rt-radio-container-disabled-surface);
+  }
+
+  /* La marque seule (RadioMark) : le contrôle sans texte, pour un composant qui porte lui-même le
+     rôle et le clavier. */
+  .rt-radio--mark {
     display: inline-flex;
     flex: none;
     gap: 0;
     cursor: inherit;
   }
 
-  .rt-radio--decorative .rt-radio__control {
-    margin: 0;
+  @media (prefers-reduced-motion: reduce) {
+    .rt-radio__control,
+    .rt-radio__item {
+      transition: none;
+    }
+
+    .rt-radio__dot {
+      animation: none;
+    }
   }
 }

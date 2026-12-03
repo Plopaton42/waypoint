@@ -7,6 +7,16 @@
           "$value": "{color.scene.ambient.border-subtle}"
         }
       },
+      "disabled": {
+        "border": {
+          "$type": "color",
+          "$value": "{color.scene.default.border-disabled}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.surface-disabled}"
+        }
+      },
       "hover": {
         "border": {
           "$type": "color",

@@ -13,22 +13,22 @@
         "title": "Que choisit-on ?",
         "options": [
           {
-            "id": "simple",
-            "label": "Une option courte",
-            "hint": "Oui ou non, un mode.",
-            "set": {
-              "contained": false
-            },
-            "why": "Sans cadre, le groupe reste léger dans un formulaire."
-          },
-          {
             "id": "cards",
-            "label": "Une offre parmi plusieurs",
-            "hint": "Des choix avec leur détail.",
+            "label": "Un choix à bien lire",
+            "hint": "Un mode, une offre, avec son détail.",
             "set": {
               "contained": true
             },
-            "why": "Avec un cadre (contained), chaque choix est une carte : celle qui est cochée se teinte."
+            "why": "La carte est la forme de base : toute sa surface se clique, et celle du choix fait se teinte."
+          },
+          {
+            "id": "simple",
+            "label": "Une option dans une liste dense",
+            "hint": "Un réglage parmi beaucoup d'autres.",
+            "set": {
+              "contained": false
+            },
+            "why": "Sans cadre (contained à false), le groupe reste léger. La cible se réduit au bouton et à son texte."
           }
         ]
       },
@@ -91,7 +91,7 @@
   "context": {
     "props": {
       "modelValue": "centre",
-      "contained": true
+      "fill": true
     }
   },
   "stage": {

@@ -3,6 +3,7 @@ import { mount } from "@vue/test-utils"
 import axe from "axe-core"
 import { describe, expect, it } from "vitest"
 import Checkbox from "./Checkbox.vue"
+import CheckboxMark from "./CheckboxMark.vue"
 
 describe("Checkbox", () => {
   it("rend une case nommée par son label", () => {
@@ -48,8 +49,17 @@ describe("Checkbox", () => {
     )
   })
 
-  it("decorative : le dessin seul, masqué aux lecteurs d'écran", () => {
-    const wrapper = mount(Checkbox, { props: { decorative: true, modelValue: true } })
+  it("la carte est la forme de base, et se retire", () => {
+    expect(mount(Checkbox, { props: { label: "Rappel" } }).classes()).toContain(
+      "rt-checkbox--contained",
+    )
+    const bare = mount(Checkbox, { props: { label: "Rappel", contained: false, fill: true } })
+    expect(bare.classes()).not.toContain("rt-checkbox--contained")
+    expect(bare.classes()).toContain("rt-checkbox--fill")
+  })
+
+  it("CheckboxMark : le dessin seul, masqué aux lecteurs d'écran", () => {
+    const wrapper = mount(CheckboxMark, { props: { checked: true } })
     expect(wrapper.find('[role="checkbox"]').exists()).toBe(false)
     expect(wrapper.attributes("aria-hidden")).toBe("true")
     expect(wrapper.find(".rt-checkbox__control").attributes("data-state")).toBe("checked")

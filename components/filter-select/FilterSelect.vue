@@ -20,9 +20,9 @@ import {
 } from "vue"
 import Badge from "../badge/Badge.vue"
 import Button from "../button/Button.vue"
-import Checkbox from "../checkbox/Checkbox.vue"
+import CheckboxMark from "../checkbox/CheckboxMark.vue"
 import Drawer from "../drawer/Drawer.vue"
-import Radio from "../radio/Radio.vue"
+import RadioMark from "../radio/RadioMark.vue"
 
 export interface FilterSelectItem {
   value: string
@@ -351,18 +351,16 @@ const actionSize = computed(() => (asDrawer.value || props.size === "lg" ? "md" 
             :value="item.value"
             :disabled="item.disabled"
           >
-            <Checkbox
+            <CheckboxMark
               v-if="multiple"
-              decorative
               :size="markSize"
-              :model-value="isChecked(item.value)"
+              :checked="isChecked(item.value)"
               :disabled="item.disabled"
             />
-            <Radio
+            <RadioMark
               v-else
-              decorative
               :size="markSize"
-              :model-value="isChecked(item.value) ? item.value : undefined"
+              :checked="isChecked(item.value)"
               :disabled="item.disabled"
             />
             <span class="rt-filter-select__option-label">{{ item.label }}</span>

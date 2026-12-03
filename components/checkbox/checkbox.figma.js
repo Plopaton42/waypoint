@@ -41,6 +41,11 @@ const frame = (name, direction) => {
   node.counterAxisSizingMode = "AUTO"
   return node
 }
+// La carte est la forme de base : la variante par défaut du set (la première) est celle qui a un cadre.
+const cardFirst = (set) => {
+  const name = set.children[0].name.replace("contained=false", "contained=true")
+  set.insertChild(0, set.children.find((variant) => variant.name === name))
+}
 // `md` en premier : la première variante est le défaut du set, comme dans le contrat.
 const SIZES = { md: 20, sm: 16, lg: 24 }
 const PAGE_BACKGROUND = [{ type: "SOLID", color: { r: 0x27 / 255, g: 0x27 / 255, b: 0x27 / 255 } }]
@@ -70,6 +75,11 @@ const line = async (kind, o) => {
     root.strokeAlign = "INSIDE"
     root.setBoundVariable("strokeWeight", variable(C + "border-width"))
     if (lit) root.fills = fill("(container)/selected/surface")
+    // Le choix fait d'un contrôle indisponible garde une carte pleine, éteinte.
+    if (o.selected && off) {
+      root.fills = fill("(container)/disabled/surface")
+      root.strokes = fill("(container)/disabled/border")
+    }
     // La carte porte le survol (hors choix fait) et le focus.
     if (hover && !on) {
       root.fills = fill("(container)/hover/surface")
@@ -265,6 +275,7 @@ const out = {}
     }
     set = figma.combineAsVariants(variants, page)
     dress(set, "Checkbox", 1400)
+    cardFirst(set)
     set.description = "Case à cocher : un choix qui s'active ou non, seul ou parmi d'autres qui se cumulent."
     wire(set, base.label, base.description)
     const error = set.addComponentProperty("errorMessage", "TEXT", "Le devis doit être accepté pour continuer.")
@@ -307,6 +318,7 @@ const out = {}
     }
     atom = figma.combineAsVariants(variants, page)
     dress(atom, ".radio_item", 1400)
+    cardFirst(atom)
     atom.description = "Un choix d'un groupe de boutons radio. Atome privé de Radio."
     wire(atom, base.label, base.description)
   }
@@ -342,6 +354,7 @@ const out = {}
         }
     set = figma.combineAsVariants(variants, page)
     dress(set, "Radio", 1100)
+    cardFirst(set)
     set.description = "Groupe de boutons radio : un seul choix parmi quelques-uns, tous visibles."
   }
   await sectionOf(page, "radio", [

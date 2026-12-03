@@ -16,7 +16,7 @@ const props = withDefaults(
     invalid?: boolean
     labelPosition?: "start" | "end"
     contained?: boolean
-    decorative?: boolean
+    fill?: boolean
     items?: RadioItem[]
     ariaLabel?: string
   }>(),
@@ -26,8 +26,8 @@ const props = withDefaults(
     disabled: false,
     invalid: false,
     labelPosition: "end",
-    contained: false,
-    decorative: false,
+    contained: true,
+    fill: false,
     items: () => [],
     ariaLabel: "Choix",
   },
@@ -38,30 +38,19 @@ const emit = defineEmits<{ "update:modelValue": [value: string] }>()
 // l'arrêt de tabulation unique et les flèches. Le contrôle dessiné suit l'état du bouton natif.
 const name = useId()
 
-// En mode `decorative`, le composant ne rend que le dessin d'un bouton radio, sans rôle ni clavier,
-// coché quand `modelValue` est renseigné : le parent porte la sémantique.
 const classes = computed(() => [
   `rt-radio--${props.size}`,
   {
     "rt-radio--start": props.labelPosition === "start",
     "rt-radio--contained": props.contained,
+    "rt-radio--fill": props.fill,
     "rt-radio--invalid": props.invalid,
   },
 ])
 </script>
 
 <template>
-  <span v-if="decorative" class="rt-radio rt-radio--decorative" :class="classes" aria-hidden="true">
-    <span
-      class="rt-radio__control"
-      :data-state="modelValue ? 'checked' : 'unchecked'"
-      :data-disabled="disabled ? '' : undefined"
-    >
-      <span v-if="modelValue" class="rt-radio__dot" />
-    </span>
-  </span>
   <div
-    v-else
     class="rt-radio"
     :class="classes"
     role="radiogroup"

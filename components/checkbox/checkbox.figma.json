@@ -72,7 +72,7 @@
       "name": "contained",
       "type": "VARIANT",
       "values": ["false", "true"],
-      "default": "false"
+      "default": "true"
     }
   ]
 }

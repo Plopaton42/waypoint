@@ -80,20 +80,20 @@
       "name": "contained",
       "category": "modifier",
       "type": "boolean",
-      "default": false,
+      "default": true,
       "platform": "both",
-      "description": "Entoure chaque choix d'un cadre : toute la carte est cliquable, et se teinte quand le choix est fait.",
+      "description": "Chaque choix est une carte : c'est la forme de base, toute la surface se clique et se teinte une fois le choix fait. À `false`, il reste le contrôle et son texte, pour une liste dense.",
       "figma": {
         "type": "VARIANT"
       }
     },
     {
-      "name": "decorative",
+      "name": "fill",
       "category": "modifier",
       "type": "boolean",
       "default": false,
       "platform": "vue",
-      "description": "Rend le seul dessin du contrôle, sans rôle ni clavier, pour un composant qui porte lui-même la sémantique (un choix de FilterSelect). Coché quand `modelValue` est renseigné."
+      "description": "Prend toute la largeur du parent : dans un formulaire ou une liste, les cartes s'alignent sur les autres champs. Dans Figma, c'est le réglage de largeur du calque."
     },
     {
       "name": "selected",
@@ -237,16 +237,33 @@
       "Le groupe porte un nom (`ariaLabel`) : la question posée (WCAG 4.1.2).",
       "Un seul arrêt de tabulation pour tout le groupe, les flèches font le reste.",
       "Un groupe en erreur l'annonce (`aria-invalid`) : la couleur ne porte pas seule le sens (WCAG 1.4.1).",
-      "Le texte est cliquable : la cible dépasse les 24 px du contrôle (WCAG 2.5.8).",
-      "En mode `decorative`, le bouton est masqué aux lecteurs d'écran : le parent annonce l'état."
+      "Le texte est cliquable : la cible dépasse les 24 px du contrôle (WCAG 2.5.8)."
     ]
   },
   "motion": [
     {
-      "trigger": "survol, coche",
-      "property": "background-color, border-color",
+      "trigger": "survol, choix",
+      "property": "background-color, border-color : le contrôle et la carte changent de teinte",
       "duration": "--rt-motion-duration-150",
       "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "choix",
+      "property": "transform : le point arrive en grossissant, avec un léger rebond",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-bounce"
+    },
+    {
+      "trigger": "pression",
+      "property": "transform : le contrôle se comprime à 96 %",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "relâchement",
+      "property": "transform : retour à la taille d'origine avec un léger rebond",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-bounce"
     }
   ]
 }
