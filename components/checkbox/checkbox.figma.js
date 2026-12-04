@@ -487,7 +487,7 @@ const relink = (set, node) => {
   }
   text("count").componentPropertyReferences = { visible: key(set, "showCount"), characters: key(set, "count") }
 }
-const square = (set) => {
+const square = async (set) => {
   for (const node of set.children) if (parse(node.name).variant === "row") relink(set, node)
   const names = new Set(set.children.map((node) => node.name))
   for (const node of [...set.children]) {
@@ -500,11 +500,17 @@ const square = (set) => {
     start.appendChild(start.children.find((n) => n.name === "control"))
     relink(set, start)
   }
-  for (const node of set.children)
-    if (parse(node.name).labelPosition === "start") node.primaryAxisAlignItems = "SPACE_BETWEEN"
+  // Calé au bord, le contrôle perd l'espacement du cadre : le bloc de texte le reprend en retrait.
+  for (const node of set.children) {
+    if (parse(node.name).labelPosition !== "start") continue
+    node.primaryAxisAlignItems = "SPACE_BETWEEN"
+    const gap = node.boundVariables?.itemSpacing
+    const text = node.children.find((n) => n.name === "text")
+    if (gap) text.setBoundVariable("paddingRight", await figma.variables.getVariableByIdAsync(gap.id))
+  }
 }
-if (boxes) square(boxes)
-if (item) square(item)
+if (boxes) await square(boxes)
+if (item) await square(item)
 if (group && item) {
   const main = (name) => item.children.find((node) => node.name === name)
   const texts = (node) =>
