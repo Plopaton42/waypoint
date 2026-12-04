@@ -14,7 +14,7 @@ tokens/               JSON DTCG importé de Figma, styles (effets, typo), motion
 packages/tokens/      livrable : variables CSS par marque, thème Tailwind v4
 packages/css/         livrable : classes .rt-*, construit depuis components/
 packages/vue/         livrable : composants Vue, construit depuis components/
-packages/mcp/         livrable : serveur MCP généré depuis les contrats
+packages/mcp/         livrable : serveur MCP, catalogue généré par tools/mcp/build.mjs
 apps/docs/            vitrine générée depuis les contrats
 tools/                scripts de contrôle et de build (tokens/, contract/, css/, check-structure)
 ```
@@ -26,6 +26,10 @@ tools/                scripts de contrôle et de build (tokens/, contract/, css/
 - `pnpm format` : corrige le formatage.
 - `pnpm --filter @plopaton42/waypoint-docs dev` : la vitrine en local.
 - `pnpm changeset` : déclare un changement de version.
+
+## MCP
+
+`packages/mcp` est le serveur MCP du design system : quatre outils en lecture seule (`list_components`, `get_component`, `get_tokens`, `get_usage_rules`) au-dessus d'un catalogue généré par `tools/mcp/build.mjs` depuis les contrats, les fichiers d'usage, les guides de choix, le CSS et les tokens. Le catalogue ne s'écrit pas à la main : une information qui manque à un agent s'ajoute au contrat ou au fichier d'usage, puis `pnpm build` la reporte.
 
 ## Tokens
 

@@ -1,0 +1,272 @@
+// Construit le catalogue du serveur MCP : tout ce qu'un agent doit savoir du design system, tiré
+// des contrats, des fichiers d'usage, des guides de choix, du CSS et des tokens. Rien n'est écrit à
+// la main : le catalogue ne peut pas diverger du code.
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
+import { join, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
+import { stylesCss } from "../tokens/styles.mjs"
+
+/** @typedef {{ [key: string]: any }} Json */
+
+const pascal = (/** @type {string} */ name) =>
+  name
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join("")
+/** Même règle que le build des tokens : `[control]` et `(atome)` perdent crochets et parenthèses. */
+export const cssVarOf = (/** @type {string} */ id) =>
+  `--rt-${id
+    .replace(/[[\]()]/g, "")
+    .split("/")
+    .join("-")}`
+const readJson = (/** @type {string} */ file) => JSON.parse(readFileSync(file, "utf8"))
+
+/**
+ * Aplati un arbre DTCG en tokens.
+ * @param {Json} tree
+ * @param {string} tier
+ * @param {string | undefined} component
+ * @param {Map<string, Json>} into
+ * @param {string[]} [path]
+ */
+const walk = (tree, tier, component, into, path = []) => {
+  for (const [key, node] of Object.entries(tree)) {
+    if (key.startsWith("$") || typeof node !== "object" || node === null) continue
+    if ("$value" in node)
+      into.set([...path, key].join("/"), { tier, component, type: node.$type, raw: node.$value })
+    else walk(node, tier, component, into, [...path, key])
+  }
+}
+
+/**
+ * @param {string} root racine du repo
+ * @returns {Json} le catalogue
+ */
+export function buildCatalog(root) {
+  const componentsDir = join(root, "components")
+  const names = readdirSync(componentsDir)
+    .filter((name) => existsSync(join(componentsDir, name, `${name}.contract.json`)))
+    .sort()
+
+  /** @type {Map<string, Json>} */
+  const raw = new Map()
+  walk(readJson(join(root, "tokens/primitives.tokens.json")), "primitive", undefined, raw)
+  walk(readJson(join(root, "tokens/semantic.norauto.tokens.json")), "semantic", undefined, raw)
+  walk(readJson(join(root, "tokens/motion.tokens.json")), "motion", undefined, raw)
+  // Les styles d'effet de Figma (élévations, anneaux de focus) : `--rt-effect-*`.
+  const effectsFile = join(root, "tokens/styles.tokens.json")
+  if (existsSync(effectsFile)) walk(readJson(effectsFile), "style", undefined, raw)
+  for (const name of names) {
+    const file = join(componentsDir, name, `${name}.tokens.json`)
+    if (existsSync(file)) walk(readJson(file), "component", name, raw)
+  }
+  const aliasOf = (/** @type {unknown} */ value) =>
+    typeof value === "string" && value.startsWith("{")
+      ? value.slice(1, -1).split(".").join("/")
+      : undefined
+  const resolveValue = (/** @type {string} */ id) => {
+    const seen = new Set([id])
+    let current = raw.get(id)
+    let alias = aliasOf(current?.raw)
+    while (alias && raw.has(alias) && !seen.has(alias)) {
+      seen.add(alias)
+      current = raw.get(alias)
+      alias = aliasOf(current?.raw)
+    }
+    return { id: [...seen].at(-1) ?? id, value: current?.raw }
+  }
+  // La valeur telle que la variable CSS la porte : mêmes règles que le build des tokens
+  // (`spacing` et les dimensions propres d'un contrôle en pixels, opacité de 0 à 1).
+  const cssValue = (/** @type {string} */ name) => {
+    const { id, value } = resolveValue(name)
+    if (Array.isArray(value) && typeof value[0] === "object")
+      return value
+        .map((/** @type {Json} */ s) =>
+          [s.inset ? "inset" : "", s.offsetX, s.offsetY, s.blur, s.spread, s.color]
+            .filter((part) => part !== "")
+            .join(" "),
+        )
+        .join(", ")
+    if (Array.isArray(value)) return `cubic-bezier(${value.join(", ")})`
+    if (name.startsWith("dimension/opacity/")) return String(parseFloat(String(value)) / 100)
+    if (typeof value === "number" && (id.startsWith("spacing/") || id.includes("[control]")))
+      return `${value}px`
+    return value
+  }
+  /** @type {Json[]} */
+  const tokens = [...raw.entries()].map(([name, token]) => ({
+    name,
+    cssVar: cssVarOf(name),
+    tier: token.tier,
+    type: token.type,
+    ...(token.component ? { component: token.component } : {}),
+    ...(aliasOf(token.raw) ? { alias: aliasOf(token.raw) } : {}),
+    value: cssValue(name),
+  }))
+  // Les styles de texte de Figma : une variable `font` et une classe `.rt-text-*` par style.
+  const stylesFile = join(root, "tokens/figma-styles.txt")
+  if (existsSync(stylesFile)) {
+    const css = stylesCss(readFileSync(stylesFile, "utf8"), { effects: false })
+    for (const [, cssVar, value, figma] of css.matchAll(
+      /(--rt-text-[a-z0-9-]+): (.+?); \/\*\* Style Figma (.+?)\. \*\//g,
+    ))
+      tokens.push({
+        name: `text/${figma}`,
+        cssVar: String(cssVar),
+        tier: "style",
+        type: "typography",
+        class: String(cssVar).replace("--rt-", ".rt-"),
+        value,
+      })
+  }
+  const known = new Set(tokens.map((token) => token.cssVar))
+
+  // Les composants qu'un composant monte lui-même : leurs feuilles CSS doivent être chargées aussi.
+  const requiresOf = (/** @type {string} */ name, seen = new Set([name])) => {
+    const file = join(componentsDir, name, `${pascal(name)}.vue`)
+    const source = existsSync(file) ? readFileSync(file, "utf8") : ""
+    for (const [, other] of source.matchAll(/from "\.\.\/([a-z-]+)\/[A-Z]/g))
+      if (other && names.includes(other) && !seen.has(other)) {
+        seen.add(other)
+        requiresOf(other, seen)
+      }
+    return [...seen].filter((other) => other !== name).sort()
+  }
+
+  const components = names.map((name) => {
+    const dir = join(componentsDir, name)
+    const contract = readJson(join(dir, `${name}.contract.json`))
+    const docsFile = join(dir, `${name}.docs.json`)
+    const docs = existsSync(docsFile) ? readJson(docsFile) : {}
+    const usageFile = join(dir, `${name}.usage.md`)
+    const css = existsSync(join(dir, `${name}.css`))
+      ? readFileSync(join(dir, `${name}.css`), "utf8")
+      : ""
+    const used = [...new Set([...css.matchAll(/var\((--rt-[a-zA-Z0-9_-]+)/g)].map((m) => m[1]))]
+      .filter((name) => known.has(String(name)) || String(name).startsWith("--rt-text-"))
+      .sort()
+    const props = /** @type {Json[]} */ (contract.props ?? [])
+    return {
+      requires: requiresOf(name),
+      name,
+      title: contract.title,
+      component: pascal(name),
+      category: contract.category,
+      status: contract.status,
+      summary: contract.summary,
+      import: `import { ${pascal(name)} } from "@plopaton42/waypoint-vue"`,
+      css: [name, ...requiresOf(name)].map((n) => `@plopaton42/waypoint-css/${n}.css`),
+      // Seules les props utilisables en code : les props Figma-only sont listées à part.
+      props: props
+        .filter((prop) => prop.platform !== "figma")
+        .map(({ name, type, values, default: fallback, required, description, item }) => ({
+          name,
+          type,
+          ...(values ? { values } : {}),
+          ...(fallback !== undefined ? { default: fallback } : {}),
+          ...(required ? { required: true } : {}),
+          description,
+          ...(item ? { item } : {}),
+        })),
+      figmaOnlyProps: props.filter((prop) => prop.platform === "figma").map((prop) => prop.name),
+      slots: (contract.slots ?? []).map((/** @type {Json} */ slot) => ({
+        name: slot.name,
+        description: slot.description,
+      })),
+      events: contract.events ?? [],
+      a11y: contract.a11y,
+      motion: contract.motion ?? [],
+      usage: existsSync(usageFile) ? readFileSync(usageFile, "utf8").trim() : "",
+      chooser: (docs.chooser?.steps ?? []).map((/** @type {Json} */ step) => ({
+        question: step.title,
+        options: step.options.map((/** @type {Json} */ option) => ({
+          when: `${option.label}${option.hint ? ` (${option.hint})` : ""}`,
+          set: option.set,
+          why: option.why,
+        })),
+      })),
+      doDont: (docs.doDont ?? []).map((/** @type {Json} */ pair) => ({
+        rule: pair.title,
+        do: pair.do.caption,
+        dont: pair.dont.caption,
+      })),
+      tokens: used,
+    }
+  })
+
+  return {
+    name: "Roadtrip (Waypoint)",
+    description:
+      "Design system Roadtrip des marques Norauto et Auto5, en Vue 3. Classes CSS préfixées rt-, variables CSS préfixées --rt-.",
+    rules: [
+      "Aucune valeur en dur : couleurs, dimensions, durées et courbes sont des var(--rt-*).",
+      "Un composant consomme les tokens Semantic ou ses propres tokens de composant, jamais une primitive.",
+      "Contenu court en props (label, leadingIcon), slot réservé au contenu libre, v-model pour la valeur, disabled en booléen. Pas de prop state en code.",
+      "Les différences de marque vivent dans les tokens (attribut data-brand), jamais dans les composants.",
+      "Accessibilité WCAG 2.2 AA : tout composant piloté au clavier reçoit un nom (label, ariaLabel ou title).",
+      "Un composant n'annonce que ses événements propres : les écouteurs natifs (@click) et les attributs HTML passent à son élément principal.",
+      "Les props attendent du contenu court. Une icône se passe comme un composant Vue (leadingIcon, trailingIcon) : le design system ne livre pas de package d'icônes.",
+    ],
+    setup: {
+      packages: [
+        "@plopaton42/waypoint-tokens",
+        "@plopaton42/waypoint-css",
+        "@plopaton42/waypoint-vue",
+      ],
+      imports: [
+        'import "@plopaton42/waypoint-tokens/tokens.css" // toutes les variables --rt-* et les classes .rt-text-*',
+        'import "@plopaton42/waypoint-css/roadtrip.css" // tous les composants ; ou une feuille par composant, listée dans `css` de get_component',
+      ],
+      brand:
+        'Poser data-brand sur <html> : data-brand="norauto". Norauto est la seule marque livrée, et la valeur par défaut sans attribut.',
+      font: "Les styles de texte appellent la fonte \"DM Sans\" (400, 500, 600, 700). Elle n'est pas livrée par les packages : l'application la charge elle-même.",
+      text: "Tout texte hors composant prend un style de texte : la classe .rt-text-<style> ou font: var(--rt-text-<style>). get_tokens avec type `typography` les liste.",
+      layout:
+        "Mise en page hors composant : couleurs Semantic color/scene/* (fonds, textes, bordures), espacements dimension/gap/* et dimension/padding-x|y/*, rayons dimension/radius/*, ombres effect/elevation/*.",
+    },
+    components,
+    tokens,
+  }
+}
+
+/** @param {Json} catalog */
+export const llmsTxt = (catalog) =>
+  [
+    `# ${catalog.name}`,
+    "",
+    `> ${catalog.description}`,
+    "",
+    "## Installation",
+    "",
+    `Packages : ${catalog.setup.packages.join(", ")}.`,
+    "",
+    "```ts",
+    ...catalog.setup.imports,
+    "```",
+    "",
+    ...["brand", "font", "text", "layout"].map((key) => `- ${catalog.setup[key]}`),
+    "",
+    "## Règles",
+    "",
+    ...catalog.rules.map((/** @type {string} */ rule) => `- ${rule}`),
+    "",
+    "## Composants",
+    "",
+    ...catalog.components.map(
+      (/** @type {Json} */ c) =>
+        `- ${c.component} (\`${c.name}\`, ${c.category}) : ${c.summary} Props : ${c.props.map((/** @type {Json} */ p) => p.name).join(", ")}.`,
+    ),
+    "",
+  ].join("\n")
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const root = resolve(fileURLToPath(import.meta.url), "../../..")
+  const out = resolve(root, "packages/mcp/dist")
+  mkdirSync(out, { recursive: true })
+  const catalog = buildCatalog(root)
+  writeFileSync(join(out, "catalog.json"), JSON.stringify(catalog))
+  writeFileSync(join(out, "llms.txt"), llmsTxt(catalog))
+  console.log(
+    `MCP : ${catalog.components.length} composants, ${catalog.tokens.length} tokens dans le catalogue.`,
+  )
+}
