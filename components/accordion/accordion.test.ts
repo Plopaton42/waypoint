@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import userEvent from "@testing-library/user-event"
 import { enableAutoUnmount, mount } from "@vue/test-utils"
 import axe from "axe-core"
 import { afterEach, describe, expect, it } from "vitest"
@@ -79,5 +80,62 @@ describe("Accordion", () => {
       expect(results.violations).toEqual([])
       accordion.unmount()
     }
+  })
+
+  describe("clavier", () => {
+    // L'accordéon est piloté par sa prop : le parent renvoie la valeur émise, comme un v-model.
+    const mountControlled = () => {
+      const accordion = mountAccordion({
+        "onUpdate:expanded": (value: boolean) => void accordion.setProps({ expanded: value }),
+      })
+      return accordion
+    }
+
+    it("Tab : donne le focus à l'en-tête", async () => {
+      const user = userEvent.setup()
+      const accordion = mountAccordion()
+      expect(document.activeElement).toBe(document.body)
+      await user.tab()
+      expect(document.activeElement).toBe(accordion.get(".rt-accordion__header").element)
+    })
+
+    it("Tab : le contenu replié est inerte, déplié il porte l'attribut qui le rend atteignable", async () => {
+      const user = userEvent.setup()
+      const accordion = mountControlled()
+      const panel = accordion.get(".rt-accordion__panel")
+      expect(panel.attributes("inert")).toBeDefined()
+      await user.tab()
+      await user.keyboard("{Enter}")
+      expect(panel.attributes("inert")).toBeUndefined()
+    })
+
+    it("Entrée : déplie puis replie le contenu", async () => {
+      const user = userEvent.setup()
+      const accordion = mountControlled()
+      const header = accordion.get(".rt-accordion__header")
+      await user.tab()
+      await user.keyboard("{Enter}")
+      expect(accordion.emitted("update:expanded")).toEqual([[true]])
+      expect(header.attributes("aria-expanded")).toBe("true")
+      expect(accordion.get(".rt-accordion__panel").classes()).toContain("rt-accordion__panel--open")
+      await user.keyboard("{Enter}")
+      expect(accordion.emitted("update:expanded")).toEqual([[true], [false]])
+      expect(header.attributes("aria-expanded")).toBe("false")
+      expect(document.activeElement).toBe(header.element)
+    })
+
+    it("Espace : déplie puis replie le contenu", async () => {
+      const user = userEvent.setup()
+      const accordion = mountControlled()
+      const header = accordion.get(".rt-accordion__header")
+      await user.tab()
+      await user.keyboard(" ")
+      expect(accordion.emitted("update:expanded")).toEqual([[true]])
+      expect(header.attributes("aria-expanded")).toBe("true")
+      await user.keyboard(" ")
+      expect(accordion.emitted("update:expanded")).toEqual([[true], [false]])
+      expect(header.attributes("aria-expanded")).toBe("false")
+      expect(document.activeElement).toBe(header.element)
+    })
   })
 })

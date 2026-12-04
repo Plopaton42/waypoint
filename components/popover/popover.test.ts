@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import userEvent from "@testing-library/user-event"
 import { enableAutoUnmount, mount } from "@vue/test-utils"
 import axe from "axe-core"
 import { afterEach, beforeAll, describe, expect, it } from "vitest"
@@ -82,5 +83,120 @@ describe("Popover", () => {
     await flush()
     const results = await axe.run(document.body, { rules: { region: { enabled: false } } })
     expect(results.violations).toEqual([])
+  })
+})
+
+describe("Popover au clavier", () => {
+  // Une page réaliste : un bouton avant, le déclencheur, un bouton après, et deux contrôles
+  // dans le panneau.
+  const mountPage = () =>
+    mount(
+      {
+        render: () =>
+          h("div", [
+            h("button", { type: "button", id: "before" }, "Avant"),
+            h(
+              Popover,
+              { ariaLabel: "Filtres" },
+              {
+                trigger: () => h("button", { type: "button", id: "trigger" }, "Filtrer"),
+                default: () => [
+                  h("button", { type: "button", id: "first" }, "Marque"),
+                  h("button", { type: "button", id: "last" }, "Appliquer"),
+                ],
+              },
+            ),
+            h("button", { type: "button", id: "after" }, "Après"),
+          ]),
+      },
+      { attachTo: document.body },
+    )
+  const byId = (id: string) => document.getElementById(id)
+  const expanded = () => byId("trigger")?.getAttribute("aria-expanded")
+  const openWith = async (user: ReturnType<typeof userEvent.setup>, key: string) => {
+    byId("trigger")?.focus()
+    await user.keyboard(key)
+    await flush()
+  }
+
+  it("Entrée sur le déclencheur : ouvre le panneau, le focus y entre", async () => {
+    const user = userEvent.setup()
+    mountPage()
+    await user.tab()
+    await user.tab()
+    expect(document.activeElement).toBe(byId("trigger"))
+    await user.keyboard("{Enter}")
+    await flush()
+    expect(expanded()).toBe("true")
+    expect(panel()).not.toBeNull()
+    expect(panel()?.contains(document.activeElement)).toBe(true)
+  })
+
+  it("Espace sur le déclencheur : ouvre le panneau, le focus y entre", async () => {
+    const user = userEvent.setup()
+    mountPage()
+    await openWith(user, " ")
+    expect(expanded()).toBe("true")
+    expect(panel()?.contains(document.activeElement)).toBe(true)
+  })
+
+  it("Entrée sur le déclencheur, panneau ouvert : le ferme", async () => {
+    const user = userEvent.setup()
+    mountPage()
+    await openWith(user, "{Enter}")
+    byId("trigger")?.focus()
+    await user.keyboard("{Enter}")
+    await flush()
+    expect(expanded()).toBe("false")
+    expect(panel()).toBeNull()
+    expect(document.activeElement).toBe(byId("trigger"))
+  })
+
+  it("Espace sur le déclencheur, panneau ouvert : le ferme", async () => {
+    const user = userEvent.setup()
+    mountPage()
+    await openWith(user, " ")
+    byId("trigger")?.focus()
+    await user.keyboard(" ")
+    await flush()
+    expect(expanded()).toBe("false")
+    expect(panel()).toBeNull()
+    expect(document.activeElement).toBe(byId("trigger"))
+  })
+
+  it("Tab : parcourt les éléments du panneau", async () => {
+    const user = userEvent.setup()
+    mountPage()
+    await openWith(user, "{Enter}")
+    expect(document.activeElement).toBe(byId("first"))
+    await user.tab()
+    expect(document.activeElement).toBe(byId("last"))
+    await user.tab({ shift: true })
+    expect(document.activeElement).toBe(byId("first"))
+  })
+
+  // Manque : Tab sur le dernier élément reboucle sur le premier du panneau au lieu de rejoindre la page.
+  it.fails("Tab : après le dernier élément du panneau, revient au reste de la page", async () => {
+    const user = userEvent.setup()
+    mountPage()
+    await openWith(user, "{Enter}")
+    await user.tab()
+    expect(document.activeElement).toBe(byId("last"))
+    await user.tab()
+    await flush()
+    expect(document.activeElement).toBe(byId("after"))
+  })
+
+  it("Échap : ferme le panneau et rend le focus au déclencheur", async () => {
+    const user = userEvent.setup()
+    mountPage()
+    await openWith(user, "{Enter}")
+    await user.tab()
+    expect(panel()?.contains(document.activeElement)).toBe(true)
+    await user.keyboard("{Escape}")
+    await flush()
+    expect(expanded()).toBe("false")
+    expect(panel()).toBeNull()
+    expect(document.activeElement).toBe(byId("trigger"))
   })
 })

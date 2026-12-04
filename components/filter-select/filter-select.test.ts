@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import userEvent from "@testing-library/user-event"
 import { enableAutoUnmount, mount } from "@vue/test-utils"
 import axe from "axe-core"
 import { afterEach, describe, expect, it } from "vitest"
@@ -238,5 +239,158 @@ describe("FilterSelect", () => {
     await flush()
     expect(document.querySelector(".rt-filter-select__panel")).not.toBeNull()
     expect(document.querySelector(".rt-drawer")).toBeNull()
+  })
+
+  describe("clavier", () => {
+    const focused = () => document.activeElement as HTMLElement | null
+    const panel = () => document.querySelector<HTMLElement>(".rt-filter-select__panel")
+    const radios = () => [...panel()!.querySelectorAll<HTMLInputElement>('input[type="radio"]')]
+    const boxes = () => [...panel()!.querySelectorAll<HTMLElement>('[role="checkbox"]')]
+    // Ouvre le panneau au clavier depuis la puce.
+    const openWith = async (key: string, props: Record<string, unknown> = {}) => {
+      const user = userEvent.setup()
+      const filter = mountFilter(props)
+      const trigger = filter.find(".rt-filter-select__trigger").element as HTMLElement
+      await user.tab()
+      expect(focused()).toBe(trigger)
+      await user.keyboard(key)
+      await flush()
+      return { user, filter, trigger }
+    }
+
+    it("Entrée sur la puce : ouvre le panneau, qui prend le focus", async () => {
+      const { filter, trigger } = await openWith("{Enter}")
+      expect(filter.emitted("update:open")).toEqual([[true]])
+      expect(trigger.getAttribute("aria-expanded")).toBe("true")
+      expect(panel()).not.toBeNull()
+      expect(panel()!.contains(focused())).toBe(true)
+    })
+
+    it("Espace sur la puce : ouvre le panneau", async () => {
+      const { filter, trigger } = await openWith(" ")
+      expect(filter.emitted("update:open")).toEqual([[true]])
+      expect(trigger.getAttribute("aria-expanded")).toBe("true")
+      expect(panel()!.contains(focused())).toBe(true)
+    })
+
+    it("Entrée et Espace sur une puce sans panneau : l'allument et l'éteignent", async () => {
+      const user = userEvent.setup()
+      const filter = mount(FilterSelect, { props: { label: "Urgent" }, attachTo: document.body })
+      const trigger = filter.find(".rt-filter-select__trigger")
+      await user.tab()
+      expect(focused()).toBe(trigger.element)
+      await user.keyboard("{Enter}")
+      expect(filter.emitted("update:modelValue")).toEqual([[true]])
+      await filter.setProps({ modelValue: true })
+      expect(trigger.attributes("aria-pressed")).toBe("true")
+      await user.keyboard(" ")
+      expect(filter.emitted("update:modelValue")?.at(-1)).toEqual([false])
+    })
+
+    it("Espace dans la liste, choix unique : choisit l'option et referme", async () => {
+      const { user, filter, trigger } = await openWith("{Enter}")
+      expect(focused()).toBe(radios()[0])
+      await user.keyboard(" ")
+      await flush()
+      expect(filter.emitted("update:modelValue")).toEqual([["attente"]])
+      expect(filter.emitted("update:open")?.at(-1)).toEqual([false])
+      expect(focused()).toBe(trigger)
+    })
+
+    it("Entrée dans la liste, choix unique : choisit l'option et referme", async () => {
+      const { user, filter } = await openWith("{Enter}")
+      expect(focused()).toBe(radios()[0])
+      await user.keyboard("{Enter}")
+      await flush()
+      expect(filter.emitted("update:modelValue")).toEqual([["attente"]])
+      expect(filter.emitted("update:open")?.at(-1)).toEqual([false])
+    })
+
+    it("Espace dans la liste, choix multiple : coche la case sans appliquer", async () => {
+      const { user, filter } = await openWith("{Enter}", { multiple: true })
+      expect(focused()).toBe(boxes()[0])
+      await user.keyboard(" ")
+      await flush()
+      expect(boxes()[0]?.getAttribute("aria-checked")).toBe("true")
+      expect(filter.emitted("update:modelValue")).toBeUndefined()
+    })
+
+    it("Entrée dans la liste, choix multiple : coche la case sans appliquer", async () => {
+      const { user, filter } = await openWith("{Enter}", { multiple: true })
+      expect(focused()).toBe(boxes()[0])
+      await user.keyboard("{Enter}")
+      await flush()
+      expect(boxes()[0]?.getAttribute("aria-checked")).toBe("true")
+      expect(filter.emitted("update:modelValue")).toBeUndefined()
+    })
+
+    it("Flèche bas, choix unique : passe au choix suivant sans appliquer ni refermer", async () => {
+      const { user, filter } = await openWith("{Enter}", { modelValue: "attente" })
+      expect(focused()).toBe(radios()[0])
+      await user.keyboard("{ArrowDown}")
+      await flush()
+      expect(panel()).not.toBeNull()
+      expect(focused()).toBe(radios()[1])
+      expect(filter.emitted("update:modelValue")).toBeUndefined()
+    })
+
+    it("Flèches puis Entrée, choix unique : applique le choix atteint", async () => {
+      const { user, filter } = await openWith("{Enter}", { modelValue: "ok" })
+      expect(focused()).toBe(radios()[1])
+      await user.keyboard("{ArrowUp}")
+      await flush()
+      expect(focused()).toBe(radios()[0])
+      await user.keyboard("{Enter}")
+      await flush()
+      expect(filter.emitted("update:modelValue")).toEqual([["attente"]])
+      expect(filter.emitted("update:open")?.at(-1)).toEqual([false])
+    })
+
+    it("Tab, choix multiple : passe d'une case à l'autre", async () => {
+      const { user } = await openWith("{Enter}", { multiple: true })
+      expect(focused()).toBe(boxes()[0])
+      await user.tab()
+      expect(focused()).toBe(boxes()[1])
+    })
+
+    it("Échap : ferme le panneau sans rien appliquer et rend le focus à la puce", async () => {
+      const { user, filter, trigger } = await openWith("{Enter}", { multiple: true })
+      await user.keyboard(" ")
+      await flush()
+      expect(boxes()[0]?.getAttribute("aria-checked")).toBe("true")
+      await user.keyboard("{Escape}")
+      await flush()
+      expect(panel()).toBeNull()
+      expect(trigger.getAttribute("aria-expanded")).toBe("false")
+      expect(filter.emitted("update:open")?.at(-1)).toEqual([false])
+      expect(filter.emitted("update:modelValue")).toBeUndefined()
+      expect(focused()).toBe(trigger)
+    })
+
+    it("Tab : passe de la puce à sa croix", async () => {
+      const user = userEvent.setup()
+      const filter = mountFilter({ modelValue: "ok", dismissible: true })
+      await user.tab()
+      expect(focused()).toBe(filter.find(".rt-filter-select__trigger").element)
+      await user.tab()
+      expect(focused()).toBe(filter.find(".rt-filter-select__clear").element)
+      await user.keyboard("{Enter}")
+      expect(filter.emitted("update:modelValue")).toEqual([[undefined]])
+      expect(filter.emitted("update:open")).toBeUndefined()
+    })
+
+    it("Tab dans le panneau : passe de la liste aux boutons", async () => {
+      const { user, filter } = await openWith("{Enter}", { multiple: true })
+      await user.keyboard(" ")
+      await flush()
+      await user.tab()
+      await user.tab()
+      expect(focused()).toBe(button("Réinitialiser"))
+      await user.tab()
+      expect(focused()).toBe(button("Appliquer"))
+      await user.keyboard("{Enter}")
+      await flush()
+      expect(filter.emitted("update:modelValue")).toEqual([[["attente"]]])
+    })
   })
 })

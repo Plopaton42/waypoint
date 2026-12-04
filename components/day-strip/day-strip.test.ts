@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import userEvent from "@testing-library/user-event"
 import { enableAutoUnmount, mount } from "@vue/test-utils"
 import axe from "axe-core"
 import { afterEach, describe, expect, it } from "vitest"
@@ -113,5 +114,96 @@ describe("DayStrip", () => {
       rules: { region: { enabled: false }, "aria-valid-attr-value": { enabled: false } },
     })
     expect(results.violations).toEqual([])
+  })
+
+  describe("clavier", () => {
+    const focused = () => document.activeElement as HTMLElement | null
+    const extras: HTMLElement[] = []
+    afterEach(() => extras.splice(0).forEach((node) => node.remove()))
+    const setup = (props: Record<string, unknown> = {}) => {
+      const strip = mountStrip(props)
+      const tabs = strip.findAll('[role="tab"]').map((tab) => tab.element as HTMLElement)
+      return { strip, tabs }
+    }
+
+    it("Tab : entre dans la bande sur la date active, puis en sort", async () => {
+      const user = userEvent.setup()
+      // La bande entre deux boutons : on voit le focus y entrer et en sortir.
+      const before = document.createElement("button")
+      const after = document.createElement("button")
+      document.body.append(before)
+      const { tabs } = setup()
+      document.body.append(after)
+      extras.push(before, after)
+      await user.tab()
+      expect(focused()).toBe(before)
+      await user.tab()
+      expect(focused()).toBe(tabs[1])
+      expect(focused()?.getAttribute("aria-selected")).toBe("true")
+      await user.tab()
+      expect(focused()).toBe(after)
+      await user.tab({ shift: true })
+      expect(focused()).toBe(tabs[1])
+    })
+
+    it("Flèche droite : passe à la date suivante et l'active", async () => {
+      const user = userEvent.setup()
+      const { strip, tabs } = setup()
+      await user.tab()
+      await user.keyboard("{ArrowRight}")
+      expect(focused()).toBe(tabs[2])
+      expect(strip.emitted("update:modelValue")).toEqual([["2026-10-14"]])
+    })
+
+    it("Flèche gauche : passe à la date précédente et l'active", async () => {
+      const user = userEvent.setup()
+      const { strip, tabs } = setup()
+      await user.tab()
+      await user.keyboard("{ArrowLeft}")
+      expect(focused()).toBe(tabs[0])
+      expect(strip.emitted("update:modelValue")).toEqual([["2026-10-12"]])
+    })
+
+    it("Flèche droite et Flèche gauche : en boucle aux extrémités", async () => {
+      const user = userEvent.setup()
+      const last = setup({ modelValue: "2026-10-16" })
+      await user.tab()
+      await user.keyboard("{ArrowRight}")
+      expect(focused()).toBe(last.tabs[0])
+      expect(last.strip.emitted("update:modelValue")).toEqual([["2026-10-12"]])
+      last.strip.unmount()
+      const first = setup({ modelValue: "2026-10-12" })
+      await user.tab()
+      await user.keyboard("{ArrowLeft}")
+      expect(focused()).toBe(first.tabs[4])
+      expect(first.strip.emitted("update:modelValue")).toEqual([["2026-10-16"]])
+    })
+
+    it("Flèche droite : saute une date indisponible", async () => {
+      const user = userEvent.setup()
+      const { strip, tabs } = setup({ items: [{ date: "2026-10-14", disabled: true }] })
+      await user.tab()
+      await user.keyboard("{ArrowRight}")
+      expect(focused()).toBe(tabs[3])
+      expect(strip.emitted("update:modelValue")).toEqual([["2026-10-15"]])
+    })
+
+    it("Début : va à la première date", async () => {
+      const user = userEvent.setup()
+      const { strip, tabs } = setup({ modelValue: "2026-10-14" })
+      await user.tab()
+      await user.keyboard("{Home}")
+      expect(focused()).toBe(tabs[0])
+      expect(strip.emitted("update:modelValue")).toEqual([["2026-10-12"]])
+    })
+
+    it("Fin : va à la dernière date", async () => {
+      const user = userEvent.setup()
+      const { strip, tabs } = setup({ modelValue: "2026-10-14" })
+      await user.tab()
+      await user.keyboard("{End}")
+      expect(focused()).toBe(tabs[4])
+      expect(strip.emitted("update:modelValue")).toEqual([["2026-10-16"]])
+    })
   })
 })

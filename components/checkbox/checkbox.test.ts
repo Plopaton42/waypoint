@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
-import { mount } from "@vue/test-utils"
+import userEvent from "@testing-library/user-event"
+import { enableAutoUnmount, mount } from "@vue/test-utils"
 import axe from "axe-core"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
 import Checkbox from "./Checkbox.vue"
 import CheckboxMark from "./CheckboxMark.vue"
+
+enableAutoUnmount(afterEach)
 
 describe("Checkbox", () => {
   it("rend une case nommée par son label", () => {
@@ -71,5 +74,56 @@ describe("Checkbox", () => {
     const results = await axe.run(wrapper.element, { rules: { region: { enabled: false } } })
     expect(results.violations).toEqual([])
     wrapper.unmount()
+  })
+
+  describe("clavier", () => {
+    // La case est pilotée par sa prop : le parent renvoie la valeur émise, comme un v-model.
+    const mountControlled = (props: Record<string, unknown> = {}) => {
+      const wrapper = mount(Checkbox, {
+        props: {
+          label: "Rappel par SMS",
+          "onUpdate:modelValue": (value: boolean) => void wrapper.setProps({ modelValue: value }),
+          ...props,
+        },
+        attachTo: document.body,
+      })
+      return wrapper
+    }
+
+    it("Tab : donne le focus à la case", async () => {
+      const user = userEvent.setup()
+      const wrapper = mountControlled()
+      await user.tab()
+      expect(document.activeElement).toBe(wrapper.get('[role="checkbox"]').element)
+    })
+
+    it("Tab : une case désactivée sort de l'ordre de tabulation", async () => {
+      const user = userEvent.setup()
+      const wrapper = mountControlled({ disabled: true })
+      await user.tab()
+      expect(document.activeElement).not.toBe(wrapper.get('[role="checkbox"]').element)
+    })
+
+    it("Espace : coche puis décoche", async () => {
+      const user = userEvent.setup()
+      const wrapper = mountControlled()
+      const control = wrapper.get('[role="checkbox"]')
+      await user.tab()
+      await user.keyboard(" ")
+      expect(wrapper.emitted("update:modelValue")).toEqual([[true]])
+      expect(control.attributes("aria-checked")).toBe("true")
+      await user.keyboard(" ")
+      expect(wrapper.emitted("update:modelValue")).toEqual([[true], [false]])
+      expect(control.attributes("aria-checked")).toBe("false")
+      expect(document.activeElement).toBe(control.element)
+    })
+
+    it("Espace : coche une case en état mixte", async () => {
+      const user = userEvent.setup()
+      const wrapper = mountControlled({ indeterminate: true })
+      await user.tab()
+      await user.keyboard(" ")
+      expect(wrapper.emitted("update:modelValue")).toEqual([[true]])
+    })
   })
 })
