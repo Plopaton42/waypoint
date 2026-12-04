@@ -435,7 +435,9 @@ const upgrade = async (set, kind) => {
       if (!off) label.fills = [paint(T + (on ? "(row)/selected/on-surface" : "(row)/default/on-surface"))]
       for (const [name, weight] of [["description", 250], ["error", 400]]) {
         const node = row.findOne((n) => n.type === "TEXT" && n.name === name)
-        if (node) await node.setTextStyleIdAsync(style(`body/${weight}/body-${big}`))
+        // En `sm`, le descriptif secondaire passe en légende, comme dans les autres variantes.
+        const caption = size === "sm" && name === "description"
+        if (node) await node.setTextStyleIdAsync(style(caption ? "caption/500/caption-medium" : `body/${weight}/body-${big}`))
       }
     }
 }
@@ -462,6 +464,73 @@ if (group && !group.children.some((node) => /variant=row/.test(node.name))) {
       to[i].setProperties(
         Object.fromEntries(Object.entries(from[i].componentProperties).filter(([, v]) => v.type === "TEXT").map(([k, v]) => [k, v.value])),
       )
+    }
+  }
+}
+// Mise d'aplomb des variantes. Un clone perd le lien entre ses textes et les props du set : chaque
+// variante `row` le retrouve. Chaque variante `labelPosition=end` a sa jumelle `start`, dans tous
+// les états (le contrôle passe après le texte, et se cale au bord quand le choix prend toute la
+// largeur). Dans un groupe Radio `start`, chaque choix est une variante `start`, et les groupes
+// `row` existent aussi en `start`.
+const key = (set, name) => {
+  const found = Object.keys(set.componentPropertyDefinitions).find((k) => k.split("#")[0] === name)
+  if (!found) throw new Error("Prop absente : " + name)
+  return found
+}
+const relink = (set, node) => {
+  const text = (name) => node.findOne((n) => n.type === "TEXT" && n.name === name)
+  node.children.find((n) => n.name === "text").componentPropertyReferences = { visible: key(set, "showLabel") }
+  text("label").componentPropertyReferences = { characters: key(set, "label") }
+  text("description").componentPropertyReferences = {
+    visible: key(set, "showDescription"),
+    characters: key(set, "description"),
+  }
+  text("count").componentPropertyReferences = { visible: key(set, "showCount"), characters: key(set, "count") }
+}
+const square = async (set) => {
+  for (const node of set.children) if (parse(node.name).variant === "row") relink(set, node)
+  const names = new Set(set.children.map((node) => node.name))
+  for (const node of [...set.children]) {
+    const o = parse(node.name)
+    const twin = join({ ...o, labelPosition: "start" })
+    if (o.labelPosition !== "end" || names.has(twin)) continue
+    const start = node.clone()
+    set.appendChild(start)
+    start.name = twin
+    start.appendChild(start.children.find((n) => n.name === "control"))
+    relink(set, start)
+  }
+  // Calé au bord, le contrôle perd l'espacement du cadre : le bloc de texte le reprend en retrait.
+  for (const node of set.children) {
+    if (parse(node.name).labelPosition !== "start") continue
+    node.primaryAxisAlignItems = "SPACE_BETWEEN"
+    const gap = node.boundVariables?.itemSpacing
+    const text = node.children.find((n) => n.name === "text")
+    if (gap) text.setBoundVariable("paddingRight", await figma.variables.getVariableByIdAsync(gap.id))
+  }
+}
+if (boxes) await square(boxes)
+if (item) await square(item)
+if (group && item) {
+  const main = (name) => item.children.find((node) => node.name === name)
+  const texts = (node) =>
+    Object.fromEntries(Object.entries(node.componentProperties).filter(([, v]) => v.type === "TEXT").map(([k, v]) => [k, v.value]))
+  for (const size of ["md", "sm", "lg"]) {
+    const name = join({ size, labelPosition: "start", variant: "row" })
+    if (group.children.some((node) => node.name === name)) continue
+    const start = group.children.find((node) => node.name === join({ size, labelPosition: "end", variant: "row" })).clone()
+    group.appendChild(start)
+    start.name = name
+  }
+  for (const node of group.children) {
+    const o = parse(node.name)
+    for (const choice of node.children.filter((n) => n.type === "INSTANCE")) {
+      const from = parse((await choice.getMainComponentAsync()).name)
+      if (from.labelPosition === o.labelPosition) continue
+      const keep = texts(choice)
+      choice.swapComponent(main(join({ ...from, labelPosition: o.labelPosition })))
+      choice.setProperties(keep)
+      choice.layoutSizingHorizontal = "FILL"
     }
   }
 }

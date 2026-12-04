@@ -8,12 +8,12 @@
   "figma": {
     "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
     "nodeId": "22303:1664",
-    "variants": 15,
+    "variants": 18,
     "atoms": [
       {
         "name": ".radio_item",
         "nodeId": "22303:1459",
-        "variants": 90
+        "variants": 156
       }
     ]
   },

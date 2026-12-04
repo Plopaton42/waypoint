@@ -5,7 +5,7 @@
     "fileKey": "7J2h3B7wMmfOwrDFnQDZPL"
   },
   "nodeId": "22303:1664",
-  "variants": 15,
+  "variants": 18,
   "props": [
     {
       "name": "size",
@@ -29,7 +29,7 @@
   "atoms": {
     ".radio_item": {
       "nodeId": "22303:1459",
-      "variants": 90,
+      "variants": 156,
       "props": [
         {
           "name": "label",
