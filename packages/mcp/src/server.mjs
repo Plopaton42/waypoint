@@ -23,7 +23,7 @@ export function createServer(catalog, version = "0.0.0") {
     {
       title: "Lister les composants",
       description:
-        "Liste les composants du design system Roadtrip avec leur résumé, et rappelle les règles générales. À appeler en premier pour savoir ce qui existe avant de coder un écran.",
+        "Liste les composants du design system Roadtrip avec leur résumé, et rappelle l'installation (packages, feuilles CSS, marque, fonte, styles de texte) et les règles générales. À appeler en premier pour savoir ce qui existe avant de coder un écran.",
       inputSchema: {
         category: z
           .enum(["action", "form", "navigation", "feedback", "overlay", "layout", "display"])
@@ -55,7 +55,7 @@ export function createServer(catalog, version = "0.0.0") {
     {
       title: "Chercher des tokens",
       description:
-        "Cherche des design tokens et rend leur variable CSS (--rt-*), leur valeur résolue et leur alias. En code, utiliser les tokens Semantic ou ceux du composant, jamais une primitive.",
+        "Cherche des design tokens et rend leur variable CSS (--rt-*), leur valeur CSS résolue et leur alias : couleurs, dimensions, durées, styles de texte et ombres. En code, utiliser les tokens Semantic ou ceux du composant, jamais une primitive.",
       inputSchema: {
         query: z
           .string()
@@ -64,10 +64,15 @@ export function createServer(catalog, version = "0.0.0") {
             "Mots à trouver dans le nom, la variable ou la valeur : `surface primary`, `radius`.",
           ),
         tier: z
-          .enum(["primitive", "semantic", "component", "motion"])
+          .enum(["primitive", "semantic", "component", "motion", "style"])
           .optional()
-          .describe("Niveau du token."),
-        type: z.string().optional().describe("Type DTCG : `color`, `dimension`, `duration`…"),
+          .describe(
+            "Niveau du token. `style` : styles de texte (--rt-text-*) et d'effet (--rt-effect-*).",
+          ),
+        type: z
+          .string()
+          .optional()
+          .describe("Type DTCG : `color`, `number`, `duration`, `shadow`, `typography`…"),
         component: z
           .string()
           .optional()

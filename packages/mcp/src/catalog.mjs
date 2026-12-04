@@ -39,7 +39,7 @@ export function listComponents(catalog, filter = {}) {
       status: c.status,
       summary: c.summary,
     }))
-  return { rules: catalog.rules, count: components.length, components }
+  return { setup: catalog.setup, rules: catalog.rules, count: components.length, components }
 }
 
 /**
@@ -52,9 +52,14 @@ export function listComponents(catalog, filter = {}) {
 export function getComponent(catalog, name) {
   const component = findComponent(catalog, name)
   if (!component) return unknown(catalog, name)
-  return Object.fromEntries(
-    Object.entries(component).filter(([key]) => key !== "usage" && key !== "doDont"),
-  )
+  // Les tokens consommés ne servent pas à coder avec le composant : on en donne le nombre, et
+  // `get_tokens` les détaille à la demande.
+  return {
+    ...Object.fromEntries(
+      Object.entries(component).filter(([key]) => !["usage", "doDont", "tokens"].includes(key)),
+    ),
+    tokens: `${component.tokens.length} tokens consommés : get_tokens avec component "${component.name}" les détaille.`,
+  }
 }
 
 /**

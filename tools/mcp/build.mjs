@@ -4,6 +4,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import { stylesCss } from "../tokens/styles.mjs"
 
 /** @typedef {{ [key: string]: any }} Json */
 
@@ -52,6 +53,9 @@ export function buildCatalog(root) {
   walk(readJson(join(root, "tokens/primitives.tokens.json")), "primitive", undefined, raw)
   walk(readJson(join(root, "tokens/semantic.norauto.tokens.json")), "semantic", undefined, raw)
   walk(readJson(join(root, "tokens/motion.tokens.json")), "motion", undefined, raw)
+  // Les styles d'effet de Figma (élévations, anneaux de focus) : `--rt-effect-*`.
+  const effectsFile = join(root, "tokens/styles.tokens.json")
+  if (existsSync(effectsFile)) walk(readJson(effectsFile), "style", undefined, raw)
   for (const name of names) {
     const file = join(componentsDir, name, `${name}.tokens.json`)
     if (existsSync(file)) walk(readJson(file), "component", name, raw)
@@ -69,8 +73,27 @@ export function buildCatalog(root) {
       current = raw.get(alias)
       alias = aliasOf(current?.raw)
     }
-    return current?.raw
+    return { id: [...seen].at(-1) ?? id, value: current?.raw }
   }
+  // La valeur telle que la variable CSS la porte : mêmes règles que le build des tokens
+  // (`spacing` et les dimensions propres d'un contrôle en pixels, opacité de 0 à 1).
+  const cssValue = (/** @type {string} */ name) => {
+    const { id, value } = resolveValue(name)
+    if (Array.isArray(value) && typeof value[0] === "object")
+      return value
+        .map((/** @type {Json} */ s) =>
+          [s.inset ? "inset" : "", s.offsetX, s.offsetY, s.blur, s.spread, s.color]
+            .filter((part) => part !== "")
+            .join(" "),
+        )
+        .join(", ")
+    if (Array.isArray(value)) return `cubic-bezier(${value.join(", ")})`
+    if (name.startsWith("dimension/opacity/")) return String(parseFloat(String(value)) / 100)
+    if (typeof value === "number" && (id.startsWith("spacing/") || id.includes("[control]")))
+      return `${value}px`
+    return value
+  }
+  /** @type {Json[]} */
   const tokens = [...raw.entries()].map(([name, token]) => ({
     name,
     cssVar: cssVarOf(name),
@@ -78,9 +101,37 @@ export function buildCatalog(root) {
     type: token.type,
     ...(token.component ? { component: token.component } : {}),
     ...(aliasOf(token.raw) ? { alias: aliasOf(token.raw) } : {}),
-    value: resolveValue(name),
+    value: cssValue(name),
   }))
+  // Les styles de texte de Figma : une variable `font` et une classe `.rt-text-*` par style.
+  const stylesFile = join(root, "tokens/figma-styles.txt")
+  if (existsSync(stylesFile)) {
+    const css = stylesCss(readFileSync(stylesFile, "utf8"), { effects: false })
+    for (const [, cssVar, value, figma] of css.matchAll(
+      /(--rt-text-[a-z0-9-]+): (.+?); \/\*\* Style Figma (.+?)\. \*\//g,
+    ))
+      tokens.push({
+        name: `text/${figma}`,
+        cssVar: String(cssVar),
+        tier: "style",
+        type: "typography",
+        class: String(cssVar).replace("--rt-", ".rt-"),
+        value,
+      })
+  }
   const known = new Set(tokens.map((token) => token.cssVar))
+
+  // Les composants qu'un composant monte lui-même : leurs feuilles CSS doivent être chargées aussi.
+  const requiresOf = (/** @type {string} */ name, seen = new Set([name])) => {
+    const file = join(componentsDir, name, `${pascal(name)}.vue`)
+    const source = existsSync(file) ? readFileSync(file, "utf8") : ""
+    for (const [, other] of source.matchAll(/from "\.\.\/([a-z-]+)\/[A-Z]/g))
+      if (other && names.includes(other) && !seen.has(other)) {
+        seen.add(other)
+        requiresOf(other, seen)
+      }
+    return [...seen].filter((other) => other !== name).sort()
+  }
 
   const components = names.map((name) => {
     const dir = join(componentsDir, name)
@@ -96,6 +147,7 @@ export function buildCatalog(root) {
       .sort()
     const props = /** @type {Json[]} */ (contract.props ?? [])
     return {
+      requires: requiresOf(name),
       name,
       title: contract.title,
       component: pascal(name),
@@ -103,7 +155,7 @@ export function buildCatalog(root) {
       status: contract.status,
       summary: contract.summary,
       import: `import { ${pascal(name)} } from "@plopaton42/waypoint-vue"`,
-      css: `@plopaton42/waypoint-css/${name}.css`,
+      css: [name, ...requiresOf(name)].map((n) => `@plopaton42/waypoint-css/${n}.css`),
       // Seules les props utilisables en code : les props Figma-only sont listées à part.
       props: props
         .filter((prop) => prop.platform !== "figma")
@@ -152,7 +204,26 @@ export function buildCatalog(root) {
       "Contenu court en props (label, leadingIcon), slot réservé au contenu libre, v-model pour la valeur, disabled en booléen. Pas de prop state en code.",
       "Les différences de marque vivent dans les tokens (attribut data-brand), jamais dans les composants.",
       "Accessibilité WCAG 2.2 AA : tout composant piloté au clavier reçoit un nom (label, ariaLabel ou title).",
+      "Un composant n'annonce que ses événements propres : les écouteurs natifs (@click) et les attributs HTML passent à son élément principal.",
+      "Les props attendent du contenu court. Une icône se passe comme un composant Vue (leadingIcon, trailingIcon) : le design system ne livre pas de package d'icônes.",
     ],
+    setup: {
+      packages: [
+        "@plopaton42/waypoint-tokens",
+        "@plopaton42/waypoint-css",
+        "@plopaton42/waypoint-vue",
+      ],
+      imports: [
+        'import "@plopaton42/waypoint-tokens/tokens.css" // toutes les variables --rt-* et les classes .rt-text-*',
+        'import "@plopaton42/waypoint-css/roadtrip.css" // tous les composants ; ou une feuille par composant, listée dans `css` de get_component',
+      ],
+      brand:
+        'Poser data-brand sur <html> : data-brand="norauto". Norauto est la seule marque livrée, et la valeur par défaut sans attribut.',
+      font: "Les styles de texte appellent la fonte \"DM Sans\" (400, 500, 600, 700). Elle n'est pas livrée par les packages : l'application la charge elle-même.",
+      text: "Tout texte hors composant prend un style de texte : la classe .rt-text-<style> ou font: var(--rt-text-<style>). get_tokens avec type `typography` les liste.",
+      layout:
+        "Mise en page hors composant : couleurs Semantic color/scene/* (fonds, textes, bordures), espacements dimension/gap/* et dimension/padding-x|y/*, rayons dimension/radius/*, ombres effect/elevation/*.",
+    },
     components,
     tokens,
   }
@@ -164,6 +235,16 @@ export const llmsTxt = (catalog) =>
     `# ${catalog.name}`,
     "",
     `> ${catalog.description}`,
+    "",
+    "## Installation",
+    "",
+    `Packages : ${catalog.setup.packages.join(", ")}.`,
+    "",
+    "```ts",
+    ...catalog.setup.imports,
+    "```",
+    "",
+    ...["brand", "font", "text", "layout"].map((key) => `- ${catalog.setup[key]}`),
     "",
     "## Règles",
     "",
