@@ -141,6 +141,19 @@
       "scene": true
     },
     {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "day-strip",
+          "label": "Quelques jours proches"
+        },
+        {
+          "component": "date-nav",
+          "label": "Un jour à la fois"
+        }
+      ]
+    },
+    {
       "section": "La valeur",
       "vary": "selection"
     },
@@ -151,6 +164,25 @@
     {
       "section": "La taille",
       "vary": "size"
+    },
+    {
+      "section": "Les bornes",
+      "examples": [
+        {
+          "label": "Sans borne",
+          "props": {
+            "modelValue": "2026-10-13"
+          }
+        },
+        {
+          "label": "Du 10 au 20 octobre",
+          "props": {
+            "modelValue": "2026-10-13",
+            "min": "2026-10-10",
+            "max": "2026-10-20"
+          }
+        }
+      ]
     }
   ],
   "context": {

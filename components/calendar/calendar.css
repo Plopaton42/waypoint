@@ -163,5 +163,9 @@
     .rt-calendar__cell {
       transition: none;
     }
+
+    .rt-calendar__cell:active:not(:disabled, [data-disabled]) {
+      transform: none;
+    }
   }
 }

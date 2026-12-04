@@ -155,6 +155,19 @@
       "scene": true
     },
     {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "tab-bar",
+          "label": "Des vues de même niveau"
+        },
+        {
+          "component": "tree-view",
+          "label": "Une hiérarchie à plusieurs niveaux"
+        }
+      ]
+    },
+    {
       "section": "Le titre et la description",
       "examples": [
         {

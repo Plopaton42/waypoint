@@ -145,6 +145,19 @@
       "scene": true
     },
     {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "date-nav",
+          "label": "Jour après jour, en une ligne"
+        },
+        {
+          "component": "tab-bar",
+          "label": "Des vues qui ne sont pas des dates"
+        }
+      ]
+    },
+    {
       "section": "Les repères",
       "examples": [
         {
@@ -168,6 +181,27 @@
     {
       "section": "La largeur",
       "vary": "fill"
+    },
+    {
+      "section": "Les dates",
+      "examples": [
+        {
+          "label": "Trois dates",
+          "props": {
+            "start": "2026-10-12",
+            "count": 3,
+            "modelValue": "2026-10-13"
+          }
+        },
+        {
+          "label": "Cinq dates",
+          "props": {
+            "start": "2026-10-12",
+            "count": 5,
+            "modelValue": "2026-10-13"
+          }
+        }
+      ]
     }
   ],
   "context": {

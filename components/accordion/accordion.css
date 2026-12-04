@@ -13,7 +13,6 @@
     border: var(--rt-accordion-control-border-width-default) solid var(--_border);
     border-radius: var(--_radius);
     font-family: var(--rt-typography-font-family-base), sans-serif;
-    transition: box-shadow var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
   }
 
   /* L'en-tête est le bouton qui déplie. */
@@ -170,6 +169,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .rt-accordion__header,
     .rt-accordion__panel,
     .rt-accordion__chevron {
       transition: none;

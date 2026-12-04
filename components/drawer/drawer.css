@@ -225,6 +225,16 @@
     .rt-drawer,
     .rt-drawer__overlay {
       transition: none;
+    }
+
+    /* Mêmes sélecteurs que les règles qui posent les animations : une classe seule ne les
+       couperait pas. */
+    .rt-drawer__overlay[data-state="open"],
+    .rt-drawer__overlay[data-state="closed"],
+    .rt-drawer--bottom[data-state="open"],
+    .rt-drawer--bottom[data-state="closed"],
+    .rt-drawer--right[data-state="open"],
+    .rt-drawer--right[data-state="closed"] {
       animation: none;
     }
   }

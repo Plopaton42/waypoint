@@ -1126,6 +1126,24 @@ body {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+/* Un composant large (une bande de jours) est rogné dans sa vignette plutôt que de déborder. */
+.usage-cell__stage[inert] {
+  max-width: 340px;
+  overflow: hidden;
+}
+
+/* Le composant à prendre à la place : une phrase, et un lien vers sa page. */
+.usage-cell figcaption.usage-cell__instead {
+  max-width: 240px;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.usage-cell__instead a {
+  color: var(--blue);
+  font-weight: 600;
+}
+
 @media (max-width: 900px) {
   .usage-block {
     grid-template-columns: minmax(0, 1fr);

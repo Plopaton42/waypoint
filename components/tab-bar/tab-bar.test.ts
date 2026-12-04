@@ -89,7 +89,7 @@ describe("TabBar", () => {
   it("n'a aucune violation axe", async () => {
     const bar = mountBar()
     const results = await axe.run(bar.element, {
-      rules: { region: { enabled: false }, "aria-valid-attr-value": { enabled: false } },
+      rules: { region: { enabled: false } },
     })
     expect(results.violations).toEqual([])
   })

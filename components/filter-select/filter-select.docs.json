@@ -130,6 +130,19 @@
       "scene": true
     },
     {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "switch",
+          "label": "Un critère à deux états"
+        },
+        {
+          "component": "tab-bar",
+          "label": "Passer d'une vue à une autre"
+        }
+      ]
+    },
+    {
       "section": "Un choix ou plusieurs",
       "vary": "multiple",
       "base": {

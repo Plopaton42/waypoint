@@ -163,12 +163,38 @@
       "scene": true
     },
     {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "filter-select",
+          "label": "Filtrer une liste"
+        }
+      ]
+    },
+    {
       "section": "Les onglets",
       "vary": "showSublabel"
     },
     {
       "section": "La variante",
       "vary": "variant"
+    },
+    {
+      "section": "La valeur",
+      "examples": [
+        {
+          "label": "Premier onglet actif",
+          "props": {
+            "modelValue": "1"
+          }
+        },
+        {
+          "label": "Deuxième onglet actif",
+          "props": {
+            "modelValue": "2"
+          }
+        }
+      ]
     }
   ],
   "context": {

@@ -72,6 +72,22 @@
       "scene": true
     },
     {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "checkbox",
+          "label": "Des choix qui se cumulent",
+          "props": {
+            "variant": "plain"
+          }
+        },
+        {
+          "component": "filter-select",
+          "label": "Filtrer une liste"
+        }
+      ]
+    },
+    {
       "section": "Le texte",
       "vary": "labelPosition",
       "base": {

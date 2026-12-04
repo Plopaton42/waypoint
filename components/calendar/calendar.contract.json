@@ -153,7 +153,7 @@
       "category": "behavior",
       "type": "string",
       "platform": "vue",
-      "description": "Nom accessible de la grille des mois ou des années. Par défaut « Calendrier ».",
+      "description": "Nom accessible du calendrier : la grille des dates comme celle des mois ou des années. Par défaut « Calendrier ».",
       "default": "Calendrier"
     }
   ],
@@ -171,7 +171,7 @@
   ],
   "a11y": {
     "element": "div",
-    "role": "group, chaque date en button",
+    "role": "En vue jour : grille de dates de Reka UI (role=application, cellules gridcell, chaque date en button). En vue mois ou année : group, chaque période en button",
     "keyboard": [
       {
         "keys": "Tab",
@@ -189,7 +189,7 @@
     "rules": [
       "Chaque date est un bouton nommé en toutes lettres (« mardi 18 août 2026 »), pas par son seul numéro (WCAG 4.1.2).",
       "La date choisie porte aria-pressed, la date du jour aria-current=date.",
-      "Une date hors bornes porte l'attribut natif disabled.",
+      "Une date hors bornes est indisponible : aria-disabled en vue jour (primitive Reka UI), attribut natif disabled en vue mois et année.",
       "La sélection ne repose pas sur la couleur seule : la date choisie passe en gras sur fond plein (WCAG 1.4.1).",
       "Une seule date de la grille est dans l'ordre de tabulation : les flèches parcourent les autres.",
       "Chaque cible fait 32 par 32 px, au-dessus du minimum de 24 px (WCAG 2.5.8).",

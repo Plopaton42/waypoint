@@ -310,7 +310,7 @@ const onKeydown = async (event: KeyboardEvent, index: number) => {
       :week-starts-on="1"
       weekday-format="short"
       prevent-deselect
-      calendar-label="Calendrier"
+      :calendar-label="ariaLabel"
       @click.capture="act"
       @keydown.capture="act"
       @update:model-value="onDay"
@@ -348,6 +348,8 @@ const onKeydown = async (event: KeyboardEvent, index: number) => {
                 }"
                 :day="day"
                 :month="shown.value"
+                :aria-pressed="stateOf(day.toString(), 'day') === 'selected'"
+                :aria-current="day.toString() === now ? 'date' : undefined"
               >
                 {{ day.day }}
                 <span v-if="day.toString() === now" class="rt-calendar__today" aria-hidden="true" />
