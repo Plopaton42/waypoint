@@ -467,6 +467,67 @@ if (group && !group.children.some((node) => /variant=row/.test(node.name))) {
     }
   }
 }
+// Mise d'aplomb des variantes. Un clone perd le lien entre ses textes et les props du set : chaque
+// variante `row` le retrouve. Chaque variante `labelPosition=end` a sa jumelle `start`, dans tous
+// les états (le contrôle passe après le texte, et se cale au bord quand le choix prend toute la
+// largeur). Dans un groupe Radio `start`, chaque choix est une variante `start`, et les groupes
+// `row` existent aussi en `start`.
+const key = (set, name) => {
+  const found = Object.keys(set.componentPropertyDefinitions).find((k) => k.split("#")[0] === name)
+  if (!found) throw new Error("Prop absente : " + name)
+  return found
+}
+const relink = (set, node) => {
+  const text = (name) => node.findOne((n) => n.type === "TEXT" && n.name === name)
+  node.children.find((n) => n.name === "text").componentPropertyReferences = { visible: key(set, "showLabel") }
+  text("label").componentPropertyReferences = { characters: key(set, "label") }
+  text("description").componentPropertyReferences = {
+    visible: key(set, "showDescription"),
+    characters: key(set, "description"),
+  }
+  text("count").componentPropertyReferences = { visible: key(set, "showCount"), characters: key(set, "count") }
+}
+const square = (set) => {
+  for (const node of set.children) if (parse(node.name).variant === "row") relink(set, node)
+  const names = new Set(set.children.map((node) => node.name))
+  for (const node of [...set.children]) {
+    const o = parse(node.name)
+    const twin = join({ ...o, labelPosition: "start" })
+    if (o.labelPosition !== "end" || names.has(twin)) continue
+    const start = node.clone()
+    set.appendChild(start)
+    start.name = twin
+    start.appendChild(start.children.find((n) => n.name === "control"))
+    relink(set, start)
+  }
+  for (const node of set.children)
+    if (parse(node.name).labelPosition === "start") node.primaryAxisAlignItems = "SPACE_BETWEEN"
+}
+if (boxes) square(boxes)
+if (item) square(item)
+if (group && item) {
+  const main = (name) => item.children.find((node) => node.name === name)
+  const texts = (node) =>
+    Object.fromEntries(Object.entries(node.componentProperties).filter(([, v]) => v.type === "TEXT").map(([k, v]) => [k, v.value]))
+  for (const size of ["md", "sm", "lg"]) {
+    const name = join({ size, labelPosition: "start", variant: "row" })
+    if (group.children.some((node) => node.name === name)) continue
+    const start = group.children.find((node) => node.name === join({ size, labelPosition: "end", variant: "row" })).clone()
+    group.appendChild(start)
+    start.name = name
+  }
+  for (const node of group.children) {
+    const o = parse(node.name)
+    for (const choice of node.children.filter((n) => n.type === "INSTANCE")) {
+      const from = parse((await choice.getMainComponentAsync()).name)
+      if (from.labelPosition === o.labelPosition) continue
+      const keep = texts(choice)
+      choice.swapComponent(main(join({ ...from, labelPosition: o.labelPosition })))
+      choice.setProperties(keep)
+      choice.layoutSizingHorizontal = "FILL"
+    }
+  }
+}
 if (boxes) out.checkbox = read(boxes)
 if (group && item) out.radio = { ...read(group), atoms: { ".radio_item": read(item) } }
 return JSON.stringify(out)
