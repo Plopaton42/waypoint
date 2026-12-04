@@ -1,0 +1,143 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "tooltip",
+  "title": "Tooltip",
+  "status": "draft",
+  "category": "overlay",
+  "summary": "Bulle courte qui nomme ou précise un élément, au survol et au focus.",
+  "props": [
+    {
+      "name": "side",
+      "category": "modifier",
+      "type": "enum",
+      "values": ["top", "right", "bottom", "left"],
+      "default": "bottom",
+      "platform": "both",
+      "figma": {
+        "default": "left"
+      },
+      "description": "Côté de la bulle qui porte le pointeur, face au déclencheur : `bottom` place la bulle au-dessus de lui."
+    },
+    {
+      "name": "align",
+      "category": "modifier",
+      "type": "enum",
+      "values": ["start", "center", "end"],
+      "default": "center",
+      "platform": "both",
+      "description": "Place du pointeur le long de ce côté : au début, au centre ou à la fin."
+    },
+    {
+      "name": "open",
+      "category": "modifier",
+      "type": "boolean",
+      "platform": "vue",
+      "description": "Avec un déclencheur : pilote l'ouverture depuis le parent, en `v-model:open`. Sans cette prop, le composant gère son ouverture seul."
+    },
+    {
+      "name": "disabled",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Avec un déclencheur : empêche la bulle de s'ouvrir."
+    },
+    {
+      "name": "label",
+      "category": "content",
+      "type": "string",
+      "required": true,
+      "platform": "both",
+      "description": "Texte de la bulle, une phrase courte.",
+      "figma": {
+        "type": "TEXT",
+        "atom": ".type_content"
+      }
+    },
+    {
+      "name": "contentType",
+      "category": "content",
+      "type": "enum",
+      "values": ["text", "slot"],
+      "default": "text",
+      "platform": "figma",
+      "figma": {
+        "atom": ".type_content"
+      },
+      "description": "Dans Figma, choisit entre le texte et le slot de contenu riche. En code : le slot `content` remplace `label`."
+    },
+    {
+      "name": "delayDuration",
+      "category": "behavior",
+      "type": "number",
+      "default": 300,
+      "platform": "vue",
+      "description": "Avec un déclencheur : délai avant ouverture au survol, en millisecondes."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "description": "Contenu riche à la place de `label`, sans élément interactif.",
+      "figma": "content",
+      "atom": ".type_content"
+    },
+    {
+      "name": "trigger",
+      "description": "L'élément décrit. Présent, la bulle s'ancre à lui et s'ouvre au survol et au focus ; absent, la bulle est rendue seule, comme dans Figma."
+    }
+  ],
+  "events": [
+    {
+      "name": "update:open",
+      "payload": "boolean",
+      "description": "Émis quand la bulle s'ouvre ou se ferme."
+    }
+  ],
+  "a11y": {
+    "element": "div, ajouté en fin de body quand la bulle est ancrée à un déclencheur",
+    "role": "tooltip",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Le focus sur le déclencheur ouvre la bulle, sans délai."
+      },
+      {
+        "keys": "Échap",
+        "action": "Ferme la bulle."
+      }
+    ],
+    "rules": [
+      "La bulle est reliée au déclencheur par aria-describedby : son texte est lu après le nom de l'élément.",
+      "Elle s'ouvre au survol et au focus clavier, jamais au survol seul (WCAG 1.4.13).",
+      "Elle reste ouverte tant que le pointeur est sur elle et se ferme avec Échap (WCAG 1.4.13).",
+      "Elle ne contient aucun élément interactif : un contenu cliquable relève du Popover.",
+      "Le déclencheur est un élément focalisable (bouton, lien, champ).",
+      "Le texte a un contraste d'au moins 4,5:1 sur la surface de la bulle (WCAG 1.4.3)."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "ouverture",
+      "property": "opacity, scale : la bulle grandit depuis le déclencheur avec un léger rebond",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-bounce"
+    },
+    {
+      "trigger": "fermeture",
+      "property": "opacity, scale",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    }
+  ],
+  "figma": {
+    "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+    "nodeId": "17770:24249",
+    "atoms": [
+      {
+        "name": ".type_content",
+        "nodeId": "17770:25893"
+      }
+    ]
+  }
+}

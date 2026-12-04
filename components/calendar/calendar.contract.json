@@ -1,0 +1,231 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "calendar",
+  "title": "Calendar",
+  "status": "draft",
+  "category": "form",
+  "summary": "Choisit une date ou une période dans une grille : des jours, des mois ou des années.",
+  "props": [
+    {
+      "name": "size",
+      "category": "size",
+      "type": "enum",
+      "values": ["sm", "md"],
+      "default": "md",
+      "platform": "both",
+      "description": "Place prise par le calendrier : `md` par défaut, `sm` avec un cadre resserré, pour un panneau étroit ou un calque."
+    },
+    {
+      "name": "state",
+      "category": "state",
+      "type": "enum",
+      "values": ["default", "hover", "focus", "disabled"],
+      "default": "default",
+      "platform": "figma",
+      "figma": {
+        "atom": ".calendar_cell"
+      },
+      "description": "Prévisualise les états d'une date. En code : `:hover`, `:focus-visible`, et `disabled` pour une date hors bornes."
+    },
+    {
+      "name": "selection",
+      "category": "modifier",
+      "type": "enum",
+      "values": ["single", "range"],
+      "default": "single",
+      "platform": "both",
+      "description": "Ce qu'on choisit : une date seule, ou une période avec son début et sa fin."
+    },
+    {
+      "name": "granularity",
+      "category": "modifier",
+      "type": "enum",
+      "values": ["day", "month", "year"],
+      "default": "day",
+      "platform": "both",
+      "description": "L'unité choisie : un jour, un mois ou une année. Le titre remonte aux panneaux supérieurs pour sauter loin."
+    },
+    {
+      "name": "selected",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "figma": {
+        "type": "VARIANT",
+        "atom": ".calendar_cell"
+      },
+      "description": "Date choisie, ou borne d'une période, dans Figma. En code : la date du `v-model` ou de `end`."
+    },
+    {
+      "name": "inRange",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "figma": {
+        "type": "VARIANT",
+        "atom": ".calendar_cell"
+      },
+      "description": "Date entre les deux bornes d'une période, dans Figma. En code : calculé depuis `v-model` et `end`."
+    },
+    {
+      "name": "outside",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "figma": {
+        "type": "VARIANT",
+        "atom": ".calendar_cell"
+      },
+      "description": "Jour d'un mois voisin, dans Figma. En code : calculé depuis le mois affiché."
+    },
+    {
+      "name": "modelValue",
+      "category": "content",
+      "type": "string",
+      "platform": "vue",
+      "example": "2026-08-18",
+      "description": "La date choisie, au format ISO `AAAA-MM-JJ`, pilotée en `v-model`. En période, c'est le début."
+    },
+    {
+      "name": "end",
+      "category": "content",
+      "type": "string",
+      "platform": "vue",
+      "description": "Fin de la période, au format ISO, pilotée en `v-model:end`. Vide tant que la seconde borne n'est pas choisie."
+    },
+    {
+      "name": "today",
+      "category": "content",
+      "type": "string",
+      "platform": "vue",
+      "example": "2026-08-13",
+      "description": "Date du jour, au format ISO, marquée d'un point. Absente : la date du navigateur."
+    },
+    {
+      "name": "label",
+      "category": "content",
+      "type": "string",
+      "platform": "figma",
+      "figma": {
+        "type": "TEXT",
+        "atom": ".calendar_cell"
+      },
+      "description": "Texte d'une date, dans Figma. En code : calculé depuis la date et `locale`."
+    },
+    {
+      "name": "showToday",
+      "category": "content",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "figma": {
+        "atom": ".calendar_cell"
+      },
+      "description": "Affiche le point de la date du jour, dans Figma. En code : la date égale à `today`."
+    },
+    {
+      "name": "min",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Première date sélectionnable, au format ISO : les dates antérieures sont désactivées."
+    },
+    {
+      "name": "max",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Dernière date sélectionnable, au format ISO : les dates postérieures sont désactivées."
+    },
+    {
+      "name": "locale",
+      "category": "behavior",
+      "type": "string",
+      "default": "fr-FR",
+      "platform": "vue",
+      "description": "Langue des mois et des jours (balise BCP 47)."
+    },
+    {
+      "name": "ariaLabel",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Nom accessible du calendrier : la grille des dates comme celle des mois ou des années. Par défaut « Calendrier ».",
+      "default": "Calendrier"
+    }
+  ],
+  "events": [
+    {
+      "name": "update:modelValue",
+      "payload": "string",
+      "description": "Émis au choix d'une date, ou du début d'une période."
+    },
+    {
+      "name": "update:end",
+      "payload": "string | undefined",
+      "description": "Émis au choix de la fin d'une période. `undefined` quand un nouveau début remet la période à zéro."
+    }
+  ],
+  "a11y": {
+    "element": "div",
+    "role": "En vue jour : grille de dates de Reka UI (role=application, cellules gridcell, chaque date en button). En vue mois ou année : group, chaque période en button",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Parcourt la flèche précédente, le titre, la flèche suivante, puis entre dans la grille sur la date choisie."
+      },
+      {
+        "keys": "Flèches",
+        "action": "Dans la grille : passe à la date voisine, ou à la même date une ligne plus haut ou plus bas."
+      },
+      {
+        "keys": "Entrée, Espace",
+        "action": "Choisit la date. Sur le titre : remonte au panneau des mois, puis des années."
+      }
+    ],
+    "rules": [
+      "Chaque date est un bouton nommé en toutes lettres (« mardi 18 août 2026 »), pas par son seul numéro (WCAG 4.1.2).",
+      "La date choisie porte aria-pressed, la date du jour aria-current=date.",
+      "Une date hors bornes est indisponible : aria-disabled en vue jour (primitive Reka UI), attribut natif disabled en vue mois et année.",
+      "La sélection ne repose pas sur la couleur seule : la date choisie passe en gras sur fond plein (WCAG 1.4.1).",
+      "Une seule date de la grille est dans l'ordre de tabulation : les flèches parcourent les autres.",
+      "Chaque cible fait 32 par 32 px, au-dessus du minimum de 24 px (WCAG 2.5.8).",
+      "Le focus clavier est visible (anneau de focus, WCAG 2.4.7)."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "hover, focus, sélection",
+      "property": "background-color, color, box-shadow",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "pression",
+      "property": "transform : la date se comprime à 96 %",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "relâchement",
+      "property": "transform : retour à la taille d'origine avec un léger rebond",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-bounce"
+    }
+  ],
+  "figma": {
+    "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+    "nodeId": "22249:10971",
+    "atoms": [
+      {
+        "name": ".calendar_cell",
+        "nodeId": "22249:10405",
+        "variants": 13
+      }
+    ],
+    "variants": 12
+  }
+}

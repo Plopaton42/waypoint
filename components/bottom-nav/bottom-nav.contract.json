@@ -1,0 +1,174 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "bottom-nav",
+  "title": "BottomNav",
+  "status": "draft",
+  "category": "navigation",
+  "summary": "Barre de navigation en bas d'un écran mobile : trois à cinq destinations principales, toujours à portée de pouce.",
+  "props": [
+    {
+      "name": "state",
+      "category": "state",
+      "type": "enum",
+      "values": ["default", "hover", "focus", "disabled"],
+      "default": "default",
+      "platform": "figma",
+      "description": "État d'une destination, dans Figma. En code : survol et focus natifs, `disabled` par destination."
+    },
+    {
+      "name": "modelValue",
+      "category": "modifier",
+      "type": "string",
+      "platform": "vue",
+      "description": "`value` de la destination active, pilotée en `v-model`."
+    },
+    {
+      "name": "floating",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "description": "Barre flottante : détachée des bords de l'écran, en pilule, avec une ombre. Le contenu défile dessous."
+    },
+    {
+      "name": "showLabel",
+      "category": "content",
+      "type": "boolean",
+      "default": true,
+      "platform": "both",
+      "description": "Affiche le libellé sous l'icône. À `false`, le libellé reste le nom accessible de la destination."
+    },
+    {
+      "name": "items",
+      "category": "content",
+      "type": "list",
+      "required": true,
+      "platform": "vue",
+      "description": "Les destinations, dans l'ordre d'affichage : trois à cinq.",
+      "item": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "Identifiant de la destination, renvoyé par le `v-model`."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Libellé, un mot."
+        },
+        {
+          "name": "icon",
+          "type": "component",
+          "description": "Icône de la destination."
+        },
+        {
+          "name": "badge",
+          "type": "number",
+          "description": "Compteur accroché à l'icône : ce qui attend dans cette rubrique."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "description": "Adresse de la destination : elle devient un lien."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "description": "Destination indisponible."
+        }
+      ],
+      "demo": [
+        {
+          "value": "1",
+          "label": "Accueil",
+          "icon": true
+        },
+        {
+          "value": "2",
+          "label": "Agenda",
+          "icon": true,
+          "badge": 3
+        },
+        {
+          "value": "3",
+          "label": "Activité",
+          "icon": true
+        },
+        {
+          "value": "4",
+          "label": "Profil",
+          "icon": true
+        }
+      ]
+    },
+    {
+      "name": "ariaLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "Navigation principale",
+      "platform": "vue",
+      "description": "Nom accessible de la barre, pour la distinguer d'une autre navigation de l'écran."
+    }
+  ],
+  "events": [
+    {
+      "name": "update:modelValue",
+      "payload": "string",
+      "description": "Émis au clic sur une destination disponible, avec sa `value`."
+    }
+  ],
+  "a11y": {
+    "element": "nav",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Passe d'une destination à la suivante."
+      },
+      {
+        "keys": "Entrée, Espace",
+        "action": "Ouvre la destination qui a le focus."
+      }
+    ],
+    "rules": [
+      "La barre est un `nav` nommé, et non une liste d'onglets : chaque destination change d'écran (WCAG 1.3.1, 2.4.1).",
+      "La destination active porte `aria-current=\"page\"` : elle ne se distingue pas par la couleur seule, le repère et la graisse la marquent aussi (WCAG 1.4.1).",
+      "Sans libellé visible (`showLabel` à false), chaque destination garde son libellé comme nom accessible (WCAG 4.1.2).",
+      "Chaque destination fait au moins 48 px de haut : la cible dépasse 24 px (WCAG 2.5.8).",
+      "Les mouvements de la pastille et de la pression sont coupés quand l'utilisateur demande moins de mouvement (prefers-reduced-motion)."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "destination active",
+      "property": "transform : le repère glisse d'une destination à l'autre, avec un léger rebond",
+      "duration": "--rt-motion-duration-450",
+      "easing": "--rt-motion-easing-bounce"
+    },
+    {
+      "trigger": "destination active",
+      "property": "transform : l'icône de la destination atteinte remonte et reprend sa taille avec un rebond",
+      "duration": "--rt-motion-duration-450",
+      "easing": "--rt-motion-easing-bounce"
+    },
+    {
+      "trigger": "survol, destination active",
+      "property": "color, background-color : le texte, l'icône et le fond de la destination changent de teinte",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "pression",
+      "property": "transform : la destination se comprime à 96 %",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "relâchement",
+      "property": "transform : retour à la taille d'origine avec un léger rebond",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-bounce"
+    }
+  ]
+}

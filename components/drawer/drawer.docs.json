@@ -1,0 +1,119 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "app-window",
+  "thumbnail": {
+    "props": {
+      "title": "Filtrer",
+      "side": "bottom"
+    },
+    "slots": {
+      "default": "text",
+      "footer": "actions",
+      "trigger": "empty"
+    }
+  },
+  "chooser": {
+    "lead": "Deux questions : le guide propose le bord du tiroir et son en-tête.",
+    "steps": [
+      {
+        "title": "Sur quel écran ?",
+        "options": [
+          {
+            "id": "both",
+            "label": "Mobile et grand écran",
+            "hint": "Le même écran sert aux deux.",
+            "set": {
+              "side": "auto"
+            },
+            "why": "`auto` : le tiroir sort du bas sur mobile, où le pouce l'atteint, et du bord droit sur grand écran."
+          },
+          {
+            "id": "mobile",
+            "label": "Toujours en bas",
+            "hint": "Un choix rapide, quelques actions.",
+            "set": {
+              "side": "bottom"
+            },
+            "why": "En bas, le tiroir prend la hauteur de son contenu et se referme d'un geste."
+          },
+          {
+            "id": "desktop",
+            "label": "Toujours à droite",
+            "hint": "Un détail, un formulaire long.",
+            "set": {
+              "side": "right"
+            },
+            "why": "À droite, le tiroir prend toute la hauteur : il laisse la page lisible à côté."
+          }
+        ]
+      },
+      {
+        "title": "Une étape ou plusieurs ?",
+        "options": [
+          {
+            "id": "one",
+            "label": "Une seule étape",
+            "hint": "Des filtres, un détail.",
+            "set": {
+              "showBack": false,
+              "showClose": true
+            },
+            "why": "Un titre et une fermeture suffisent."
+          },
+          {
+            "id": "flow",
+            "label": "Un parcours",
+            "hint": "Plusieurs écrans à la suite.",
+            "set": {
+              "showBack": true,
+              "showClose": true
+            },
+            "why": "Le retour ramène à l'étape d'avant, la fermeture quitte le parcours."
+          }
+        ]
+      }
+    ]
+  },
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Ergonomie",
+      "examples": [
+        {
+          "label": "une étape : titre, fermeture, actions",
+          "props": {
+            "side": "bottom",
+            "title": "Trier les bons"
+          }
+        },
+        {
+          "label": "un parcours : retour et fermeture",
+          "props": {
+            "side": "bottom",
+            "showBack": true,
+            "title": "Étape 2 sur 3"
+          }
+        }
+      ]
+    }
+  ],
+  "context": {
+    "props": {
+      "side": "bottom",
+      "title": "Trier les bons",
+      "description": "Le tri s'applique à toute la liste."
+    },
+    "slots": {
+      "default": "menu",
+      "footer": "actions"
+    }
+  },
+  "stage": {
+    "width": 720,
+    "boundary": true,
+    "height": 480
+  }
+}

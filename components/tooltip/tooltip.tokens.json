@@ -1,0 +1,38 @@
+{
+  "tooltip": {
+    "[control]": {
+      "px": {
+        "md": {
+          "$type": "number",
+          "$value": "{dimension.padding-x.8}"
+        }
+      },
+      "py": {
+        "md": {
+          "$type": "number",
+          "$value": "{dimension.padding-y.8}"
+        }
+      },
+      "radius": {
+        "md": {
+          "$type": "number",
+          "$value": "{dimension.radius.8}"
+        }
+      }
+    },
+    "default": {
+      "border": {
+        "$type": "color",
+        "$value": "{color.scene.default.border}"
+      },
+      "on-surface": {
+        "$type": "color",
+        "$value": "{color.scene.default.on-surface}"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "{color.scene.default.surface}"
+      }
+    }
+  }
+}

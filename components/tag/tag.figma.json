@@ -1,0 +1,65 @@
+{
+  "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+  "nodeId": "21563:572",
+  "branch": {
+    "name": "button/parite-contrat",
+    "fileKey": "7J2h3B7wMmfOwrDFnQDZPL"
+  },
+  "variants": 60,
+  "combinations": [
+    "danger/ghost",
+    "danger/outlined",
+    "danger/soft",
+    "danger/solid",
+    "default/ghost",
+    "default/outlined",
+    "default/soft",
+    "default/solid",
+    "info/ghost",
+    "info/outlined",
+    "info/soft",
+    "info/solid",
+    "success/ghost",
+    "success/outlined",
+    "success/soft",
+    "success/solid",
+    "warning/ghost",
+    "warning/outlined",
+    "warning/soft",
+    "warning/solid"
+  ],
+  "props": [
+    {
+      "name": "label",
+      "type": "TEXT",
+      "default": "Default"
+    },
+    {
+      "name": "leadingIcon",
+      "type": "BOOLEAN",
+      "default": true
+    },
+    {
+      "name": "iconSwap",
+      "type": "INSTANCE_SWAP"
+    },
+    {
+      "name": "intent",
+      "type": "VARIANT",
+      "values": ["default", "info", "success", "warning", "danger"],
+      "default": "default"
+    },
+    {
+      "name": "variant",
+      "type": "VARIANT",
+      "values": ["soft", "outlined", "solid", "ghost"],
+      "default": "soft"
+    },
+    {
+      "name": "size",
+      "type": "VARIANT",
+      "values": ["xs", "sm", "md"],
+      "default": "xs"
+    }
+  ]
+}

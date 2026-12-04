@@ -1,0 +1,353 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "day-strip",
+  "title": "DayStrip",
+  "status": "draft",
+  "category": "navigation",
+  "summary": "Choisit une date parmi quelques dates voisines, visibles ensemble.",
+  "tokens": [
+    "--rt-tab-bar-control-border-width-item-md",
+    "--rt-tab-bar-control-gap-icon-md",
+    "--rt-tab-bar-control-padding-item-pt-md",
+    "--rt-tab-bar-control-padding-item-px-md",
+    "--rt-tab-bar-control-padding-item-pb-md",
+    "--rt-tab-bar-control-radius-hover-focus-md",
+    "--rt-tab-bar-item-default-on-surface",
+    "--rt-tab-bar-item-default-on-surface-hover",
+    "--rt-tab-bar-item-default-border",
+    "--rt-tab-bar-item-default-surface-hover",
+    "--rt-tab-bar-item-active-primary-on-surface",
+    "--rt-tab-bar-item-active-primary-border",
+    "--rt-tab-bar-item-disabled-on-surface"
+  ],
+  "props": [
+    {
+      "name": "state",
+      "category": "state",
+      "type": "enum",
+      "values": ["default", "hover", "focus", "disabled"],
+      "default": "default",
+      "platform": "figma",
+      "figma": {
+        "atom": ".DayStripeItem"
+      },
+      "description": "Prévisualise les états d'une date. En code : `:hover`, `:focus-visible` et `disabled` sur l'élément."
+    },
+    {
+      "name": "active",
+      "category": "modifier",
+      "type": "boolean",
+      "default": true,
+      "platform": "figma",
+      "figma": {
+        "type": "VARIANT",
+        "atom": ".DayStripeItem"
+      },
+      "description": "Date active, dans Figma. En code : la date du `v-model`."
+    },
+    {
+      "name": "modelValue",
+      "category": "modifier",
+      "type": "string",
+      "platform": "vue",
+      "example": "2026-10-13",
+      "description": "La date active, au format ISO `AAAA-MM-JJ`, pilotée en `v-model`. Pour des mois ou des années, n'importe quel jour de la période."
+    },
+    {
+      "name": "format",
+      "category": "modifier",
+      "type": "enum",
+      "values": ["day/month/year", "day/month", "month/year", "year"],
+      "default": "day/month/year",
+      "platform": "both",
+      "description": "Ce que montre chaque date, et donc le pas entre deux dates : un jour (`day/month/year`, `day/month`), un mois (`month/year`) ou une année (`year`)."
+    },
+    {
+      "name": "numeric",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "figma": {
+        "type": "VARIANT"
+      },
+      "description": "Écrit les dates en chiffres (13/10/2026) : le jour de la semaine disparaît."
+    },
+    {
+      "name": "fill",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Les dates se partagent toute la largeur : sur mobile, ou sous un en-tête."
+    },
+    {
+      "name": "showDayName",
+      "category": "content",
+      "type": "boolean",
+      "default": true,
+      "platform": "both",
+      "figma": {
+        "type": "VARIANT"
+      },
+      "description": "Affiche le jour de la semaine devant la date, quand le format montre des jours."
+    },
+    {
+      "name": "showSublabel",
+      "category": "content",
+      "type": "boolean",
+      "default": true,
+      "platform": "both",
+      "figma": {
+        "type": "VARIANT"
+      },
+      "description": "Affiche au-dessus de chaque date sa distance à aujourd'hui (« Demain », « Dans 3 jours »)."
+    },
+    {
+      "name": "showBadge",
+      "category": "content",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "figma": {
+        "type": "VARIANT"
+      },
+      "description": "Affiche les compteurs des dates, quand `items` en fournit."
+    },
+    {
+      "name": "showDayNumber",
+      "category": "content",
+      "type": "boolean",
+      "default": true,
+      "platform": "figma",
+      "figma": {
+        "atom": ".DayStripeItem"
+      },
+      "description": "Affiche le numéro du jour, dans Figma. En code : réglé par `format`."
+    },
+    {
+      "name": "showMonth",
+      "category": "content",
+      "type": "boolean",
+      "default": true,
+      "platform": "figma",
+      "figma": {
+        "atom": ".DayStripeItem"
+      },
+      "description": "Affiche le mois, dans Figma. En code : réglé par `format`."
+    },
+    {
+      "name": "showYear",
+      "category": "content",
+      "type": "boolean",
+      "default": true,
+      "platform": "figma",
+      "figma": {
+        "atom": ".DayStripeItem"
+      },
+      "description": "Affiche l'année, dans Figma. En code : réglé par `format`."
+    },
+    {
+      "name": "sublabel",
+      "category": "content",
+      "type": "string",
+      "platform": "figma",
+      "figma": {
+        "type": "TEXT",
+        "atom": ".DayStripeItem"
+      },
+      "description": "Texte au-dessus de la date, dans Figma. En code : calculé depuis `today`."
+    },
+    {
+      "name": "dayName",
+      "category": "content",
+      "type": "string",
+      "platform": "figma",
+      "figma": {
+        "type": "TEXT",
+        "atom": ".DayStripeItem"
+      },
+      "description": "Jour de la semaine, dans Figma. En code : calculé depuis la date."
+    },
+    {
+      "name": "dayNumber",
+      "category": "content",
+      "type": "string",
+      "platform": "figma",
+      "figma": {
+        "type": "TEXT",
+        "atom": ".DayStripeItem"
+      },
+      "description": "Numéro du jour, dans Figma. En code : calculé depuis la date."
+    },
+    {
+      "name": "month",
+      "category": "content",
+      "type": "string",
+      "platform": "figma",
+      "figma": {
+        "type": "TEXT",
+        "atom": ".DayStripeItem"
+      },
+      "description": "Mois, dans Figma. En code : calculé depuis la date."
+    },
+    {
+      "name": "year",
+      "category": "content",
+      "type": "string",
+      "platform": "figma",
+      "figma": {
+        "type": "TEXT",
+        "atom": ".DayStripeItem"
+      },
+      "description": "Année, dans Figma. En code : calculée depuis la date."
+    },
+    {
+      "name": "start",
+      "category": "content",
+      "type": "string",
+      "required": true,
+      "platform": "vue",
+      "example": "2026-10-12",
+      "description": "Première date de la bande, au format ISO. Les suivantes s'en déduisent, un pas après l'autre."
+    },
+    {
+      "name": "count",
+      "category": "content",
+      "type": "number",
+      "default": 5,
+      "platform": "vue",
+      "description": "Nombre de dates dans la bande."
+    },
+    {
+      "name": "today",
+      "category": "content",
+      "type": "string",
+      "platform": "vue",
+      "example": "2026-10-12",
+      "description": "Date du jour, au format ISO, d'où se calculent les sous-libellés. Absente : la date du navigateur."
+    },
+    {
+      "name": "items",
+      "category": "content",
+      "type": "list",
+      "platform": "vue",
+      "description": "Précisions sur certaines dates : un compteur, une indisponibilité. Une date absente de la liste s'affiche sans.",
+      "item": [
+        {
+          "name": "date",
+          "type": "string",
+          "required": true,
+          "description": "La date concernée, au format ISO."
+        },
+        {
+          "name": "badge",
+          "type": "string",
+          "description": "Compteur après la date, affiché avec `showBadge`. Accepte aussi un nombre."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "description": "Date indisponible."
+        }
+      ],
+      "demo": [
+        {
+          "date": "2026-10-12",
+          "badge": "4"
+        },
+        {
+          "date": "2026-10-13",
+          "badge": "4"
+        },
+        {
+          "date": "2026-10-14",
+          "badge": "4"
+        },
+        {
+          "date": "2026-10-15",
+          "badge": "4"
+        },
+        {
+          "date": "2026-10-16",
+          "badge": "4"
+        }
+      ]
+    },
+    {
+      "name": "locale",
+      "category": "behavior",
+      "type": "string",
+      "default": "fr-FR",
+      "platform": "vue",
+      "description": "Langue des dates et des sous-libellés (balise BCP 47)."
+    },
+    {
+      "name": "ariaLabel",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Nom accessible de la bande, quand aucun titre visible ne la nomme."
+    }
+  ],
+  "events": [
+    {
+      "name": "update:modelValue",
+      "payload": "string",
+      "description": "Émis quand une date devient active, au format ISO (le premier jour du mois ou de l'année selon `format`)."
+    }
+  ],
+  "a11y": {
+    "element": "div",
+    "role": "tablist, chaque date en role=tab",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Entre dans la bande sur la date active, puis en sort."
+      },
+      {
+        "keys": "Flèche droite, Flèche gauche",
+        "action": "Passe à la date suivante ou précédente, en boucle, et l'active."
+      },
+      {
+        "keys": "Début, Fin",
+        "action": "Va à la première ou à la dernière date."
+      }
+    ],
+    "rules": [
+      "La bande porte role=tablist, chaque date role=tab et aria-selected.",
+      "Une seule date est dans l'ordre de tabulation : les flèches parcourent les autres.",
+      "La date active ne repose pas sur la couleur seule : l'indicateur épais se place dessous (WCAG 1.4.1).",
+      "Une date indisponible porte disabled et sort du parcours clavier.",
+      "Le compteur est lu avec la date.",
+      "La date active revient dans la zone visible quand la bande défile.",
+      "Le focus clavier est visible (anneau de focus, WCAG 2.4.7)."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "hover, focus",
+      "property": "background-color, color, border-radius, box-shadow",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "changement de date",
+      "property": "transform, width : un indicateur unique glisse vers la date active, avec un léger rebond",
+      "duration": "--rt-motion-duration-450",
+      "easing": "--rt-motion-easing-bounce"
+    }
+  ],
+  "figma": {
+    "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+    "nodeId": "21284:16079",
+    "atoms": [
+      {
+        "name": ".DayStripeItem",
+        "nodeId": "21445:8464",
+        "variants": 14
+      }
+    ],
+    "variants": 36
+  }
+}

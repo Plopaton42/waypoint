@@ -1,0 +1,125 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "circle-dot",
+  "thumbnail": {
+    "props": {
+      "modelValue": "centre"
+    }
+  },
+  "chooser": {
+    "lead": "Deux questions : le guide propose la forme du groupe.",
+    "steps": [
+      {
+        "title": "Que choisit-on ?",
+        "options": [
+          {
+            "id": "cards",
+            "label": "Un choix à bien lire",
+            "hint": "Un mode, une offre, avec son détail.",
+            "set": {
+              "variant": "card"
+            },
+            "why": "La carte est la forme de base : toute sa surface se clique, et celle du choix fait se teinte."
+          },
+          {
+            "id": "row",
+            "label": "Un critère dans une liste",
+            "hint": "Les choix d'un filtre, d'un menu.",
+            "set": {
+              "variant": "row"
+            },
+            "why": "En ligne légère (row), le choix se teinte au survol et une fois fait, sans cadre. Chaque ligne peut porter un compteur."
+          },
+          {
+            "id": "simple",
+            "label": "Une option dans un formulaire dense",
+            "hint": "Un réglage parmi beaucoup d'autres.",
+            "set": {
+              "variant": "plain"
+            },
+            "why": "Avec plain, il reste le bouton et son texte. La cible se réduit d'autant."
+          }
+        ]
+      },
+      {
+        "title": "Où va le texte ?",
+        "options": [
+          {
+            "id": "end",
+            "label": "Après le bouton",
+            "hint": "Le cas courant.",
+            "set": {
+              "labelPosition": "end"
+            },
+            "why": "Le bouton d'abord : l'œil suit la colonne."
+          },
+          {
+            "id": "start",
+            "label": "Avant le bouton",
+            "hint": "Une liste de réglages.",
+            "set": {
+              "labelPosition": "start"
+            },
+            "why": "Le texte d'abord, le bouton calé en bout de ligne."
+          }
+        ]
+      }
+    ]
+  },
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "checkbox",
+          "label": "Des choix qui se cumulent",
+          "props": {
+            "variant": "plain"
+          }
+        },
+        {
+          "component": "filter-select",
+          "label": "Filtrer une liste"
+        }
+      ]
+    },
+    {
+      "section": "Le texte",
+      "vary": "labelPosition",
+      "base": {
+        "modelValue": "centre"
+      }
+    },
+    {
+      "section": "La forme",
+      "vary": "variant",
+      "base": {
+        "modelValue": "centre"
+      }
+    },
+    {
+      "section": "L'erreur",
+      "vary": "invalid"
+    },
+    {
+      "section": "La taille",
+      "vary": "size",
+      "base": {
+        "modelValue": "centre"
+      }
+    }
+  ],
+  "context": {
+    "props": {
+      "modelValue": "centre",
+      "fill": true
+    }
+  },
+  "stage": {
+    "width": 320
+  }
+}

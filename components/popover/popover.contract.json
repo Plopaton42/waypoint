@@ -1,0 +1,107 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "popover",
+  "title": "Popover",
+  "status": "draft",
+  "category": "overlay",
+  "summary": "Panneau flottant de contenu libre, avec un pointeur vers son déclencheur.",
+  "props": [
+    {
+      "name": "side",
+      "category": "modifier",
+      "type": "enum",
+      "values": ["top", "right", "bottom", "left"],
+      "default": "top",
+      "platform": "both",
+      "figma": {
+        "default": "left"
+      },
+      "description": "Côté du panneau qui porte le pointeur, face au déclencheur : `top` place le panneau sous lui."
+    },
+    {
+      "name": "align",
+      "category": "modifier",
+      "type": "enum",
+      "values": ["start", "center", "end"],
+      "default": "center",
+      "platform": "both",
+      "description": "Place du pointeur le long de ce côté : au début, au centre ou à la fin."
+    },
+    {
+      "name": "open",
+      "category": "modifier",
+      "type": "boolean",
+      "platform": "vue",
+      "description": "Avec un déclencheur : pilote l'ouverture depuis le parent, en `v-model:open`. Sans cette prop, le composant gère son ouverture seul."
+    },
+    {
+      "name": "ariaLabel",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Nom accessible du panneau, quand son contenu n'a pas de titre."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "description": "Contenu du panneau : menu d'actions, réglages, texte.",
+      "figma": "content",
+      "demo": ["settings", "menu", "text", "empty"]
+    },
+    {
+      "name": "trigger",
+      "description": "Le bouton qui ouvre le panneau. Présent, le panneau s'ancre à lui et s'ouvre au clic ; absent, le panneau est rendu seul, comme dans Figma."
+    }
+  ],
+  "events": [
+    {
+      "name": "update:open",
+      "payload": "boolean",
+      "description": "Émis quand le panneau s'ouvre ou se ferme."
+    }
+  ],
+  "a11y": {
+    "element": "div, ajouté en fin de body quand le panneau est ancré à un déclencheur",
+    "role": "dialog",
+    "keyboard": [
+      {
+        "keys": "Entrée, Espace",
+        "action": "Sur le déclencheur : ouvre ou ferme le panneau."
+      },
+      {
+        "keys": "Tab",
+        "action": "Parcourt les éléments du panneau, puis revient au reste de la page."
+      },
+      {
+        "keys": "Échap",
+        "action": "Ferme le panneau et rend le focus au déclencheur."
+      }
+    ],
+    "rules": [
+      "Le déclencheur porte aria-expanded et aria-controls : l'état du panneau est annoncé.",
+      "À l'ouverture, le focus entre dans le panneau ; à la fermeture, il revient au déclencheur (WCAG 2.4.3).",
+      "Le panneau se ferme avec Échap et au clic en dehors.",
+      "Le panneau a un nom accessible : un titre dans son contenu, ou la prop ariaLabel.",
+      "Le déclencheur est un bouton, pas un élément survolé : le panneau ne s'ouvre jamais au survol."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "ouverture",
+      "property": "opacity, scale : la bulle grandit depuis le déclencheur avec un léger rebond",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-bounce"
+    },
+    {
+      "trigger": "fermeture",
+      "property": "opacity, scale",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    }
+  ],
+  "figma": {
+    "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+    "nodeId": "17805:10329"
+  }
+}

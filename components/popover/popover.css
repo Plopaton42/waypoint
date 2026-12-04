@@ -1,0 +1,152 @@
+@layer rt.components {
+  .rt-popover {
+    --_surface: var(--rt-popover-surface);
+    --_border: var(--rt-popover-border);
+    --_stroke: var(--rt-popover-control-border-width-md);
+    --_pointer: var(--rt-popover-control-pointer-size-md);
+    --_pointer-inset: calc(var(--rt-popover-control-radius-md) + var(--_pointer));
+
+    position: relative;
+    display: inline-flex;
+    box-sizing: border-box;
+    gap: var(--rt-popover-control-gap-md);
+    padding: var(--rt-popover-control-py-md) var(--rt-popover-control-px-md);
+    border: var(--_stroke) solid var(--_border);
+    border-radius: var(--rt-popover-control-radius-md);
+    background-color: var(--_surface);
+    box-shadow: var(--rt-effect-elevation-tooltip);
+    color: var(--rt-color-scene-default-on-surface);
+    font-family: var(--rt-typography-font-family-base), sans-serif;
+    font-size: var(--rt-typography-body-sm-font-size);
+    font-weight: var(--rt-typography-font-weight-regular);
+    line-height: var(--rt-typography-body-sm-line-height);
+  }
+
+  .rt-popover__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rt-dimension-gap-4);
+    border-radius: var(--rt-dimension-radius-8);
+  }
+
+  /* Bulle ancrée à un déclencheur : elle grandit depuis lui avec un léger rebond. */
+  .rt-popover[data-state] {
+    /* Au-dessus de la page : le calque d'une bulle ancrée, sorti du flux en fin de body. */
+    z-index: 50;
+    animation: rt-popover-in var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
+  }
+
+  .rt-popover[data-state="closed"] {
+    animation: rt-popover-out var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  /* Le pointeur d'une bulle seule : un carré tourné, centré sur le contour du bord que nomme `side`
+     (les pourcentages partent de l'intérieur du contour, d'où le demi-trait ajouté),
+     placé au début, au centre ou à la fin de ce bord par `align`. */
+  .rt-popover__tip {
+    position: absolute;
+    box-sizing: border-box;
+    width: var(--_pointer);
+    height: var(--_pointer);
+    border-right: var(--_stroke) solid var(--_border);
+    border-bottom: var(--_stroke) solid var(--_border);
+    border-bottom-right-radius: var(--rt-dimension-radius-2);
+    background-color: var(--_surface);
+    translate: -50% -50%;
+  }
+
+  .rt-popover--bottom > .rt-popover__tip {
+    top: calc(100% + var(--_stroke) / 2);
+    rotate: 45deg;
+  }
+
+  .rt-popover--top > .rt-popover__tip {
+    top: calc(var(--_stroke) / -2);
+    rotate: -135deg;
+  }
+
+  .rt-popover--right > .rt-popover__tip {
+    left: calc(100% + var(--_stroke) / 2);
+    rotate: -45deg;
+  }
+
+  .rt-popover--left > .rt-popover__tip {
+    left: calc(var(--_stroke) / -2);
+    rotate: 135deg;
+  }
+
+  .rt-popover--top.rt-popover--start > .rt-popover__tip,
+  .rt-popover--bottom.rt-popover--start > .rt-popover__tip {
+    left: var(--_pointer-inset);
+  }
+
+  .rt-popover--top.rt-popover--center > .rt-popover__tip,
+  .rt-popover--bottom.rt-popover--center > .rt-popover__tip {
+    left: 50%;
+  }
+
+  .rt-popover--top.rt-popover--end > .rt-popover__tip,
+  .rt-popover--bottom.rt-popover--end > .rt-popover__tip {
+    left: calc(100% - var(--_pointer-inset));
+  }
+
+  .rt-popover--left.rt-popover--start > .rt-popover__tip,
+  .rt-popover--right.rt-popover--start > .rt-popover__tip {
+    top: var(--_pointer-inset);
+  }
+
+  .rt-popover--left.rt-popover--center > .rt-popover__tip,
+  .rt-popover--right.rt-popover--center > .rt-popover__tip {
+    top: 50%;
+  }
+
+  .rt-popover--left.rt-popover--end > .rt-popover__tip,
+  .rt-popover--right.rt-popover--end > .rt-popover__tip {
+    top: calc(100% - var(--_pointer-inset));
+  }
+
+  /* Le pointeur d'une bulle ancrée : la moitié d'un carré tourné, qui vise le déclencheur. */
+  .rt-popover__pointer {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    width: calc(2 * var(--_pointer));
+    height: var(--_pointer);
+    margin-top: calc(-1 * var(--_stroke));
+  }
+
+  .rt-popover__pointer::before {
+    position: absolute;
+    top: calc(var(--_pointer) / -2);
+    left: calc(var(--_pointer) / 2);
+    box-sizing: border-box;
+    width: var(--_pointer);
+    height: var(--_pointer);
+    border: var(--_stroke) solid var(--_border);
+    border-radius: var(--rt-dimension-radius-2);
+    background-color: var(--_surface);
+    content: "";
+    rotate: 45deg;
+  }
+
+  @keyframes rt-popover-in {
+    from {
+      opacity: 0;
+      scale: var(--rt-motion-scale-press);
+    }
+  }
+
+  @keyframes rt-popover-out {
+    to {
+      opacity: 0;
+      scale: var(--rt-motion-scale-press);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rt-popover[data-state],
+    .rt-popover[data-state="closed"] {
+      animation: none;
+    }
+  }
+}

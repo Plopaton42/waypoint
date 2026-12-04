@@ -1,0 +1,138 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "panel-bottom",
+  "stage": {
+    "width": 390
+  },
+  "thumbnail": {
+    "width": 300,
+    "props": {
+      "modelValue": "2"
+    }
+  },
+  "chooser": {
+    "lead": "Deux questions : la forme de la barre, puis l'affichage des libellés.",
+    "steps": [
+      {
+        "title": "Le contenu défile-t-il sous la barre ?",
+        "options": [
+          {
+            "id": "docked",
+            "label": "Non, la barre ferme l'écran",
+            "hint": "Le cas général.",
+            "set": {
+              "floating": false
+            },
+            "why": "La barre pleine sépare le contenu de la navigation."
+          },
+          {
+            "id": "floating",
+            "label": "Oui, l'écran est une surface continue",
+            "hint": "Carte, fil, galerie.",
+            "set": {
+              "floating": true
+            },
+            "why": "La barre flotte en pilule : le contenu reste visible autour d'elle."
+          }
+        ]
+      },
+      {
+        "title": "Les icônes se comprennent-elles seules ?",
+        "options": [
+          {
+            "id": "labels",
+            "label": "Non, ou pas toutes",
+            "hint": "Le cas général.",
+            "set": {
+              "showLabel": true
+            },
+            "why": "Le libellé lève le doute : c'est le réglage par défaut."
+          },
+          {
+            "id": "icons",
+            "label": "Oui, sans hésitation",
+            "hint": "Accueil, recherche, profil.",
+            "set": {
+              "showLabel": false
+            },
+            "why": "Sans libellé, la barre est plus basse. Chaque destination garde son nom pour les lecteurs d'écran."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Garder les libellés",
+      "do": {
+        "caption": "Icône et libellé : la destination se lit sans deviner.",
+        "examples": [
+          {
+            "showLabel": true,
+            "modelValue": "2"
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Des icônes seules pour gagner quelques pixels.",
+        "examples": [
+          {
+            "showLabel": false,
+            "modelValue": "2"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Les destinations",
+      "examples": [
+        {
+          "label": "Accueil actif",
+          "props": {
+            "modelValue": "1"
+          }
+        },
+        {
+          "label": "Activité active",
+          "props": {
+            "modelValue": "3"
+          }
+        }
+      ]
+    },
+    {
+      "section": "La barre flottante",
+      "examples": [
+        {
+          "label": "Barre pleine",
+          "props": {
+            "floating": false,
+            "modelValue": "2"
+          }
+        },
+        {
+          "label": "Barre flottante",
+          "props": {
+            "floating": true,
+            "modelValue": "2"
+          }
+        }
+      ]
+    },
+    {
+      "section": "Le libellé",
+      "vary": "showLabel"
+    }
+  ],
+  "context": {
+    "props": {
+      "modelValue": "2"
+    }
+  }
+}

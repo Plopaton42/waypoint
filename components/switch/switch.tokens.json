@@ -1,0 +1,88 @@
+{
+  "toggle": {
+    "(knob)": {
+      "surface": {
+        "$type": "color",
+        "$value": "{color.scene.default.surface}"
+      }
+    },
+    "[control]": {
+      "(knob)": {
+        "radius": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.radius.full}"
+          }
+        },
+        "width": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.width.26}"
+          }
+        }
+      },
+      "min-height": {
+        "sm": {
+          "$type": "number",
+          "$value": "{dimension.height.content.h-32}"
+        },
+        "xs": {
+          "$type": "number",
+          "$value": "{dimension.height.content.h-28}"
+        },
+        "xxs": {
+          "$type": "number",
+          "$value": "{dimension.height.content.h-24}"
+        }
+      },
+      "radius": {
+        "md": {
+          "$type": "number",
+          "$value": "{dimension.radius.full}"
+        }
+      },
+      "width": {
+        "md": {
+          "$type": "number",
+          "$value": "{dimension.width.58}"
+        }
+      }
+    },
+    "active": {
+      "border": {
+        "$type": "color",
+        "$value": "{color.action.primary.border}"
+      },
+      "on-surface": {
+        "$type": "color",
+        "$value": "{color.action.primary.surface}"
+      },
+      "surface-hover": {
+        "$type": "color",
+        "$value": "{color.action.primary.surface-hover}"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "{color.action.primary.surface}"
+      }
+    },
+    "default": {
+      "border": {
+        "$type": "color",
+        "$value": "{color.action.neutral-alt.border}"
+      },
+      "on-surface": {
+        "$type": "color",
+        "$value": "{color.action.neutral-alt.on-surface}"
+      },
+      "surface-hover": {
+        "$type": "color",
+        "$value": "{color.action.neutral-alt.surface-hover}"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "{color.action.neutral-alt.surface}"
+      }
+    }
+  }
+}

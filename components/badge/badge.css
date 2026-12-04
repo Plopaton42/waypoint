@@ -1,0 +1,130 @@
+@layer rt.components {
+  .rt-badge {
+    --_size: var(--rt-badge-control-size-md);
+    --_font: var(--rt-typography-body-sm-font-size);
+
+    display: inline-block;
+    box-sizing: border-box;
+    flex: none;
+    min-width: var(--_size);
+    height: var(--_size);
+    padding: 0 var(--rt-badge-control-padding-px);
+    border-radius: var(--rt-badge-control-radius);
+    background-color: var(--_surface);
+    color: var(--_on-surface);
+    font-family: var(--rt-typography-font-family-base), sans-serif;
+    font-size: var(--_font);
+    font-weight: var(--rt-typography-font-weight-bold);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--_size);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* Tailles : 16, 20, 24 et 28 px de côté. */
+  .rt-badge--sm {
+    --_size: var(--rt-badge-control-size-sm);
+    --_font: var(--rt-typography-caption-md-font-size);
+  }
+
+  .rt-badge--lg {
+    --_size: var(--rt-badge-control-size-lg);
+  }
+
+  .rt-badge--xl {
+    --_size: var(--rt-badge-control-size-xl);
+    --_font: var(--rt-typography-body-md-font-size);
+  }
+
+  /* Couleurs : une paire fond / nombre par couleur et par poids. `soft` : fond pâle. `solid` :
+     fond plein. `inverted` : fond de surface, à poser sur un élément déjà teinté. */
+  .rt-badge--default.rt-badge--soft {
+    --_surface: var(--rt-badge-default-soft-surface);
+    --_on-surface: var(--rt-badge-default-soft-on-surface);
+  }
+
+  .rt-badge--default.rt-badge--solid {
+    --_surface: var(--rt-badge-default-solid-surface);
+    --_on-surface: var(--rt-badge-default-solid-on-surface);
+  }
+
+  .rt-badge--default.rt-badge--inverted {
+    --_surface: var(--rt-badge-default-inverted-surface);
+    --_on-surface: var(--rt-badge-default-inverted-on-surface);
+  }
+
+  .rt-badge--info.rt-badge--soft {
+    --_surface: var(--rt-badge-info-soft-surface);
+    --_on-surface: var(--rt-badge-info-soft-on-surface);
+  }
+
+  .rt-badge--info.rt-badge--solid {
+    --_surface: var(--rt-badge-info-solid-surface);
+    --_on-surface: var(--rt-badge-info-solid-on-surface);
+  }
+
+  .rt-badge--info.rt-badge--inverted {
+    --_surface: var(--rt-badge-info-inverted-surface);
+    --_on-surface: var(--rt-badge-info-inverted-on-surface);
+  }
+
+  .rt-badge--success.rt-badge--soft {
+    --_surface: var(--rt-badge-success-soft-surface);
+    --_on-surface: var(--rt-badge-success-soft-on-surface);
+  }
+
+  .rt-badge--success.rt-badge--solid {
+    --_surface: var(--rt-badge-success-solid-surface);
+    --_on-surface: var(--rt-badge-success-solid-on-surface);
+  }
+
+  .rt-badge--success.rt-badge--inverted {
+    --_surface: var(--rt-badge-success-inverted-surface);
+    --_on-surface: var(--rt-badge-success-inverted-on-surface);
+  }
+
+  .rt-badge--warning.rt-badge--soft {
+    --_surface: var(--rt-badge-warning-soft-surface);
+    --_on-surface: var(--rt-badge-warning-soft-on-surface);
+  }
+
+  .rt-badge--warning.rt-badge--solid {
+    --_surface: var(--rt-badge-warning-solid-surface);
+    --_on-surface: var(--rt-badge-warning-solid-on-surface);
+  }
+
+  .rt-badge--warning.rt-badge--inverted {
+    --_surface: var(--rt-badge-warning-inverted-surface);
+    --_on-surface: var(--rt-badge-warning-inverted-on-surface);
+  }
+
+  .rt-badge--danger.rt-badge--soft {
+    --_surface: var(--rt-badge-danger-soft-surface);
+    --_on-surface: var(--rt-badge-danger-soft-on-surface);
+  }
+
+  .rt-badge--danger.rt-badge--solid {
+    --_surface: var(--rt-badge-danger-solid-surface);
+    --_on-surface: var(--rt-badge-danger-solid-on-surface);
+  }
+
+  .rt-badge--danger.rt-badge--inverted {
+    --_surface: var(--rt-badge-danger-inverted-surface);
+    --_on-surface: var(--rt-badge-danger-inverted-on-surface);
+  }
+
+  .rt-badge--special.rt-badge--soft {
+    --_surface: var(--rt-badge-special-soft-surface);
+    --_on-surface: var(--rt-badge-special-soft-on-surface);
+  }
+
+  .rt-badge--special.rt-badge--solid {
+    --_surface: var(--rt-badge-special-solid-surface);
+    --_on-surface: var(--rt-badge-special-solid-on-surface);
+  }
+
+  .rt-badge--special.rt-badge--inverted {
+    --_surface: var(--rt-badge-special-inverted-surface);
+    --_on-surface: var(--rt-badge-special-inverted-on-surface);
+  }
+}

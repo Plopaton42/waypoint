@@ -1,0 +1,105 @@
+effect|elevation/lg|DROP_SHADOW:0,0,12,0,#00000008;DROP_SHADOW:0,4,24,4,#101a3008;DROP_SHADOW:0,8,40,4,#1a44a20d
+effect|elevation/md|DROP_SHADOW:0,0,7.3,0,#00000008;DROP_SHADOW:0,0,15,3,#101a3005;DROP_SHADOW:0,0,21.3,2,#1a44a20a
+effect|elevation/sm|DROP_SHADOW:0,0,4,0,#00000008;DROP_SHADOW:0,0,8,1,#101a3005;DROP_SHADOW:0,0,12,1,#1a44a208
+effect|elevation/tooltip|DROP_SHADOW:0,2,3,0,#0000000a;DROP_SHADOW:0,0,2,0,#0000000d;DROP_SHADOW:0,2,4,0,#00000005
+effect|focus/lg-alt|DROP_SHADOW:0,1,2,0,#0a0d1205;DROP_SHADOW:0,0,0,6,#9fbfffff;DROP_SHADOW:0,0,0,3,#ffffffff
+effect|focus/lg|INNER_SHADOW:0,-2,0,0,#0a0d120d;INNER_SHADOW:0,0,0,1,#0a0d122e;DROP_SHADOW:0,1,2,0,#0a0d120d;DROP_SHADOW:0,0,0,6,#9fbfffff;DROP_SHADOW:0,0,0,3,#ffffffff
+effect|focus/md|INNER_SHADOW:0,0,0,1,#0a0d122e;DROP_SHADOW:0,1,2,0,#0a0d120d;DROP_SHADOW:0,0,0,4,#9fbfffff;DROP_SHADOW:0,0,0,2,#ffffffff
+effect|toggle/knob-off|DROP_SHADOW:0,0,5,0.5,#0001171a
+effect|toggle/knob-on|DROP_SHADOW:0,0,5,1,#001f5d40
+effect|utilities-style/button-alt|
+effect|utilities-style/button|INNER_SHADOW:0,-2,0,0,#0a0d120d;INNER_SHADOW:0,0,0,1,#0a0d122e;DROP_SHADOW:0,1,2,0,#0a0d120d
+text|Calendar / Bold|DM Sans|Bold|16|23.47px|1%|ORIGINAL|NONE
+text|Calendar / Medium|DM Sans|Medium|16|23.47px|1%|ORIGINAL|NONE
+text|Calendar / Regular|DM Sans|Regular|16|23.47px|1%|ORIGINAL|NONE
+text|Calendar / SemiBold|DM Sans|SemiBold|18|150%|0%|ORIGINAL|NONE
+text|body/1000/body-large|DM Sans|Bold|18|130%|0%|ORIGINAL|NONE
+text|body/1000/body-medium|DM Sans|Bold|16|130%|0%|ORIGINAL|NONE
+text|body/1000/body-small|DM Sans|Bold|14|130%|0%|ORIGINAL|NONE
+text|body/250/body-large|DM Sans|Medium|18|130%|0%|ORIGINAL|NONE
+text|body/250/body-medium|DM Sans|Medium|16|130%|0%|ORIGINAL|NONE
+text|body/250/body-small|DM Sans|Medium|14|130%|0%|ORIGINAL|NONE
+text|body/400/body-large|DM Sans|Regular|18|130%|0%|ORIGINAL|NONE
+text|body/400/body-medium|DM Sans|Regular|16|130%|0%|ORIGINAL|NONE
+text|body/400/body-small|DM Sans|Regular|14|130%|0%|ORIGINAL|NONE
+text|body/500/body-large|DM Sans|Medium|18|130%|0%|ORIGINAL|NONE
+text|body/500/body-medium|DM Sans|Medium|16|130%|0%|ORIGINAL|NONE
+text|body/500/body-small|DM Sans|Medium|14|130%|0%|ORIGINAL|NONE
+text|body/700/body-large|DM Sans|Bold|18|130%|0%|ORIGINAL|NONE
+text|body/700/body-medium|DM Sans|Bold|16|130%|0%|ORIGINAL|NONE
+text|body/700/body-small|DM Sans|Bold|14|130%|0%|ORIGINAL|NONE
+text|button/button-lg|DM Sans|Bold|16|24px|0%|ORIGINAL|NONE
+text|button/button-md|DM Sans|Bold|14|20px|0%|ORIGINAL|NONE
+text|button/button-sm|DM Sans|Bold|14|20px|0%|ORIGINAL|NONE
+text|button/button-xl|DM Sans|Bold|18|24px|0%|ORIGINAL|NONE
+text|button/button-xxl|DM Sans|Bold|20|26px|0%|ORIGINAL|NONE
+text|caption/400/caption-medium|DM Sans|Regular|12|130%|0%|ORIGINAL|NONE
+text|caption/500/caption-medium|DM Sans|Medium|12|130%|0%|ORIGINAL|NONE
+text|caption/700/caption-medium|DM Sans|Bold|12|130%|0%|ORIGINAL|NONE
+text|fluid-display/sm/1000/display-large|DM Sans|Regular|75|100%|0%|ORIGINAL|NONE
+text|fluid-display/sm/1000/display-medium|DM Sans|Regular|65|100%|0%|ORIGINAL|NONE
+text|fluid-display/sm/1000/display-small|DM Sans|Regular|57|100%|0%|ORIGINAL|NONE
+text|fluid-display/sm/700/display-large|DM Sans|Bold|57|110%|0%|ORIGINAL|NONE
+text|fluid-display/sm/700/display-medium|DM Sans|Bold|49|110%|0%|ORIGINAL|NONE
+text|fluid-display/sm/700/display-small|DM Sans|Bold|43|110%|0%|ORIGINAL|NONE
+text|fluid-display/xl/1000/display-large|DM Sans|Bold|75|100%|0%|ORIGINAL|NONE
+text|fluid-display/xl/1000/display-medium|DM Sans|Bold|65|100%|0%|ORIGINAL|NONE
+text|fluid-display/xl/1000/display-small|DM Sans|Bold|57|100%|0%|ORIGINAL|NONE
+text|fluid-display/xl/700/display-large|DM Sans|Bold|57|110%|0%|ORIGINAL|NONE
+text|fluid-display/xl/700/display-medium|DM Sans|Bold|49|110%|0%|ORIGINAL|NONE
+text|fluid-display/xl/700/display-small|DM Sans|Bold|43|110%|0%|ORIGINAL|NONE
+text|fluid-heading/sm/1000/heading-01|DM Sans|Regular|32|110%|0%|ORIGINAL|NONE
+text|fluid-heading/sm/1000/heading-02|DM Sans|Regular|28|110%|0%|ORIGINAL|NONE
+text|fluid-heading/sm/1000/heading-03|DM Sans|Regular|24|110%|0%|ORIGINAL|NONE
+text|fluid-heading/sm/1000/heading-04|DM Sans|Regular|21|110%|0%|ORIGINAL|NONE
+text|fluid-heading/sm/700/heading-01|DM Sans|Bold|32|110%|0%|ORIGINAL|NONE
+text|fluid-heading/sm/700/heading-02|DM Sans|Bold|28|110%|0%|ORIGINAL|NONE
+text|fluid-heading/sm/700/heading-03|DM Sans|Bold|24|110%|0%|ORIGINAL|NONE
+text|fluid-heading/sm/700/heading-04|DM Sans|Bold|21|110%|0%|ORIGINAL|NONE
+text|fluid-heading/xl/1000/heading-01|DM Sans|Regular|49|100%|0%|ORIGINAL|NONE
+text|fluid-heading/xl/1000/heading-02|DM Sans|Regular|37|100%|0%|ORIGINAL|NONE
+text|fluid-heading/xl/1000/heading-03|DM Sans|Regular|32|100%|0%|ORIGINAL|NONE
+text|fluid-heading/xl/1000/heading-04|DM Sans|Regular|28|100%|0%|ORIGINAL|NONE
+text|fluid-heading/xl/700/heading-01|DM Sans|Bold|49|100%|0%|ORIGINAL|NONE
+text|fluid-heading/xl/700/heading-02|DM Sans|Bold|37|100%|0%|ORIGINAL|NONE
+text|fluid-heading/xl/700/heading-03|DM Sans|Bold|32|100%|0%|ORIGINAL|NONE
+text|fluid-heading/xl/700/heading-04|DM Sans|Bold|28|100%|0%|ORIGINAL|NONE
+text|fluid-sub-heading/sm/1000/sub-heading-large|DM Sans|Regular|24|110%|0%|ORIGINAL|NONE
+text|fluid-sub-heading/sm/1000/sub-heading-medium|DM Sans|Regular|21|110%|0%|ORIGINAL|NONE
+text|fluid-sub-heading/sm/1000/sub-heading-small|DM Sans|Regular|18|110%|0%|ORIGINAL|NONE
+text|fluid-sub-heading/sm/700/sub-heading-large|DM Sans|Bold|24|110%|0%|ORIGINAL|NONE
+text|fluid-sub-heading/sm/700/sub-heading-medium|DM Sans|Bold|21|110%|0%|ORIGINAL|NONE
+text|fluid-sub-heading/sm/700/sub-heading-small|DM Sans|Bold|18|110%|0%|ORIGINAL|NONE
+text|fluid-sub-heading/xl/1000/sub-heading-large|DM Sans|Regular|32|100%|0%|ORIGINAL|NONE
+text|fluid-sub-heading/xl/1000/sub-heading-medium|DM Sans|Regular|28|100%|0%|ORIGINAL|NONE
+text|fluid-sub-heading/xl/1000/sub-heading-small|DM Sans|Regular|24|100%|0%|ORIGINAL|NONE
+text|fluid-sub-heading/xl/700/sub-heading-large|DM Sans|Bold|32|100%|0%|ORIGINAL|NONE
+text|fluid-sub-heading/xl/700/sub-heading-medium|DM Sans|Bold|28|100%|0%|ORIGINAL|NONE
+text|fluid-sub-heading/xl/700/sub-heading-small|DM Sans|Bold|24|100%|0%|ORIGINAL|NONE
+text|helper/helper-medium|DM Sans|Regular|14|130%|0%|ORIGINAL|NONE
+text|label/label-extra-small|DM Sans|Regular|10|130%|0%|ORIGINAL|NONE
+text|label/label-medium|DM Sans|Regular|16|130%|0%|ORIGINAL|NONE
+text|label/label-small|DM Sans|Regular|12|130%|0%|ORIGINAL|NONE
+text|legal/400/legal-medium|DM Sans|Regular|12|130%|0%|ORIGINAL|NONE
+text|legal/700/legal-medium|DM Sans|Bold|12|130%|0%|ORIGINAL|NONE
+text|link/400/link-estra-small|DM Sans|Regular|12|130%|0%|ORIGINAL|UNDERLINE
+text|link/400/link-large|DM Sans|Regular|18|130%|0%|ORIGINAL|UNDERLINE
+text|link/400/link-medium|DM Sans|Regular|16|130%|0%|ORIGINAL|UNDERLINE
+text|link/400/link-small|DM Sans|Regular|14|130%|0%|ORIGINAL|UNDERLINE
+text|link/700/link-extra-small|DM Sans|Bold|12|130%|0%|ORIGINAL|UNDERLINE
+text|link/700/link-large|DM Sans|Bold|18|130%|0%|ORIGINAL|UNDERLINE
+text|link/700/link-medium|DM Sans|Bold|16|130%|0%|ORIGINAL|UNDERLINE
+text|link/700/link-small|DM Sans|Bold|14|130%|0%|ORIGINAL|UNDERLINE
+text|overline/overline|DM Sans|Bold|12|110%|0%|UPPER|NONE
+text|special/focus/focus-2xl|DM Sans|Regular|21|100%|0%|ORIGINAL|NONE
+text|special/focus/focus-3xl|DM Sans|Regular|24|100%|0%|ORIGINAL|NONE
+text|special/focus/focus-4xl|DM Sans|Regular|28|100%|0%|ORIGINAL|NONE
+text|special/focus/focus-large|DM Sans|Regular|18|100%|0%|ORIGINAL|NONE
+text|special/focus/focus-medium|DM Sans|Regular|16|100%|0%|ORIGINAL|NONE
+text|special/focus/focus-small|DM Sans|Regular|14|100%|0%|ORIGINAL|NONE
+text|special/inline/inline-large|DM Sans|Regular|18|auto|0%|ORIGINAL|STRIKETHROUGH
+text|special/inline/inline-medium|DM Sans|Regular|16|auto|0%|ORIGINAL|STRIKETHROUGH
+text|special/inline/inline-small|DM Sans|Regular|14|auto|0%|ORIGINAL|STRIKETHROUGH
+text|special/italic/italic-large|DM Sans|Italic|18|auto|0%|ORIGINAL|NONE
+text|special/italic/italic-medium|DM Sans|Italic|16|auto|0%|ORIGINAL|NONE
+text|special/italic/italic-small|DM Sans|Italic|14|auto|0%|ORIGINAL|NONE

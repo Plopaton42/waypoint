@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
+import { demoOf, demoProps } from "./demo"
 import { catalog } from "./registry"
 import FitPreview from "./ui/FitPreview.vue"
 import LibraryHero from "./ui/LibraryHero.vue"
@@ -19,9 +20,18 @@ const list = computed(() => {
         )),
   )
 })
-// Aperçu d'une carte : le composant avec ses valeurs par défaut et un libellé générique.
-const previewProps = (item: (typeof catalog)[number]) =>
-  item.entry.contract.props.some((prop) => prop.name === "label") ? { label: "Label" } : {}
+// Aperçu d'une carte : le composant avec son contenu de démonstration, et les réglages de
+// miniature de sa doc (`thumbnail` de <nom>.docs.json).
+const previews = new Map(
+  catalog.map((item) => [
+    item.id,
+    {
+      component: demoOf(item.entry, item.entry.docs.thumbnail?.slots),
+      props: demoProps(item.entry, item.entry.docs.thumbnail?.props),
+      width: item.entry.docs.thumbnail?.width,
+    },
+  ]),
+)
 </script>
 
 <template>
@@ -64,9 +74,21 @@ const previewProps = (item: (typeof catalog)[number]) =>
         <a v-for="item in list" :key="item.id" :href="`#/${item.id}`" class="catalog-card">
           <div class="catalog-card__preview">
             <div class="catalog-card__inert">
-              <FitPreview
-                ><component :is="item.entry.component" v-bind="previewProps(item)"
-              /></FitPreview>
+              <FitPreview :max-height="80">
+                <div
+                  class="demo-inline"
+                  :style="
+                    previews.get(item.id)?.width
+                      ? { width: `${previews.get(item.id)?.width}px` }
+                      : undefined
+                  "
+                >
+                  <component
+                    :is="previews.get(item.id)?.component"
+                    v-bind="previews.get(item.id)?.props"
+                  />
+                </div>
+              </FitPreview>
             </div>
           </div>
           <div class="catalog-card__meta">

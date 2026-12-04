@@ -1,0 +1,93 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "page-header",
+  "title": "PageHeader",
+  "status": "draft",
+  "category": "layout",
+  "summary": "Bloc de titre d'un écran : un surtitre éventuel, le titre, un sous-titre, et les actions de l'écran en regard.",
+  "props": [
+    {
+      "name": "size",
+      "category": "size",
+      "type": "enum",
+      "values": ["md", "lg"],
+      "default": "md",
+      "platform": "both",
+      "description": "`md` pour un écran mobile (titre de 24 px). `lg` pour un grand écran (titre de 32 px, marges plus larges)."
+    },
+    {
+      "name": "bordered",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "description": "Filet sous le bloc, pour le détacher du contenu."
+    },
+    {
+      "name": "title",
+      "category": "content",
+      "type": "string",
+      "required": true,
+      "platform": "both",
+      "figma": {
+        "type": "TEXT"
+      },
+      "description": "Titre de l'écran : ce qu'on y fait ou ce qu'on y voit.",
+      "example": "Bonjour, Camille"
+    },
+    {
+      "name": "subtitle",
+      "category": "content",
+      "type": "string",
+      "platform": "both",
+      "figma": {
+        "type": "TEXT"
+      },
+      "description": "Une phrase de contexte sous le titre.",
+      "example": "Voici votre programme de la journée."
+    },
+    {
+      "name": "overline",
+      "category": "content",
+      "type": "string",
+      "platform": "both",
+      "figma": {
+        "type": "TEXT"
+      },
+      "description": "Surtitre court au-dessus du titre : la rubrique, l'étape (« Étape 2 sur 4 »)."
+    },
+    {
+      "name": "level",
+      "category": "behavior",
+      "type": "number",
+      "default": 1,
+      "platform": "vue",
+      "description": "Niveau du titre, de 1 à 6. `1` pour le titre de l'écran ; un niveau plus bas pour le titre d'une section."
+    }
+  ],
+  "slots": [
+    {
+      "name": "actions",
+      "description": "Actions de l'écran, en regard du titre : un ou deux boutons.",
+      "demo": ["empty", "trigger"]
+    }
+  ],
+  "a11y": {
+    "element": "div",
+    "keyboard": [],
+    "rules": [
+      "Le titre est un vrai titre (`h1` à `h6`) : un écran a un seul titre de niveau 1 (WCAG 1.3.1, 2.4.6).",
+      "Le surtitre est écrit en capitales par le style, pas dans le texte : un lecteur d'écran le lit comme un mot (WCAG 1.3.1).",
+      "Le sous-titre a un contraste d'au moins 4,5:1 sur le fond (WCAG 1.4.3).",
+      "L'entrée du texte est coupée quand l'utilisateur demande moins de mouvement (prefers-reduced-motion)."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "changement de titre",
+      "property": "opacity, transform : le texte arrive en glissant de 8 px vers le haut",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-standard"
+    }
+  ]
+}

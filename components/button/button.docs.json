@@ -1,5 +1,12 @@
 {
   "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "mouse-pointer-click",
+  "thumbnail": {
+    "props": {
+      "label": "Label",
+      "leadingIcon": true
+    }
+  },
   "chooser": {
     "lead": "Répondez aux trois questions : le guide propose l'intent, la variante et la taille, avec la justification. La taille est un repère de départ : elle s'aligne d'abord sur la hauteur des contrôles voisins.",
     "steps": [
@@ -228,5 +235,43 @@
         ]
       }
     }
-  ]
+  ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Ergonomie",
+      "examples": [
+        {
+          "label": "action principale",
+          "props": {
+            "label": "Valider"
+          }
+        },
+        {
+          "label": "action secondaire",
+          "props": {
+            "label": "Annuler",
+            "variant": "outlined"
+          }
+        },
+        {
+          "label": "action irréversible",
+          "props": {
+            "label": "Supprimer",
+            "intent": "destructive"
+          }
+        }
+      ],
+      "caption": "Une seule action principale par zone, et le verbe dit ce qui se passe."
+    }
+  ],
+  "context": {
+    "props": {
+      "label": "Continuer",
+      "trailingIcon": true
+    }
+  }
 }

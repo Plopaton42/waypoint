@@ -1,0 +1,80 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "badge",
+  "title": "Badge",
+  "status": "draft",
+  "category": "display",
+  "summary": "Affiche un nombre à côté d'un libellé : des éléments à traiter, des résultats, des choix posés.",
+  "figma": {
+    "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+    "nodeId": "22290:654"
+  },
+  "props": [
+    {
+      "name": "intent",
+      "category": "intent",
+      "type": "enum",
+      "values": ["default", "info", "success", "warning", "danger", "special"],
+      "default": "default",
+      "platform": "both",
+      "description": "Couleur du compteur, selon ce que le nombre veut dire : neutre par défaut, `info` pour une simple indication, `success`, `warning` et `danger` quand le nombre appelle un jugement, `special` (violet) pour ce qui sort du lot sans être un statut : une nouveauté, un contenu généré, une sélection à part."
+    },
+    {
+      "name": "variant",
+      "category": "variant",
+      "type": "enum",
+      "values": ["soft", "solid", "inverted"],
+      "default": "soft",
+      "platform": "both",
+      "description": "`soft` : fond pâle, le cas courant. `solid` : fond plein, pour un nombre qui doit se voir de loin. `inverted` : fond de surface, à poser sur un élément déjà teinté."
+    },
+    {
+      "name": "size",
+      "category": "size",
+      "type": "enum",
+      "values": ["sm", "md", "lg", "xl"],
+      "default": "md",
+      "platform": "both",
+      "description": "Côté du badge : 16, 20, 24 ou 28 px. Il suit la taille du composant qui le porte."
+    },
+    {
+      "name": "count",
+      "category": "content",
+      "type": "number",
+      "required": true,
+      "platform": "both",
+      "example": 4,
+      "description": "Le nombre affiché.",
+      "figma": {
+        "type": "TEXT"
+      }
+    },
+    {
+      "name": "max",
+      "category": "content",
+      "type": "number",
+      "default": 99,
+      "platform": "vue",
+      "description": "Plafond d'affichage : au-delà, le badge affiche le plafond suivi de « + » (« 99+ »)."
+    },
+    {
+      "name": "ariaLabel",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Ce que le nombre veut dire, pour un lecteur d'écran (« 4 bons à affecter »), quand le texte voisin ne le dit pas."
+    }
+  ],
+  "a11y": {
+    "element": "span",
+    "role": "aucun ; role=img quand `ariaLabel` est renseigné",
+    "keyboard": [],
+    "rules": [
+      "Le badge n'est pas interactif et ne prend pas le focus.",
+      "Un nombre seul ne dit pas ce qu'il compte : le libellé voisin le dit, sinon `ariaLabel` le précise.",
+      "La couleur ne porte pas seule le sens : le nombre est toujours lisible, et un état critique est aussi écrit à côté.",
+      "Le texte a un contraste d'au moins 4,5:1 sur son fond."
+    ]
+  },
+  "motion": []
+}

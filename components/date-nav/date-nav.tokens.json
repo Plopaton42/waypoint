@@ -1,0 +1,72 @@
+{
+  "date-nav": {
+    "(display)": {
+      "active": {
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.ambient.surface-alt}"
+        }
+      },
+      "on-surface": {
+        "$type": "color",
+        "$value": "{color.scene.default.on-surface}"
+      }
+    },
+    "[control]": {
+      "border-width": {
+        "$type": "number",
+        "$value": "{dimension.stroke.1}"
+      },
+      "gap": {
+        "(display)": {
+          "$type": "number",
+          "$value": "{dimension.gap.8}"
+        },
+        "default": {
+          "$type": "number",
+          "$value": "{dimension.gap.8}"
+        }
+      },
+      "padding": {
+        "(display)": {
+          "px": {
+            "$type": "number",
+            "$value": "{dimension.padding-x.8}"
+          },
+          "py": {
+            "$type": "number",
+            "$value": "{dimension.padding-y.4}"
+          }
+        },
+        "px": {
+          "$type": "number",
+          "$value": "{dimension.padding-x.6}"
+        },
+        "py": {
+          "$type": "number",
+          "$value": "{dimension.padding-y.6}"
+        }
+      },
+      "radius": {
+        "(display)": {
+          "$type": "number",
+          "$value": "{dimension.radius.10}"
+        },
+        "default": {
+          "$type": "number",
+          "$value": "{dimension.radius.12}"
+        }
+      }
+    },
+    "default": {
+      "border": {
+        "$type": "color",
+        "$value": "{color.scene.ambient.border-subtle}"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "{color.scene.default.surface}"
+      }
+    }
+  }
+}

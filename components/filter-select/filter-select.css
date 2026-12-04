@@ -1,0 +1,385 @@
+@layer rt.components {
+  /* Le filtre : une puce qui ouvre un panneau de choix. */
+  .rt-filter-select {
+    --_surface: var(--rt-filter-select-trigger-default-surface);
+    --_surface-hover: var(--rt-filter-select-trigger-hover-surface);
+    --_border: var(--rt-filter-select-trigger-default-border);
+    --_border-hover: var(--rt-filter-select-trigger-hover-border);
+    --_on-surface: var(--rt-filter-select-trigger-default-on-surface);
+    --_box: var(--rt-filter-select-control-size-chevron-sm);
+    --_icon: var(--rt-filter-select-control-size-icon-sm);
+    --_font: var(--rt-typography-body-sm-font-size);
+    --_count: var(--rt-typography-caption-md-font-size);
+    --_chevron: transparent;
+    --_chevron-hover: var(--rt-filter-select-chevron-active-surface);
+    --_badge: var(--rt-filter-select-counter-surface);
+    --_height: var(--rt-filter-select-control-height-trigger-sm);
+    --_px: var(--rt-filter-select-control-padding-trigger-px-sm);
+    --_pe: var(--rt-filter-select-control-padding-trigger-pe-sm);
+    --_ring: transparent;
+
+    position: relative;
+    display: inline-flex;
+    max-width: 100%;
+    border-radius: var(--rt-filter-select-control-radius-trigger);
+    /* L'anneau de focus est détaché de la puce : entre les deux, on voit le fond de la page. */
+    outline: var(--rt-dimension-stroke-2) solid var(--_ring);
+    outline-offset: var(--rt-dimension-stroke-2);
+    font-family: var(--rt-typography-font-family-base), sans-serif;
+    transition: outline-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  /* Tailles : 28 px de haut par défaut, puis 36 et 44 px, contour compris. Icône, chevron et croix grandissent avec la
+     puce, pour garder les mêmes proportions. */
+  .rt-filter-select--md {
+    --_height: var(--rt-filter-select-control-height-trigger-md);
+    --_px: var(--rt-filter-select-control-padding-trigger-px-md);
+    --_pe: var(--rt-filter-select-control-padding-trigger-pe-md);
+    --_box: var(--rt-filter-select-control-size-chevron-md);
+    --_icon: var(--rt-filter-select-control-size-icon-md);
+    --_count: var(--rt-typography-body-sm-font-size);
+  }
+
+  .rt-filter-select--lg {
+    --_height: var(--rt-filter-select-control-height-trigger-lg);
+    --_px: var(--rt-filter-select-control-padding-trigger-px-lg);
+    --_pe: var(--rt-filter-select-control-padding-trigger-pe-lg);
+    --_box: var(--rt-filter-select-control-size-chevron-lg);
+    --_icon: var(--rt-filter-select-control-size-icon-lg);
+    --_font: var(--rt-typography-body-md-font-size);
+    --_count: var(--rt-typography-body-md-font-size);
+  }
+
+  .rt-filter-select__trigger {
+    display: inline-flex;
+    box-sizing: border-box;
+    align-items: center;
+    gap: var(--rt-filter-select-control-gap-trigger);
+    min-width: 0;
+    min-height: var(--_height);
+    margin: 0;
+    padding: 0 var(--_pe) 0 var(--_px);
+    border: var(--rt-filter-select-control-border-width) solid var(--_border);
+    border-radius: var(--rt-filter-select-control-radius-trigger);
+    outline: none;
+    background-color: var(--_surface);
+    color: var(--_on-surface);
+    font: inherit;
+    cursor: pointer;
+    transition:
+      background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      border-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  /* Sans chevron ni croix, le retrait est le même des deux côtés. */
+  .rt-filter-select--toggle:not(.rt-filter-select--selected.rt-filter-select--dismissible) {
+    --_pe: var(--_px);
+  }
+
+  .rt-filter-select__value {
+    overflow: hidden;
+    font-size: var(--_font);
+    font-weight: var(--rt-typography-font-weight-medium);
+    line-height: var(--_box);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .rt-filter-select__icon {
+    flex: none;
+    width: var(--_icon);
+    height: var(--_icon);
+    stroke-width: var(--rt-icon-stroke-md);
+  }
+
+  /* Le compteur d'un choix multiple : une pastille plus soutenue que la puce. */
+  .rt-filter-select__badge {
+    flex: none;
+    box-sizing: border-box;
+    min-width: var(--_box);
+    padding: 0 var(--rt-filter-select-control-padding-counter-px);
+    border-radius: var(--rt-filter-select-control-radius-chevron);
+    background-color: var(--_badge);
+    color: var(--rt-filter-select-counter-on-surface);
+    font-size: var(--_count);
+    font-weight: var(--rt-typography-font-weight-bold);
+    line-height: var(--_box);
+    text-align: center;
+    transition: background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  /* Le chevron, dans sa case : la case se teinte quand le panneau est ouvert. */
+  .rt-filter-select__chevron,
+  .rt-filter-select__clear {
+    display: inline-flex;
+    box-sizing: border-box;
+    flex: none;
+    width: var(--_box);
+    height: var(--_box);
+    padding: var(--rt-dimension-padding-x-2);
+    border-radius: var(--rt-filter-select-control-radius-chevron);
+  }
+
+  .rt-filter-select__chevron {
+    background-color: var(--_chevron);
+    transition:
+      background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      opacity var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  .rt-filter-select__chevron svg,
+  .rt-filter-select__clear svg {
+    width: 100%;
+    height: 100%;
+    stroke-width: var(--rt-icon-stroke-md);
+  }
+
+  .rt-filter-select__chevron svg {
+    transition: transform var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
+  }
+
+  .rt-filter-select--open .rt-filter-select__chevron svg {
+    transform: rotate(180deg);
+  }
+
+  .rt-filter-select__chevron:hover {
+    background-color: var(--_chevron-hover);
+  }
+
+  /* La croix d'un filtre posé prend la place du chevron, au survol ou au clavier : le chevron
+     s'efface, la croix apparaît au même endroit, sans fond tant qu'on ne la survole pas. */
+  .rt-filter-select__clear {
+    position: absolute;
+    top: 0;
+    right: calc(var(--_pe) + var(--rt-filter-select-control-border-width));
+    bottom: 0;
+    margin: auto 0;
+    border: 0;
+    outline: none;
+    background-color: transparent;
+    color: var(--rt-filter-select-trigger-selected-on-surface);
+    opacity: 0;
+    cursor: pointer;
+    transition:
+      opacity var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  .rt-filter-select__clear:hover {
+    background-color: var(--_chevron-hover);
+  }
+
+  .rt-filter-select__clear:focus-visible {
+    outline: var(--rt-dimension-stroke-2) solid var(--rt-color-focus-ring);
+    outline-offset: var(--rt-dimension-stroke-1);
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    .rt-filter-select--selected.rt-filter-select--dismissible:hover .rt-filter-select__clear {
+      opacity: 1;
+    }
+
+    .rt-filter-select--selected.rt-filter-select--dismissible:not(.rt-filter-select--toggle):hover
+      .rt-filter-select__chevron {
+      opacity: 0;
+    }
+  }
+
+  .rt-filter-select--selected:has(.rt-filter-select__clear:focus-visible)
+    .rt-filter-select__chevron,
+  .rt-filter-select--selected.rt-filter-select--dismissible:not(
+      .rt-filter-select--toggle
+    )[data-rt-state="hover"]
+    .rt-filter-select__chevron {
+    opacity: 0;
+  }
+
+  .rt-filter-select--selected[data-rt-state="hover"] .rt-filter-select__clear {
+    opacity: 1;
+  }
+
+  /* États. `data-rt-state` force un état pour la doc et la QA visuelle. */
+  /* Le survol se lit sur toute la puce, croix comprise. */
+  .rt-filter-select:hover .rt-filter-select__trigger,
+  .rt-filter-select[data-rt-state="hover"] .rt-filter-select__trigger,
+  .rt-filter-select--open .rt-filter-select__trigger,
+  .rt-filter-select[data-rt-state="active"] .rt-filter-select__trigger {
+    border-color: var(--_border-hover);
+    background-color: var(--_surface-hover);
+  }
+
+  .rt-filter-select--open,
+  .rt-filter-select[data-rt-state="active"] {
+    --_chevron: var(--rt-filter-select-chevron-active-surface);
+  }
+
+  /* Posée : fond pâle et contour. Au survol, le fond se soutient. */
+  .rt-filter-select--selected {
+    --_surface: var(--rt-filter-select-trigger-selected-surface);
+    --_surface-hover: var(--rt-filter-select-trigger-selected-hover-surface);
+    --_border: var(--rt-filter-select-trigger-selected-border);
+    --_border-hover: var(--rt-filter-select-trigger-selected-border);
+    --_on-surface: var(--rt-filter-select-trigger-selected-on-surface);
+    --_chevron-hover: var(--rt-filter-select-chevron-selected-active-surface);
+  }
+
+  /* Survolée, la puce posée prend la teinte de sa pastille : la pastille s'éclaircit. */
+  .rt-filter-select--selected:hover,
+  .rt-filter-select--selected[data-rt-state="hover"] {
+    --_badge: var(--rt-filter-select-counter-hover-surface);
+  }
+
+  .rt-filter-select--selected.rt-filter-select--open,
+  .rt-filter-select--selected[data-rt-state="active"] {
+    --_chevron: var(--rt-filter-select-chevron-selected-active-surface);
+  }
+
+  .rt-filter-select:has(.rt-filter-select__trigger:focus-visible),
+  .rt-filter-select[data-rt-state="focus"] {
+    --_ring: var(--rt-color-focus-ring);
+  }
+
+  .rt-filter-select--disabled,
+  .rt-filter-select[data-rt-state="disabled"] {
+    --_surface: var(--rt-filter-select-trigger-disabled-surface);
+    --_surface-hover: var(--rt-filter-select-trigger-disabled-surface);
+    --_border: var(--rt-filter-select-trigger-disabled-border);
+    --_border-hover: var(--rt-filter-select-trigger-disabled-border);
+    --_on-surface: var(--rt-filter-select-trigger-disabled-on-surface);
+  }
+
+  .rt-filter-select--disabled .rt-filter-select__trigger,
+  .rt-filter-select[data-rt-state="disabled"] .rt-filter-select__trigger {
+    cursor: not-allowed;
+  }
+
+  /* Le panneau : un calque au-dessus de la page, ancré sous le filtre. */
+  .rt-filter-select__panel {
+    z-index: 50;
+    display: flex;
+    box-sizing: border-box;
+    flex-direction: column;
+    min-width: var(--rt-filter-select-control-min-width-panel);
+    border: var(--rt-filter-select-control-border-width) solid var(--rt-filter-select-panel-border);
+    border-radius: var(--rt-filter-select-control-radius-panel);
+    outline: none;
+    background-color: var(--rt-filter-select-panel-surface);
+    box-shadow: var(--rt-effect-elevation-md);
+    font-family: var(--rt-typography-font-family-base), sans-serif;
+    animation: rt-filter-select-in var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
+  }
+
+  /* Dans un tiroir, le libellé des choix s'aligne sur le titre : la liste rattrape son retrait. */
+  .rt-filter-select__list--touch {
+    display: block;
+    margin: 0 calc(-1 * var(--rt-filter-select-control-padding-list-px));
+  }
+
+  .rt-filter-select__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--rt-filter-select-control-gap-header);
+    padding: var(--rt-filter-select-control-padding-header-py)
+      var(--rt-filter-select-control-padding-header-pe)
+      var(--rt-filter-select-control-padding-header-py)
+      var(--rt-filter-select-control-padding-header-px);
+    border-bottom: var(--rt-filter-select-control-border-width) solid
+      var(--rt-filter-select-header-border);
+    color: var(--rt-filter-select-header-on-surface);
+  }
+
+  .rt-filter-select__title {
+    font-size: var(--rt-typography-body-sm-font-size);
+    font-weight: var(--rt-typography-font-weight-bold);
+    line-height: var(--rt-typography-body-sm-line-height);
+  }
+
+  .rt-filter-select__total {
+    font-weight: var(--rt-typography-font-weight-medium);
+  }
+
+  .rt-filter-select__close {
+    display: inline-flex;
+    box-sizing: border-box;
+    flex: none;
+    width: var(--rt-filter-select-control-size-close);
+    height: var(--rt-filter-select-control-size-close);
+    margin: 0;
+    padding: var(--rt-dimension-padding-x-4);
+    border: 0;
+    border-radius: var(--rt-filter-select-control-radius-chevron);
+    outline: none;
+    background-color: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  .rt-filter-select__close svg {
+    width: 100%;
+    height: 100%;
+    stroke-width: var(--rt-icon-stroke-md);
+  }
+
+  .rt-filter-select__close:hover {
+    background-color: var(--rt-color-scene-ambient-surface-alt);
+  }
+
+  .rt-filter-select__close:focus-visible {
+    outline: var(--rt-dimension-stroke-2) solid var(--rt-color-focus-ring);
+    outline-offset: var(--rt-dimension-stroke-1);
+  }
+
+  .rt-filter-select__options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rt-filter-select-control-gap-list);
+    padding: var(--rt-filter-select-control-padding-list-py)
+      var(--rt-filter-select-control-padding-list-px);
+    outline: none;
+  }
+
+  .rt-filter-select__list:first-child .rt-filter-select__options {
+    padding-top: var(--rt-filter-select-control-padding-list-edge);
+  }
+
+  .rt-filter-select__list:last-child .rt-filter-select__options {
+    padding-bottom: var(--rt-filter-select-control-padding-list-edge);
+  }
+
+  .rt-filter-select__group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rt-filter-select-control-gap-list);
+  }
+
+  .rt-filter-select__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--rt-filter-select-control-gap-footer);
+    padding: var(--rt-filter-select-control-padding-footer-pt)
+      var(--rt-filter-select-control-padding-footer-px)
+      var(--rt-filter-select-control-padding-footer-pb);
+  }
+
+  @keyframes rt-filter-select-in {
+    from {
+      transform: translateY(calc(-1 * var(--rt-dimension-gap-6)));
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rt-filter-select__panel {
+      animation: none;
+    }
+
+    .rt-filter-select__chevron svg {
+      transition: none;
+    }
+  }
+}

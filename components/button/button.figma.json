@@ -1,7 +1,11 @@
 {
-  "fileKey": "cJIAVenQu95hhQhboiXRQk",
-  "nodeId": "4:2010",
-  "variants": 275,
+  "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+  "nodeId": "17187:1090",
+  "branch": {
+    "name": "button/parite-contrat",
+    "fileKey": "7J2h3B7wMmfOwrDFnQDZPL"
+  },
+  "variants": 550,
   "combinations": [
     "alternative/primary",
     "alternative/secondary",
@@ -17,19 +21,19 @@
   ],
   "props": [
     {
-      "name": "label",
-      "type": "TEXT",
-      "default": "Label"
-    },
-    {
       "name": "leadingIcon",
       "type": "BOOLEAN",
-      "default": false
+      "default": true
     },
     {
       "name": "trailingIcon",
       "type": "BOOLEAN",
       "default": false
+    },
+    {
+      "name": "label",
+      "type": "TEXT",
+      "default": "Label"
     },
     {
       "name": "iconSwap",
@@ -50,14 +54,20 @@
     {
       "name": "size",
       "type": "VARIANT",
-      "values": ["sm", "md", "lg", "xl", "xxl"],
-      "default": "md"
+      "values": ["xxl", "xl", "lg", "md", "sm"],
+      "default": "xxl"
     },
     {
       "name": "state",
       "type": "VARIANT",
       "values": ["default", "hover", "active", "focus", "disabled"],
       "default": "default"
+    },
+    {
+      "name": "iconOnly",
+      "type": "VARIANT",
+      "values": ["false", "true"],
+      "default": "false"
     }
   ]
 }

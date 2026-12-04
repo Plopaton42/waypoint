@@ -1,0 +1,185 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "switch",
+  "title": "Switch",
+  "status": "draft",
+  "category": "form",
+  "summary": "Active ou désactive un réglage, avec effet immédiat.",
+  "props": [
+    {
+      "name": "size",
+      "category": "size",
+      "type": "enum",
+      "values": ["xxs", "xs", "sm"],
+      "default": "sm",
+      "platform": "both",
+      "figma": {
+        "atom": ".toggle",
+        "default": "xxs"
+      },
+      "description": "Hauteur du contrôle : 24, 28 ou 32 px. La largeur ne change pas."
+    },
+    {
+      "name": "state",
+      "category": "state",
+      "type": "enum",
+      "values": ["default", "hover", "focus", "disabled"],
+      "default": "default",
+      "platform": "figma",
+      "figma": {
+        "atom": ".toggle"
+      },
+      "description": "Prévisualise les états. En code : `:hover`, `:focus-visible` et la prop `disabled`."
+    },
+    {
+      "name": "modelValue",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "figma": {
+        "name": "active",
+        "type": "VARIANT",
+        "atom": ".toggle",
+        "default": true
+      },
+      "description": "Valeur du switch, pilotée en `v-model`. Dans Figma : `active`."
+    },
+    {
+      "name": "disabled",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Désactive le switch. Dans Figma : `state=disabled`."
+    },
+    {
+      "name": "labelPosition",
+      "category": "modifier",
+      "type": "enum",
+      "values": ["start", "end"],
+      "default": "end",
+      "platform": "both",
+      "description": "Place le libellé avant ou après le contrôle."
+    },
+    {
+      "name": "boldLabel",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "figma": {
+        "type": "VARIANT"
+      },
+      "description": "Passe le libellé en gras, quand le switch est le titre de sa ligne."
+    },
+    {
+      "name": "fill",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Occupe toute la largeur : le contrôle se cale au bord, le libellé prend la place restante. Pour une liste de réglages."
+    },
+    {
+      "name": "label",
+      "category": "content",
+      "type": "string",
+      "required": true,
+      "platform": "both",
+      "figma": {
+        "type": "TEXT"
+      },
+      "description": "Libellé du réglage. Toujours fourni : s'il est masqué, il sert de nom accessible."
+    },
+    {
+      "name": "showLabel",
+      "category": "content",
+      "type": "boolean",
+      "default": true,
+      "platform": "both",
+      "description": "Affiche le libellé à côté du contrôle."
+    },
+    {
+      "name": "showIcon",
+      "category": "content",
+      "type": "boolean",
+      "default": true,
+      "platform": "both",
+      "figma": {
+        "type": "VARIANT",
+        "atom": ".toggle"
+      },
+      "description": "Affiche la coche ou la croix dans le curseur."
+    }
+  ],
+  "events": [
+    {
+      "name": "update:modelValue",
+      "payload": "boolean",
+      "description": "Émis à chaque bascule, avec la nouvelle valeur."
+    }
+  ],
+  "a11y": {
+    "element": "button dans un label",
+    "role": "switch",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Donne le focus au switch."
+      },
+      {
+        "keys": "Espace",
+        "action": "Bascule la valeur."
+      },
+      {
+        "keys": "Entrée",
+        "action": "Bascule la valeur."
+      }
+    ],
+    "rules": [
+      "Le contrôle porte role=switch et aria-checked : la valeur est annoncée « activé » ou « désactivé ».",
+      "Le libellé visible nomme le contrôle et se clique. Masqué, il devient l'aria-label.",
+      "L'état ne repose pas sur la couleur seule : le curseur change de côté et l'icône passe de la croix à la coche (WCAG 1.4.1).",
+      "La cible fait au moins 24 par 24 px : la plus petite taille mesure 58 par 24 px (WCAG 2.5.8).",
+      "Le focus clavier est visible (anneau de focus, WCAG 2.4.7).",
+      "L'état désactivé utilise l'attribut natif disabled : le switch sort de l'ordre de tabulation."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "hover, focus, bascule",
+      "property": "background-color, border-color, box-shadow",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "bascule",
+      "property": "transform : le curseur glisse d'un bord à l'autre avec un léger rebond",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-bounce"
+    },
+    {
+      "trigger": "hover",
+      "property": "margin : le curseur s'affine",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-bounce"
+    },
+    {
+      "trigger": "pression",
+      "property": "width, margin : le curseur se compresse vite, puis reprend sa forme avec un rebond au relâchement",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-bounce"
+    }
+  ],
+  "figma": {
+    "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+    "nodeId": "18789:9198",
+    "atoms": [
+      {
+        "name": ".toggle",
+        "nodeId": "18789:9508"
+      }
+    ]
+  }
+}

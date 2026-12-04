@@ -1,0 +1,294 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "radio",
+  "title": "Radio",
+  "status": "draft",
+  "category": "form",
+  "summary": "Groupe de boutons radio : un seul choix parmi quelques-uns, tous visibles.",
+  "figma": {
+    "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+    "nodeId": "22303:1664",
+    "variants": 15,
+    "atoms": [
+      {
+        "name": ".radio_item",
+        "nodeId": "22303:1459",
+        "variants": 90
+      }
+    ]
+  },
+  "props": [
+    {
+      "name": "variant",
+      "category": "variant",
+      "type": "enum",
+      "values": ["card", "row", "plain"],
+      "default": "card",
+      "platform": "both",
+      "description": "`card` : chaque choix est une carte, la forme de base, dont toute la surface se clique et se teinte une fois le choix fait. `row` : une ligne légère de liste, teintée au survol et au choix, celle des choix d'un filtre. `plain` : le contrôle et son texte seuls, pour une liste dense."
+    },
+    {
+      "name": "size",
+      "category": "size",
+      "type": "enum",
+      "values": ["sm", "md", "lg"],
+      "default": "md",
+      "platform": "both",
+      "description": "Taille du contrôle et du texte : 16, 20 ou 24 px. `sm` sert aux listes denses et aux choix d'un filtre."
+    },
+    {
+      "name": "state",
+      "category": "state",
+      "type": "enum",
+      "values": ["default", "hover", "focus", "disabled"],
+      "default": "default",
+      "platform": "figma",
+      "description": "État d'aperçu. En code, les états sont natifs : survol, focus clavier, `disabled`.",
+      "figma": {
+        "atom": ".radio_item"
+      }
+    },
+    {
+      "name": "modelValue",
+      "category": "modifier",
+      "type": "string",
+      "platform": "vue",
+      "example": "centre",
+      "description": "Valeur du choix coché (`v-model`)."
+    },
+    {
+      "name": "disabled",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Rend tout le groupe indisponible : ni clic, ni focus."
+    },
+    {
+      "name": "invalid",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "description": "Signale un choix manquant ou refusé : le contrôle passe en rouge tant qu'il n'est pas coché.",
+      "figma": {
+        "type": "VARIANT",
+        "atom": ".radio_item"
+      }
+    },
+    {
+      "name": "labelPosition",
+      "category": "modifier",
+      "type": "enum",
+      "values": ["end", "start"],
+      "default": "end",
+      "platform": "both",
+      "description": "Place du texte : `end`, après le contrôle (défaut) ; `start`, avant lui, le contrôle calé en bout de ligne."
+    },
+    {
+      "name": "fill",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Prend toute la largeur du parent : dans un formulaire ou une liste, les cartes s'alignent sur les autres champs. Dans Figma, c'est le réglage de largeur du calque."
+    },
+    {
+      "name": "selected",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "figma": {
+        "type": "VARIANT",
+        "atom": ".radio_item"
+      },
+      "description": "Choix coché, dans Figma. En code : le choix dont la valeur est `modelValue`."
+    },
+    {
+      "name": "showLabel",
+      "category": "modifier",
+      "type": "boolean",
+      "default": true,
+      "platform": "figma",
+      "figma": {
+        "atom": ".radio_item"
+      },
+      "description": "Affiche le texte du choix, dans Figma. Masqué, il reste le bouton seul : celui d'un choix de filtre."
+    },
+    {
+      "name": "showDescription",
+      "category": "modifier",
+      "type": "boolean",
+      "default": true,
+      "platform": "figma",
+      "figma": {
+        "atom": ".radio_item"
+      },
+      "description": "Affiche la description du choix, dans Figma."
+    },
+    {
+      "name": "showCount",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "description": "Affiche le compteur, dans Figma. En code : le champ `count` d'un choix renseigné.",
+      "figma": {
+        "atom": ".radio_item"
+      }
+    },
+    {
+      "name": "items",
+      "category": "content",
+      "type": "list",
+      "platform": "vue",
+      "description": "Les choix du groupe.",
+      "item": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "Valeur émise quand le choix est coché."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Texte du choix."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "Précision sous le libellé."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "description": "Compteur en bout de ligne : le nombre de résultats derrière ce choix, dans un filtre."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "description": "Choix indisponible."
+        }
+      ],
+      "demo": [
+        {
+          "value": "centre",
+          "label": "En centre",
+          "description": "Vous déposez le véhicule."
+        },
+        {
+          "value": "domicile",
+          "label": "À domicile",
+          "description": "Un technicien se déplace."
+        },
+        {
+          "value": "entreprise",
+          "label": "Sur site",
+          "description": "Pour une flotte.",
+          "disabled": true
+        }
+      ]
+    },
+    {
+      "name": "label",
+      "category": "content",
+      "type": "string",
+      "platform": "figma",
+      "figma": {
+        "type": "TEXT",
+        "atom": ".radio_item"
+      },
+      "description": "Texte du choix, dans Figma. En code : champ `label` de chaque élément."
+    },
+    {
+      "name": "description",
+      "category": "content",
+      "type": "string",
+      "platform": "figma",
+      "figma": {
+        "type": "TEXT",
+        "atom": ".radio_item"
+      },
+      "description": "Précision sous le libellé, dans Figma. En code : champ `description` de chaque élément."
+    },
+    {
+      "name": "count",
+      "category": "content",
+      "type": "string",
+      "platform": "figma",
+      "figma": {
+        "type": "TEXT",
+        "atom": ".radio_item"
+      },
+      "description": "Compteur d'un choix, dans Figma. En code : le champ `count` d'un élément de `items`."
+    },
+    {
+      "name": "ariaLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "Choix",
+      "platform": "vue",
+      "description": "Nom du groupe pour un lecteur d'écran : la question à laquelle les choix répondent."
+    }
+  ],
+  "events": [
+    {
+      "name": "update:modelValue",
+      "payload": "string",
+      "description": "Émis quand un choix est coché."
+    }
+  ],
+  "a11y": {
+    "element": "div, un bouton radio natif par choix dans un label",
+    "role": "radiogroup",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Entre dans le groupe, sur le choix coché ou le premier."
+      },
+      {
+        "keys": "Flèches",
+        "action": "Passent au choix suivant ou précédent et le cochent."
+      },
+      {
+        "keys": "Espace",
+        "action": "Coche le choix qui a le focus."
+      }
+    ],
+    "rules": [
+      "Le groupe porte un nom (`ariaLabel`) : la question posée (WCAG 4.1.2).",
+      "Un seul arrêt de tabulation pour tout le groupe, les flèches font le reste.",
+      "Un groupe en erreur l'annonce (`aria-invalid`) : la couleur ne porte pas seule le sens (WCAG 1.4.1).",
+      "Le texte est cliquable : la cible dépasse les 24 px du contrôle (WCAG 2.5.8)."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "survol, choix",
+      "property": "background-color, border-color : le contrôle et la carte changent de teinte",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "choix",
+      "property": "transform : le point arrive en grossissant, avec un léger rebond",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-bounce"
+    },
+    {
+      "trigger": "pression",
+      "property": "transform : le contrôle se comprime à 96 %",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "relâchement",
+      "property": "transform : retour à la taille d'origine avec un léger rebond",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-bounce"
+    }
+  ]
+}

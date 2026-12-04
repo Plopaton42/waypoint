@@ -1,0 +1,201 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "square-check",
+  "stage": {
+    "width": 320
+  },
+  "thumbnail": {
+    "props": {
+      "label": "Statut"
+    }
+  },
+  "chooser": {
+    "lead": "Deux questions : le guide propose le mode de choix et l'habillage du panneau.",
+    "steps": [
+      {
+        "title": "Combien de choix à la fois ?",
+        "options": [
+          {
+            "id": "one",
+            "label": "Un seul",
+            "hint": "Classe, tri, type de trajet : les choix s'excluent.",
+            "set": {
+              "multiple": false
+            },
+            "why": "Choix unique : le clic applique et referme, et la puce affiche le choix."
+          },
+          {
+            "id": "many",
+            "label": "Plusieurs",
+            "hint": "Statuts, compagnies, marques : les choix se cumulent.",
+            "set": {
+              "multiple": true
+            },
+            "why": "Avec multiple, les cases se cochent puis s'appliquent d'un coup : la liste ne saute pas à chaque clic."
+          }
+        ]
+      },
+      {
+        "title": "Où s'ouvrent les choix ?",
+        "options": [
+          {
+            "id": "auto",
+            "label": "Selon l'écran",
+            "hint": "La règle par défaut.",
+            "set": {
+              "panel": "auto",
+              "showHeader": false
+            },
+            "why": "En `auto`, les choix s'ouvrent dans un tiroir en bas de l'écran sous 768 px de large, et dans un panneau ancré au filtre au-delà."
+          },
+          {
+            "id": "anchored",
+            "label": "Toujours sous la puce",
+            "hint": "Un tableau dense, même sur tablette.",
+            "set": {
+              "panel": "popover",
+              "showHeader": false
+            },
+            "why": "`popover` garde le panneau ancré quelle que soit la largeur."
+          },
+          {
+            "id": "titled",
+            "label": "Sous la puce, avec un titre",
+            "hint": "Le panneau couvre la puce.",
+            "set": {
+              "panel": "popover",
+              "showHeader": true
+            },
+            "why": "L'en-tête (showHeader) rappelle le critère et donne un bouton pour fermer."
+          },
+          {
+            "id": "drawer",
+            "label": "Toujours dans un tiroir",
+            "hint": "Des choix nombreux.",
+            "set": {
+              "panel": "drawer",
+              "showHeader": false
+            },
+            "why": "`drawer` ouvre le tiroir partout : en bas sur mobile, à droite sur grand écran."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Un critère par filtre",
+      "do": {
+        "caption": "Le nom du critère, court.",
+        "examples": [
+          {
+            "label": "Statut"
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Deux critères dans le même filtre : on ne sait plus ce qu'on coche.",
+        "examples": [
+          {
+            "label": "Statut et compagnie"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Multiple quand les choix se cumulent",
+      "do": {
+        "caption": "Des statuts : on en veut souvent plusieurs.",
+        "examples": [
+          {
+            "multiple": true,
+            "label": "Statut"
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Un tri en choix multiple : deux tris à la fois n'ont pas de sens.",
+        "examples": [
+          {
+            "multiple": true,
+            "label": "Trier par"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "switch",
+          "label": "Un critère à deux états"
+        },
+        {
+          "component": "tab-bar",
+          "label": "Passer d'une vue à une autre"
+        }
+      ]
+    },
+    {
+      "section": "Un choix ou plusieurs",
+      "vary": "multiple",
+      "base": {
+        "label": "Statut"
+      }
+    },
+    {
+      "section": "Retirer un filtre",
+      "vary": "dismissible",
+      "base": {
+        "label": "Statut"
+      },
+      "caption": "La croix remplace le chevron au survol d'un filtre posé."
+    },
+    {
+      "section": "Un nombre dans la puce",
+      "examples": [
+        {
+          "label": "badge",
+          "props": {
+            "label": "À traiter",
+            "badge": 7
+          }
+        },
+        {
+          "label": "badgeIntent=\"danger\"",
+          "props": {
+            "label": "Urgent",
+            "badge": 3,
+            "badgeIntent": "danger"
+          }
+        }
+      ]
+    },
+    {
+      "section": "La taille",
+      "vary": "size",
+      "base": {
+        "label": "Statut"
+      }
+    },
+    {
+      "section": "Mobile et grand écran",
+      "scene": true,
+      "caption": "Dans un écran étroit, les choix s'ouvrent dans un tiroir : touchez un filtre."
+    }
+  ],
+  "context": {
+    "props": {
+      "label": "Statut",
+      "multiple": true,
+      "dismissible": true,
+      "panel": "auto"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 ## Quand l'utiliser
 
-Pour déclencher une action dans la page (enregistrer, valider, supprimer) ou pour une navigation qui doit ressortir comme un appel à l'action. Pour un simple lien dans un texte, utiliser un lien. Pour une action sans libellé, utiliser IconButton.
+Pour déclencher une action dans la page (enregistrer, valider, supprimer) ou pour une navigation qui doit ressortir comme un appel à l'action. Pour un simple lien dans un texte, utiliser un lien. Pour une action sans libellé visible (fermer, flèche précédente), passer `iconOnly` : le libellé reste obligatoire, il sert de nom accessible.
 
 ## Ergonomie
 

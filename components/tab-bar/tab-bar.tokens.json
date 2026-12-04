@@ -1,0 +1,104 @@
+{
+  "tab-bar": {
+    "(item)": {
+      "active": {
+        "primary": {
+          "border": {
+            "$type": "color",
+            "$value": "{color.action.primary.surface}"
+          },
+          "on-surface": {
+            "$type": "color",
+            "$value": "{color.action.primary.surface}"
+          }
+        },
+        "secondary": {
+          "border": {
+            "$type": "color",
+            "$value": "{color.action.inverted.surface}"
+          },
+          "on-surface": {
+            "$type": "color",
+            "$value": "{color.action.inverted.surface}"
+          }
+        }
+      },
+      "default": {
+        "border": {
+          "$type": "color",
+          "$value": "{color.scene.default.border-subtle}"
+        },
+        "on-surface-hover": {
+          "$type": "color",
+          "$value": "{color.action.ghost.on-surface}"
+        },
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.on-surface-subtle}"
+        },
+        "surface-hover": {
+          "$type": "color",
+          "$value": "{color.action.ghost.surface-hover}"
+        }
+      },
+      "disabled": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.on-surface-disabled}"
+        }
+      }
+    },
+    "[control]": {
+      "border-width": {
+        "(item)": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.stroke.4}"
+          }
+        }
+      },
+      "gap": {
+        "(icon)": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.gap.8}"
+          }
+        }
+      },
+      "padding": {
+        "(item)": {
+          "pb": {
+            "md": {
+              "$type": "number",
+              "$value": "{dimension.padding-y.8}"
+            }
+          },
+          "pt": {
+            "md": {
+              "$type": "number",
+              "$value": "{dimension.padding-y.4}"
+            }
+          },
+          "px": {
+            "md": {
+              "$type": "number",
+              "$value": "{dimension.padding-x.12}"
+            }
+          }
+        }
+      },
+      "radius": {
+        "hover-focus": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.radius.12}"
+          }
+        }
+      }
+    },
+    "border-subtle": {
+      "$type": "color",
+      "$value": "{color.scene.default.border-subtle}"
+    }
+  }
+}

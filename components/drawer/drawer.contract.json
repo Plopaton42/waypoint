@@ -1,0 +1,188 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "drawer",
+  "title": "Drawer",
+  "status": "draft",
+  "category": "overlay",
+  "summary": "Tiroir qui glisse depuis un bord de l'écran pour porter un contenu ou un parcours : en bas sur mobile, à droite sur grand écran.",
+  "figma": {
+    "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+    "nodeId": "22296:565"
+  },
+  "props": [
+    {
+      "name": "side",
+      "category": "modifier",
+      "type": "enum",
+      "values": ["auto", "bottom", "right"],
+      "default": "auto",
+      "platform": "both",
+      "description": "Bord d'où sort le tiroir. `auto` : en bas quand la zone fait moins de 768 px de large, à droite au-delà. `bottom` et `right` forcent le bord. Dans Figma : `bottom` ou `right`, `auto` n'a pas de dessin propre.",
+      "figma": {
+        "values": ["bottom", "right"],
+        "default": "bottom"
+      }
+    },
+    {
+      "name": "open",
+      "category": "modifier",
+      "type": "boolean",
+      "platform": "vue",
+      "description": "Pilote l'ouverture (`v-model:open`). Sans lui, le tiroir s'ouvre par son déclencheur.",
+      "example": true
+    },
+    {
+      "name": "showHandle",
+      "category": "modifier",
+      "type": "boolean",
+      "default": true,
+      "platform": "both",
+      "description": "Affiche la poignée en haut du tiroir du bas : elle dit qu'il se referme en le tirant vers le bas. Sans effet à droite."
+    },
+    {
+      "name": "showBack",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "description": "Affiche le bouton de retour dans l'en-tête, pour un parcours en plusieurs étapes. Son clic émet `back`."
+    },
+    {
+      "name": "showClose",
+      "category": "modifier",
+      "type": "boolean",
+      "default": true,
+      "platform": "both",
+      "description": "Affiche le bouton de fermeture dans l'en-tête."
+    },
+    {
+      "name": "showDescription",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "description": "Affiche la description, dans Figma. En code : la prop `description` renseignée."
+    },
+    {
+      "name": "showFooter",
+      "category": "modifier",
+      "type": "boolean",
+      "default": true,
+      "platform": "figma",
+      "description": "Affiche le pied d'actions, dans Figma. En code : le slot `footer` rempli."
+    },
+    {
+      "name": "title",
+      "category": "content",
+      "type": "string",
+      "required": true,
+      "platform": "both",
+      "example": "Filtrer les bons",
+      "description": "Titre du tiroir, affiché dans l'en-tête. C'est aussi son nom pour un lecteur d'écran.",
+      "figma": {
+        "type": "TEXT"
+      }
+    },
+    {
+      "name": "description",
+      "category": "content",
+      "type": "string",
+      "platform": "both",
+      "description": "Phrase d'aide sous le titre.",
+      "figma": {
+        "type": "TEXT"
+      }
+    },
+    {
+      "name": "backLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "Retour",
+      "platform": "vue",
+      "description": "Nom du bouton de retour pour un lecteur d'écran."
+    },
+    {
+      "name": "closeLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "Fermer",
+      "platform": "vue",
+      "description": "Nom du bouton de fermeture pour un lecteur d'écran."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "description": "Contenu du tiroir : une liste de choix, un formulaire, l'étape d'un parcours. Il défile seul quand il dépasse.",
+      "demo": ["settings", "menu", "text"]
+    },
+    {
+      "name": "footer",
+      "description": "Actions épinglées en bas du tiroir : une action principale, et au besoin une action secondaire avant elle.",
+      "demo": ["actions", "empty"]
+    },
+    {
+      "name": "trigger",
+      "description": "Le bouton qui ouvre le tiroir. Absent, le tiroir se pilote avec `v-model:open`.",
+      "demo": "trigger"
+    }
+  ],
+  "events": [
+    {
+      "name": "update:open",
+      "payload": "boolean",
+      "description": "Émis quand le tiroir s'ouvre ou se ferme : bouton de fermeture, Échap, clic sur le voile, glissement."
+    },
+    {
+      "name": "back",
+      "payload": "aucun",
+      "description": "Émis au clic sur le bouton de retour."
+    }
+  ],
+  "a11y": {
+    "element": "div, ajouté en fin de body ou de la zone bornée",
+    "role": "dialog",
+    "keyboard": [
+      {
+        "keys": "Entrée, Espace",
+        "action": "Sur le déclencheur : ouvre le tiroir."
+      },
+      {
+        "keys": "Tab",
+        "action": "Parcourt les éléments du tiroir, sans en sortir."
+      },
+      {
+        "keys": "Échap",
+        "action": "Ferme le tiroir et rend le focus au déclencheur."
+      }
+    ],
+    "rules": [
+      "Le tiroir est modal : le focus y entre à l'ouverture, y reste, et revient au déclencheur à la fermeture (WCAG 2.4.3).",
+      "Le titre nomme le tiroir, la description le décrit : les deux sont annoncés à l'ouverture.",
+      "Le glissement n'est jamais le seul moyen de fermer : Échap, le voile et le bouton de fermeture font la même chose (WCAG 2.5.1).",
+      "Sans bouton de fermeture, une action du pied de tiroir permet d'en sortir.",
+      "Les boutons de l'en-tête font 32 px de côté et portent un nom lu (WCAG 2.5.8, 4.1.2).",
+      "Avec « réduire les animations », le tiroir apparaît et disparaît sans glisser."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "ouverture",
+      "property": "translate du tiroir depuis son bord ; opacity du voile",
+      "duration": "--rt-motion-duration-450",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "fermeture",
+      "property": "translate du tiroir vers son bord ; opacity du voile",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "glissement",
+      "property": "transform : le tiroir suit le doigt, puis revient ou se ferme",
+      "duration": "--rt-motion-duration-450",
+      "easing": "--rt-motion-easing-standard"
+    }
+  ]
+}

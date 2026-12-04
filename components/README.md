@@ -9,10 +9,11 @@ components/button/
   Button.vue             structure et comportement, applique les classes du CSS
   button.test.ts         tests de rendu, clavier, accessibilité
   button.usage.md        règles d'usage, Do & Don't
-  button.docs.json       guide de choix et paires à faire / à éviter (facultatif)
+  button.docs.json       guide de choix interactif, paires à faire / à éviter, miniature
+  Button.context.vue     scène « En contexte » de la vitrine (non livrée dans les packages)
   button.tokens.json     tokens de composant importés de Figma (si le composant en a)
-  button.figma.js        script qui écrit le composant dans le fichier Figma labo
-  button.figma.json      instantané des props du composant Figma, relu après écriture
+  button.figma.js        script qui aligne le composant Figma sur le contrat, exécuté sur une branche Figma
+  button.figma.json      instantané des props du composant Figma, relu après exécution
 ```
 
 `pnpm check:structure` échoue si un fichier manque ou si un dossier est mal nommé.

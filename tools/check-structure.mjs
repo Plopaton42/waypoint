@@ -18,6 +18,9 @@ export const requiredFiles = (name) => [
   `${pascal(name)}.vue`,
   `${name}.test.ts`,
   `${name}.usage.md`,
+  // La page de la vitrine : guide de choix interactif et scène « En contexte ».
+  `${name}.docs.json`,
+  `${pascal(name)}.context.vue`,
 ]
 
 /**

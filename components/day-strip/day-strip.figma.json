@@ -1,0 +1,122 @@
+{
+  "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+  "nodeId": "21284:16079",
+  "branch": {
+    "name": "button/parite-contrat",
+    "fileKey": "7J2h3B7wMmfOwrDFnQDZPL"
+  },
+  "variants": 36,
+  "props": [
+    {
+      "name": "numeric",
+      "type": "VARIANT",
+      "values": ["false", "true"],
+      "default": "false"
+    },
+    {
+      "name": "format",
+      "type": "VARIANT",
+      "values": ["day/month/year", "day/month", "month/year", "year"],
+      "default": "day/month/year"
+    },
+    {
+      "name": "showDayName",
+      "type": "VARIANT",
+      "values": ["true", "false"],
+      "default": "true"
+    },
+    {
+      "name": "showSublabel",
+      "type": "VARIANT",
+      "values": ["true", "false"],
+      "default": "true"
+    },
+    {
+      "name": "showBadge",
+      "type": "VARIANT",
+      "values": ["false", "true"],
+      "default": "false"
+    }
+  ],
+  "atoms": {
+    ".DayStripeItem": {
+      "nodeId": "21445:8464",
+      "variants": 14,
+      "props": [
+        {
+          "name": "dayName",
+          "type": "TEXT",
+          "default": "Lundi"
+        },
+        {
+          "name": "showSublabel",
+          "type": "BOOLEAN",
+          "default": true
+        },
+        {
+          "name": "showBadge",
+          "type": "BOOLEAN",
+          "default": false
+        },
+        {
+          "name": "sublabel",
+          "type": "TEXT",
+          "default": "Aujourd’hui"
+        },
+        {
+          "name": "dayNumber",
+          "type": "TEXT",
+          "default": "31"
+        },
+        {
+          "name": "year",
+          "type": "TEXT",
+          "default": "2026"
+        },
+        {
+          "name": "showYear",
+          "type": "BOOLEAN",
+          "default": true
+        },
+        {
+          "name": "showDayName",
+          "type": "BOOLEAN",
+          "default": true
+        },
+        {
+          "name": "showDayNumber",
+          "type": "BOOLEAN",
+          "default": true
+        },
+        {
+          "name": "showMonth",
+          "type": "BOOLEAN",
+          "default": true
+        },
+        {
+          "name": "month",
+          "type": "TEXT",
+          "default": "Septembre"
+        },
+        {
+          "name": "numeric",
+          "type": "VARIANT",
+          "values": ["false", "true"],
+          "default": "false"
+        },
+        {
+          "name": "state",
+          "type": "VARIANT",
+          "values": ["default", "hover", "focus", "disabled"],
+          "default": "default"
+        },
+        {
+          "name": "active",
+          "type": "VARIANT",
+          "values": ["false", "true"],
+          "default": "true"
+        }
+      ]
+    }
+  }
+}

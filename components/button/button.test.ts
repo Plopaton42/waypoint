@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
-import { mount } from "@vue/test-utils"
+import userEvent from "@testing-library/user-event"
+import { enableAutoUnmount, mount } from "@vue/test-utils"
 import axe from "axe-core"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
 import { h } from "vue"
 import Button from "./Button.vue"
 
+enableAutoUnmount(afterEach)
 // Comme une icône Lucide : un composant fonctionnel qui reporte ses attributs sur le <svg>.
 const Icon = (attrs: Record<string, unknown>) => h("svg", { viewBox: "0 0 24 24", ...attrs })
 
@@ -20,6 +22,34 @@ describe("Button", () => {
       "rt-button--md",
     ])
     expect(button.text()).toBe("Enregistrer")
+  })
+
+  it("en iconOnly, ne montre que l'icône et garde le libellé comme nom accessible", () => {
+    const button = mount(Button, {
+      props: { label: "Fermer", iconOnly: true, leadingIcon: Icon, variant: "ghost", size: "sm" },
+    })
+    expect(button.classes()).toContain("rt-button--icon-only")
+    expect(button.text()).toBe("")
+    expect(button.attributes("aria-label")).toBe("Fermer")
+    expect(button.findAll("svg")).toHaveLength(1)
+    expect(button.find("svg").attributes("aria-hidden")).toBe("true")
+  })
+
+  it("en iconOnly sans icône, garde le libellé visible", () => {
+    const button = mount(Button, { props: { label: "Fermer", iconOnly: true } })
+    expect(button.classes()).not.toContain("rt-button--icon-only")
+    expect(button.text()).toBe("Fermer")
+    expect(button.attributes("aria-label")).toBeUndefined()
+  })
+
+  it("en iconOnly, n'a pas de violation axe", async () => {
+    const button = mount(Button, {
+      props: { label: "Fermer", iconOnly: true, leadingIcon: Icon },
+      attachTo: document.body,
+    })
+    const results = await axe.run(button.element, { rules: { region: { enabled: false } } })
+    expect(results.violations).toEqual([])
+    button.unmount()
   })
 
   it("applique intent, variant et size", () => {
@@ -94,5 +124,80 @@ describe("Button", () => {
       expect(results.violations.map((violation) => violation.id)).toEqual([])
       wrapper.unmount()
     }
+  })
+
+  describe("clavier", () => {
+    // Le clic est compté sur l'élément rendu ; un lien ne navigue pas dans jsdom, on retient le clic.
+    const mountCounted = (props: Record<string, unknown>) => {
+      const clicks: Event[] = []
+      const wrapper = mount(Button, {
+        props: { label: "Enregistrer", ...props },
+        attrs: {
+          onClick: (event: Event) => {
+            clicks.push(event)
+            if ((event.currentTarget as HTMLElement).tagName === "A") event.preventDefault()
+          },
+        },
+        attachTo: document.body,
+      })
+      return { wrapper, clicks }
+    }
+
+    it("Tab : donne le focus au bouton", async () => {
+      const user = userEvent.setup()
+      const { wrapper } = mountCounted({})
+      await user.tab()
+      expect(document.activeElement).toBe(wrapper.element)
+    })
+
+    it("Tab : donne le focus au lien quand href est fourni", async () => {
+      const user = userEvent.setup()
+      const { wrapper } = mountCounted({ href: "/offre" })
+      await user.tab()
+      expect(document.activeElement).toBe(wrapper.element)
+      expect(wrapper.element.tagName).toBe("A")
+    })
+
+    it("Tab : un bouton désactivé sort de l'ordre de tabulation", async () => {
+      const user = userEvent.setup()
+      const { wrapper } = mountCounted({ disabled: true })
+      await user.tab()
+      expect(document.activeElement).not.toBe(wrapper.element)
+    })
+
+    it("Entrée : déclenche l'action du bouton", async () => {
+      const user = userEvent.setup()
+      const { clicks } = mountCounted({})
+      await user.tab()
+      await user.keyboard("{Enter}")
+      expect(clicks).toHaveLength(1)
+    })
+
+    it("Entrée : suit le lien", async () => {
+      const user = userEvent.setup()
+      const { wrapper, clicks } = mountCounted({ href: "/offre" })
+      await user.tab()
+      await user.keyboard("{Enter}")
+      // Le clic d'activation part bien du lien, avec sa destination.
+      expect(clicks).toHaveLength(1)
+      expect((clicks[0]?.currentTarget ?? wrapper.element) as HTMLElement).toBe(wrapper.element)
+      expect(wrapper.attributes("href")).toBe("/offre")
+    })
+
+    it("Espace : déclenche l'action du bouton natif", async () => {
+      const user = userEvent.setup()
+      const { clicks } = mountCounted({})
+      await user.tab()
+      await user.keyboard(" ")
+      expect(clicks).toHaveLength(1)
+    })
+
+    it("Espace : ne déclenche rien sur un lien", async () => {
+      const user = userEvent.setup()
+      const { clicks } = mountCounted({ href: "/offre" })
+      await user.tab()
+      await user.keyboard(" ")
+      expect(clicks).toHaveLength(0)
+    })
   })
 })

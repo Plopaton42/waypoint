@@ -1,0 +1,194 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "list-tree",
+  "stage": {
+    "width": 360
+  },
+  "thumbnail": {
+    "width": 220,
+    "props": {
+      "expanded": true,
+      "level": "2"
+    }
+  },
+  "chooser": {
+    "lead": "Trois questions : le guide propose la profondeur, la densité et l'ouverture initiale.",
+    "steps": [
+      {
+        "title": "Quelle profondeur ?",
+        "options": [
+          {
+            "id": "2",
+            "label": "Un à deux niveaux",
+            "hint": "Catégories et éléments : le cas courant.",
+            "set": {
+              "level": "2"
+            },
+            "why": "Peu de niveaux : l'arbre reste lisible sans effort."
+          },
+          {
+            "id": "3",
+            "label": "Trois niveaux",
+            "hint": "Limite de lisibilité conseillée.",
+            "set": {
+              "level": "3"
+            },
+            "why": "Trois niveaux : la profondeur maximale que l'on lit confortablement."
+          },
+          {
+            "id": "5",
+            "label": "Quatre à cinq niveaux",
+            "hint": "Arborescences techniques : à éviter si possible.",
+            "set": {
+              "level": "5"
+            },
+            "why": "Au-delà de trois niveaux, l'indentation écrase les libellés : cherchez à aplatir ou à segmenter l'arbre."
+          }
+        ]
+      },
+      {
+        "title": "Que montre chaque ligne ?",
+        "options": [
+          {
+            "id": "label",
+            "label": "Libellé seul",
+            "hint": "Navigation dense.",
+            "set": {
+              "showDescription": false
+            },
+            "why": "Libellé seul : les lignes les plus basses, le plus dense."
+          },
+          {
+            "id": "desc",
+            "label": "Libellé + description",
+            "hint": "Chaque nœud mérite une précision.",
+            "set": {
+              "showDescription": true
+            },
+            "why": "La description (showDescription) allonge les lignes : à réserver aux contenus qui en ont besoin."
+          }
+        ]
+      },
+      {
+        "title": "État initial ?",
+        "options": [
+          {
+            "id": "closed",
+            "label": "Replié",
+            "hint": "L'utilisateur explore à son rythme.",
+            "set": {
+              "expanded": false
+            },
+            "why": "Replié : on n'affiche que la racine."
+          },
+          {
+            "id": "open",
+            "label": "Déplié",
+            "hint": "Le contexte courant doit être visible.",
+            "set": {
+              "expanded": true
+            },
+            "why": "Déplié (expanded) jusqu'au niveau choisi : on voit où l'on est dès l'arrivée."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Trois niveaux de profondeur au plus",
+      "do": {
+        "caption": "L'indentation reste raisonnable.",
+        "examples": [
+          {
+            "expanded": true,
+            "level": "3"
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Cinq niveaux : les libellés s'écrasent contre le bord.",
+        "examples": [
+          {
+            "expanded": true,
+            "level": "5"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Le chevron signale ce qui s'ouvre",
+      "do": {
+        "caption": "Un chevron sur chaque nœud qui a des enfants.",
+        "examples": [{}]
+      },
+      "dont": {
+        "caption": "Sans chevron, rien n'indique qu'on peut déplier.",
+        "examples": [
+          {
+            "showChevron": false
+          }
+        ]
+      }
+    },
+    {
+      "title": "La description pour clarifier, pas pour tout répéter",
+      "do": {
+        "caption": "Une précision utile sous le libellé.",
+        "examples": [
+          {
+            "showDescription": true
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Description partout : les lignes s'alourdissent sans gain.",
+        "examples": [
+          {
+            "showDescription": true,
+            "expanded": true,
+            "level": "2"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "tab-bar",
+          "label": "Un seul niveau"
+        },
+        {
+          "component": "accordion",
+          "label": "Replier un bloc de texte"
+        }
+      ]
+    },
+    {
+      "section": "Les nœuds",
+      "vary": "showDescription"
+    },
+    {
+      "section": "L'ouverture de départ",
+      "vary": "expanded"
+    },
+    {
+      "section": "Le contour",
+      "vary": "outlined"
+    }
+  ],
+  "context": {
+    "props": {
+      "expanded": true,
+      "level": "4",
+      "showDescription": true
+    }
+  }
+}

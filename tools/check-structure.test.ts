@@ -32,6 +32,8 @@ describe("check-structure", () => {
       "components/button : button.contract.json manquant",
       "components/button : button.test.ts manquant",
       "components/button : button.usage.md manquant",
+      "components/button : button.docs.json manquant",
+      "components/button : Button.context.vue manquant",
     ])
   })
 

@@ -1,0 +1,200 @@
+@layer rt.components {
+  .rt-tree-view {
+    --_indent: var(--rt-tree-item-control-indent-md);
+    --_stroke: var(--rt-dimension-stroke-2);
+    --_slot: var(--rt-tree-item-control-gap-children-md);
+
+    display: flex;
+    box-sizing: border-box;
+    flex-direction: column;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: var(--rt-typography-font-family-base), sans-serif;
+    list-style: none;
+  }
+
+  /* Une ligne de l'arbre : ses traits de liaison, puis le bloc cliquable. */
+  .rt-tree-view__node {
+    display: flex;
+    align-items: stretch;
+    margin: 0;
+    padding: 0;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .rt-tree-view__node[data-disabled] {
+    cursor: not-allowed;
+  }
+
+  .rt-tree-view--ready .rt-tree-view__node:not([data-indent="1"]) {
+    animation: rt-tree-view-in var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
+  }
+
+  /* Trait de liaison : une colonne par niveau d'ancêtre, de plus en plus claire. */
+  .rt-tree-view__guide {
+    --_guide: var(--rt-tree-item-tree-branch-border-strong);
+    --_x: calc((var(--_indent) - var(--_stroke)) / 2);
+
+    position: relative;
+    flex: none;
+    width: var(--_indent);
+  }
+
+  .rt-tree-view__guide--2 {
+    --_guide: var(--rt-tree-item-tree-branch-border-default);
+  }
+
+  .rt-tree-view__guide--3 {
+    --_guide: var(--rt-tree-item-tree-branch-border-subtle);
+  }
+
+  /* Le trait descend sur toute la hauteur de la ligne, vers la ligne suivante. */
+  .rt-tree-view__guide--line::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--_x);
+    border-left: var(--_stroke) solid var(--_guide);
+    content: "";
+  }
+
+  /* Le coude part du haut de la ligne et rejoint le milieu du bloc. */
+  .rt-tree-view__guide--elbow::after {
+    position: absolute;
+    top: 0;
+    left: var(--_x);
+    box-sizing: border-box;
+    width: calc(var(--_indent) / 2 - var(--_slot) + var(--_stroke) / 2);
+    height: calc(50% + var(--_stroke) / 2);
+    border-bottom: var(--_stroke) solid var(--_guide);
+    border-left: var(--_stroke) solid var(--_guide);
+    border-bottom-left-radius: var(--rt-dimension-radius-8);
+    content: "";
+  }
+
+  .rt-tree-view__row {
+    --_surface: var(--rt-tree-item-row-default-surface);
+    --_surface-hover: var(--rt-tree-item-row-hover-surface);
+    --_on-surface: var(--rt-tree-item-row-default-on-surface);
+    --_description: var(--rt-tree-item-row-default-description);
+    --_border: transparent;
+
+    display: flex;
+    box-sizing: border-box;
+    flex: 1;
+    align-items: center;
+    gap: var(--rt-tree-item-control-gap-row-md);
+    min-width: 0;
+    margin: var(--_slot) 0;
+    padding: 0 var(--rt-tree-item-control-padding-row-px-md);
+    border: var(--rt-dimension-stroke-1) solid var(--_border);
+    border-radius: var(--rt-tree-item-control-radius-row-md);
+    background-color: var(--_surface);
+    color: var(--_on-surface);
+    transition:
+      background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      box-shadow var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  .rt-tree-view--outlined .rt-tree-view__row {
+    --_border: var(--rt-tree-item-row-border);
+  }
+
+  .rt-tree-view__node:hover .rt-tree-view__row,
+  .rt-tree-view[data-rt-state="hover"] .rt-tree-view__row {
+    --_surface: var(--_surface-hover);
+    --_on-surface: var(--rt-tree-item-row-hover-on-surface);
+  }
+
+  .rt-tree-view__row.rt-tree-view__row--selected,
+  .rt-tree-view[data-rt-state="active"] .rt-tree-view__row {
+    --_surface: var(--rt-tree-item-row-selected-surface);
+    --_surface-hover: var(--rt-tree-item-row-selected-surface);
+    --_on-surface: var(--rt-tree-item-row-selected-on-surface);
+    --_description: var(--rt-tree-item-row-selected-description);
+  }
+
+  .rt-tree-view__node[data-disabled] .rt-tree-view__row,
+  .rt-tree-view[data-rt-state="disabled"] .rt-tree-view__row {
+    --_surface: var(--rt-tree-item-row-disabled-surface);
+    --_surface-hover: var(--rt-tree-item-row-disabled-surface);
+    --_on-surface: var(--rt-tree-item-row-disabled-on-surface);
+    --_description: var(--rt-tree-item-row-disabled-description);
+    --_border: transparent;
+  }
+
+  .rt-tree-view__node:focus-visible .rt-tree-view__row,
+  .rt-tree-view[data-rt-state="focus"] .rt-tree-view__row {
+    /* L'anneau de focus est détaché : entre lui et le composant, on voit le fond de la page. */
+    outline: var(--rt-dimension-stroke-2) solid var(--rt-color-focus-ring);
+    outline-offset: var(--rt-dimension-stroke-2);
+  }
+
+  .rt-tree-view__icon,
+  .rt-tree-view__chevron {
+    flex: none;
+    width: var(--rt-tree-item-control-icon-size-md);
+    height: var(--rt-tree-item-control-icon-size-md);
+    stroke-width: var(--rt-icon-stroke-md);
+  }
+
+  .rt-tree-view__chevron {
+    width: var(--rt-tree-item-control-size-chevron-md);
+    height: var(--rt-tree-item-control-size-chevron-md);
+    transition: transform var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
+  }
+
+  .rt-tree-view__row--expanded .rt-tree-view__chevron {
+    transform: rotate(180deg);
+  }
+
+  .rt-tree-view__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--rt-dimension-gap-2);
+    min-width: 0;
+    padding: var(--rt-tree-item-control-padding-row-py-md) 0;
+    text-align: start;
+  }
+
+  .rt-tree-view__label {
+    overflow: hidden;
+    font-size: var(--rt-typography-body-sm-font-size);
+    font-weight: var(--rt-typography-font-weight-bold);
+    line-height: var(--rt-typography-body-sm-line-height);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .rt-tree-view__description {
+    overflow: hidden;
+    color: var(--_description);
+    font-size: var(--rt-typography-caption-md-font-size);
+    font-weight: var(--rt-typography-font-weight-regular);
+    line-height: var(--rt-typography-caption-md-line-height);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @keyframes rt-tree-view-in {
+    from {
+      transform: translateY(calc(-1 * var(--rt-dimension-gap-6)));
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rt-tree-view--ready .rt-tree-view__node:not([data-indent="1"]) {
+      animation: none;
+    }
+
+    .rt-tree-view__row,
+    .rt-tree-view__chevron {
+      transition: none;
+    }
+  }
+}

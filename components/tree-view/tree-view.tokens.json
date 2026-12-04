@@ -1,0 +1,178 @@
+{
+  "tree-item": {
+    "(chevron)": {
+      "default": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.action.neutral-subtle.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.action.neutral-subtle.surface}"
+        }
+      },
+      "disabled": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.on-surface-disabled}"
+        }
+      },
+      "hover": {
+        "surface": {
+          "$type": "color",
+          "$value": "{color.action.neutral-subtle.surface-hover}"
+        }
+      }
+    },
+    "(row)": {
+      "border": {
+        "$type": "color",
+        "$value": "{color.scene.ambient.border-subtle}"
+      },
+      "default": {
+        "description": {
+          "$type": "color",
+          "$value": "{color.scene.ambient.on-surface-subtle}"
+        },
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.scene.ambient.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.surface}"
+        }
+      },
+      "disabled": {
+        "description": {
+          "$type": "color",
+          "$value": "{color.scene.default.on-surface-disabled}"
+        },
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.on-surface-disabled}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.surface-disabled}"
+        }
+      },
+      "hover": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.scene.ambient.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.action.outlined.surface-hover}"
+        }
+      },
+      "selected": {
+        "description": {
+          "$type": "color",
+          "$value": "{color.scene.highlight.on-surface-subtle}"
+        },
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.action.secondary.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.action.secondary.surface}"
+        }
+      }
+    },
+    "(tree-branch)": {
+      "border": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.scene.ambient.border}"
+        },
+        "strong": {
+          "$type": "color",
+          "$value": "{color.scene.ambient.border-strong}"
+        },
+        "subtle": {
+          "$type": "color",
+          "$value": "{color.scene.ambient.border-subtle}"
+        }
+      }
+    },
+    "[control]": {
+      "gap": {
+        "(children)": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.gap.4}"
+          }
+        },
+        "(row)": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.gap.4}"
+          }
+        }
+      },
+      "icon": {
+        "size": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.icon-size.20}"
+          }
+        }
+      },
+      "indent": {
+        "md": {
+          "$type": "number",
+          "$value": "{dimension.padding-x.32}"
+        }
+      },
+      "padding": {
+        "(chevron)": {
+          "px": {
+            "md": {
+              "$type": "number",
+              "$value": "{dimension.padding-x.8}"
+            }
+          }
+        },
+        "(row)": {
+          "px": {
+            "md": {
+              "$type": "number",
+              "$value": "{dimension.padding-x.12}"
+            }
+          },
+          "py": {
+            "md": {
+              "$type": "number",
+              "$value": "{dimension.padding-y.10}"
+            }
+          }
+        }
+      },
+      "radius": {
+        "(chevron)": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.radius.4}"
+          }
+        },
+        "(row)": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.radius.12}"
+          }
+        }
+      },
+      "size": {
+        "(chevron)": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.icon-size.20}"
+          }
+        }
+      }
+    }
+  }
+}

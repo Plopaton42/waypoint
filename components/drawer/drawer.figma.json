@@ -1,0 +1,52 @@
+{
+  "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+  "nodeId": "22296:565",
+  "branch": {
+    "name": "button/parite-contrat",
+    "fileKey": "7J2h3B7wMmfOwrDFnQDZPL"
+  },
+  "variants": 2,
+  "props": [
+    {
+      "name": "showHandle",
+      "type": "BOOLEAN",
+      "default": true
+    },
+    {
+      "name": "showBack",
+      "type": "BOOLEAN",
+      "default": false
+    },
+    {
+      "name": "showClose",
+      "type": "BOOLEAN",
+      "default": true
+    },
+    {
+      "name": "showDescription",
+      "type": "BOOLEAN",
+      "default": false
+    },
+    {
+      "name": "showFooter",
+      "type": "BOOLEAN",
+      "default": true
+    },
+    {
+      "name": "title",
+      "type": "TEXT",
+      "default": "Filtrer les bons"
+    },
+    {
+      "name": "description",
+      "type": "TEXT",
+      "default": "Le tri s'applique à toute la liste."
+    },
+    {
+      "name": "side",
+      "type": "VARIANT",
+      "values": ["bottom", "right"],
+      "default": "bottom"
+    }
+  ]
+}

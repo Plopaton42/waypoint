@@ -1,0 +1,191 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "square-check",
+  "thumbnail": {
+    "props": {
+      "label": "Rappel par SMS",
+      "modelValue": true
+    }
+  },
+  "chooser": {
+    "lead": "Deux questions : le guide propose la forme de la case.",
+    "steps": [
+      {
+        "title": "Où vit la case ?",
+        "options": [
+          {
+            "id": "card",
+            "label": "Dans un écran, un formulaire",
+            "hint": "Une option à activer, avec son détail.",
+            "set": {
+              "variant": "card",
+              "size": "md"
+            },
+            "why": "La carte est la forme de base : toute sa surface se clique et se teinte une fois cochée."
+          },
+          {
+            "id": "row",
+            "label": "Dans une liste de critères",
+            "hint": "Les choix d'un filtre.",
+            "set": {
+              "variant": "row",
+              "size": "md"
+            },
+            "why": "En ligne légère (row), la case se teinte au survol et une fois cochée, sans cadre. Elle peut porter un compteur."
+          },
+          {
+            "id": "dense",
+            "label": "Dans un tableau, un formulaire dense",
+            "hint": "Une ligne de 32 px.",
+            "set": {
+              "variant": "plain",
+              "size": "sm"
+            },
+            "why": "Avec plain et en sm, la case tient dans une ligne dense."
+          }
+        ]
+      },
+      {
+        "title": "Où va le texte ?",
+        "options": [
+          {
+            "id": "end",
+            "label": "Après la case",
+            "hint": "Le cas courant.",
+            "set": {
+              "labelPosition": "end"
+            },
+            "why": "La case d'abord : l'œil suit la colonne des cases."
+          },
+          {
+            "id": "start",
+            "label": "Avant la case",
+            "hint": "Une liste de réglages.",
+            "set": {
+              "labelPosition": "start"
+            },
+            "why": "Le texte d'abord, la case calée en bout de ligne, comme un Switch."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Un libellé qui dit ce qui est accepté",
+      "do": {
+        "caption": "Une affirmation : cocher veut dire oui.",
+        "examples": [
+          {
+            "label": "Recevoir le rappel par SMS",
+            "modelValue": true
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Une négation : cocher pour ne pas recevoir, on s'y perd.",
+        "examples": [
+          {
+            "label": "Ne pas m'envoyer de SMS",
+            "modelValue": true
+          }
+        ]
+      }
+    }
+  ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "radio",
+          "label": "Un seul choix parmi plusieurs",
+          "props": {
+            "variant": "plain"
+          }
+        },
+        {
+          "component": "switch",
+          "label": "Un réglage à effet immédiat"
+        }
+      ]
+    },
+    {
+      "section": "Les états",
+      "examples": [
+        {
+          "label": "non cochée",
+          "props": {
+            "label": "Pneus hiver"
+          }
+        },
+        {
+          "label": "cochée",
+          "props": {
+            "label": "Pneus hiver",
+            "modelValue": true
+          }
+        },
+        {
+          "label": "en partie",
+          "props": {
+            "label": "Tous les pneus",
+            "indeterminate": true
+          }
+        }
+      ]
+    },
+    {
+      "section": "Le texte",
+      "vary": "labelPosition",
+      "base": {
+        "label": "Rappel par SMS",
+        "description": "La veille du rendez-vous."
+      }
+    },
+    {
+      "section": "La forme",
+      "vary": "variant",
+      "base": {
+        "label": "Rappel par SMS",
+        "description": "La veille du rendez-vous.",
+        "modelValue": true
+      }
+    },
+    {
+      "section": "L'erreur",
+      "examples": [
+        {
+          "label": "invalid, avec son message",
+          "props": {
+            "label": "J'accepte le devis",
+            "invalid": true,
+            "errorMessage": "Le devis doit être accepté pour continuer."
+          }
+        }
+      ]
+    },
+    {
+      "section": "La taille",
+      "vary": "size",
+      "base": {
+        "label": "Rappel par SMS"
+      }
+    }
+  ],
+  "context": {
+    "props": {
+      "label": "Recevoir le rappel par SMS",
+      "description": "La veille du rendez-vous.",
+      "modelValue": true,
+      "fill": true
+    }
+  },
+  "stage": {
+    "width": 320
+  }
+}

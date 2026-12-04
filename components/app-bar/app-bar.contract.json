@@ -1,0 +1,111 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "app-bar",
+  "title": "AppBar",
+  "status": "draft",
+  "category": "navigation",
+  "summary": "Barre d'application en haut d'un écran : le retour ou le logo, le titre de la rubrique, et un emplacement pour les actions secondaires.",
+  "props": [
+    {
+      "name": "bordered",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "description": "Filet sous la barre, pour la détacher d'un contenu qui défile dessous."
+    },
+    {
+      "name": "heading",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Rend le titre en `h1`. À activer quand l'écran n'a pas de PageHeader : il faut un seul titre de niveau 1 par écran."
+    },
+    {
+      "name": "showBack",
+      "category": "content",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "description": "Affiche le bouton de retour à gauche, qui émet `back`. Il prend la place du logo."
+    },
+    {
+      "name": "title",
+      "category": "content",
+      "type": "string",
+      "required": true,
+      "platform": "both",
+      "figma": {
+        "type": "TEXT"
+      },
+      "description": "Nom de la rubrique ou de l'écran, un à trois mots. Il reste sur une ligne.",
+      "example": "Rendez-vous"
+    },
+    {
+      "name": "logo",
+      "category": "content",
+      "type": "component",
+      "platform": "both",
+      "figma": {
+        "type": "BOOLEAN"
+      },
+      "description": "Logo de la marque à gauche, sur un écran racine sans retour. Dans Figma : booléen de visibilité."
+    },
+    {
+      "name": "backLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "Retour",
+      "platform": "vue",
+      "description": "Nom accessible du bouton de retour. À préciser quand la destination n'est pas évidente : « Retour à l'agenda »."
+    }
+  ],
+  "slots": [
+    {
+      "name": "actions",
+      "description": "Actions secondaires de l'écran, à droite : une ou deux actions en icône, un avatar, un menu.",
+      "demo": ["trigger", "empty"]
+    }
+  ],
+  "events": [
+    {
+      "name": "back",
+      "description": "Émis au clic sur le bouton de retour. La navigation reste à la charge de l'écran."
+    }
+  ],
+  "a11y": {
+    "element": "header",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Passe du bouton de retour aux actions, dans l'ordre de lecture."
+      },
+      {
+        "keys": "Entrée, Espace",
+        "action": "Active le bouton de retour."
+      }
+    ],
+    "rules": [
+      "Le bouton de retour est un vrai bouton nommé par `backLabel` : une icône seule ne suffit pas (WCAG 4.1.2).",
+      "L'écran a un seul titre de niveau 1 : celui de PageHeader, ou celui de la barre avec `heading` quand il n'y a pas de PageHeader (WCAG 1.3.1, 2.4.6).",
+      "Le logo est décoratif dans la barre et masqué aux lecteurs d'écran : le nom de l'application est porté par le titre de la page.",
+      "La cible du retour et des actions fait au moins 24 px de côté (WCAG 2.5.8).",
+      "L'entrée du titre est coupée quand l'utilisateur demande moins de mouvement (prefers-reduced-motion)."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "changement de titre",
+      "property": "opacity, transform : le titre arrive en glissant de 4 px vers le haut",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "bordered",
+      "property": "border-color : le filet apparaît",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    }
+  ]
+}

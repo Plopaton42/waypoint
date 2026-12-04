@@ -18,11 +18,13 @@
     "changeset": "changeset",
     "check:tokens": "node tools/tokens/check.mjs",
     "check:contracts": "node tools/contract/check.mjs",
-    "check:css": "node tools/css/check.mjs"
+    "check:css": "node tools/css/check.mjs",
+    "report:contrast": "node tools/a11y/contrast.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
     "@eslint/js": "^10.0.1",
+    "@testing-library/user-event": "^14.6.14",
     "@types/node": "^22.20.7",
     "@vitejs/plugin-vue": "^6.0.11",
     "@vue/test-utils": "^2.6.0",
@@ -40,5 +42,9 @@
     "vitest": "^5.1.2",
     "vue": "^3.5.46",
     "vue-tsc": "^3.3.14"
+  },
+  "dependencies": {
+    "@internationalized/date": "3.12.4",
+    "reka-ui": "^2.12.0"
   }
 }

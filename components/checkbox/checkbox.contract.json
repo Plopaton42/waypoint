@@ -1,0 +1,235 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "checkbox",
+  "title": "Checkbox",
+  "status": "draft",
+  "category": "form",
+  "summary": "Case à cocher : un choix qui s'active ou non, seul ou parmi d'autres qui se cumulent.",
+  "figma": {
+    "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+    "nodeId": "22303:978",
+    "variants": 126
+  },
+  "props": [
+    {
+      "name": "variant",
+      "category": "variant",
+      "type": "enum",
+      "values": ["card", "row", "plain"],
+      "default": "card",
+      "platform": "both",
+      "description": "`card` : la case est dans une carte, la forme de base, dont toute la surface se clique et se teinte une fois le choix fait. `row` : une ligne légère de liste, teintée au survol et au choix, celle des choix d'un filtre. `plain` : le contrôle et son texte seuls, pour une liste dense."
+    },
+    {
+      "name": "size",
+      "category": "size",
+      "type": "enum",
+      "values": ["sm", "md", "lg"],
+      "default": "md",
+      "platform": "both",
+      "description": "Taille du contrôle et du texte : 16, 20 ou 24 px. `sm` sert aux listes denses et aux choix d'un filtre."
+    },
+    {
+      "name": "state",
+      "category": "state",
+      "type": "enum",
+      "values": ["default", "hover", "focus", "disabled"],
+      "default": "default",
+      "platform": "figma",
+      "description": "État d'aperçu. En code, les états sont natifs : survol, focus clavier, `disabled`."
+    },
+    {
+      "name": "modelValue",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "description": "Case cochée ou non (`v-model`).",
+      "figma": {
+        "name": "checked",
+        "type": "VARIANT"
+      }
+    },
+    {
+      "name": "indeterminate",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "description": "État « en partie » : la case résume des choix dont certains seulement sont cochés. Elle affiche un tiret.",
+      "figma": {
+        "type": "VARIANT"
+      }
+    },
+    {
+      "name": "disabled",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Rend la case indisponible : ni clic, ni focus."
+    },
+    {
+      "name": "invalid",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "description": "Signale un choix manquant ou refusé : le contrôle passe en rouge tant qu'il n'est pas coché.",
+      "figma": {
+        "type": "VARIANT"
+      }
+    },
+    {
+      "name": "labelPosition",
+      "category": "modifier",
+      "type": "enum",
+      "values": ["end", "start"],
+      "default": "end",
+      "platform": "both",
+      "description": "Place du texte : `end`, après le contrôle (défaut) ; `start`, avant lui, le contrôle calé en bout de ligne."
+    },
+    {
+      "name": "fill",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Prend toute la largeur du parent : dans un formulaire ou une liste, les cartes s'alignent sur les autres champs. Dans Figma, c'est le réglage de largeur du calque."
+    },
+    {
+      "name": "required",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "La case doit être cochée pour valider le formulaire."
+    },
+    {
+      "name": "showLabel",
+      "category": "modifier",
+      "type": "boolean",
+      "default": true,
+      "platform": "figma",
+      "description": "Affiche le texte, dans Figma. Masqué, il reste la case seule : celle d'un choix de filtre. En code, ce dessin seul est réservé aux composants du design system (un choix de FilterSelect)."
+    },
+    {
+      "name": "showDescription",
+      "category": "modifier",
+      "type": "boolean",
+      "default": true,
+      "platform": "figma",
+      "description": "Affiche la description, dans Figma. En code : la prop `description` renseignée."
+    },
+    {
+      "name": "showCount",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "description": "Affiche le compteur, dans Figma. En code : la prop `count` renseignée."
+    },
+    {
+      "name": "label",
+      "category": "content",
+      "type": "string",
+      "platform": "both",
+      "example": "Recevoir le rappel par SMS",
+      "description": "Texte de la case. Cliquer dessus coche la case.",
+      "figma": {
+        "type": "TEXT"
+      }
+    },
+    {
+      "name": "description",
+      "category": "content",
+      "type": "string",
+      "platform": "both",
+      "description": "Précision sous le libellé.",
+      "figma": {
+        "type": "TEXT"
+      }
+    },
+    {
+      "name": "count",
+      "category": "content",
+      "type": "number",
+      "platform": "both",
+      "figma": {
+        "type": "TEXT",
+        "default": "12"
+      },
+      "description": "Compteur en bout de ligne : le nombre de résultats derrière ce choix, dans un filtre."
+    },
+    {
+      "name": "errorMessage",
+      "category": "content",
+      "type": "string",
+      "platform": "both",
+      "description": "Message affiché sous la case quand `invalid` est vrai.",
+      "figma": {
+        "type": "TEXT"
+      }
+    },
+    {
+      "name": "ariaLabel",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Nom lu par un lecteur d'écran quand la case n'a pas de `label` visible."
+    }
+  ],
+  "events": [
+    {
+      "name": "update:modelValue",
+      "payload": "boolean",
+      "description": "Émis quand la case est cochée ou décochée."
+    }
+  ],
+  "a11y": {
+    "element": "button dans un label",
+    "role": "checkbox",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Donne le focus à la case."
+      },
+      {
+        "keys": "Espace",
+        "action": "Coche ou décoche."
+      }
+    ],
+    "rules": [
+      "La case porte un nom : son `label`, ou `ariaLabel` quand le texte est ailleurs (WCAG 4.1.2).",
+      "La description et le message d'erreur sont rattachés à la case (`aria-describedby`).",
+      "Une case en erreur l'annonce (`aria-invalid`), et le message dit quoi faire : la couleur ne porte pas seule le sens (WCAG 1.4.1).",
+      "Le texte est cliquable : la cible dépasse les 24 px du contrôle (WCAG 2.5.8)."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "survol, choix",
+      "property": "background-color, border-color : le contrôle et la carte changent de teinte",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "choix",
+      "property": "stroke-dashoffset : la coche se trace d'un trait",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "pression",
+      "property": "transform : le contrôle se comprime à 96 %",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "relâchement",
+      "property": "transform : retour à la taille d'origine avec un léger rebond",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-bounce"
+    }
+  ]
+}

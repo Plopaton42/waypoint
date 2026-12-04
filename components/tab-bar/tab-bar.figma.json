@@ -1,0 +1,80 @@
+{
+  "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+  "nodeId": "21334:54551",
+  "branch": {
+    "name": "button/parite-contrat",
+    "fileKey": "7J2h3B7wMmfOwrDFnQDZPL"
+  },
+  "variants": 8,
+  "props": [
+    {
+      "name": "showIcon",
+      "type": "VARIANT",
+      "values": ["false", "true"],
+      "default": "false"
+    },
+    {
+      "name": "showBadge",
+      "type": "VARIANT",
+      "values": ["false", "true"],
+      "default": "false"
+    },
+    {
+      "name": "showSublabel",
+      "type": "VARIANT",
+      "values": ["false", "true"],
+      "default": "false"
+    }
+  ],
+  "atoms": {
+    ".TabBarItem": {
+      "nodeId": "21334:54604",
+      "variants": 14,
+      "props": [
+        {
+          "name": "label",
+          "type": "TEXT",
+          "default": "Label"
+        },
+        {
+          "name": "showSublabel",
+          "type": "BOOLEAN",
+          "default": true
+        },
+        {
+          "name": "showBadge",
+          "type": "BOOLEAN",
+          "default": true
+        },
+        {
+          "name": "showIcon",
+          "type": "BOOLEAN",
+          "default": true
+        },
+        {
+          "name": "sublabel",
+          "type": "TEXT",
+          "default": "Sublabel"
+        },
+        {
+          "name": "variant",
+          "type": "VARIANT",
+          "values": ["primary", "secondary"],
+          "default": "primary"
+        },
+        {
+          "name": "state",
+          "type": "VARIANT",
+          "values": ["default", "hover", "disabled", "focus"],
+          "default": "default"
+        },
+        {
+          "name": "active",
+          "type": "VARIANT",
+          "values": ["false", "true"],
+          "default": "true"
+        }
+      ]
+    }
+  }
+}

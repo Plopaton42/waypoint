@@ -1,0 +1,27 @@
+{
+  "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+  "nodeId": "17805:10329",
+  "branch": {
+    "name": "button/parite-contrat",
+    "fileKey": "7J2h3B7wMmfOwrDFnQDZPL"
+  },
+  "variants": 12,
+  "props": [
+    {
+      "name": "content",
+      "type": "SLOT"
+    },
+    {
+      "name": "side",
+      "type": "VARIANT",
+      "values": ["top", "right", "bottom", "left"],
+      "default": "left"
+    },
+    {
+      "name": "align",
+      "type": "VARIANT",
+      "values": ["start", "center", "end"],
+      "default": "center"
+    }
+  ]
+}

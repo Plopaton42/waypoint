@@ -1,0 +1,88 @@
+{
+  "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+  "branch": {
+    "name": "button/parite-contrat",
+    "fileKey": "7J2h3B7wMmfOwrDFnQDZPL"
+  },
+  "nodeId": "22303:978",
+  "variants": 126,
+  "props": [
+    {
+      "name": "label",
+      "type": "TEXT",
+      "default": "Rappel par SMS"
+    },
+    {
+      "name": "description",
+      "type": "TEXT",
+      "default": "La veille du rendez-vous."
+    },
+    {
+      "name": "showLabel",
+      "type": "BOOLEAN",
+      "default": true
+    },
+    {
+      "name": "showDescription",
+      "type": "BOOLEAN",
+      "default": true
+    },
+    {
+      "name": "errorMessage",
+      "type": "TEXT",
+      "default": "Le devis doit être accepté pour continuer."
+    },
+    {
+      "name": "size",
+      "type": "VARIANT",
+      "values": ["md", "sm", "lg"],
+      "default": "md"
+    },
+    {
+      "name": "state",
+      "type": "VARIANT",
+      "values": ["default", "hover", "focus", "disabled"],
+      "default": "default"
+    },
+    {
+      "name": "checked",
+      "type": "VARIANT",
+      "values": ["false", "true"],
+      "default": "false"
+    },
+    {
+      "name": "indeterminate",
+      "type": "VARIANT",
+      "values": ["false", "true"],
+      "default": "false"
+    },
+    {
+      "name": "invalid",
+      "type": "VARIANT",
+      "values": ["false", "true"],
+      "default": "false"
+    },
+    {
+      "name": "labelPosition",
+      "type": "VARIANT",
+      "values": ["end", "start"],
+      "default": "end"
+    },
+    {
+      "name": "variant",
+      "type": "VARIANT",
+      "values": ["card", "plain", "row"],
+      "default": "card"
+    },
+    {
+      "name": "showCount",
+      "type": "BOOLEAN",
+      "default": false
+    },
+    {
+      "name": "count",
+      "type": "TEXT",
+      "default": "12"
+    }
+  ]
+}

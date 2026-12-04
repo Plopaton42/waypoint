@@ -1,0 +1,103 @@
+{
+  "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+  "branch": {
+    "name": "button/parite-contrat",
+    "fileKey": "7J2h3B7wMmfOwrDFnQDZPL"
+  },
+  "nodeId": "22303:1664",
+  "variants": 15,
+  "props": [
+    {
+      "name": "size",
+      "type": "VARIANT",
+      "values": ["md", "sm", "lg"],
+      "default": "md"
+    },
+    {
+      "name": "labelPosition",
+      "type": "VARIANT",
+      "values": ["end", "start"],
+      "default": "end"
+    },
+    {
+      "name": "variant",
+      "type": "VARIANT",
+      "values": ["card", "plain", "row"],
+      "default": "card"
+    }
+  ],
+  "atoms": {
+    ".radio_item": {
+      "nodeId": "22303:1459",
+      "variants": 90,
+      "props": [
+        {
+          "name": "label",
+          "type": "TEXT",
+          "default": "En centre"
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "default": "Vous déposez le véhicule."
+        },
+        {
+          "name": "showLabel",
+          "type": "BOOLEAN",
+          "default": true
+        },
+        {
+          "name": "showDescription",
+          "type": "BOOLEAN",
+          "default": true
+        },
+        {
+          "name": "size",
+          "type": "VARIANT",
+          "values": ["md", "sm", "lg"],
+          "default": "md"
+        },
+        {
+          "name": "state",
+          "type": "VARIANT",
+          "values": ["default", "hover", "focus", "disabled"],
+          "default": "default"
+        },
+        {
+          "name": "selected",
+          "type": "VARIANT",
+          "values": ["false", "true"],
+          "default": "false"
+        },
+        {
+          "name": "invalid",
+          "type": "VARIANT",
+          "values": ["false", "true"],
+          "default": "false"
+        },
+        {
+          "name": "labelPosition",
+          "type": "VARIANT",
+          "values": ["end", "start"],
+          "default": "end"
+        },
+        {
+          "name": "variant",
+          "type": "VARIANT",
+          "values": ["card", "plain", "row"],
+          "default": "card"
+        },
+        {
+          "name": "showCount",
+          "type": "BOOLEAN",
+          "default": false
+        },
+        {
+          "name": "count",
+          "type": "TEXT",
+          "default": "12"
+        }
+      ]
+    }
+  }
+}

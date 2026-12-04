@@ -1,11 +1,14 @@
+import { iconOf } from "./icons"
 // Tout le contenu de la vitrine vient des dossiers de composants : rien n'est écrit ici à la main.
-import { Component } from "lucide-vue-next"
 import type { Component as VueComponent } from "vue"
 
 export type Prop = {
   name: string
   category: string
-  type: "enum" | "boolean" | "string" | "number" | "component"
+  type: "enum" | "boolean" | "string" | "number" | "component" | "list"
+  item?: { name: string; type: string; required?: boolean; description: string }[]
+  demo?: Record<string, unknown>[]
+  example?: string | number
   values?: string[]
   default?: string | boolean | number
   required?: boolean
@@ -28,6 +31,8 @@ export type Contract = {
     keyboard: { keys: string; action: string }[]
     rules: string[]
   }
+  slots?: { name: string; description: string; demo?: string | string[] }[]
+  events?: { name: string; payload?: string; description: string }[]
   motion?: { trigger: string; property: string; duration: string; easing: string }[]
   figma?: { fileKey: string; nodeId: string }
 }
@@ -53,11 +58,28 @@ export type DoDontPair = {
   do: { caption: string; examples: DocProps[] }
   dont: { caption: string; examples: DocProps[] }
 }
-export type Docs = { chooser?: Chooser; doDont?: DoDontPair[] }
+export type Docs = {
+  chooser?: Chooser
+  doDont?: DoDontPair[]
+  usage?: {
+    section: string
+    scene?: boolean
+    vary?: string
+    base?: DocProps
+    examples?: { label: string; props: DocProps }[]
+    instead?: { component: string; label: string; props?: DocProps }[]
+    caption?: string
+  }[]
+  thumbnail?: { width?: number; props?: Record<string, unknown>; slots?: Record<string, string> }
+  icon?: string
+  context?: { props?: Record<string, string | boolean | number>; slots?: Record<string, string> }
+  stage?: { width?: number; boundary?: boolean; height?: number }
+}
 
 export type Entry = {
   contract: Contract
   component: VueComponent
+  context?: VueComponent
   usage: string
   css: string
   docs: Docs
@@ -82,6 +104,11 @@ const sources = import.meta.glob<string>("../../../components/*/*.css", {
   query: "?raw",
   import: "default",
 })
+// Scène « En contexte » d'un composant : `<Nom>.context.vue`, dans son dossier.
+const contexts = import.meta.glob<VueComponent>("../../../components/*/*.context.vue", {
+  eager: true,
+  import: "default",
+})
 const docs = import.meta.glob<Docs>("../../../components/*/*.docs.json", {
   eager: true,
   import: "default",
@@ -95,6 +122,7 @@ export const entries: Entry[] = Object.values(contracts)
     return {
       contract,
       component: components[`${dir}/${contract.title}.vue`] as VueComponent,
+      context: contexts[`${dir}/${contract.title}.context.vue`],
       usage: usages[`${dir}/${contract.name}.usage.md`] ?? "",
       css: sources[`${dir}/${contract.name}.css`] ?? "",
       docs: docs[`${dir}/${contract.name}.docs.json`] ?? {},
@@ -119,7 +147,7 @@ export const catalog = entries.map((entry) => ({
   category: CATEGORY_LABEL[entry.contract.category] ?? entry.contract.category,
   description: entry.contract.summary,
   tags: entry.contract.props.map((prop) => prop.name),
-  icon: Component,
+  icon: iconOf(entry.docs.icon),
   entry,
 }))
 

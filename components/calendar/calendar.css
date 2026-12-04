@@ -1,0 +1,171 @@
+@layer rt.components {
+  .rt-calendar {
+    --_cell: var(--rt-calendar-control-size-cell);
+    --_gap: var(--rt-calendar-control-gap-default-md);
+    --_grid-gap: var(--rt-calendar-control-gap-grid-md);
+
+    display: inline-flex;
+    box-sizing: border-box;
+    flex-direction: column;
+    gap: var(--_gap);
+    padding: var(--rt-calendar-control-padding-py-md) var(--rt-calendar-control-padding-px-md);
+    border: var(--rt-calendar-control-border-width) solid var(--rt-calendar-default-border);
+    border-radius: var(--rt-calendar-control-radius-default);
+    background-color: var(--rt-calendar-default-surface);
+    box-shadow: var(--rt-effect-elevation-md);
+    font-family: var(--rt-typography-font-family-base), sans-serif;
+  }
+
+  /* Taille compacte : le même calendrier, serré dans son cadre. */
+  .rt-calendar--sm {
+    --_gap: var(--rt-calendar-control-gap-default-sm);
+    --_grid-gap: var(--rt-calendar-control-gap-grid-sm);
+
+    padding: var(--rt-calendar-control-padding-py-sm) var(--rt-calendar-control-padding-px-sm);
+  }
+
+  /* Vue jour : un tableau de sept colonnes de la taille d'une cellule, qui fixe la largeur. */
+  .rt-calendar__table {
+    margin: calc(-1 * var(--_grid-gap));
+    border-collapse: separate;
+    border-spacing: var(--_grid-gap);
+  }
+
+  .rt-calendar__table td,
+  .rt-calendar__table th {
+    padding: 0;
+  }
+
+  .rt-calendar__weekday {
+    width: var(--_cell);
+    height: var(--_cell);
+    color: var(--rt-calendar-weekday-on-surface);
+    font-size: var(--rt-typography-body-md-font-size);
+    font-weight: var(--rt-typography-font-weight-regular);
+    text-align: center;
+  }
+
+  .rt-calendar__table .rt-calendar__cell {
+    width: var(--_cell);
+  }
+
+  /* Mois et années : douze cellules larges sur trois colonnes, dans la même largeur. */
+  .rt-calendar__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--rt-calendar-control-gap-period);
+    width: calc(7 * var(--_cell) + 6 * var(--_grid-gap));
+    padding: var(--rt-dimension-padding-y-8) 0;
+  }
+
+  .rt-calendar__cell {
+    --_surface: transparent;
+    --_surface-hover: var(--rt-calendar-cell-hover-surface);
+    --_on-surface: var(--rt-calendar-cell-default-on-surface);
+    position: relative;
+    display: flex;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    height: var(--_cell);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--rt-calendar-control-radius-cell);
+    background-color: var(--_surface);
+    color: var(--_on-surface);
+    font: inherit;
+    font-size: var(--rt-typography-body-md-font-size);
+    font-weight: var(--rt-typography-font-weight-medium);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--rt-typography-body-md-line-height);
+    cursor: pointer;
+    transition:
+      background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      box-shadow var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      transform var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
+  }
+
+  .rt-calendar__grid .rt-calendar__cell {
+    height: var(--rt-calendar-control-height-period);
+  }
+
+  /* Jour d'un mois voisin : atténué, toujours cliquable. */
+  .rt-calendar__cell--outside {
+    --_on-surface: var(--rt-calendar-cell-outside-on-surface);
+  }
+
+  /* Entre les deux bornes d'une période. */
+  .rt-calendar__cell--in-range,
+  .rt-calendar__cell[data-highlighted]:not(.rt-calendar__cell--selected) {
+    --_surface: var(--rt-calendar-cell-in-range-surface);
+    --_surface-hover: var(--rt-calendar-cell-in-range-hover-surface);
+    --_on-surface: var(--rt-calendar-cell-in-range-on-surface);
+
+    font-weight: var(--rt-typography-font-weight-bold);
+  }
+
+  /* Date choisie, ou borne d'une période. */
+  .rt-calendar__cell--selected {
+    --_surface: var(--rt-calendar-cell-selected-surface);
+    --_surface-hover: var(--rt-calendar-cell-selected-hover-surface);
+    --_on-surface: var(--rt-calendar-cell-selected-on-surface);
+
+    font-weight: var(--rt-typography-font-weight-bold);
+  }
+
+  /* Repère d'aujourd'hui : un point dans le coin de la cellule. */
+  .rt-calendar__today {
+    position: absolute;
+    top: var(--rt-dimension-gap-4);
+    right: var(--rt-dimension-gap-4);
+    width: var(--rt-dimension-stroke-3);
+    height: var(--rt-dimension-stroke-3);
+    border-radius: var(--rt-dimension-radius-full);
+    background-color: var(--rt-calendar-cell-today-surface);
+  }
+
+  .rt-calendar__cell--selected .rt-calendar__today {
+    background-color: var(--rt-calendar-cell-selected-on-surface);
+  }
+
+  .rt-calendar__cell:hover:not(:disabled, [data-disabled]),
+  .rt-calendar[data-rt-state="hover"] .rt-calendar__cell:not(:disabled, [data-disabled]) {
+    background-color: var(--_surface-hover);
+  }
+
+  .rt-calendar__cell:active:not(:disabled, [data-disabled]) {
+    transform: scale(var(--rt-motion-scale-press));
+    transition-duration: var(--rt-motion-duration-150);
+    transition-timing-function: var(--rt-motion-easing-standard);
+  }
+
+  .rt-calendar__cell:focus-visible,
+  .rt-calendar[data-rt-state="focus"] .rt-calendar__cell--selected {
+    z-index: 1;
+    /* L'anneau de focus est détaché : entre lui et la date, on voit le fond du calendrier. */
+    outline: var(--rt-dimension-stroke-2) solid var(--rt-color-focus-ring);
+    outline-offset: var(--rt-dimension-stroke-2);
+  }
+
+  .rt-calendar__cell:disabled,
+  .rt-calendar__cell[data-disabled],
+  .rt-calendar[data-rt-state="disabled"] .rt-calendar__cell {
+    --_surface: var(--rt-calendar-cell-disabled-surface);
+    --_on-surface: var(--rt-calendar-cell-disabled-on-surface);
+
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rt-calendar__cell {
+      transition: none;
+    }
+
+    .rt-calendar__cell:active:not(:disabled, [data-disabled]) {
+      transform: none;
+    }
+  }
+}

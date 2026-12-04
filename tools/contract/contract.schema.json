@@ -7,7 +7,9 @@
   "additionalProperties": false,
   "required": ["name", "title", "status", "category", "summary", "props", "a11y"],
   "properties": {
-    "$schema": { "type": "string" },
+    "$schema": {
+      "type": "string"
+    },
     "name": {
       "description": "Nom du dossier, en kebab-case.",
       "type": "string",
@@ -18,7 +20,9 @@
       "type": "string",
       "pattern": "^[A-Z][A-Za-z0-9]*$"
     },
-    "status": { "enum": ["draft", "stable", "deprecated"] },
+    "status": {
+      "enum": ["draft", "stable", "deprecated"]
+    },
     "category": {
       "enum": ["action", "form", "navigation", "feedback", "overlay", "layout", "display"]
     },
@@ -30,7 +34,9 @@
     "props": {
       "description": "Dans l'ordre canonique : intent, variant, size, state, modifier, content, behavior.",
       "type": "array",
-      "items": { "$ref": "#/definitions/prop" }
+      "items": {
+        "$ref": "#/definitions/prop"
+      }
     },
     "slots": {
       "type": "array",
@@ -39,11 +45,37 @@
         "additionalProperties": false,
         "required": ["name", "description"],
         "properties": {
-          "name": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$" },
-          "description": { "type": "string", "minLength": 3 },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-zA-Z0-9]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 3
+          },
           "figma": {
             "description": "Prop Figma qui représente ce slot.",
             "type": "string"
+          },
+          "demo": {
+            "description": "Contenu de démonstration que la vitrine pose dans ce slot. Une liste propose le choix dans le playground, la première valeur est celle par défaut.",
+            "oneOf": [
+              {
+                "enum": ["trigger", "text", "settings", "menu", "empty", "actions"]
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": ["trigger", "text", "settings", "menu", "empty", "actions"]
+                }
+              }
+            ]
+          },
+          "atom": {
+            "description": "Atome privé qui porte ce slot dans Figma.",
+            "type": "string",
+            "pattern": "^\\."
           }
         }
       }
@@ -55,9 +87,17 @@
         "additionalProperties": false,
         "required": ["name", "description"],
         "properties": {
-          "name": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9:]*$" },
-          "payload": { "type": "string" },
-          "description": { "type": "string", "minLength": 3 }
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-zA-Z0-9:]*$"
+          },
+          "payload": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 3
+          }
         }
       }
     },
@@ -69,10 +109,20 @@
         "additionalProperties": false,
         "required": ["when", "allow"],
         "properties": {
-          "when": { "type": "object", "additionalProperties": { "type": "string" } },
+          "when": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
           "allow": {
             "type": "object",
-            "additionalProperties": { "type": "array", "items": { "type": "string" } }
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           }
         }
       }
@@ -80,7 +130,10 @@
     "tokens": {
       "description": "Variables CSS consommées par le composant. Jamais une primitive.",
       "type": "array",
-      "items": { "type": "string", "pattern": "^--rt-" },
+      "items": {
+        "type": "string",
+        "pattern": "^--rt-"
+      },
       "uniqueItems": true
     },
     "a11y": {
@@ -92,7 +145,9 @@
           "description": "Élément HTML racine ou primitive Reka UI.",
           "type": "string"
         },
-        "role": { "type": "string" },
+        "role": {
+          "type": "string"
+        },
         "keyboard": {
           "type": "array",
           "items": {
@@ -100,8 +155,12 @@
             "additionalProperties": false,
             "required": ["keys", "action"],
             "properties": {
-              "keys": { "type": "string" },
-              "action": { "type": "string" }
+              "keys": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string"
+              }
             }
           }
         },
@@ -109,7 +168,10 @@
           "description": "Règles WCAG 2.2 AA propres au composant, vérifiables.",
           "type": "array",
           "minItems": 1,
-          "items": { "type": "string", "minLength": 10 }
+          "items": {
+            "type": "string",
+            "minLength": 10
+          }
         }
       }
     },
@@ -120,21 +182,64 @@
         "additionalProperties": false,
         "required": ["trigger", "property", "duration", "easing"],
         "properties": {
-          "trigger": { "type": "string" },
-          "property": { "type": "string" },
-          "duration": { "type": "string", "pattern": "^--rt-motion-duration-" },
-          "easing": { "type": "string", "pattern": "^--rt-motion-easing-" }
+          "trigger": {
+            "type": "string"
+          },
+          "property": {
+            "type": "string"
+          },
+          "duration": {
+            "type": "string",
+            "pattern": "^--rt-motion-duration-"
+          },
+          "easing": {
+            "type": "string",
+            "pattern": "^--rt-motion-easing-"
+          }
         }
       }
     },
     "figma": {
-      "description": "Composant dans le fichier Figma labo, renseigné par l'agent Figma.",
+      "description": "Composant dans le fichier Figma officiel, renseigné par l'agent Figma.",
       "type": "object",
       "additionalProperties": false,
       "required": ["fileKey", "nodeId"],
       "properties": {
-        "fileKey": { "type": "string" },
-        "nodeId": { "type": "string", "pattern": "^[0-9]+:[0-9]+$" }
+        "fileKey": {
+          "type": "string"
+        },
+        "nodeId": {
+          "type": "string",
+          "pattern": "^[0-9]+:[0-9]+$"
+        },
+        "variants": {
+          "description": "Nombre de variantes du component set, quand toutes les combinaisons de props n'existent pas.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "atoms": {
+          "description": "Atomes privés qui portent une partie des props (préfixe « . » dans Figma).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "nodeId"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^\\."
+              },
+              "nodeId": {
+                "type": "string",
+                "pattern": "^[0-9]+:[0-9]+$"
+              },
+              "variants": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -144,14 +249,28 @@
       "additionalProperties": false,
       "required": ["name", "category", "type", "platform", "description"],
       "properties": {
-        "name": { "type": "string" },
+        "name": {
+          "type": "string"
+        },
         "category": {
           "enum": ["intent", "variant", "size", "state", "modifier", "content", "behavior"]
         },
-        "type": { "enum": ["enum", "boolean", "string", "number", "component"] },
-        "values": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
-        "default": { "type": ["string", "boolean", "number"] },
-        "required": { "type": "boolean" },
+        "type": {
+          "enum": ["enum", "boolean", "string", "number", "component", "list"]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "default": {
+          "type": ["string", "boolean", "number"]
+        },
+        "required": {
+          "type": "boolean"
+        },
         "model": {
           "description": "Vrai si la prop se pilote en v-model.",
           "type": "boolean"
@@ -161,15 +280,75 @@
           "enum": ["both", "vue", "figma"]
         },
         "figma": {
-          "description": "À renseigner si le nom ou le type diffère côté Figma.",
+          "description": "À renseigner si le nom, le type, le défaut ou les valeurs diffèrent côté Figma.",
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "name": { "type": "string" },
-            "type": { "enum": ["VARIANT", "BOOLEAN", "TEXT", "INSTANCE_SWAP", "SLOT"] }
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "enum": ["VARIANT", "BOOLEAN", "TEXT", "INSTANCE_SWAP", "SLOT"]
+            },
+            "default": {
+              "description": "Défaut du composant Figma quand il diffère de celui du Vue. Un écart déclaré, à résorber.",
+              "type": ["string", "boolean", "number"]
+            },
+            "atom": {
+              "description": "Atome privé qui porte la prop dans Figma, quand ce n'est pas le composant public.",
+              "type": "string",
+              "pattern": "^\\."
+            },
+            "values": {
+              "description": "Valeurs présentes dans Figma quand il en manque par rapport au contrat (un état pas encore dessiné). Un écart déclaré, à résorber.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           }
         },
-        "description": { "type": "string", "minLength": 3 }
+        "description": {
+          "type": "string",
+          "minLength": 3
+        },
+        "item": {
+          "description": "Champs d'un élément, pour une prop de type list (ex. les onglets d'une barre).",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "type", "description"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*$"
+              },
+              "type": {
+                "enum": ["string", "number", "boolean", "component", "list"]
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 3
+              }
+            }
+          }
+        },
+        "example": {
+          "description": "Valeur de démonstration d'une prop sans défaut (une date, un identifiant), utilisée par la vitrine.",
+          "type": ["string", "number", "boolean"]
+        },
+        "demo": {
+          "description": "Valeur de démonstration d'une prop de type list, utilisée par la vitrine. Un champ de type component à true reçoit une icône de démonstration.",
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
       }
     }
   }

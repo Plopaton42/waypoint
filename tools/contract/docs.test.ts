@@ -41,4 +41,27 @@ describe("documentation structurée", () => {
     delete noFallback.chooser.steps[1].options[1].fallback
     expect(checkDocs(noFallback, contract).join()).toMatch(/guide de choix .* combinaison absente/)
   })
+
+  it("refuse un composant « à la place » introuvable ou une prop hors de son contrat", () => {
+    const usage = "## Quand ne pas l'utiliser\n"
+    const figure = (instead: object) => ({
+      ...docs(),
+      usage: [{ section: "Quand ne pas l'utiliser", instead: [instead] }],
+    })
+    const others = new Map([["tag", { props: [{ name: "label" }] }]])
+    expect(
+      checkDocs(figure({ component: "tag", label: "Un statut" }), contract, usage, others),
+    ).toEqual([])
+    expect(
+      checkDocs(figure({ component: "chip", label: "Un filtre" }), contract, usage, others).join(),
+    ).toMatch(/composant « chip » introuvable/)
+    expect(
+      checkDocs(
+        figure({ component: "tag", label: "Un statut", props: { couleur: "rouge" } }),
+        contract,
+        usage,
+        others,
+      ).join(),
+    ).toMatch(/prop « couleur » absente du contrat de tag/)
+  })
 })

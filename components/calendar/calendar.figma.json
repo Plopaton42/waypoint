@@ -1,0 +1,71 @@
+{
+  "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+  "nodeId": "22249:10971",
+  "branch": {
+    "name": "button/parite-contrat",
+    "fileKey": "7J2h3B7wMmfOwrDFnQDZPL"
+  },
+  "variants": 12,
+  "props": [
+    {
+      "name": "size",
+      "type": "VARIANT",
+      "values": ["md", "sm"],
+      "default": "md"
+    },
+    {
+      "name": "selection",
+      "type": "VARIANT",
+      "values": ["single", "range"],
+      "default": "single"
+    },
+    {
+      "name": "granularity",
+      "type": "VARIANT",
+      "values": ["day", "month", "year"],
+      "default": "day"
+    }
+  ],
+  "atoms": {
+    ".calendar_cell": {
+      "nodeId": "22249:10405",
+      "variants": 13,
+      "props": [
+        {
+          "name": "label",
+          "type": "TEXT",
+          "default": "15"
+        },
+        {
+          "name": "showToday",
+          "type": "BOOLEAN",
+          "default": false
+        },
+        {
+          "name": "state",
+          "type": "VARIANT",
+          "values": ["default", "hover", "focus", "disabled"],
+          "default": "default"
+        },
+        {
+          "name": "selected",
+          "type": "VARIANT",
+          "values": ["false", "true"],
+          "default": "false"
+        },
+        {
+          "name": "inRange",
+          "type": "VARIANT",
+          "values": ["false", "true"],
+          "default": "false"
+        },
+        {
+          "name": "outside",
+          "type": "VARIANT",
+          "values": ["false", "true"],
+          "default": "false"
+        }
+      ]
+    }
+  }
+}

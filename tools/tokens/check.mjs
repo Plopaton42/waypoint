@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { fnv1a, treeToLines } from "./lines.mjs"
+import { checkStyles } from "./styles.mjs"
 
 /**
  * @param {string} tokensDir
@@ -25,7 +26,7 @@ export function checkTokens(tokensDir) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const errors = checkTokens(resolve("tokens"))
+  const errors = [...checkTokens(resolve("tokens")), ...checkStyles(resolve("tokens"))]
   for (const error of errors) console.error(error)
   if (errors.length > 0) process.exit(1)
   console.log("Tokens conformes à l'export Figma.")

@@ -1,0 +1,52 @@
+{
+  "popover": {
+    "[control]": {
+      "(pointer)": {
+        "size": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.gap.8}"
+          }
+        }
+      },
+      "border-width": {
+        "md": {
+          "$type": "number",
+          "$value": "{dimension.stroke.1}"
+        }
+      },
+      "gap": {
+        "md": {
+          "$type": "number",
+          "$value": "{dimension.gap.8}"
+        }
+      },
+      "px": {
+        "md": {
+          "$type": "number",
+          "$value": "{dimension.padding-x.8}"
+        }
+      },
+      "py": {
+        "md": {
+          "$type": "number",
+          "$value": "{dimension.padding-y.8}"
+        }
+      },
+      "radius": {
+        "md": {
+          "$type": "number",
+          "$value": "{dimension.radius.16}"
+        }
+      }
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{color.scene.default.border}"
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "{color.scene.default.surface}"
+    }
+  }
+}

@@ -1,0 +1,352 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "tree-view",
+  "title": "TreeView",
+  "status": "draft",
+  "category": "navigation",
+  "summary": "Présente une arborescence dont chaque nœud se déplie pour montrer ses enfants.",
+  "props": [
+    {
+      "name": "state",
+      "category": "state",
+      "type": "enum",
+      "values": ["default", "hover", "active", "focus", "disabled"],
+      "default": "default",
+      "platform": "figma",
+      "figma": {
+        "atom": ".tree_item",
+        "values": ["default", "hover", "active", "disabled"]
+      },
+      "description": "Prévisualise les états d'une ligne. En code : `:hover`, la ligne choisie ou dépliée, et `disabled` sur l'élément. L'état `focus` n'est pas encore dessiné dans Figma."
+    },
+    {
+      "name": "outlined",
+      "category": "modifier",
+      "type": "boolean",
+      "default": true,
+      "platform": "both",
+      "figma": {
+        "type": "VARIANT",
+        "atom": ".tree_item"
+      },
+      "description": "Contour autour de chaque ligne. Sans contour, l'arbre est plus léger, pour un panneau dense."
+    },
+    {
+      "name": "expanded",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "figma": {
+        "type": "VARIANT"
+      },
+      "description": "Déplie l'arbre à l'affichage, jusqu'au niveau donné par `level`. L'utilisateur ouvre et ferme ensuite chaque nœud."
+    },
+    {
+      "name": "level",
+      "category": "modifier",
+      "type": "enum",
+      "values": ["1", "2", "3", "4", "5"],
+      "default": "1",
+      "platform": "both",
+      "description": "Nombre de niveaux visibles quand `expanded` est posé : `2` montre les racines et leurs enfants. Au-delà du deuxième niveau, seule la première branche de chaque niveau s'ouvre."
+    },
+    {
+      "name": "modelValue",
+      "category": "modifier",
+      "type": "string",
+      "platform": "vue",
+      "description": "`id` de la ligne choisie, pilotée en `v-model`, pour un arbre qui sert à choisir. Seule une ligne sans enfant se choisit : une ligne qui a des enfants se déplie."
+    },
+    {
+      "name": "showIcon",
+      "category": "modifier",
+      "type": "boolean",
+      "default": true,
+      "platform": "both",
+      "figma": {
+        "type": "BOOLEAN",
+        "atom": ".tree_item"
+      },
+      "description": "Affiche l'icône des lignes, quand l'élément en fournit une."
+    },
+    {
+      "name": "showChevron",
+      "category": "modifier",
+      "type": "boolean",
+      "default": true,
+      "platform": "both",
+      "figma": {
+        "type": "BOOLEAN",
+        "atom": ".tree_item"
+      },
+      "description": "Affiche le chevron des lignes qui ont des enfants."
+    },
+    {
+      "name": "showDescription",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "figma": {
+        "type": "BOOLEAN",
+        "atom": ".tree_item"
+      },
+      "description": "Affiche la description sous le libellé, quand l'élément en fournit une : les lignes sont plus hautes."
+    },
+    {
+      "name": "label",
+      "category": "content",
+      "type": "string",
+      "platform": "figma",
+      "figma": {
+        "type": "TEXT",
+        "atom": ".tree_item"
+      },
+      "description": "Libellé d'une ligne, dans Figma. En code : champ `label` de chaque élément."
+    },
+    {
+      "name": "description",
+      "category": "content",
+      "type": "string",
+      "platform": "figma",
+      "figma": {
+        "type": "TEXT",
+        "atom": ".tree_item"
+      },
+      "description": "Description d'une ligne, dans Figma. En code : champ `description` de chaque élément."
+    },
+    {
+      "name": "items",
+      "category": "content",
+      "type": "list",
+      "required": true,
+      "platform": "vue",
+      "description": "Les nœuds racine, dans l'ordre d'affichage. Chaque nœud porte ses enfants.",
+      "item": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Identifiant du nœud, unique dans l'arbre, renvoyé par le `v-model`."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Libellé, quelques mots."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "Précision sous le libellé, affichée avec `showDescription`."
+        },
+        {
+          "name": "icon",
+          "type": "component",
+          "description": "Icône avant le libellé, affichée avec `showIcon`."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "description": "Ligne indisponible."
+        },
+        {
+          "name": "children",
+          "type": "list",
+          "description": "Nœuds enfants, de même forme."
+        }
+      ],
+      "demo": [
+        {
+          "id": "1",
+          "label": "Label",
+          "description": "Description",
+          "icon": true,
+          "children": [
+            {
+              "id": "1.1",
+              "label": "Label",
+              "description": "Description",
+              "icon": true,
+              "children": [
+                {
+                  "id": "1.1.1",
+                  "label": "Label",
+                  "description": "Description",
+                  "icon": true,
+                  "children": [
+                    {
+                      "id": "1.1.1.1",
+                      "label": "Label",
+                      "description": "Description",
+                      "icon": true,
+                      "children": [
+                        {
+                          "id": "1.1.1.1.1",
+                          "label": "Label",
+                          "description": "Description",
+                          "icon": true
+                        },
+                        {
+                          "id": "1.1.1.1.2",
+                          "label": "Label",
+                          "description": "Description",
+                          "icon": true
+                        },
+                        {
+                          "id": "1.1.1.1.3",
+                          "label": "Label",
+                          "description": "Description",
+                          "icon": true
+                        },
+                        {
+                          "id": "1.1.1.1.4",
+                          "label": "Label",
+                          "description": "Description",
+                          "icon": true
+                        }
+                      ]
+                    },
+                    {
+                      "id": "1.1.1.2",
+                      "label": "Label",
+                      "description": "Description",
+                      "icon": true
+                    },
+                    {
+                      "id": "1.1.1.3",
+                      "label": "Label",
+                      "description": "Description",
+                      "icon": true
+                    },
+                    {
+                      "id": "1.1.1.4",
+                      "label": "Label",
+                      "description": "Description",
+                      "icon": true
+                    }
+                  ]
+                },
+                {
+                  "id": "1.1.2",
+                  "label": "Label",
+                  "description": "Description",
+                  "icon": true
+                },
+                {
+                  "id": "1.1.3",
+                  "label": "Label",
+                  "description": "Description",
+                  "icon": true
+                },
+                {
+                  "id": "1.1.4",
+                  "label": "Label",
+                  "description": "Description",
+                  "icon": true
+                }
+              ]
+            },
+            {
+              "id": "1.2",
+              "label": "Label",
+              "description": "Description",
+              "icon": true
+            },
+            {
+              "id": "1.3",
+              "label": "Label",
+              "description": "Description",
+              "icon": true
+            },
+            {
+              "id": "1.4",
+              "label": "Label",
+              "description": "Description",
+              "icon": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ariaLabel",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Nom accessible de l'arbre, quand aucun titre visible ne le nomme."
+    }
+  ],
+  "events": [
+    {
+      "name": "update:modelValue",
+      "payload": "string",
+      "description": "Émis quand une ligne sans enfant est choisie, avec son `id`."
+    }
+  ],
+  "a11y": {
+    "element": "ul",
+    "role": "tree, chaque ligne en role=treeitem",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Entre dans l'arbre sur une seule ligne, puis en sort."
+      },
+      {
+        "keys": "Flèche bas, Flèche haut",
+        "action": "Passe à la ligne visible suivante ou précédente."
+      },
+      {
+        "keys": "Flèche droite",
+        "action": "Déplie la ligne, puis va à son premier enfant."
+      },
+      {
+        "keys": "Flèche gauche",
+        "action": "Replie la ligne, puis remonte à son parent."
+      },
+      {
+        "keys": "Entrée, Espace",
+        "action": "Déplie ou replie une ligne qui a des enfants, choisit une ligne qui n'en a pas."
+      },
+      {
+        "keys": "Début, Fin",
+        "action": "Va à la première ou à la dernière ligne visible."
+      }
+    ],
+    "rules": [
+      "L'arbre porte role=tree, chaque ligne role=treeitem, aria-level et aria-expanded quand elle a des enfants.",
+      "Une seule ligne est dans l'ordre de tabulation : les flèches parcourent les autres.",
+      "La ligne choisie porte aria-selected ; elle ne repose pas sur la couleur seule : son libellé reste lisible et le chevron dit ce qui s'ouvre.",
+      "Une ligne indisponible porte aria-disabled et ne répond ni au clic ni au clavier.",
+      "Les icônes, les chevrons et les traits de liaison sont décoratifs (aria-hidden).",
+      "Le focus clavier est visible (anneau de focus, WCAG 2.4.7)."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "hover, focus, sélection",
+      "property": "background-color, color, box-shadow",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "ouverture d'un nœud",
+      "property": "transform du chevron (demi-tour) ; opacity et transform des lignes qui apparaissent",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-bounce"
+    }
+  ],
+  "figma": {
+    "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+    "nodeId": "18916:7975",
+    "variants": 6,
+    "atoms": [
+      {
+        "name": ".tree_item",
+        "nodeId": "18914:1307",
+        "variants": 7
+      }
+    ]
+  }
+}

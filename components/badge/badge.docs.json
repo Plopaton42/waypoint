@@ -1,0 +1,194 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "hash",
+  "stage": {
+    "width": 160
+  },
+  "thumbnail": {
+    "props": {
+      "intent": "info",
+      "count": 4
+    }
+  },
+  "chooser": {
+    "lead": "Deux questions : le guide propose la couleur et le poids du compteur.",
+    "steps": [
+      {
+        "title": "Que dit le nombre ?",
+        "options": [
+          {
+            "id": "neutral",
+            "label": "Une quantité, sans plus",
+            "hint": "Résultats d'un filtre, éléments d'une liste.",
+            "set": {
+              "intent": "default"
+            },
+            "why": "Neutre : le nombre informe, il ne demande rien."
+          },
+          {
+            "id": "info",
+            "label": "Une indication à remarquer",
+            "hint": "Bons affectés, messages non lus.",
+            "set": {
+              "intent": "info"
+            },
+            "why": "En info, le compteur se détache du texte sans alerter."
+          },
+          {
+            "id": "special",
+            "label": "Quelque chose qui sort du lot",
+            "hint": "Nouveautés, suggestions générées, sélection à part.",
+            "set": {
+              "intent": "special"
+            },
+            "why": "En special, le violet distingue sans juger : ce n'est ni une réussite ni une alerte."
+          },
+          {
+            "id": "alert",
+            "label": "Un problème à traiter",
+            "hint": "Retards, refus, erreurs.",
+            "set": {
+              "intent": "danger"
+            },
+            "why": "En danger, le nombre appelle une action : à réserver à ce qui en demande vraiment une."
+          }
+        ]
+      },
+      {
+        "title": "Où est-il posé ?",
+        "options": [
+          {
+            "id": "soft",
+            "label": "Sur un fond clair",
+            "hint": "Le cas courant.",
+            "set": {
+              "variant": "soft"
+            },
+            "why": "Soft : fond pâle, lisible sans peser."
+          },
+          {
+            "id": "solid",
+            "label": "Il doit se voir de loin",
+            "hint": "Une pastille sur une icône, une entrée de menu.",
+            "set": {
+              "variant": "solid"
+            },
+            "why": "Solid : fond plein, le compteur devient le point le plus visible."
+          },
+          {
+            "id": "inverted",
+            "label": "Sur un élément déjà teinté",
+            "hint": "Un onglet actif, une ligne sélectionnée.",
+            "set": {
+              "variant": "inverted"
+            },
+            "why": "Inverted : fond de surface, pour rester lisible sur une teinte."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Un nombre, pas un mot",
+      "do": {
+        "caption": "Le badge compte. Pour un statut écrit, prendre un Tag.",
+        "examples": [
+          {
+            "intent": "info",
+            "count": 4
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Un compteur à zéro : ne pas l'afficher du tout.",
+        "examples": [
+          {
+            "intent": "info",
+            "count": 0
+          }
+        ]
+      }
+    },
+    {
+      "title": "La couleur d'alerte pour ce qui demande une action",
+      "do": {
+        "caption": "Neutre ou info pour une simple quantité.",
+        "examples": [
+          {
+            "count": 12
+          },
+          {
+            "intent": "info",
+            "count": 12
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Du rouge pour un simple total : l'utilisateur cherche le problème.",
+        "examples": [
+          {
+            "intent": "danger",
+            "variant": "solid",
+            "count": 12
+          }
+        ]
+      }
+    }
+  ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "tag",
+          "label": "Un statut écrit",
+          "props": {
+            "label": "Validé",
+            "intent": "success",
+            "size": "md"
+          }
+        }
+      ]
+    },
+    {
+      "section": "La couleur",
+      "vary": "intent",
+      "base": {
+        "count": 4
+      }
+    },
+    {
+      "section": "Le poids",
+      "vary": "variant",
+      "base": {
+        "count": 4,
+        "intent": "info"
+      }
+    },
+    {
+      "section": "La taille et le plafond",
+      "vary": "size",
+      "base": {
+        "count": 4
+      },
+      "examples": [
+        {
+          "label": "au-delà de max",
+          "props": {
+            "count": 128
+          }
+        }
+      ]
+    }
+  ],
+  "context": {
+    "props": {
+      "intent": "info"
+    }
+  }
+}

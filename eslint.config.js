@@ -11,6 +11,8 @@ export default tseslint.config(
       "**/node_modules/**",
       // Script exécuté dans Figma, pas dans Node : `return` et `await` au premier niveau.
       "tools/tokens/figma-export.js",
+      "tools/tokens/figma-styles-export.js",
+      "tools/figma/*.js",
       "components/*/*.figma*.js",
     ],
   },

@@ -22,5 +22,89 @@
     "mode": "Value, filtre button/",
     "count": 110,
     "fnv1a": "8e8d6376"
+  },
+  "../components/switch/switch.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre toggle/",
+    "count": 16,
+    "fnv1a": "b546b4e8"
+  },
+  "../components/tooltip/tooltip.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre tooltip/",
+    "count": 6,
+    "fnv1a": "49f91523"
+  },
+  "../components/popover/popover.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre popover/",
+    "count": 8,
+    "fnv1a": "e757a74e"
+  },
+  "../components/tab-bar/tab-bar.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre tab-bar/",
+    "count": 16,
+    "fnv1a": "92524c71"
+  },
+  "../components/accordion/accordion.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre accordion/",
+    "count": 30,
+    "fnv1a": "cc2598b3"
+  },
+  "../components/tag/tag.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre tag/",
+    "count": 59,
+    "fnv1a": "3667cbd4"
+  },
+  "../components/date-nav/date-nav.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre date-nav/",
+    "count": 13,
+    "fnv1a": "21f383eb"
+  },
+  "../components/calendar/calendar.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre calendar/",
+    "count": 29,
+    "fnv1a": "1385eeff"
+  },
+  "../components/tree-view/tree-view.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre tree-item/",
+    "count": 29,
+    "fnv1a": "4eca8964"
+  },
+  "../components/badge/badge.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre badge/",
+    "count": 42,
+    "fnv1a": "dc226f3c"
+  },
+  "../components/filter-select/filter-select.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre filter-select/",
+    "count": 69,
+    "fnv1a": "878466c6"
+  },
+  "../components/drawer/drawer.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre drawer/",
+    "count": 27,
+    "fnv1a": "447d1381"
+  },
+  "../components/radio/radio.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre radio/",
+    "count": 47,
+    "fnv1a": "01817d4e"
+  },
+  "../components/checkbox/checkbox.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre checkbox/",
+    "count": 48,
+    "fnv1a": "6b6bc835"
   }
 }

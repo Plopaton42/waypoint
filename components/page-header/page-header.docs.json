@@ -1,0 +1,117 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "rectangle-horizontal",
+  "stage": {
+    "width": 520
+  },
+  "thumbnail": {
+    "width": 300,
+    "props": {
+      "title": "Bonjour, Camille",
+      "subtitle": "Votre programme de la journée."
+    }
+  },
+  "chooser": {
+    "lead": "Deux questions : le guide règle la taille et le surtitre.",
+    "steps": [
+      {
+        "title": "Sur quel écran ?",
+        "options": [
+          {
+            "id": "mobile",
+            "label": "Un écran mobile",
+            "hint": "Sous la barre d'application.",
+            "set": {
+              "size": "md"
+            },
+            "why": "« md » garde un titre de 24 px et des marges serrées : il laisse la place au contenu."
+          },
+          {
+            "id": "desktop",
+            "label": "Un grand écran",
+            "hint": "En haut de la zone de contenu.",
+            "set": {
+              "size": "lg"
+            },
+            "why": "« lg » monte le titre à 32 px et aligne les actions à droite."
+          }
+        ]
+      },
+      {
+        "title": "L'écran fait-il partie d'un parcours ?",
+        "options": [
+          {
+            "id": "alone",
+            "label": "Non",
+            "hint": "Un écran autonome.",
+            "set": {
+              "overline": ""
+            },
+            "why": "Sans surtitre, le titre porte seul l'écran."
+          },
+          {
+            "id": "step",
+            "label": "Oui, c'est une étape",
+            "hint": "Une prise de rendez-vous, un devis.",
+            "set": {
+              "overline": "Étape 2 sur 4"
+            },
+            "why": "Le surtitre dit où l'on en est dans le parcours, sans allonger le titre."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Un sous-titre d'une phrase",
+      "do": {
+        "caption": "Une phrase de contexte.",
+        "examples": [
+          {
+            "title": "Options du rendez-vous",
+            "subtitle": "Vidange et filtres, jeudi 10 décembre"
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Un paragraphe : la consigne longue a sa place dans le contenu.",
+        "examples": [
+          {
+            "title": "Options du rendez-vous",
+            "subtitle": "Choisissez ci-dessous les options que vous souhaitez ajouter à votre rendez-vous, sachant que vous pourrez les modifier jusqu'à la veille depuis votre espace."
+          }
+        ]
+      }
+    }
+  ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Le texte",
+      "examples": [
+        {
+          "label": "Étape d'un parcours",
+          "props": {
+            "title": "Lieu de l'intervention",
+            "subtitle": "Vidange et filtres, jeudi 10 décembre",
+            "overline": "Étape 2 sur 4"
+          }
+        }
+      ]
+    },
+    {
+      "section": "La taille",
+      "vary": "size"
+    }
+  ],
+  "context": {
+    "props": {
+      "title": "Bonjour, Camille",
+      "subtitle": "Voici votre programme de la journée."
+    }
+  }
+}

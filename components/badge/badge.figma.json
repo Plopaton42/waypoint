@@ -1,0 +1,54 @@
+{
+  "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+  "nodeId": "22290:654",
+  "branch": {
+    "name": "button/parite-contrat",
+    "fileKey": "7J2h3B7wMmfOwrDFnQDZPL"
+  },
+  "combinations": [
+    "danger/inverted",
+    "danger/soft",
+    "danger/solid",
+    "default/inverted",
+    "default/soft",
+    "default/solid",
+    "info/inverted",
+    "info/soft",
+    "info/solid",
+    "special/inverted",
+    "special/soft",
+    "special/solid",
+    "success/inverted",
+    "success/soft",
+    "success/solid",
+    "warning/inverted",
+    "warning/soft",
+    "warning/solid"
+  ],
+  "variants": 72,
+  "props": [
+    {
+      "name": "count",
+      "type": "TEXT",
+      "default": "4"
+    },
+    {
+      "name": "intent",
+      "type": "VARIANT",
+      "values": ["default", "info", "success", "warning", "danger", "special"],
+      "default": "default"
+    },
+    {
+      "name": "variant",
+      "type": "VARIANT",
+      "values": ["soft", "solid", "inverted"],
+      "default": "soft"
+    },
+    {
+      "name": "size",
+      "type": "VARIANT",
+      "values": ["sm", "md", "lg", "xl"],
+      "default": "md"
+    }
+  ]
+}

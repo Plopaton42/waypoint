@@ -1,0 +1,160 @@
+@layer rt.components {
+  .rt-date-nav {
+    position: relative;
+    display: inline-flex;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    gap: var(--rt-date-nav-control-gap-default);
+    font-family: var(--rt-typography-font-family-base), sans-serif;
+  }
+
+  .rt-date-nav--fill {
+    display: flex;
+    width: 100%;
+  }
+
+  .rt-date-nav--fill .rt-date-nav__display {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Variante bordée : la barre devient un bloc posé sur la page. */
+  .rt-date-nav--bordered {
+    padding: var(--rt-date-nav-control-padding-py) var(--rt-date-nav-control-padding-px);
+    border: var(--rt-date-nav-control-border-width) solid var(--rt-date-nav-default-border);
+    border-radius: var(--rt-date-nav-control-radius-default);
+    background-color: var(--rt-date-nav-default-surface);
+  }
+
+  /* Les flèches sont des IconButton : elles gardent leur taille quand la barre s'étire. */
+  .rt-date-nav__button {
+    flex: none;
+  }
+
+  /* La date. Inerte par défaut ; active, elle se presse comme un bouton. */
+  .rt-date-nav__display {
+    display: inline-flex;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    gap: var(--rt-date-nav-control-gap-display);
+    min-height: var(--rt-button-control-min-height-sm);
+    margin: 0;
+    padding: var(--rt-date-nav-control-padding-display-py)
+      var(--rt-date-nav-control-padding-display-px);
+    border: 0;
+    border-radius: var(--rt-date-nav-control-radius-display);
+    background-color: transparent;
+    color: var(--rt-date-nav-display-on-surface);
+    font: inherit;
+    transition:
+      background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      box-shadow var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      transform var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
+  }
+
+  .rt-date-nav--active .rt-date-nav__display {
+    background-color: var(--rt-date-nav-display-active-surface);
+    cursor: pointer;
+  }
+
+  /* Saisie au clavier : la date est un champ sans cadre, l'anneau de focus entoure la zone. */
+  .rt-date-nav__input {
+    width: 9ch;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background-color: transparent;
+    color: inherit;
+    font-family: inherit;
+    text-align: center;
+  }
+
+  .rt-date-nav__input::placeholder {
+    color: var(--rt-color-scene-default-on-surface-extra-subtle);
+    font-weight: var(--rt-typography-font-weight-medium);
+  }
+
+  .rt-date-nav--fill .rt-date-nav__input {
+    flex: 1;
+  }
+
+  /* Le retrait de fin se resserre quand un compteur ou une étiquette suit la date. */
+  .rt-date-nav__display--badge {
+    padding-inline-end: var(--rt-dimension-padding-x-6);
+  }
+
+  .rt-date-nav__display--tag {
+    padding-inline-end: var(--rt-dimension-padding-x-4);
+  }
+
+  .rt-date-nav__value {
+    font-size: var(--rt-typography-body-md-font-size);
+    font-weight: var(--rt-typography-font-weight-bold);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--rt-typography-body-md-line-height);
+    white-space: nowrap;
+  }
+
+  .rt-date-nav__badge {
+    box-sizing: border-box;
+    flex: none;
+    min-width: var(--rt-dimension-icon-size-20);
+    padding: 0 var(--rt-dimension-padding-x-4);
+    border-radius: var(--rt-dimension-radius-4);
+    background-color: var(--rt-color-feedback-blue-surface);
+    color: var(--rt-color-feedback-blue-on-surface);
+    font-size: var(--rt-typography-body-sm-font-size);
+    font-weight: var(--rt-typography-font-weight-bold);
+    line-height: var(--rt-dimension-icon-size-20);
+    text-align: center;
+  }
+
+  .rt-date-nav--active .rt-date-nav__badge {
+    background-color: var(--rt-color-scene-default-surface);
+  }
+
+  /* Le calendrier ouvert par la date active : un calque au-dessus de la page. L'ombre est celle
+     du Calendar lui-même. */
+  .rt-date-nav__calendar {
+    z-index: 50;
+    animation: rt-date-nav-in var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
+  }
+
+  .rt-date-nav__calendar:focus-visible {
+    outline: none;
+  }
+
+  @keyframes rt-date-nav-in {
+    from {
+      opacity: 0;
+      scale: var(--rt-motion-scale-press);
+    }
+  }
+
+  /* La date active se presse comme un bouton, et montre son focus. */
+  .rt-date-nav--active .rt-date-nav__display:active {
+    transform: scale(var(--rt-motion-scale-press));
+    transition-duration: var(--rt-motion-duration-150);
+    transition-timing-function: var(--rt-motion-easing-standard);
+  }
+
+  .rt-date-nav__display:focus-visible,
+  .rt-date-nav__display--editable:focus-within {
+    /* L'anneau de focus est détaché : entre lui et le composant, on voit le fond de la page. */
+    outline: var(--rt-dimension-stroke-2) solid var(--rt-color-focus-ring);
+    outline-offset: var(--rt-dimension-stroke-2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rt-date-nav__display {
+      transition: none;
+    }
+
+    .rt-date-nav__calendar {
+      animation: none;
+    }
+  }
+}

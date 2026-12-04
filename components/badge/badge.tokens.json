@@ -1,0 +1,226 @@
+{
+  "badge": {
+    "[control]": {
+      "padding": {
+        "px": {
+          "$type": "number",
+          "$value": "{dimension.padding-x.4}"
+        }
+      },
+      "radius": {
+        "$type": "number",
+        "$value": "{dimension.radius.4}"
+      },
+      "size": {
+        "lg": {
+          "$type": "number",
+          "$value": "{dimension.height.content.h-24}"
+        },
+        "md": {
+          "$type": "number",
+          "$value": "{dimension.height.content.h-20}"
+        },
+        "sm": {
+          "$type": "number",
+          "$value": "{dimension.height.content.h-16}"
+        },
+        "xl": {
+          "$type": "number",
+          "$value": "{dimension.height.content.h-28}"
+        }
+      }
+    },
+    "danger": {
+      "inverted": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.red.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.surface}"
+        }
+      },
+      "soft": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.red.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.feedback.red.surface}"
+        }
+      },
+      "solid": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.red.on-surface-alt}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.feedback.red.surface-alt}"
+        }
+      }
+    },
+    "default": {
+      "inverted": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.on-surface-subtle}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.surface}"
+        }
+      },
+      "soft": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.on-surface-subtle}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.surface-inverse}"
+        }
+      },
+      "solid": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.on-surface}"
+        }
+      }
+    },
+    "info": {
+      "inverted": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.blue.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.surface}"
+        }
+      },
+      "soft": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.blue.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.feedback.blue.surface}"
+        }
+      },
+      "solid": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.blue.on-surface-alt}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.feedback.blue.surface-alt}"
+        }
+      }
+    },
+    "special": {
+      "inverted": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.violet.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.surface}"
+        }
+      },
+      "soft": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.violet.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.feedback.violet.surface}"
+        }
+      },
+      "solid": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.violet.on-surface-alt}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.feedback.violet.surface-alt}"
+        }
+      }
+    },
+    "success": {
+      "inverted": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.green.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.surface}"
+        }
+      },
+      "soft": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.green.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.feedback.green.surface}"
+        }
+      },
+      "solid": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.green.on-surface-alt}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.feedback.green.surface-alt}"
+        }
+      }
+    },
+    "warning": {
+      "inverted": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.orange.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.scene.default.surface}"
+        }
+      },
+      "soft": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.orange.on-surface}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.feedback.orange.surface}"
+        }
+      },
+      "solid": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.feedback.orange.on-surface-alt}"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.feedback.orange.surface-alt}"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "accordion",
+  "title": "Accordion",
+  "status": "draft",
+  "category": "layout",
+  "summary": "Replie un contenu secondaire sous un titre cliquable.",
+  "props": [
+    {
+      "name": "variant",
+      "category": "variant",
+      "type": "enum",
+      "values": ["secondary", "outlined", "ghost"],
+      "default": "outlined",
+      "platform": "both",
+      "description": "Emphase du bloc : `outlined` avec contour, `secondary` avec un en-tête teinté, `ghost` sans contour pour une liste dense."
+    },
+    {
+      "name": "size",
+      "category": "size",
+      "type": "enum",
+      "values": ["sm", "lg"],
+      "default": "sm",
+      "platform": "both",
+      "description": "Hauteur de l'en-tête et taille du titre."
+    },
+    {
+      "name": "state",
+      "category": "state",
+      "type": "enum",
+      "values": ["default", "hover", "focus"],
+      "default": "default",
+      "platform": "figma",
+      "description": "Prévisualise le survol de l'en-tête. En code : `:hover`. L'état `focus` n'est pas encore dessiné dans Figma.",
+      "figma": {
+        "values": ["default", "hover"]
+      }
+    },
+    {
+      "name": "expanded",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "figma": {
+        "type": "VARIANT"
+      },
+      "description": "Contenu déplié, piloté en `v-model:expanded`."
+    },
+    {
+      "name": "showDivider",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "description": "Trace un filet entre l'en-tête et le contenu."
+    },
+    {
+      "name": "tintedBody",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "description": "Teinte le fond du contenu, pour le détacher d'une page blanche."
+    },
+    {
+      "name": "label",
+      "category": "content",
+      "type": "string",
+      "required": true,
+      "platform": "both",
+      "figma": {
+        "type": "TEXT"
+      },
+      "description": "Titre de l'en-tête."
+    },
+    {
+      "name": "description",
+      "category": "content",
+      "type": "string",
+      "platform": "both",
+      "figma": {
+        "type": "TEXT"
+      },
+      "description": "Précision sous le titre. Dans Figma, sa visibilité se règle avec `showDescription`."
+    },
+    {
+      "name": "showDescription",
+      "category": "content",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "description": "Affiche la description dans Figma. En code : la présence de `description`."
+    },
+    {
+      "name": "leadingIcon",
+      "category": "content",
+      "type": "component",
+      "platform": "both",
+      "figma": {
+        "name": "showIcon",
+        "type": "BOOLEAN"
+      },
+      "description": "Icône avant le titre. Dans Figma : le booléen `showIcon`, sans choix d'icône."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "description": "Contenu replié : texte, liste, formulaire court.",
+      "figma": "content",
+      "demo": "text"
+    }
+  ],
+  "events": [
+    {
+      "name": "update:expanded",
+      "payload": "boolean",
+      "description": "Émis quand le contenu se déplie ou se replie."
+    }
+  ],
+  "a11y": {
+    "element": "div, avec un button pour l'en-tête",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Donne le focus à l'en-tête."
+      },
+      {
+        "keys": "Entrée, Espace",
+        "action": "Déplie ou replie le contenu."
+      }
+    ],
+    "rules": [
+      "L'en-tête est un bouton natif qui porte aria-expanded et aria-controls.",
+      "Le contenu replié est inerte et invisible : il n'est ni lu ni atteint au clavier.",
+      "Le chevron est décoratif (aria-hidden) : l'état est porté par aria-expanded.",
+      "Le focus clavier est visible sur le bloc entier (anneau de focus, WCAG 2.4.7).",
+      "Le titre reste lisible seul : il annonce le contenu sans le déplier.",
+      "Dans une page, l'accordéon se place sous un titre de niveau adapté : il ne remplace pas la hiérarchie des titres."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "hover, focus",
+      "property": "background-color, box-shadow",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "dépliage, repliage",
+      "property": "grid-template-rows : la hauteur du contenu s'ouvre de 0 à sa taille",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "dépliage, repliage",
+      "property": "rotate du chevron, avec un léger rebond",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-bounce"
+    }
+  ],
+  "figma": {
+    "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+    "nodeId": "21578:1092"
+  }
+}

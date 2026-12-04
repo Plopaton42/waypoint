@@ -7,6 +7,7 @@ import Ajv from "ajv"
 import { pascal } from "../check-structure.mjs"
 import { componentTokenFiles } from "../tokens/build.mjs"
 import { cssVarName } from "../tokens/lines.mjs"
+import { parseStyles, slug } from "../tokens/styles.mjs"
 import { allSelections, isAllowed, resolveChooser } from "./docs.mjs"
 
 const here = fileURLToPath(new URL(".", import.meta.url))
@@ -18,7 +19,8 @@ const validateDocs = new Ajv({ allErrors: true }).compile(docsSchema)
 const CATEGORY_ORDER = ["intent", "variant", "size", "state", "modifier", "content", "behavior"]
 const SIZE_SCALE = ["xxs", "xs", "sm", "md", "lg", "xl", "xxl"]
 const INTENT_ACTION = ["default", "destructive", "alternative"]
-const INTENT_FEEDBACK = ["default", "info", "success", "warning", "danger"]
+// `special` : hors jugement, pour ce qui sort du lot (nouveauté, contenu généré, sélection unique).
+const INTENT_FEEDBACK = ["default", "info", "success", "warning", "danger", "special"]
 const STATE_FIGMA = ["default", "hover", "focus", "active", "disabled"]
 const STATE_VUE = ["default", "active", "disabled"]
 const FIGMA_ONLY = ["state", "iconOnly", "iconSwap"]
@@ -82,6 +84,13 @@ export function checkContract(contract, folder, tokens) {
       if (prop.default !== undefined && !values.includes(String(prop.default)))
         errors.push(`${at} : défaut « ${prop.default} » absent des valeurs`)
     } else if (values.length > 0) errors.push(`${at} : seules les props enum ont des valeurs`)
+    const list = /** @type {any} */ (prop)
+    if (prop.type === "list") {
+      if (!list.item) errors.push(`${at} : une liste décrit ses éléments (item)`)
+      if (prop.platform !== "vue")
+        errors.push(`${at} : une liste est une prop Vue, Figma la représente par un atome`)
+    } else if (list.item || list.demo)
+      errors.push(`${at} : item et demo sont réservés au type list`)
     if (prop.type === "boolean" && prop.default !== undefined && typeof prop.default !== "boolean")
       errors.push(`${at} : le défaut d'un booléen est true ou false`)
 
@@ -97,10 +106,10 @@ export function checkContract(contract, folder, tokens) {
         errors.push(`${at} : valeurs d'une seule famille, action ou feedback`)
     }
     if (prop.category === "size") {
-      const start = SIZE_SCALE.indexOf(values[0] ?? "")
-      const expected = SIZE_SCALE.slice(start, start + values.length)
-      if (start < 0 || expected.join() !== values.join())
-        errors.push(`${at} : sous-ensemble contigu et croissant de ${SIZE_SCALE.join(" ")}`)
+      // Ordre croissant dans l'échelle. La contiguïté n'est pas exigée : Accordion a sm et lg.
+      const ranks = values.map((value) => SIZE_SCALE.indexOf(value))
+      if (ranks.some((rank, index) => rank < 0 || (index > 0 && rank <= (ranks[index - 1] ?? -1))))
+        errors.push(`${at} : valeurs de ${SIZE_SCALE.join(" ")}, en ordre croissant`)
     }
     if (prop.category === "state") {
       if (prop.platform === "vue") errors.push(`${at} : jamais Vue-only`)
@@ -108,11 +117,37 @@ export function checkContract(contract, folder, tokens) {
       if (!values.includes("default")) errors.push(`${at} : la valeur de repos est « default »`)
       if (!subset(values, allowed)) errors.push(`${at} : valeurs permises : ${allowed.join(", ")}`)
     }
-    if (prop.platform === "figma" && !FIGMA_ONLY.includes(prop.name) && !prop.name.endsWith("Swap"))
-      errors.push(`${at} : prop Figma-only non autorisée (${FIGMA_ONLY.join(", ")}, *Swap)`)
-    if (prop.name === "iconOnly" && prop.platform !== "figma")
-      errors.push(`${at} : toujours Figma-only`)
+    // Une prop interne à un atome privé (`figma.atom`) reste dans Figma : elle n'a pas d'équivalent Vue.
+    // Sur un composant composé (prop de type list), les `showX` du component set racine
+    // prévisualisent les éléments : en code, ils se pilotent élément par élément.
+    // Un `showX` reste aussi dans Figma quand le Vue a la prop de contenu `x`, ou le slot `x` :
+    // son absence vaut false.
+    const content = prop.name.slice(4, 5).toLowerCase() + prop.name.slice(5)
+    const preview =
+      /^show[A-Z]/.test(prop.name) &&
+      (props.some((other) => other.type === "list" || (other.name === content && other !== prop)) ||
+        (c.slots ?? []).some((/** @type {{ name: string }} */ slot) => slot.name === content))
+    const internal = Boolean(/** @type {any} */ (prop).figma?.atom) || preview
+    if (
+      prop.platform === "figma" &&
+      !internal &&
+      !FIGMA_ONLY.includes(prop.name) &&
+      !prop.name.endsWith("Swap")
+    )
+      errors.push(
+        `${at} : prop Figma-only non autorisée (${FIGMA_ONLY.join(", ")}, *Swap, prop d'atome)`,
+      )
   }
+
+  // Un composant qui se pilote au clavier se nomme : il expose `label`, `ariaLabel` ou, pour un
+  // calque qui porte un titre visible, `title` côté Vue.
+  const named = props.some(
+    (prop) => prop.platform !== "figma" && ["label", "ariaLabel", "title"].includes(prop.name),
+  )
+  if ((c.a11y?.keyboard ?? []).length > 0 && !named)
+    errors.push(
+      "a11y : composant interactif sans prop `label`, `ariaLabel` ni `title` pour le nommer",
+    )
 
   const byName = new Map(props.map((prop) => [prop.name, prop]))
   for (const rule of c.combinations ?? []) {
@@ -142,7 +177,13 @@ export function checkContract(contract, folder, tokens) {
  * @param {unknown} contract contrat du même composant, déjà valide
  * @returns {string[]} une ligne par erreur
  */
-export function checkDocs(docs, contract) {
+/**
+ * @param {unknown} docs
+ * @param {unknown} contract
+ * @param {string} [usage] texte de <nom>.usage.md, pour contrôler les sections illustrées
+ * @param {Map<string, any>} [contracts] tous les contrats, pour contrôler les composants cités
+ */
+export function checkDocs(docs, contract, usage, contracts) {
   if (!validateDocs(docs)) {
     return (validateDocs.errors ?? []).map(
       (error) => `docs, schéma : ${error.instancePath || "/"} ${error.message}`,
@@ -173,6 +214,33 @@ export function checkDocs(docs, contract) {
   for (const pair of d.doDont ?? [])
     for (const side of ["do", "dont"])
       for (const example of pair[side].examples) checkProps(example, `« ${pair.title} »`)
+
+  // Une illustration d'usage vise une section qui existe, et ne montre que des props du contrat.
+  const sections = new Set((usage ?? "").match(/^## .+$/gm)?.map((line) => line.slice(3).trim()))
+  for (const figure of d.usage ?? []) {
+    const at = `usage « ${figure.section} »`
+    if (usage !== undefined && !sections.has(figure.section))
+      errors.push(`docs, ${at} : section absente de <nom>.usage.md`)
+    if (figure.vary) {
+      const prop = props.get(figure.vary)
+      if (!prop || !["enum", "boolean"].includes(prop.type))
+        errors.push(
+          `docs, ${at} : « ${figure.vary} » n'est pas une prop enum ou booléenne du contrat`,
+        )
+    }
+    // Un composant proposé à la place existe, et ses props sont celles de son contrat.
+    for (const other of figure.instead ?? []) {
+      const target = contracts?.get(other.component)
+      if (contracts && !target)
+        errors.push(`docs, ${at} : composant « ${other.component} » introuvable`)
+      for (const name of Object.keys(other.props ?? {}))
+        if (target && !target.props.some((/** @type {Prop} */ p) => p.name === name))
+          errors.push(`docs, ${at} : prop « ${name} » absente du contrat de ${other.component}`)
+    }
+    if (figure.base) checkProps(figure.base, at)
+    for (const example of figure.examples ?? [])
+      checkProps({ ...figure.base, ...example.props }, at)
+  }
 
   const steps = d.chooser?.steps ?? []
   for (const step of steps) {
@@ -214,6 +282,11 @@ export function loadTokens(tokensDir, componentsDir) {
     collect(tree, [], all)
     if (file.endsWith("primitives.tokens.json")) collect(tree, [], primitives)
   }
+  // Les styles de texte de Figma sont des tokens à part entière : `--rt-text-<style>`.
+  const styles = join(tokensDir, "figma-styles.txt")
+  if (existsSync(styles))
+    for (const style of parseStyles(readFileSync(styles, "utf8")).text)
+      all.add(`--rt-text-${slug(style.name)}`)
   return { all, primitives }
 }
 
@@ -222,6 +295,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const tokens = loadTokens(resolve("tokens"), root)
   let failed = 0
   let count = 0
+  /** @type {Map<string, any>} */
+  const contracts = new Map()
+  for (const name of existsSync(root) ? readdirSync(root).sort() : []) {
+    const file = join(root, name, `${name}.contract.json`)
+    if (existsSync(file)) contracts.set(name, JSON.parse(readFileSync(file, "utf8")))
+  }
   for (const name of existsSync(root) ? readdirSync(root).sort() : []) {
     const file = join(root, name, `${name}.contract.json`)
     if (!statSync(join(root, name)).isDirectory() || !existsSync(file)) continue
@@ -229,8 +308,16 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const contract = JSON.parse(readFileSync(file, "utf8"))
     const errors = checkContract(contract, name, tokens)
     const docsFile = join(root, name, `${name}.docs.json`)
+    const usageFile = join(root, name, `${name}.usage.md`)
     if (errors.length === 0 && existsSync(docsFile))
-      errors.push(...checkDocs(JSON.parse(readFileSync(docsFile, "utf8")), contract))
+      errors.push(
+        ...checkDocs(
+          JSON.parse(readFileSync(docsFile, "utf8")),
+          contract,
+          existsSync(usageFile) ? readFileSync(usageFile, "utf8") : undefined,
+          contracts,
+        ),
+      )
     for (const error of errors) {
       console.error(`components/${name} : ${error}`)
       failed++
