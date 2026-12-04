@@ -435,7 +435,9 @@ const upgrade = async (set, kind) => {
       if (!off) label.fills = [paint(T + (on ? "(row)/selected/on-surface" : "(row)/default/on-surface"))]
       for (const [name, weight] of [["description", 250], ["error", 400]]) {
         const node = row.findOne((n) => n.type === "TEXT" && n.name === name)
-        if (node) await node.setTextStyleIdAsync(style(`body/${weight}/body-${big}`))
+        // En `sm`, le descriptif secondaire passe en légende, comme dans les autres variantes.
+        const caption = size === "sm" && name === "description"
+        if (node) await node.setTextStyleIdAsync(style(caption ? "caption/500/caption-medium" : `body/${weight}/body-${big}`))
       }
     }
 }

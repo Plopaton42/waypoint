@@ -38,6 +38,7 @@
 
   .rt-radio--row.rt-radio--sm {
     --_row: var(--rt-radio-control-height-row-sm);
+    --_description: var(--rt-text-caption-500-caption-medium);
   }
 
   .rt-radio--row.rt-radio--lg {
