@@ -19,7 +19,7 @@ import {
 } from "../../apps/docs/src/ui/scene-icons"
 import { computed, ref } from "vue"
 import MobileFrame from "../../apps/docs/src/ui/MobileFrame.vue"
-import AppBar from "../app-bar/AppBar.vue"
+import PageHeader from "../page-header/PageHeader.vue"
 import Button from "../button/Button.vue"
 import DayStrip from "../day-strip/DayStrip.vue"
 import Switch from "../switch/Switch.vue"
@@ -176,50 +176,62 @@ const offers = ref(false)
     :title="screen.title"
     :subtitle="screen.subtitle"
   >
-    <template #appbar>
-      <AppBar :title="screen.label">
+    <!-- Une destination de la barre est une racine : pas de barre d'application, la BottomNav dit
+         déjà où l'on est. Le titre de l'écran porte l'action secondaire. -->
+    <template #appbar><span hidden /></template>
+    <template #header>
+      <PageHeader :title="screen.title" :subtitle="screen.subtitle" :level="2">
         <template #actions>
-          <Button variant="ghost" size="sm" icon-only :leading-icon="Bell" label="Notifications" />
+          <Button variant="ghost" icon-only :leading-icon="Bell" label="Notifications" />
         </template>
-      </AppBar>
+      </PageHeader>
     </template>
 
-    <DayStrip
-      v-if="current === 'agenda'"
-      v-model="day"
-      fill
-      show-badge
-      :show-sublabel="false"
-      format="day/month"
-      numeric
-      start="2026-12-07"
-      today="2026-12-07"
-      :items="days"
-      aria-label="Jour"
-    />
-    <TabBar
-      v-else-if="current === 'activite'"
-      v-model="kind"
-      fill
-      show-badge
-      :items="kinds"
-      aria-label="Type de document"
-    />
+    <template v-if="current === 'agenda' || current === 'activite'" #default>
+      <DayStrip
+        v-if="current === 'agenda'"
+        v-model="day"
+        fill
+        show-badge
+        :show-sublabel="false"
+        format="day/month"
+        numeric
+        start="2026-12-07"
+        today="2026-12-07"
+        :items="days"
+        aria-label="Jour"
+      />
+      <TabBar v-else v-model="kind" fill show-badge :items="kinds" aria-label="Type de document" />
+    </template>
 
     <template #content>
       <Transition name="app-page" mode="out-in">
         <!-- Accueil : le prochain rendez-vous, le véhicule, les raccourcis. -->
         <div v-if="current === 'accueil'" key="accueil" class="app-page">
-          <section class="app-card app-card--highlight">
+          <section class="app-card">
             <div class="app-card__top">
               <span class="rt-text-overline-overline app-muted">Prochain rendez-vous</span>
               <Tag intent="success" label="Confirmé" />
             </div>
-            <strong class="rt-text-body-700-body-large">Mercredi 9 décembre, 14:00</strong>
-            <span class="rt-text-body-400-body-small app-meta">
-              <MapPin aria-hidden="true" />Montage de 4 pneus · Norauto Lomme
-            </span>
-            <Button size="sm" label="Voir le rendez-vous" :trailing-icon="ChevronRight" />
+            <div class="app-row">
+              <span class="app-date" aria-hidden="true">
+                <strong class="rt-text-body-700-body-large">9</strong>
+                <span class="rt-text-caption-500-caption-medium">déc.</span>
+              </span>
+              <div class="app-row__text">
+                <strong class="rt-text-body-700-body-medium">Montage de 4 pneus</strong>
+                <span class="rt-text-body-400-body-small app-muted"
+                  >Mercredi 9 décembre, 14:00</span
+                >
+                <span class="rt-text-caption-400-caption-medium app-meta app-muted">
+                  <MapPin aria-hidden="true" />Norauto Lomme
+                </span>
+              </div>
+            </div>
+            <div class="app-actions">
+              <Button variant="outlined" size="sm" label="Déplacer" />
+              <Button size="sm" label="Voir le détail" :trailing-icon="ChevronRight" />
+            </div>
           </section>
           <section class="app-card">
             <div class="app-row">

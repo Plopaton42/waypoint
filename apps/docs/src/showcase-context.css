@@ -534,12 +534,6 @@
   border-radius: var(--rt-dimension-radius-16);
   background: var(--rt-color-scene-default-surface);
 }
-.app-card--highlight {
-  border-color: var(--rt-color-action-secondary-border);
-  gap: var(--rt-dimension-gap-8);
-  background: var(--rt-color-action-secondary-surface);
-  justify-items: start;
-}
 .app-card--row {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -612,6 +606,25 @@
 }
 .app-stats dd {
   margin: 0;
+}
+.app-date {
+  display: grid;
+  width: var(--rt-dimension-height-content-h-56);
+  height: var(--rt-dimension-height-content-h-56);
+  flex: none;
+  border: var(--rt-dimension-stroke-1) solid var(--rt-color-scene-default-border-subtle);
+  border-radius: var(--rt-dimension-radius-12);
+  background: var(--rt-color-scene-default-surface-alt);
+  align-content: center;
+  justify-items: center;
+}
+.app-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--rt-dimension-gap-8);
+}
+.app-actions > * {
+  width: 100%;
 }
 .app-shortcuts {
   display: grid;
