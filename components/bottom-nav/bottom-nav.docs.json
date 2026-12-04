@@ -11,8 +11,31 @@
     }
   },
   "chooser": {
-    "lead": "Une question : le guide règle l'affichage des libellés.",
+    "lead": "Deux questions : la forme de la barre, puis l'affichage des libellés.",
     "steps": [
+      {
+        "title": "Le contenu défile-t-il sous la barre ?",
+        "options": [
+          {
+            "id": "docked",
+            "label": "Non, la barre ferme l'écran",
+            "hint": "Le cas général.",
+            "set": {
+              "floating": false
+            },
+            "why": "La barre pleine sépare le contenu de la navigation."
+          },
+          {
+            "id": "floating",
+            "label": "Oui, l'écran est une surface continue",
+            "hint": "Carte, fil, galerie.",
+            "set": {
+              "floating": true
+            },
+            "why": "La barre flotte en pilule : le contenu reste visible autour d'elle."
+          }
+        ]
+      },
       {
         "title": "Les icônes se comprennent-elles seules ?",
         "options": [
@@ -79,6 +102,25 @@
           "label": "Activité active",
           "props": {
             "modelValue": "3"
+          }
+        }
+      ]
+    },
+    {
+      "section": "La barre flottante",
+      "examples": [
+        {
+          "label": "Barre pleine",
+          "props": {
+            "floating": false,
+            "modelValue": "2"
+          }
+        },
+        {
+          "label": "Barre flottante",
+          "props": {
+            "floating": true,
+            "modelValue": "2"
           }
         }
       ]

@@ -1,65 +1,96 @@
 @layer rt.components {
   /* La barre de navigation du bas : une colonne par destination, à parts égales. */
   .rt-bottom-nav {
+    --_pad-x: var(--rt-dimension-padding-x-8);
+    --_pad-y: var(--rt-dimension-padding-y-8);
+    --_gap: var(--rt-dimension-gap-4);
+    --_radius: var(--rt-dimension-radius-12);
+    /* L'encoche du bas d'un téléphone s'ajoute au retrait. */
+    --_safe: env(safe-area-inset-bottom, 0px);
+
+    position: relative;
     display: grid;
     box-sizing: border-box;
     width: 100%;
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
-    gap: var(--rt-dimension-gap-4);
-    padding: var(--rt-dimension-padding-y-8) var(--rt-dimension-padding-x-8);
-    /* L'encoche du bas d'un téléphone s'ajoute au retrait. */
-    padding-bottom: calc(var(--rt-dimension-padding-y-8) + env(safe-area-inset-bottom, 0px));
+    gap: var(--_gap);
+    padding: var(--_pad-y) var(--_pad-x) calc(var(--_pad-y) + var(--_safe));
     border-top: var(--rt-dimension-stroke-1) solid var(--rt-color-scene-default-border-subtle);
     background-color: var(--rt-color-scene-default-surface);
   }
 
+  /* Barre flottante : une pilule détachée des bords, portée par une ombre. */
+  .rt-bottom-nav--floating {
+    --_pad-x: var(--rt-dimension-padding-x-6);
+    --_pad-y: var(--rt-dimension-padding-y-6);
+    --_radius: var(--rt-dimension-radius-full);
+
+    width: auto;
+    margin: 0 var(--rt-dimension-padding-x-16) calc(var(--rt-dimension-padding-y-12) + var(--_safe));
+    padding-bottom: var(--_pad-y);
+    border: var(--rt-dimension-stroke-1) solid var(--rt-color-scene-default-border-subtle);
+    border-radius: var(--_radius);
+    box-shadow: var(--rt-effect-elevation-lg);
+  }
+
+  /* Le repère de la destination active : un seul fond teinté, de la taille d'une colonne, qui
+     glisse d'une destination à l'autre avec un léger rebond. */
+  .rt-bottom-nav__indicator {
+    position: absolute;
+    top: var(--_pad-y);
+    bottom: calc(var(--_pad-y) + var(--_safe));
+    left: var(--_pad-x);
+    width: calc((100% - 2 * var(--_pad-x) - (var(--_count) - 1) * var(--_gap)) / var(--_count));
+    border-radius: var(--_radius);
+    background-color: var(--rt-color-action-secondary-surface);
+    pointer-events: none;
+    transform: translateX(calc(var(--_index) * (100% + var(--_gap))));
+    transition:
+      transform var(--rt-motion-duration-450) var(--rt-motion-easing-bounce),
+      opacity var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+  }
+
+  .rt-bottom-nav--floating .rt-bottom-nav__indicator {
+    bottom: var(--_pad-y);
+  }
+
+  .rt-bottom-nav__indicator[data-state="hidden"] {
+    opacity: 0;
+  }
+
   .rt-bottom-nav__item {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: var(--rt-dimension-gap-4);
+    gap: var(--rt-dimension-gap-2);
     min-width: 0;
     min-height: var(--rt-dimension-height-content-h-48);
-    padding: 0;
+    padding: var(--rt-dimension-padding-y-4) 0;
     border: 0;
-    border-radius: var(--rt-dimension-radius-12);
+    border-radius: var(--_radius);
     background: none;
     color: var(--rt-color-scene-default-on-surface-subtle);
     font: var(--rt-text-caption-500-caption-medium);
     text-decoration: none;
     cursor: pointer;
-    transition: color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+    transition:
+      color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      transform var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
   }
 
-  /* La marque : l'icône sur sa pastille, le compteur accroché à son coin. */
+  /* La marque : l'icône, le compteur accroché à son coin. */
   .rt-bottom-nav__mark {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: var(--rt-dimension-height-content-h-56);
-    height: var(--rt-dimension-height-content-h-28);
-    transition: transform var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
-  }
-
-  /* La pastille de la destination active s'étire depuis le centre, avec un léger rebond. */
-  .rt-bottom-nav__pill {
-    position: absolute;
-    inset: 0;
-    border-radius: var(--rt-dimension-radius-full);
-    background-color: var(--rt-color-action-secondary-surface);
-    opacity: 0;
-    transform: scaleX(0.4);
-    transition:
-      opacity var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
-      transform var(--rt-motion-duration-300) var(--rt-motion-easing-bounce),
-      background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
   }
 
   .rt-bottom-nav__icon {
-    position: relative;
     width: var(--rt-dimension-icon-size-24);
     height: var(--rt-dimension-icon-size-24);
   }
@@ -78,31 +109,34 @@
     white-space: nowrap;
   }
 
-  /* Survol : la pastille se devine. */
-  .rt-bottom-nav__item:hover:not([aria-disabled="true"]) .rt-bottom-nav__pill,
+  /* Survol d'une destination au repos : son fond se devine. */
+  .rt-bottom-nav__item:hover:not([aria-disabled="true"], [data-state="active"]),
   .rt-bottom-nav[data-rt-state="hover"]
-    .rt-bottom-nav__item:not([aria-disabled="true"])
-    .rt-bottom-nav__pill {
+    .rt-bottom-nav__item:not([aria-disabled="true"], [data-state="active"]) {
     background-color: var(--rt-color-scene-ambient-surface-alt);
-    opacity: 1;
-    transform: scaleX(1);
+    color: var(--rt-color-scene-default-on-surface);
   }
 
-  /* Destination active : texte et icône en couleur d'action, pastille pleine. */
+  /* Destination active : texte et icône en couleur d'action, sur le repère. */
   .rt-bottom-nav__item[data-state="active"] {
     color: var(--rt-color-action-secondary-on-surface);
     font: var(--rt-text-caption-700-caption-medium);
   }
 
-  .rt-bottom-nav__item[data-state="active"] .rt-bottom-nav__pill,
-  .rt-bottom-nav__item[data-state="active"]:hover .rt-bottom-nav__pill {
-    background-color: var(--rt-color-action-secondary-surface);
-    opacity: 1;
-    transform: scaleX(1);
+  /* L'icône de la destination atteinte remonte et reprend sa taille. */
+  .rt-bottom-nav__item[data-state="active"] .rt-bottom-nav__icon {
+    animation: rt-bottom-nav-arrive var(--rt-motion-duration-450) var(--rt-motion-easing-bounce);
   }
 
-  /* Pression : la marque se comprime vite, puis revient en ressort (transition de la règle de base). */
-  .rt-bottom-nav__item:active:not([aria-disabled="true"]) .rt-bottom-nav__mark {
+  @keyframes rt-bottom-nav-arrive {
+    from {
+      transform: translateY(var(--rt-motion-shift-press)) scale(var(--rt-motion-scale-press));
+    }
+  }
+
+  /* Pression : la destination se comprime vite, puis revient en ressort (transition de la règle
+     de base). */
+  .rt-bottom-nav__item:active:not([aria-disabled="true"]) {
     transform: scale(var(--rt-motion-scale-press));
     transition-duration: var(--rt-motion-duration-150);
     transition-timing-function: var(--rt-motion-easing-standard);
@@ -123,12 +157,15 @@
 
   @media (prefers-reduced-motion: reduce) {
     .rt-bottom-nav__item,
-    .rt-bottom-nav__mark,
-    .rt-bottom-nav__pill {
+    .rt-bottom-nav__indicator {
       transition: none;
     }
 
-    .rt-bottom-nav__item:active:not([aria-disabled="true"]) .rt-bottom-nav__mark {
+    .rt-bottom-nav__item[data-state="active"] .rt-bottom-nav__icon {
+      animation: none;
+    }
+
+    .rt-bottom-nav__item:active:not([aria-disabled="true"]) {
       transform: none;
     }
   }

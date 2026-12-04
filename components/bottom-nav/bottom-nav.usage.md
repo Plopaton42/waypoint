@@ -16,7 +16,11 @@ Pour basculer entre les vues d'un même écran, prendre une TabBar : la BottomNa
 
 ## Les destinations
 
-Trois à cinq, dans un ordre qui ne change pas d'un écran à l'autre. Chaque destination a une icône et un libellé d'un mot. La destination active se reconnaît à sa pastille, à sa couleur et à sa graisse.
+Trois à cinq, dans un ordre qui ne change pas d'un écran à l'autre. Chaque destination a une icône et un libellé d'un mot. La destination active se reconnaît à son repère, à sa couleur et à sa graisse. Le repère glisse d'une destination à l'autre : on voit d'où l'on vient.
+
+## La barre flottante
+
+`floating` détache la barre des bords : une pilule portée par une ombre, sous laquelle le contenu défile. À prendre quand l'écran est une surface continue (une carte, un fil, une galerie). La barre pleine reste le cas général : elle sépare nettement le contenu de la navigation.
 
 ## Le libellé
 

@@ -30,6 +30,23 @@ describe("BottomNav", () => {
     ])
   })
 
+  it("un seul repère suit la destination active, et se cache quand aucune ne l'est", async () => {
+    const nav = mountNav({ modelValue: "agenda" })
+    const indicator = nav.find(".rt-bottom-nav__indicator")
+    expect(nav.findAll(".rt-bottom-nav__indicator")).toHaveLength(1)
+    expect(indicator.attributes("aria-hidden")).toBe("true")
+    expect((nav.element as HTMLElement).style.getPropertyValue("--_index")).toBe("1")
+    expect((nav.element as HTMLElement).style.getPropertyValue("--_count")).toBe("4")
+    expect(indicator.attributes("data-state")).toBe("visible")
+    await nav.setProps({ modelValue: "ailleurs" })
+    expect(indicator.attributes("data-state")).toBe("hidden")
+  })
+
+  it("floating pose la classe de la barre flottante", () => {
+    expect(mountNav({ floating: true }).classes()).toContain("rt-bottom-nav--floating")
+    expect(mountNav().classes()).not.toContain("rt-bottom-nav--floating")
+  })
+
   it("marque la destination active avec aria-current", () => {
     const nav = mountNav({ modelValue: "agenda" })
     const current = nav.findAll('[aria-current="page"]')

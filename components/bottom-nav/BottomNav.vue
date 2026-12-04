@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Component } from "vue"
+import { computed, type Component } from "vue"
 import Badge from "../badge/Badge.vue"
 
 export type BottomNavItem = {
@@ -11,24 +11,34 @@ export type BottomNavItem = {
   disabled?: boolean
 }
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     modelValue?: string
+    floating?: boolean
     showLabel?: boolean
     items: BottomNavItem[]
     ariaLabel?: string
   }>(),
-  { showLabel: true, ariaLabel: "Navigation principale" },
+  { floating: false, showLabel: true, ariaLabel: "Navigation principale" },
 )
+// Un seul repère pour toute la barre : il glisse d'une destination à l'autre au lieu de
+// s'éteindre ici et de se rallumer là.
+const activeIndex = computed(() => props.items.findIndex((item) => item.value === props.modelValue))
 const emit = defineEmits<{ "update:modelValue": [value: string] }>()
 </script>
 
 <template>
   <nav
     class="rt-bottom-nav"
-    :class="{ 'rt-bottom-nav--icons': !showLabel }"
+    :class="{ 'rt-bottom-nav--icons': !showLabel, 'rt-bottom-nav--floating': floating }"
     :aria-label="ariaLabel"
+    :style="{ '--_count': items.length, '--_index': Math.max(activeIndex, 0) }"
   >
+    <span
+      class="rt-bottom-nav__indicator"
+      :data-state="activeIndex < 0 ? 'hidden' : 'visible'"
+      aria-hidden="true"
+    />
     <!-- Une destination est un lien quand elle a une adresse, un bouton sinon. -->
     <component
       :is="item.href && !item.disabled ? 'a' : 'button'"
@@ -45,7 +55,6 @@ const emit = defineEmits<{ "update:modelValue": [value: string] }>()
       @click="item.disabled || emit('update:modelValue', item.value)"
     >
       <span class="rt-bottom-nav__mark">
-        <span class="rt-bottom-nav__pill" aria-hidden="true" />
         <component
           :is="item.icon"
           v-if="item.icon"

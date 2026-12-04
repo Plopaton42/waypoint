@@ -556,6 +556,17 @@ h1:not([class]) {
   background: var(--surface);
 }
 
+/* Une barre flottante se pose par-dessus le contenu, qui défile dessous. */
+.mobile-nav:has(.rt-bottom-nav--floating) {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding-bottom: 12px;
+  background: none;
+}
+
 .home-indicator {
   position: absolute;
   z-index: 2;
