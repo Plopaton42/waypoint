@@ -6,3 +6,5 @@ coverage/
 *.log
 .env*
 .DS_Store
+# Entrée du package vue, générée par tools/vue/build.mjs
+packages/vue/src/
