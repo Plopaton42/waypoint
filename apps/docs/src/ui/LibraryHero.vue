@@ -3,7 +3,7 @@ import FigmaLink from "./FigmaLink.vue"
 
 // En-tête commun aux rubriques du design system : bandeau + barre d’onglets collée sous la navbar.
 defineProps<{
-  active: "components" | "tokens" | "icons"
+  active: "components" | "tokens" | "icons" | "progress"
   eyebrow: string
   title: string
   lead: string
@@ -13,6 +13,7 @@ const tabs = [
   { id: "components", label: "Composants", href: "#/", ready: true },
   { id: "tokens", label: "Tokens", href: "#/tokens", ready: true },
   { id: "icons", label: "Icônes", href: "#/icons", ready: true },
+  { id: "progress", label: "Avancement", href: "#/progress", ready: true },
   { id: "assets", label: "Assets", ready: false },
 ] as { id: string; label: string; href?: string; ready: boolean }[]
 </script>

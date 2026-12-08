@@ -4,6 +4,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue"
 import ComponentPage from "./ComponentPage.vue"
 import IndexPage from "./IndexPage.vue"
 import IconsPage from "./pages/IconsPage.vue"
+import ProgressPage from "./pages/ProgressPage.vue"
 import TokensPage from "./pages/TokensPage.vue"
 import { entries } from "./registry"
 import logo from "./ui/logo.svg"
@@ -18,6 +19,7 @@ const sync = () => {
 onMounted(() => window.addEventListener("hashchange", sync))
 onBeforeUnmount(() => window.removeEventListener("hashchange", sync))
 const current = computed(() => entries.find((entry) => entry.contract.name === route.value))
+const pages: Record<string, string> = { tokens: "Tokens", icons: "Icônes", progress: "Avancement" }
 const go = (id: string) => {
   query.value = ""
   window.location.hash = `#/${id}`
@@ -38,10 +40,10 @@ const go = (id: string) => {
         >
           Roadtrip Librairies
         </a>
-        <template v-if="current || route === 'tokens' || route === 'icons'">
+        <template v-if="current || pages[route]">
           <ChevronRight class="dev-header__sep" aria-hidden="true" />
           <span class="dev-header__crumb is-current" aria-current="page">
-            {{ current ? current.contract.title : route === "icons" ? "Icônes" : "Tokens" }}
+            {{ current ? current.contract.title : pages[route] }}
           </span>
         </template>
         <SearchBox v-model:query="query" class="dev-header__search" @select="go" />
@@ -50,6 +52,7 @@ const go = (id: string) => {
     <ComponentPage v-if="current" :key="current.contract.name" :entry="current" />
     <TokensPage v-else-if="route === 'tokens'" />
     <IconsPage v-else-if="route === 'icons'" />
+    <ProgressPage v-else-if="route === 'progress'" />
     <IndexPage v-else :query="query" />
   </div>
 </template>

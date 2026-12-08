@@ -32,9 +32,10 @@ export const contrast = (text, surface) => {
 
 /**
  * @param {string} root racine du repo
+ * @param {string} [semantic] fichier Semantic du mode à mesurer, dans tokens/
  * @returns {{ group: string, surface: string, text: string, ratio: number }[]}
  */
-export function pairs(root) {
+export function pairs(root, semantic = "semantic.norauto.tokens.json") {
   /** @type {Map<string, any>} */
   const raw = new Map()
   const walk = (/** @type {Json} */ node, /** @type {string[]} */ path) => {
@@ -46,7 +47,7 @@ export function pairs(root) {
   }
   const read = (/** @type {string} */ file) => JSON.parse(readFileSync(file, "utf8"))
   walk(read(join(root, "tokens/primitives.tokens.json")), [])
-  walk(read(join(root, "tokens/semantic.norauto.tokens.json")), [])
+  walk(read(join(root, "tokens", semantic)), [])
   const components = join(root, "components")
   for (const name of readdirSync(components)) {
     const file = join(components, name, `${name}.tokens.json`)
