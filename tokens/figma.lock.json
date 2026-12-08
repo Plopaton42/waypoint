@@ -106,5 +106,11 @@
     "mode": "Value, filtre checkbox/",
     "count": 48,
     "fnv1a": "6b6bc835"
+  },
+  "../components/bottom-nav/bottom-nav.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre bottom-nav/",
+    "count": 22,
+    "fnv1a": "1668f64e"
   }
 }
