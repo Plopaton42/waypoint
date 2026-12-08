@@ -1,10 +1,10 @@
 @layer rt.components {
   /* La barre de navigation du bas : une colonne par destination, à parts égales. */
   .rt-bottom-nav {
-    --_pad-x: var(--rt-dimension-padding-x-8);
-    --_pad-y: var(--rt-dimension-padding-y-8);
-    --_gap: var(--rt-dimension-gap-4);
-    --_radius: var(--rt-dimension-radius-12);
+    --_pad-x: var(--rt-bottom-nav-control-padding-px-default);
+    --_pad-y: var(--rt-bottom-nav-control-padding-py-default);
+    --_gap: var(--rt-bottom-nav-control-gap-default);
+    --_radius: var(--rt-bottom-nav-control-radius-default);
     /* L'encoche du bas d'un téléphone s'ajoute au retrait. */
     --_safe: env(safe-area-inset-bottom, 0px);
 
@@ -16,20 +16,22 @@
     grid-auto-flow: column;
     gap: var(--_gap);
     padding: var(--_pad-y) var(--_pad-x) calc(var(--_pad-y) + var(--_safe));
-    border-top: var(--rt-dimension-stroke-1) solid var(--rt-color-scene-default-border-subtle);
-    background-color: var(--rt-color-scene-default-surface);
+    border-top: var(--rt-bottom-nav-control-border-width-default) solid
+      var(--rt-bottom-nav-default-border);
+    background-color: var(--rt-bottom-nav-default-surface);
   }
 
   /* Barre flottante : une pilule détachée des bords, portée par une ombre. */
   .rt-bottom-nav--floating {
-    --_pad-x: var(--rt-dimension-padding-x-6);
-    --_pad-y: var(--rt-dimension-padding-y-6);
-    --_radius: var(--rt-dimension-radius-full);
+    --_pad-x: var(--rt-bottom-nav-control-padding-px-floating);
+    --_pad-y: var(--rt-bottom-nav-control-padding-py-floating);
+    --_radius: var(--rt-bottom-nav-control-radius-floating);
 
     width: auto;
     margin: 0 var(--rt-dimension-padding-x-16) calc(var(--rt-dimension-padding-y-12) + var(--_safe));
     padding-bottom: var(--_pad-y);
-    border: var(--rt-dimension-stroke-1) solid var(--rt-color-scene-default-border-subtle);
+    border: var(--rt-bottom-nav-control-border-width-default) solid
+      var(--rt-bottom-nav-default-border);
     border-radius: var(--_radius);
     box-shadow: var(--rt-effect-elevation-lg);
   }
@@ -43,7 +45,7 @@
     left: var(--_pad-x);
     width: calc((100% - 2 * var(--_pad-x) - (var(--_count) - 1) * var(--_gap)) / var(--_count));
     border-radius: var(--_radius);
-    background-color: var(--rt-color-action-secondary-surface);
+    background-color: var(--rt-bottom-nav-item-active-surface);
     pointer-events: none;
     transform: translateX(calc(var(--_index) * (100% + var(--_gap))));
     transition:
@@ -65,14 +67,14 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: var(--rt-dimension-gap-2);
+    gap: var(--rt-bottom-nav-control-gap-item);
     min-width: 0;
-    min-height: var(--rt-dimension-height-content-h-48);
-    padding: var(--rt-dimension-padding-y-4) 0;
+    min-height: var(--rt-bottom-nav-control-height-item);
+    padding: var(--rt-bottom-nav-control-padding-py-item) 0;
     border: 0;
     border-radius: var(--_radius);
     background: none;
-    color: var(--rt-color-scene-default-on-surface-subtle);
+    color: var(--rt-bottom-nav-item-default-on-surface);
     font: var(--rt-text-caption-500-caption-medium);
     text-decoration: none;
     cursor: pointer;
@@ -91,8 +93,8 @@
   }
 
   .rt-bottom-nav__icon {
-    width: var(--rt-dimension-icon-size-24);
-    height: var(--rt-dimension-icon-size-24);
+    width: var(--rt-bottom-nav-control-size-icon);
+    height: var(--rt-bottom-nav-control-size-icon);
   }
 
   .rt-bottom-nav__badge {
@@ -113,13 +115,13 @@
   .rt-bottom-nav__item:hover:not([aria-disabled="true"], [data-state="active"]),
   .rt-bottom-nav[data-rt-state="hover"]
     .rt-bottom-nav__item:not([aria-disabled="true"], [data-state="active"]) {
-    background-color: var(--rt-color-scene-ambient-surface-alt);
-    color: var(--rt-color-scene-default-on-surface);
+    background-color: var(--rt-bottom-nav-item-hover-surface);
+    color: var(--rt-bottom-nav-item-hover-on-surface);
   }
 
   /* Destination active : texte et icône en couleur d'action, sur le repère. */
   .rt-bottom-nav__item[data-state="active"] {
-    color: var(--rt-color-action-secondary-on-surface);
+    color: var(--rt-bottom-nav-item-active-on-surface);
     font: var(--rt-text-caption-700-caption-medium);
   }
 
@@ -145,13 +147,14 @@
   /* L'anneau de focus reste à l'intérieur de la barre, qui touche le bord de l'écran. */
   .rt-bottom-nav__item:focus-visible,
   .rt-bottom-nav[data-rt-state="focus"] .rt-bottom-nav__item {
-    outline: var(--rt-dimension-stroke-2) solid var(--rt-color-focus-ring);
-    outline-offset: calc(-1 * var(--rt-dimension-stroke-2));
+    outline: var(--rt-bottom-nav-control-border-width-item) solid
+      var(--rt-bottom-nav-item-focus-border);
+    outline-offset: calc(-1 * var(--rt-bottom-nav-control-border-width-item));
   }
 
   .rt-bottom-nav__item[aria-disabled="true"],
   .rt-bottom-nav[data-rt-state="disabled"] .rt-bottom-nav__item {
-    color: var(--rt-color-scene-default-on-surface-disabled);
+    color: var(--rt-bottom-nav-item-disabled-on-surface);
     cursor: not-allowed;
   }
 

@@ -13,7 +13,22 @@
       "values": ["default", "hover", "focus", "disabled"],
       "default": "default",
       "platform": "figma",
-      "description": "État d'une destination, dans Figma. En code : survol et focus natifs, `disabled` par destination."
+      "description": "État d'une destination, dans Figma. En code : survol et focus natifs, `disabled` par destination.",
+      "figma": {
+        "atom": ".bottom_nav_item"
+      }
+    },
+    {
+      "name": "active",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "figma": {
+        "type": "VARIANT",
+        "atom": ".bottom_nav_item"
+      },
+      "description": "Destination active, dans Figma. En code : la destination dont la `value` est celle du `v-model`."
     },
     {
       "name": "modelValue",
@@ -28,7 +43,10 @@
       "type": "boolean",
       "default": false,
       "platform": "both",
-      "description": "Barre flottante : détachée des bords de l'écran, en pilule, avec une ombre. Le contenu défile dessous."
+      "description": "Barre flottante : détachée des bords de l'écran, en pilule, avec une ombre. Le contenu défile dessous.",
+      "figma": {
+        "type": "VARIANT"
+      }
     },
     {
       "name": "showLabel",
@@ -36,7 +54,32 @@
       "type": "boolean",
       "default": true,
       "platform": "both",
-      "description": "Affiche le libellé sous l'icône. À `false`, le libellé reste le nom accessible de la destination."
+      "description": "Affiche le libellé sous l'icône. À `false`, le libellé reste le nom accessible de la destination.",
+      "figma": {
+        "type": "VARIANT"
+      }
+    },
+    {
+      "name": "label",
+      "category": "content",
+      "type": "string",
+      "platform": "figma",
+      "figma": {
+        "type": "TEXT",
+        "atom": ".bottom_nav_item"
+      },
+      "description": "Libellé d'une destination, dans Figma. En code : `label` de l'élément."
+    },
+    {
+      "name": "showBadge",
+      "category": "content",
+      "type": "boolean",
+      "default": false,
+      "platform": "figma",
+      "figma": {
+        "atom": ".bottom_nav_item"
+      },
+      "description": "Affiche le compteur d'une destination, dans Figma. En code : `badge` de l'élément."
     },
     {
       "name": "items",
@@ -170,5 +213,16 @@
       "duration": "--rt-motion-duration-300",
       "easing": "--rt-motion-easing-bounce"
     }
-  ]
+  ],
+  "figma": {
+    "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+    "nodeId": "22359:690",
+    "atoms": [
+      {
+        "name": ".bottom_nav_item",
+        "nodeId": "22359:548",
+        "variants": 7
+      }
+    ]
+  }
 }

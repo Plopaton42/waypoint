@@ -1,0 +1,58 @@
+{
+  "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+  "nodeId": "22359:690",
+  "branch": {
+    "name": "button/parite-contrat",
+    "fileKey": "7J2h3B7wMmfOwrDFnQDZPL"
+  },
+  "variants": 4,
+  "props": [
+    {
+      "name": "floating",
+      "type": "VARIANT",
+      "values": ["false", "true"],
+      "default": "false"
+    },
+    {
+      "name": "showLabel",
+      "type": "VARIANT",
+      "values": ["true", "false"],
+      "default": "true"
+    }
+  ],
+  "atoms": {
+    ".bottom_nav_item": {
+      "nodeId": "22359:548",
+      "variants": 7,
+      "props": [
+        {
+          "name": "label",
+          "type": "TEXT",
+          "default": "Accueil"
+        },
+        {
+          "name": "showLabel",
+          "type": "BOOLEAN",
+          "default": true
+        },
+        {
+          "name": "showBadge",
+          "type": "BOOLEAN",
+          "default": false
+        },
+        {
+          "name": "state",
+          "type": "VARIANT",
+          "values": ["default", "hover", "focus", "disabled"],
+          "default": "default"
+        },
+        {
+          "name": "active",
+          "type": "VARIANT",
+          "values": ["false", "true"],
+          "default": "false"
+        }
+      ]
+    }
+  }
+}
