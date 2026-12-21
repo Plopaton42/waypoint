@@ -62,7 +62,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     },
   })
   // Les types : vue-tsc lit les mêmes fichiers et écrit les déclarations à côté de la bibliothèque.
+  // Sous Windows, pnpm est un script .cmd : il ne se lance qu'à travers un shell.
   execFileSync("pnpm", ["exec", "vue-tsc", "-p", join(pkg, "tsconfig.build.json")], {
+    shell: process.platform === "win32",
     cwd: root,
     stdio: "inherit",
   })

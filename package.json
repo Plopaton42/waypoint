@@ -13,7 +13,7 @@
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "check:structure": "node tools/check-structure.mjs",
-    "build": "pnpm -r --if-present build",
+    "build": "pnpm -r --if-present --workspace-concurrency=1 build",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm check:structure && pnpm check:tokens && pnpm check:contracts && pnpm check:css && pnpm test && pnpm build",
     "changeset": "changeset",
     "check:tokens": "node tools/tokens/check.mjs",

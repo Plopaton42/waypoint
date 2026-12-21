@@ -45,7 +45,7 @@ Trois changements réels de Roadtrip sont appliqués à tous les écrans produit
 
 ## Lancer
 
-Prérequis : Node 22, `pnpm install`, Chromium pour Playwright (`pnpm exec playwright install chromium`, une fois), Claude Code connecté.
+Prérequis : Node 22, `pnpm install`, Chromium pour Playwright (`pnpm exec playwright install chromium`, une fois), et la commande `claude` installée et connectée dans un terminal (`claude` puis `/login`) : la copie de Claude Code intégrée à l’app de bureau ne peut pas servir au banc.
 
 ```sh
 pnpm build                                    # tokens, CSS, Vue et catalogue du MCP
