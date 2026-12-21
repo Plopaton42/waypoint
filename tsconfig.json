@@ -21,6 +21,7 @@
     "tools/tokens/figma-export.js",
     "tools/tokens/figma-styles-export.js",
     "tools/figma/*.js",
-    "components/*/*.figma*.js"
+    "components/*/*.figma*.js",
+    "tools/bench/**"
   ]
 }

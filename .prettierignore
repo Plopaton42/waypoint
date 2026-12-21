@@ -6,3 +6,4 @@ tokens/*.tokens.json
 tools/tokens/figma-export.js
 components/*/*.figma*.js
 tools/tokens/figma-styles-export.js
+bench/results/
