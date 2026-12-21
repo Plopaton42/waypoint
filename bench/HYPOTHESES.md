@@ -1,6 +1,6 @@
 # Hypothèses du banc A/B/C
 
-Écrites le 21 décembre 2026, avant tout lancement réel. Elles ne se modifient pas après coup : un résultat qui les contredit se publie tel quel.
+Écrites le 21 décembre 2026, avant tout lancement réel, et validées par Simon le même jour. Elles ne se modifient pas après coup : un résultat qui les contredit se publie tel quel.
 
 ## Ce que nous attendons
 

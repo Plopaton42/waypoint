@@ -64,6 +64,6 @@ Chaque exécution tourne dans un dossier temporaire hors du repo, avec ses seule
 ## Limites connues
 
 - Les écrans se limitent aux composants déjà construits : pas de champ de saisie (Input n'existe pas encore).
-- Les règles de composition sont un brouillon à valider par Simon.
+- Les règles de composition sont validées pour le banc ; elles ne sont pas encore inscrites dans le design system.
 - La mesure ne juge pas la pertinence du parcours ni la qualité des textes : c'est le rôle du jugement en aveugle.
 - Un seul agent (Claude Code). D'autres agents se brancheront dans `tools/bench/agent.mjs`.

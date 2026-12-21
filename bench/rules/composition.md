@@ -1,6 +1,6 @@
 # Règles de composition d'un écran Roadtrip
 
-> Brouillon à valider par Simon. Ces règles sont données à l'identique aux trois bras du banc : elles ne favorisent aucune approche.
+> Validées par Simon le 21 décembre 2026 pour le banc. Ces règles sont données à l'identique aux trois bras du banc : elles ne favorisent aucune approche.
 
 - Une seule action principale par écran. Les autres actions sont secondaires ou tertiaires.
 - Le texte courant ne descend jamais sous 14 px ; le 12 px est réservé aux légendes.
