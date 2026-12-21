@@ -31,8 +31,8 @@ function propsTable(props, withCode) {
         ? "liste : " + p.item.map((i) => i.name).join(", ")
         : ""
     return withCode
-      ? `| \`${p.name}\` | ${cell(p.type)} | ${cell(values)} | ${cell(p.default)} | ${cell(p.description)} |`
-      : `| ${p.name} | ${cell(values || p.type)} | ${cell(p.default)} | ${cell(p.description)} |`
+      ? `| \`${p.name}\`${p.required ? " (obligatoire)" : ""} | ${cell(p.type)} | ${cell(values)} | ${cell(p.default)} | ${cell(p.description)} |`
+      : `| ${p.name}${p.required ? " (obligatoire)" : ""} | ${cell(values || p.type)} | ${cell(p.default)} | ${cell(p.description)} |`
   })
   return [head, ...rows].join("\n")
 }
@@ -72,6 +72,7 @@ export function componentDoc(entry, { withCode }) {
   const parts = [`# ${entry.title}`, "", entry.summary ?? ""]
   if (withCode) {
     parts.push("", "## Import", "", "```ts", entry.import, "```")
+    if (entry.example) parts.push("", "## Exemple", "", "```vue", entry.example, "```")
     parts.push("", "## Props", "", propsTable(entry.props, true))
     if (entry.slots?.length)
       parts.push(

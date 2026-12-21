@@ -38,6 +38,93 @@ const walk = (tree, tier, component, into, path = []) => {
   }
 }
 
+const kebabCase = (/** @type {string} */ s) =>
+  s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()
+
+/**
+ * Exemple d'usage minimal, tiré du contrat : props obligatoires, liste de démonstration,
+ * v-model, nom accessible et slots. Il montre à un agent la forme d'un appel qui marche.
+ * @param {string} component
+ * @param {Json} contract
+ * @param {Json} docs
+ * @returns {string}
+ */
+export function exampleOf(component, contract, docs) {
+  const props = /** @type {Json[]} */ (contract.props ?? []).filter((p) => p.platform !== "figma")
+  const has = (/** @type {string} */ n) => props.find((p) => p.name === n)
+  const list = props.find((p) => p.type === "list" && Array.isArray(p.demo))
+  const items = list
+    ? list.demo
+        .slice(0, 3)
+        .map((/** @type {Json} */ item) =>
+          Object.fromEntries(
+            Object.entries(item).filter(([, v]) => typeof v !== "boolean" || v === false),
+          ),
+        )
+    : null
+  const firstValue = items?.[0]?.value ?? items?.[0]?.date
+  const thumb = docs.thumbnail?.props ?? {}
+  const attrs = []
+  const script = [`import { ${component} } from "@plopaton42/waypoint-vue"`]
+  const model = has("modelValue")
+  if (model) {
+    script.unshift('import { ref } from "vue"')
+    const initial =
+      model.type === "boolean"
+        ? "false"
+        : firstValue === undefined
+          ? ""
+          : JSON.stringify(firstValue)
+    script.push(`const value = ref(${initial})`)
+    attrs.push('v-model="value"')
+  }
+  const events = /** @type {Json[]} */ (contract.events ?? []).map((e) => e.name)
+  if (has("open") && events.includes("update:open")) {
+    if (!script[0]?.startsWith("import { ref }")) script.unshift('import { ref } from "vue"')
+    script.push("const open = ref(false)")
+    attrs.push('v-model:open="open"')
+  }
+  const label = has("label")
+  if (label && !label.required) attrs.push(`label="${thumb.label ?? "Libellé"}"`)
+  for (const p of props) {
+    if (!p.required || p.name === "modelValue" || p.type === "list") continue
+    const value =
+      /date|start/i.test(p.name) && typeof firstValue === "string"
+        ? firstValue
+        : (thumb[p.name] ?? "Libellé")
+    attrs.push(
+      typeof value === "string"
+        ? `${kebabCase(p.name)}="${value}"`
+        : `:${kebabCase(p.name)}="${JSON.stringify(value)}"`,
+    )
+  }
+  if (list && items) {
+    script.push(`const ${list.name} = ${JSON.stringify(items, null, 2)}`)
+    attrs.push(`:${kebabCase(list.name)}="${list.name}"`)
+  }
+  if (has("ariaLabel") && !attrs.some((a) => a.startsWith("label=")))
+    attrs.push('aria-label="Ce que l’on choisit, pour un lecteur d’écran"')
+  const slots = /** @type {Json[]} */ (contract.slots ?? [])
+  const inner = slots
+    .map((slot) => {
+      if (slot.name === "trigger")
+        return `  <template #trigger><Button label="Ouvrir" /></template>`
+      if (slot.name === "footer") return `  <template #footer><Button label="Valider" /></template>`
+      if (slot.name === "default") return `  <p>Contenu libre</p>`
+      return null
+    })
+    .filter(Boolean)
+  if (inner.some((l) => String(l).includes("<Button")) && component !== "Button") {
+    const i = script.findIndex((l) => l.includes("@plopaton42/waypoint-vue"))
+    script[i] = `import { Button, ${component} } from "@plopaton42/waypoint-vue"`
+  }
+  const open = `<${component}${attrs.length ? "\n    " + attrs.join("\n    ") + "\n  " : " "}`
+  const tag = inner.length
+    ? `  ${open}>\n${inner.map((l) => "  " + l).join("\n")}\n  </${component}>`
+    : `  ${open}/>`
+  return ["<script setup>", ...script, "</script>", "", "<template>", tag, "</template>"].join("\n")
+}
+
 /**
  * @param {string} root racine du repo
  * @returns {Json} le catalogue
@@ -155,6 +242,7 @@ export function buildCatalog(root) {
       status: contract.status,
       summary: contract.summary,
       import: `import { ${pascal(name)} } from "@plopaton42/waypoint-vue"`,
+      example: exampleOf(pascal(name), contract, docs),
       css: [name, ...requiresOf(name)].map((n) => `@plopaton42/waypoint-css/${n}.css`),
       // Seules les props utilisables en code : les props Figma-only sont listées à part.
       props: props

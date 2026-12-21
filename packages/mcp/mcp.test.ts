@@ -20,6 +20,23 @@ describe("catalogue MCP", () => {
     expect(button.figmaOnlyProps).toContain("state")
   })
 
+  it("donne pour chaque composant un exemple d'appel avec son import et ses props obligatoires", () => {
+    for (const component of catalog.components) {
+      expect(component.example).toMatch(
+        new RegExp(
+          `import \\{[^}]*\\b${component.component}\\b[^}]*\\} from "@plopaton42/waypoint-vue"`,
+        ),
+      )
+      expect(component.example).toContain(`<${component.component}`)
+      for (const prop of component.props.filter((p: { required?: boolean }) => p.required)) {
+        const attr = prop.name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()
+        expect(component.example, `${component.name}.${prop.name}`).toMatch(
+          new RegExp(`(^|\\s|:|v-model)${prop.name === "modelValue" ? "" : attr}`),
+        )
+      }
+    }
+  })
+
   it("résout la valeur d'un token à travers ses alias", () => {
     const token = catalog.tokens.find(
       (t: { name: string }) => t.name === "color/action/primary/surface",

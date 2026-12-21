@@ -41,7 +41,7 @@ export function createServer(catalog, version = "0.0.0") {
     {
       title: "Lire un composant",
       description:
-        "Donne tout ce qu'il faut pour coder avec un composant : import, props (types, valeurs, défauts), slots, événements, clavier et accessibilité, animations, guide de choix des props, tokens consommés.",
+        "Donne tout ce qu'il faut pour coder avec un composant : import, exemple d'appel qui fonctionne, props (types, valeurs, défauts), slots, événements, clavier et accessibilité, animations, guide de choix des props, tokens consommés.",
       inputSchema: {
         name: z.string().describe("Nom du composant : `button`, `tab-bar` ou `TabBar`."),
       },
