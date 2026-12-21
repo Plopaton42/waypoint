@@ -6,6 +6,7 @@ import { BENCH, REQUIRED, SCREENS } from "./lib.mjs"
 import { hardcodedValues, roadtripComponents, staticMeasures } from "./measure.mjs"
 import { docFiles, loadCatalog, skillFiles } from "./resources.mjs"
 import { buildVendorV2 } from "./evolution.mjs"
+import { parseResult } from "./agent.mjs"
 
 const catalogBuilt = existsSync(join(BENCH, "../packages/mcp/dist/catalog.json"))
 const packagesBuilt = existsSync(join(BENCH, "../packages/css/dist/roadtrip.css"))
@@ -88,5 +89,19 @@ describe.runIf(packagesBuilt)("test d'évolution", () => {
     const css = readFileSync(join(vendor.css, "button.css"), "utf8")
     expect(css).toContain("--_radius: var(--rt-dimension-radius-full);")
     expect(css).not.toMatch(/outline: var\(--rt-dimension-stroke-[23]\) solid/)
+  })
+})
+
+describe("lecture de la sortie de l'agent", () => {
+  it("compte une sortie vide comme un échec, pas comme un succès à 0 token", () => {
+    expect(parseResult("", Date.now()).ok).toBe(false)
+    expect(parseResult("\n  \n", Date.now()).ok).toBe(false)
+  })
+
+  it("relève les compteurs d'une sortie JSON", () => {
+    const out = JSON.stringify({ is_error: false, num_turns: 3, usage: { output_tokens: 42 } })
+    const r = parseResult(out, Date.now())
+    expect(r.ok).toBe(true)
+    expect(r.outputTokens).toBe(42)
   })
 })

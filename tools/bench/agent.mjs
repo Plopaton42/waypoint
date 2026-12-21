@@ -3,6 +3,7 @@
 // l'essai à blanc de la chaîne de mesure, sans consommer de tokens.
 import { spawn } from "node:child_process"
 import { existsSync } from "node:fs"
+import { homedir } from "node:os"
 import { join } from "node:path"
 import { ARMS, BENCH, copyDir } from "./lib.mjs"
 
@@ -53,8 +54,28 @@ export function addUsage(a, b) {
   return out
 }
 
-function parseResult(stdout, startedAt) {
-  const line = stdout.trim().split("\n").filter(Boolean).pop() ?? "{}"
+// Sous Windows, l'installeur met claude.exe dans ~/.local/bin sans toujours l'ajouter au PATH.
+// On le lance sans shell : un shell couperait « Bash(npm run build) » aux espaces.
+export function claudeBin() {
+  if (process.env.CLAUDE_BIN) return process.env.CLAUDE_BIN
+  if (process.platform === "win32") {
+    const local = join(homedir(), ".local", "bin", "claude.exe")
+    if (existsSync(local)) return local
+    return "claude.exe"
+  }
+  return "claude"
+}
+
+export function parseResult(stdout, startedAt) {
+  const line = stdout.trim().split("\n").filter(Boolean).pop()
+  // Une sortie vide n'est jamais un succès : l'agent n'a pas démarré.
+  if (!line)
+    return {
+      ...EMPTY,
+      ok: false,
+      error: "Sortie de l'agent vide",
+      durationMs: Date.now() - startedAt,
+    }
   let json
   try {
     json = JSON.parse(line)
@@ -112,9 +133,8 @@ export function runClaude({
 
   const startedAt = Date.now()
   return new Promise((resolve) => {
-    const child = spawn("claude", args, {
+    const child = spawn(claudeBin(), args, {
       cwd,
-      shell: process.platform === "win32",
       env: { ...process.env },
     })
     let stdout = ""
