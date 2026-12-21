@@ -1,0 +1,5 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="battery">
+<path id="Vector" d="M5 7H4C2.89543 7 2 7.89543 2 9V18C2 19.1046 2.89543 20 4 20H20C21.1046 20 22 19.1046 22 18V9C22 7.89543 21.1046 7 20 7H19M5 7V6C5 4.89543 5.89543 4 7 4C8.10457 4 9 4.89543 9 6V7M5 7H9M9 7H15M19 7V6C19 4.89543 18.1046 4 17 4C15.8954 4 15 4.89543 15 6V7M19 7H15M16 12V14M16 14V16M16 14H14M16 14H18M6 14H9" stroke-width="2" stroke-linecap="round" stroke="#0C1B35"/>
+</g>
+</svg>

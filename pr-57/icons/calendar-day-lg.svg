@@ -1,0 +1,5 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="calendar-day">
+<path id="Vector" d="M8.00001 5V3M16 5V3M5.00001 4H4.50001C3.67158 4 3.00001 4.67157 3.00001 5.5V8M3.00001 8V18.5C3.00001 19.3284 3.67158 20 4.50001 20H19.5C20.3284 20 21 19.3284 21 18.5V8M3.00001 8L21 8M21 8V5.5C21 4.67158 20.3284 4 19.5 4H19M11 4L13 4M11.25 12H12.375V15.75M12.375 15.75H11.25M12.375 15.75H13.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#0C1B35"/>
+</g>
+</svg>
