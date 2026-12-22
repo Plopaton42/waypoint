@@ -67,3 +67,7 @@ Chaque exécution tourne dans un dossier temporaire hors du repo, avec ses seule
 - Les règles de composition sont validées pour le banc ; elles ne sont pas encore inscrites dans le design system.
 - La mesure ne juge pas la pertinence du parcours ni la qualité des textes : c'est le rôle du jugement en aveugle.
 - Un seul agent (Claude Code). D'autres agents se brancheront dans `tools/bench/agent.mjs`.
+
+## Lancer le banc la nuit (Windows)
+
+`bench/nuit.ps1` enchaîne tout sans surveillance : mise de côté des retouches locales (`git stash`), reprise de la branche, build, contrôle de la connexion de Claude Code, répétitions, test d'évolution et rapport. Le journal est dans `bench/results/<nom>.log`. Pour le planifier, créer une tâche Windows qui lance `powershell -ExecutionPolicy Bypass -File bench\nuit.ps1 -Name <nom> -Runs 5`, avec « Réveiller l'ordinateur pour exécuter cette tâche » coché, le PC branché sur secteur et la session Windows ouverte.
