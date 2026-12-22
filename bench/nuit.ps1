@@ -1,4 +1,4 @@
-# Banc complet sans surveillance, pour une tâche planifiée Windows.
+﻿# Banc complet sans surveillance, pour une tâche planifiée Windows.
 # Reprend la branche, construit, lance les répétitions, le test d'évolution et le rapport.
 # Journal : bench/results/<nom>.log
 #   powershell -ExecutionPolicy Bypass -File bench\nuit.ps1 -Name 7-janvier-complet -Runs 5
