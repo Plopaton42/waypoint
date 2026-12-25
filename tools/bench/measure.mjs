@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { join } from "node:path"
-import { REQUIRED, ROOT, listFiles } from "./lib.mjs"
+import { ARMS, REQUIRED, ROOT, listFiles } from "./lib.mjs"
 
 const require = createRequire(import.meta.url)
 
@@ -323,6 +323,7 @@ export async function browserMeasures({ url, screen, screenshotPath, browser }) 
 }
 
 // Liste des problèmes rendus à l'agent pour la boucle de correction (identique pour tous les bras).
+// Les valeurs en dur restent mesurées pour tous les bras, mais ne sont rendues à l'agent que s'il a des tokens.
 export function issuesOf(m) {
   const issues = []
   if (!m.build.ok) return [`La construction échoue : ${m.build.error}`]
@@ -338,7 +339,7 @@ export function issuesOf(m) {
     )
   for (const [k, ok] of Object.entries(m.browser.keyboard))
     if (!ok) issues.push(`Scénario clavier en échec : ${KEYBOARD_TEXT[k] ?? k}.`)
-  if (m.static.hardcoded)
+  if (m.static.hardcoded && m.tokens !== false)
     issues.push(
       `${m.static.hardcoded} valeur(s) en dur dans le style (${m.static.hardcodedSamples.join(", ")}) : utiliser des variables --rt-*.`,
     )
@@ -360,7 +361,7 @@ export const KEYBOARD_TEXT = {
   secondaryReachable: "le bouton secondaire doit être atteignable avec Tab",
 }
 
-export async function measureWorkspace({ dir, screen, screenshotPath, browser }) {
+export async function measureWorkspace({ dir, screen, screenshotPath, browser, arm }) {
   const stat = staticMeasures(dir)
   const build = await buildWorkspace(dir)
   let browserResult = null
@@ -372,7 +373,7 @@ export async function measureWorkspace({ dir, screen, screenshotPath, browser })
       await server.close()
     }
   }
-  const m = { static: stat, build, browser: browserResult }
+  const m = { static: stat, build, browser: browserResult, tokens: arm ? ARMS[arm].tokens : true }
   m.issues = issuesOf(m)
   return m
 }

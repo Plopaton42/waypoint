@@ -12,7 +12,7 @@ const VENDOR = {
 }
 
 export function checkBuilt(arm) {
-  const needed = [join(VENDOR.tokens, "tokens.css")]
+  const needed = ARMS[arm].tokens ? [join(VENDOR.tokens, "tokens.css")] : []
   if (ARMS[arm].components)
     needed.push(join(VENDOR.css, "roadtrip.css"), join(VENDOR.vue, "index.js"))
   if (ARMS[arm].mcp) needed.push(join(ROOT, "packages/mcp/dist/catalog.json"))
@@ -22,19 +22,19 @@ export function checkBuilt(arm) {
 }
 
 function mainJs(arm) {
-  const lines = [
-    'import { createApp } from "vue"',
-    'import "@plopaton42/waypoint-tokens/tokens.css"',
-  ]
+  const lines = ['import { createApp } from "vue"']
+  if (ARMS[arm].tokens) lines.push('import "@plopaton42/waypoint-tokens/tokens.css"')
   if (ARMS[arm].components) lines.push('import "@plopaton42/waypoint-css/roadtrip.css"')
   lines.push('import App from "./App.vue"', "", 'createApp(App).mount("#app")', "")
   return lines.join("\n")
 }
 
 function viteConfig(arm) {
-  const alias = [
-    '    "@plopaton42/waypoint-tokens": fileURLToPath(new URL("./vendor/waypoint-tokens", import.meta.url)),',
-  ]
+  const alias = []
+  if (ARMS[arm].tokens)
+    alias.push(
+      '    "@plopaton42/waypoint-tokens": fileURLToPath(new URL("./vendor/waypoint-tokens", import.meta.url)),',
+    )
   if (ARMS[arm].components) {
     alias.push(
       '    "@plopaton42/waypoint-css": fileURLToPath(new URL("./vendor/waypoint-css", import.meta.url)),',
@@ -74,13 +74,15 @@ export function prepareWorkspace({ dir, arm, screen, vendorOverride }) {
   mkdirSync(dir, { recursive: true })
   copyDir(join(BENCH, "template"), dir)
   copyDir(join(BENCH, "screens", `${screen}.md`), join(dir, "ECRAN.md"))
-  copyDir(join(BENCH, "rules", "composition.md"), join(dir, "REGLES.md"))
+  // Le bras sans Roadtrip reçoit les mêmes règles, sans les noms de tokens qu'il n'a pas.
+  const rules = ARMS[arm].tokens ? "composition.md" : "composition-sans-roadtrip.md"
+  copyDir(join(BENCH, "rules", rules), join(dir, "REGLES.md"))
   writeJson(join(dir, "src/data.json"), readJson(join(BENCH, "screens/data.json")))
   writeText(join(dir, "src/main.js"), mainJs(arm))
   writeText(join(dir, "vite.config.mjs"), viteConfig(arm))
 
   const vendor = vendorOverride ?? VENDOR
-  copyDir(vendor.tokens, join(dir, "vendor/waypoint-tokens"))
+  if (ARMS[arm].tokens) copyDir(vendor.tokens, join(dir, "vendor/waypoint-tokens"))
   if (ARMS[arm].components) {
     copyDir(vendor.css, join(dir, "vendor/waypoint-css"))
     copyDir(vendor.vue, join(dir, "vendor/waypoint-vue"))

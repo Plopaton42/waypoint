@@ -16,9 +16,20 @@ export const BENCH = join(ROOT, "bench")
 export const RESULTS = join(BENCH, "results")
 
 export const ARMS = {
+  // Base de départ : l'agent n'a ni tokens, ni skill, ni composants Roadtrip.
+  0: {
+    id: "0",
+    title: "Sans Roadtrip",
+    tokens: false,
+    components: false,
+    docs: "none",
+    mcp: false,
+    check: false,
+  },
   A: {
     id: "A",
     title: "Tokens et skills",
+    tokens: true,
     components: false,
     docs: "skill",
     mcp: false,
@@ -27,6 +38,7 @@ export const ARMS = {
   B: {
     id: "B",
     title: "Composants et doc",
+    tokens: true,
     components: true,
     docs: "docs",
     mcp: false,
@@ -35,6 +47,7 @@ export const ARMS = {
   C: {
     id: "C",
     title: "Plateforme (MCP et contrôles)",
+    tokens: true,
     components: true,
     docs: "mcp",
     mcp: true,

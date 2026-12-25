@@ -80,6 +80,8 @@ try {
   for (const id of readdirSync(runsDir).sort()) {
     const result = readJson(join(runsDir, id, "result.json"))
     if (!existsSync(join(runsDir, id, "src"))) continue
+    // Le bras sans Roadtrip n'a aucun lien avec le design system : rien ne peut s'y propager.
+    if (!ARMS[result.arm].tokens) continue
     const ws = join(tmpdir(), "waypoint-bench", args.name, "evolution", id)
     prepareWorkspace({ dir: ws, arm: result.arm, screen: result.screen, vendorOverride: vendor })
     copyDir(join(runsDir, id, "src"), join(ws, "src"))

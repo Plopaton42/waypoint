@@ -3,7 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterAll, describe, expect, it } from "vitest"
 import { BENCH, REQUIRED, SCREENS } from "./lib.mjs"
-import { hardcodedValues, roadtripComponents, staticMeasures } from "./measure.mjs"
+import { hardcodedValues, issuesOf, roadtripComponents, staticMeasures } from "./measure.mjs"
 import { docFiles, loadCatalog, skillFiles } from "./resources.mjs"
 import { buildVendorV2 } from "./evolution.mjs"
 import { parseResult } from "./agent.mjs"
@@ -103,5 +103,19 @@ describe("lecture de la sortie de l'agent", () => {
     const r = parseResult(out, Date.now())
     expect(r.ok).toBe(true)
     expect(r.outputTokens).toBe(42)
+  })
+})
+
+describe("bras sans Roadtrip", () => {
+  const m = (tokens: boolean) => ({
+    tokens,
+    build: { ok: true },
+    static: { hardcoded: 3, hardcodedSamples: ["16px"] },
+    browser: { pageErrors: [], missingAttributes: [], axe: [], focus: {}, keyboard: {} },
+  })
+
+  it("mesure les valeurs en dur sans les rendre à l'agent qui n'a pas de tokens", () => {
+    expect(issuesOf(m(false))).toEqual([])
+    expect(issuesOf(m(true))).toHaveLength(1)
   })
 })

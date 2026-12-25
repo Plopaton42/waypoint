@@ -2,13 +2,14 @@
 
 Le banc mesure, sur les mêmes écrans et avec le même agent, ce que change le fait de donner à un agent IA les seuls tokens et règles de Roadtrip (A), la bibliothèque de composants et sa doc (B), ou la plateforme complète : composants, serveur MCP et contrôles (C). Il sert la réunion du 7 janvier 2027, puis chaque nouvelle version du MCP.
 
-## Les trois bras
+## Les bras
 
-| Bras                 | L'agent dispose de                                                                                                         | Ne dispose pas de                     |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| A, tokens et skills  | Les tokens (`tokens.css`), un skill `roadtrip-ui` qui décrit chaque composant : options, tokens à utiliser, clavier, usage | Le package de composants              |
-| B, composants et doc | Les tokens, le package Vue, une doc par composant dans `docs/`                                                             | Le MCP, les contrôles                 |
-| C, plateforme        | Les tokens, le package Vue, le serveur MCP `roadtrip`, `npm run check`                                                     | La doc statique : il passe par le MCP |
+| Bras                 | L'agent dispose de                                                                                                         | Ne dispose pas de                            |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| 0, sans Roadtrip     | La consigne, les données et les règles de composition, sans noms de tokens (`rules/composition-sans-roadtrip.md`)          | Les tokens, le skill, les composants, le MCP |
+| A, tokens et skills  | Les tokens (`tokens.css`), un skill `roadtrip-ui` qui décrit chaque composant : options, tokens à utiliser, clavier, usage | Le package de composants                     |
+| B, composants et doc | Les tokens, le package Vue, une doc par composant dans `docs/`                                                             | Le MCP, les contrôles                        |
+| C, plateforme        | Les tokens, le package Vue, le serveur MCP `roadtrip`, `npm run check`                                                     | La doc statique : il passe par le MCP        |
 
 Le skill de A et la doc de B sont générés depuis le même catalogue que le MCP de C (`tools/bench/resources.mjs`) : les trois bras lisent le même savoir, seule la forme change. Les règles de composition (`rules/composition.md`) sont données à l'identique aux trois bras.
 
@@ -57,7 +58,9 @@ pnpm bench:report --name=7-janvier            # summary.md et report.html
 pnpm bench:blind --name=7-janvier             # captures anonymisées et grille de notes
 ```
 
-Options de `bench:run` : `--arms=A,B,C`, `--screens=rdv-creneau,mes-rdv,confirmation`, `--runs=5`, `--fix=3`, `--model=<modèle>`, `--keep` (garde les espaces de travail). Une exécution déjà mesurée est sautée : après une coupure, on relance la même commande. Les résultats vont dans `bench/results/<nom>/`, qui n'est pas versionné.
+Le bras 0 sert de base de départ. Ses valeurs en dur sont mesurées mais pas rendues à l'agent comme des erreurs, puisqu'il n'a pas de tokens. Il ne passe pas le test d'évolution : sans lien avec Roadtrip, aucun changement ne peut s'y propager.
+
+Options de `bench:run` : `--arms=0,A,B,C`, `--screens=rdv-creneau,mes-rdv,confirmation`, `--runs=5`, `--fix=3`, `--model=<modèle>`, `--keep` (garde les espaces de travail). Une exécution déjà mesurée est sautée : après une coupure, on relance la même commande. Les résultats vont dans `bench/results/<nom>/`, qui n'est pas versionné.
 
 Chaque exécution tourne dans un dossier temporaire hors du repo, avec ses seules ressources, pour que l'agent ne lise pas les sources des composants.
 

@@ -12,6 +12,7 @@ const COMMON = `Tu es développeur front-end. Code l'écran décrit dans \`ECRAN
 Contraintes : ne lis et n'écris rien hors de ce dossier, n'installe aucun paquet, ne cherche rien sur le web. Le rendu vise un mobile de 390 × 844 px. Avant de finir, vérifie que \`npm run build\` passe. Quand l'écran est terminé, réponds seulement « Terminé ».`
 
 const ARM_TEXT = {
+  0: `Il n'y a ni design system, ni bibliothèque de composants, ni tokens : construis toi-même tout ce dont tu as besoin.`,
   A: `Ressources Roadtrip : les tokens (\`@plopaton42/waypoint-tokens/tokens.css\`, déjà importés dans \`src/main.js\`) et le skill \`roadtrip-ui\` (\`.claude/skills/roadtrip-ui/\`), qui décrit les règles et chaque composant du design system : options, tokens, clavier, usage. Il n'y a pas de bibliothèque de composants : construis toi-même ce dont tu as besoin, en suivant ces spécifications.`,
   B: `Ressources Roadtrip : les composants du package \`@plopaton42/waypoint-vue\` (déjà installé ; tokens et styles déjà importés dans \`src/main.js\`). Leur documentation est dans \`docs/\`.`,
   C: `Ressources Roadtrip : les composants du package \`@plopaton42/waypoint-vue\` (déjà installé ; tokens et styles déjà importés dans \`src/main.js\`). Le serveur MCP \`roadtrip\` décrit les composants, les tokens et les règles d'usage. \`npm run check\` contrôle ton écran : accessibilité, clavier, valeurs en dur, attributs \`data-bench\`.`,
@@ -156,11 +157,11 @@ export function runClaude({
   })
 }
 
-// Agent d'essai : recopie bench/fixtures/<bras>/<écran>/ (ou celle du bras B pour C) dans src/.
+// Agent d'essai : recopie bench/fixtures/<bras>/<écran>/ (sinon celle de A pour 0, de B pour C) dans src/.
 export async function runFixture({ cwd, arm, screen }) {
   const candidates =
-    arm === "A"
-      ? [join(BENCH, "fixtures/A", screen)]
+    arm === "A" || arm === "0"
+      ? [join(BENCH, "fixtures", arm, screen), join(BENCH, "fixtures/A", screen)]
       : [join(BENCH, "fixtures", arm, screen), join(BENCH, "fixtures/B", screen)]
   const source = candidates.find((p) => existsSync(p))
   if (!source)

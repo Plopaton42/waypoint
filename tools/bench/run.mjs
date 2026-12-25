@@ -65,6 +65,7 @@ try {
         let measures = await measureWorkspace({
           dir: ws,
           screen,
+          arm,
           browser,
           screenshotPath: join(runDir, "initial.png"),
         })
@@ -79,6 +80,7 @@ try {
           measures = await measureWorkspace({
             dir: ws,
             screen,
+            arm,
             browser,
             screenshotPath: join(runDir, "final.png"),
           })
