@@ -1,0 +1,61 @@
+{
+  "today": "2027-01-11",
+  "client": { "prenom": "Camille", "vehicule": "Peugeot 208, AB-123-CD" },
+  "centre": { "nom": "Norauto Lille Lomme", "adresse": "Avenue de Dunkerque, 59160 Lomme" },
+  "prestation": { "nom": "Vidange et contrôle 30 points", "duree": "1 h 30", "prix": "89,90 €" },
+  "jours": [
+    "2027-01-11",
+    "2027-01-12",
+    "2027-01-13",
+    "2027-01-14",
+    "2027-01-15",
+    "2027-01-16",
+    "2027-01-18"
+  ],
+  "creneaux": [
+    { "id": "0830", "heure": "8 h 30", "detail": "Dépôt avant 8 h 45" },
+    { "id": "1000", "heure": "10 h 00", "detail": "Véhicule prêt vers 11 h 30" },
+    { "id": "1400", "heure": "14 h 00", "detail": "Véhicule prêt vers 15 h 30" },
+    { "id": "1630", "heure": "16 h 30", "detail": "Dernier créneau de la journée" }
+  ],
+  "rendezVous": [
+    {
+      "id": "rdv-1",
+      "date": "2027-01-14",
+      "heure": "10 h 00",
+      "prestation": "Vidange et contrôle 30 points",
+      "centre": "Norauto Lille Lomme",
+      "statut": "Confirmé",
+      "categorie": "entretien"
+    },
+    {
+      "id": "rdv-2",
+      "date": "2027-01-28",
+      "heure": "14 h 00",
+      "prestation": "Montage de 4 pneus hiver",
+      "centre": "Norauto Lille Lomme",
+      "statut": "En attente",
+      "categorie": "pneus"
+    },
+    {
+      "id": "rdv-3",
+      "date": "2026-11-03",
+      "heure": "9 h 00",
+      "prestation": "Remplacement des plaquettes avant",
+      "centre": "Norauto Villeneuve-d'Ascq",
+      "statut": "Terminé",
+      "categorie": "freinage"
+    }
+  ],
+  "filtres": [
+    { "id": "entretien", "label": "Entretien" },
+    { "id": "pneus", "label": "Pneus" },
+    { "id": "freinage", "label": "Freinage" }
+  ],
+  "navigation": [
+    { "id": "accueil", "label": "Accueil" },
+    { "id": "rdv", "label": "Rendez-vous" },
+    { "id": "vehicule", "label": "Véhicule" },
+    { "id": "compte", "label": "Compte" }
+  ]
+}

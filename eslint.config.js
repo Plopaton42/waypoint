@@ -9,6 +9,8 @@ export default tseslint.config(
       "**/dist/**",
       "**/coverage/**",
       "**/node_modules/**",
+      // Résultats du banc A/B/C, produits en local et non versionnés.
+      "bench/results/**",
       // Script exécuté dans Figma, pas dans Node : `return` et `await` au premier niveau.
       "tools/tokens/figma-export.js",
       "tools/tokens/figma-styles-export.js",
@@ -33,5 +35,10 @@ export default tseslint.config(
   {
     files: ["tools/**", "*.config.*", "**/vite.config.ts"],
     languageOptions: { globals: globals.node },
+  },
+  {
+    // Le banc évalue une partie de son code dans la page mesurée (Playwright).
+    files: ["tools/bench/**", "bench/**"],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
 )
