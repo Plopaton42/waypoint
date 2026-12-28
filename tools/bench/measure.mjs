@@ -138,6 +138,9 @@ async function tabTo(page, predicate, max = 60) {
 const activeIn = (sel) =>
   `(() => { const el = document.querySelector('${sel}'); return !!el && (el === document.activeElement || el.contains(document.activeElement)) })()`
 
+// Un créneau, et non un autre choix posé dans le même bloc (la période du test des retours).
+const onSlot = `(() => { const el = document.activeElement; return !!el?.closest('[data-bench="slot-group"]') && !el.closest('[data-bench="period"]') })()`
+
 async function focusVisibility(page) {
   await page.evaluate(() => document.activeElement?.blur())
   await page.mouse.click(1, 1)
@@ -164,9 +167,11 @@ async function focusVisibility(page) {
 // Style du bouton principal, une fois activé (sur l'écran 1, il faut d'abord choisir un créneau).
 export async function primaryStyle(page) {
   await page.evaluate(() => {
-    const first = document.querySelector(
-      '[data-bench="slot-group"] input[type="radio"], [data-bench="slot-group"] [role="radio"]',
-    )
+    const first = [
+      ...document.querySelectorAll(
+        '[data-bench="slot-group"] input[type="radio"], [data-bench="slot-group"] [role="radio"]',
+      ),
+    ].find((i) => !i.closest('[data-bench="period"]'))
     first?.click()
   })
   await page.waitForTimeout(350)
@@ -197,14 +202,16 @@ const SCENARIOS = {
       return !!b && (b.disabled || b.getAttribute("aria-disabled") === "true")
     })
     await page.mouse.click(1, 1)
-    const inGroup = await tabTo(page, activeIn('[data-bench="slot-group"]'))
+    const inGroup = await tabTo(page, onSlot)
     checks.slotReachable = inGroup
     if (inGroup) {
       await page.keyboard.press("Space")
       const checked = () =>
         page.evaluate(() => {
           const g = document.querySelector('[data-bench="slot-group"]')
-          const items = [...g.querySelectorAll('input[type="radio"], [role="radio"]')]
+          const items = [...g.querySelectorAll('input[type="radio"], [role="radio"]')].filter(
+            (i) => !i.closest('[data-bench="period"]'),
+          )
           return items.findIndex((i) => i.checked || i.getAttribute("aria-checked") === "true")
         })
       const first = await checked()

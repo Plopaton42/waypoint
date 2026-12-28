@@ -22,16 +22,16 @@ const heure = computed(() => data.creneaux.find((c) => c.id === slot.value)?.heu
         ><input v-model="day" type="radio" name="day" :value="d" />{{ d }}</label
       >
     </fieldset>
-    <fieldset data-bench="period">
-      <legend>Période</legend>
-      <label
-        ><input v-model="period" type="radio" name="period" value="all" />Toute la journée</label
-      >
-      <label><input v-model="period" type="radio" name="period" value="am" />Matin</label>
-      <label><input v-model="period" type="radio" name="period" value="pm" />Après-midi</label>
-    </fieldset>
     <fieldset data-bench="slot-group">
       <legend>À quelle heure ?</legend>
+      <fieldset data-bench="period">
+        <legend>Période</legend>
+        <label
+          ><input v-model="period" type="radio" name="period" value="all" />Toute la journée</label
+        >
+        <label><input v-model="period" type="radio" name="period" value="am" />Matin</label>
+        <label><input v-model="period" type="radio" name="period" value="pm" />Après-midi</label>
+      </fieldset>
       <label v-for="c in slots" :key="c.id">
         <input v-model="slot" type="radio" name="slot" :value="c.id" :disabled="c.id === '1000'" />
         {{ c.heure }} {{ c.id === "1000" ? "Complet" : c.detail }}
