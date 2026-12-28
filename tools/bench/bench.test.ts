@@ -6,7 +6,7 @@ import { BENCH, REQUIRED, SCREENS } from "./lib.mjs"
 import { hardcodedValues, issuesOf, roadtripComponents, staticMeasures } from "./measure.mjs"
 import { docFiles, loadCatalog, skillFiles } from "./resources.mjs"
 import { buildVendorV2 } from "./evolution.mjs"
-import { parseResult } from "./agent.mjs"
+import { parseResult, resumedCost } from "./agent.mjs"
 
 const catalogBuilt = existsSync(join(BENCH, "../packages/mcp/dist/catalog.json"))
 const packagesBuilt = existsSync(join(BENCH, "../packages/css/dist/roadtrip.css"))
@@ -117,5 +117,12 @@ describe("bras sans Roadtrip", () => {
   it("mesure les valeurs en dur sans les rendre à l'agent qui n'a pas de tokens", () => {
     expect(issuesOf(m(false))).toEqual([])
     expect(issuesOf(m(true))).toHaveLength(1)
+  })
+})
+
+describe("coût d'une conversation reprise", () => {
+  it("retire le coût déjà compté, puisque Claude Code rend un cumul", () => {
+    expect(resumedCost(1.22, 1.12)).toBeCloseTo(0.1)
+    expect(resumedCost(0.42, 0)).toBe(0.42)
   })
 })

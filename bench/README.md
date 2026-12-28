@@ -74,3 +74,9 @@ Chaque exécution tourne dans un dossier temporaire hors du repo, avec ses seule
 ## Lancer le banc la nuit (Windows)
 
 `bench/nuit.ps1` enchaîne tout sans surveillance : mise de côté des retouches locales (`git stash`), reprise de la branche, build, contrôle de la connexion de Claude Code, répétitions, test d'évolution et rapport. Le journal est dans `bench/results/<nom>.log`. Pour le planifier, créer une tâche Windows qui lance `powershell -ExecutionPolicy Bypass -File bench\nuit.ps1 -Name <nom> -Runs 5`, avec « Réveiller l'ordinateur pour exécuter cette tâche » coché, le PC branché sur secteur et la session Windows ouverte.
+
+## Le test des retours
+
+`pnpm bench:retours --name=<banc>` repart des écrans déjà livrés et mesure, en temps et en coût d'agent, ce qui suit la livraison : relire l'écran, appliquer les trois retours de `bench/retours.json`, puis le refactoriser. Les demandes sont les mêmes pour tous les bras. Un retour non accepté par son contrôle est rendu à l'agent, trois passages au plus. `--budget` arrête le test au-delà d'un montant en dollars (5 par défaut).
+
+Ce test ne note pas la qualité visuelle. Le contrôle vérifie le comportement demandé, l'accessibilité et le clavier.

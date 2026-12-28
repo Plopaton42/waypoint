@@ -38,6 +38,9 @@ const EMPTY = {
   cacheWriteTokens: 0,
 }
 
+// Claude Code rend le coût cumulé d'une conversation reprise : on retire ce qui est déjà compté.
+export const resumedCost = (total, previous) => (total >= previous ? total - previous : total)
+
 export function addUsage(a, b) {
   const out = { ...a }
   for (const k of [
@@ -93,6 +96,7 @@ export function parseResult(stdout, startedAt) {
     ok: !json.is_error,
     error: json.is_error ? json.result : undefined,
     sessionId: json.session_id,
+    text: json.result,
     durationMs: json.duration_ms ?? Date.now() - startedAt,
     turns: json.num_turns ?? 0,
     costUsd: json.total_cost_usd ?? 0,

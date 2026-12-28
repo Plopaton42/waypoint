@@ -8,7 +8,7 @@
 import { existsSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { addUsage, firstPrompt, fixPrompt, runClaude, runFixture } from "./agent.mjs"
+import { addUsage, firstPrompt, fixPrompt, resumedCost, runClaude, runFixture } from "./agent.mjs"
 import { ARMS, RESULTS, SCREENS, copyDir, list, parseArgs, readJson, writeJson } from "./lib.mjs"
 import { launchBrowser, measureWorkspace } from "./measure.mjs"
 import { mcpConfig, prepareWorkspace } from "./workspace.mjs"
@@ -75,6 +75,7 @@ try {
           fixes++
           console.log(`    correction ${fixes} : ${measures.issues.length} problème(s)`)
           const r = await call(fixPrompt(measures.issues), usage.sessionId)
+          r.costUsd = resumedCost(r.costUsd, usage.costUsd)
           rounds.push({ step: `correction ${fixes}`, issues: measures.issues.length, ...r })
           usage = { ...addUsage(usage, r), sessionId: r.sessionId ?? usage.sessionId }
           measures = await measureWorkspace({

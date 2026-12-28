@@ -22,6 +22,7 @@
     "report:contrast": "node tools/a11y/contrast.mjs",
     "bench:run": "node tools/bench/run.mjs",
     "bench:evolve": "node tools/bench/evolve.mjs",
+    "bench:retours": "node tools/bench/retours.mjs",
     "bench:report": "node tools/bench/report.mjs",
     "bench:blind": "node tools/bench/blind.mjs"
   },
