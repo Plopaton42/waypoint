@@ -1,0 +1,132 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "rectangle-horizontal",
+  "stage": {
+    "width": 420
+  },
+  "thumbnail": {
+    "width": 300,
+    "props": {
+      "size": "md",
+      "bordered": true,
+      "title": "Vidange",
+      "subtitle": "Demain à 9 h 30"
+    },
+    "slots": {
+      "default": "empty"
+    }
+  },
+  "chooser": {
+    "lead": "Deux questions : la place, puis le fond.",
+    "steps": [
+      {
+        "title": "Où se trouve la carte ?",
+        "options": [
+          {
+            "id": "list",
+            "label": "Dans une liste dense",
+            "hint": "Plusieurs cartes à la suite.",
+            "set": {
+              "size": "md"
+            },
+            "why": "« md » serre les marges et le titre."
+          },
+          {
+            "id": "page",
+            "label": "Dans une page",
+            "hint": "Parmi d'autres blocs.",
+            "set": {
+              "size": "lg"
+            },
+            "why": "« lg » est la taille de base."
+          },
+          {
+            "id": "focus",
+            "label": "Seule, au centre",
+            "hint": "Elle porte l'écran.",
+            "set": {
+              "size": "xl"
+            },
+            "why": "« xl » donne de l'air au contenu."
+          }
+        ]
+      },
+      {
+        "title": "Sur quel fond ?",
+        "options": [
+          {
+            "id": "tint",
+            "label": "Un fond teinté",
+            "hint": "Le fond suffit à la détacher.",
+            "set": {
+              "bordered": false
+            },
+            "why": "Sans contour, la carte se détache par sa couleur."
+          },
+          {
+            "id": "white",
+            "label": "Un fond blanc",
+            "hint": "Il lui faut un bord.",
+            "set": {
+              "bordered": true
+            },
+            "why": "Le contour remplace l'écart de couleur."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Un titre qui nomme l'objet",
+      "do": {
+        "caption": "On sait ce qu'on ouvre.",
+        "examples": [
+          {
+            "bordered": true,
+            "title": "Vidange et filtre à huile",
+            "subtitle": "Demain à 9 h 30"
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Un titre de rubrique vide de sens.",
+        "examples": [
+          {
+            "bordered": true,
+            "title": "Informations",
+            "subtitle": "Détails de votre rendez-vous"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "accordion",
+          "props": {
+            "label": "Détail du prix"
+          },
+          "label": "Un contenu secondaire qu'on déplie au besoin"
+        }
+      ]
+    },
+    {
+      "section": "La taille",
+      "vary": "size"
+    }
+  ],
+  "context": {
+    "props": {
+      "title": "Vidange",
+      "subtitle": "Demain à 9 h 30"
+    }
+  }
+}
