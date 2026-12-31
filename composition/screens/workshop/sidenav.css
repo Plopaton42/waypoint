@@ -1,0 +1,172 @@
+.sn {
+  display: flex;
+  flex-direction: column;
+  width: 260px;
+  height: 100dvh;
+  box-sizing: border-box;
+  border-right: 1px solid var(--rt-color-scene-ambient-border-subtle);
+  background: var(--rt-color-scene-default-surface);
+  color: var(--rt-color-scene-default-on-surface);
+  transition: width var(--rt-motion-duration-300) var(--rt-motion-easing-standard);
+}
+.sn__head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 57px;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--rt-color-scene-ambient-border-subtle);
+}
+.sn__logo {
+  width: 32px;
+  fill: var(--rt-color-action-primary-surface);
+}
+.sn__logo-cut {
+  fill: var(--rt-color-scene-default-surface);
+}
+.sn__name {
+  overflow: hidden;
+  font: var(--rt-text-body-700-body-large);
+  white-space: nowrap;
+}
+.sn__toggle {
+  position: absolute;
+  z-index: 5;
+  right: -13px;
+  bottom: -13px;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: 1px solid var(--rt-color-action-neutral-subtle-border);
+  border-radius: 50%;
+  background: var(--rt-color-scene-default-surface);
+  color: var(--rt-color-action-neutral-subtle-on-surface);
+}
+.sn__toggle:hover {
+  background: var(--rt-color-scene-default-surface-alt);
+  color: var(--rt-color-scene-default-on-surface);
+}
+.sn__toggle svg {
+  width: 14px;
+  height: 14px;
+  transition: rotate var(--rt-motion-duration-300) var(--rt-motion-easing-standard);
+}
+.sn__nav {
+  flex: 1;
+  overflow: hidden auto;
+  padding: 16px 12px;
+}
+.sn__group {
+  display: grid;
+  gap: 8px;
+}
+.sn__group + .sn__group {
+  margin-top: 16px;
+}
+.sn__category {
+  color: var(--rt-color-scene-default-on-surface-subtle);
+  font: var(--rt-text-body-400-body-small);
+  white-space: nowrap;
+}
+.sn__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 45px;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--rt-color-scene-default-on-surface);
+  font: var(--rt-text-body-700-body-medium);
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
+}
+.sn__item:hover {
+  background: var(--rt-color-scene-default-surface-alt);
+}
+.sn__item[aria-current] {
+  background: var(--rt-color-action-secondary-surface);
+  color: var(--rt-color-action-secondary-on-surface);
+}
+.sn__item svg {
+  width: 20px;
+  height: 20px;
+}
+.sn__item > :last-child:not(span:only-of-type) {
+  margin-left: auto;
+}
+.sn__item--out {
+  color: var(--rt-color-action-destructive-subtle-on-surface);
+}
+.sn__foot {
+  display: grid;
+  gap: 8px;
+  padding: 16px 12px;
+  border-top: 1px solid var(--rt-color-scene-ambient-border-subtle);
+}
+.sn__me {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 12px;
+  border-radius: 12px;
+  background: var(--rt-color-scene-default-surface-alt);
+}
+.sn__who {
+  color: var(--rt-color-scene-default-on-surface-subtle);
+  font: var(--rt-text-body-400-body-small);
+  white-space: nowrap;
+}
+.sn__who strong {
+  display: block;
+  color: var(--rt-color-scene-default-on-surface);
+  font: var(--rt-text-body-700-body-small);
+}
+.sn--collapsed {
+  width: 65px;
+}
+.sn--collapsed :is(.sn__category, .sn__name, .sn__who, .sn__item span, .rt-badge) {
+  display: none;
+}
+.sn--collapsed .sn__toggle svg {
+  rotate: 180deg;
+}
+.sn--collapsed :is(.sn__item, .sn__me) {
+  justify-content: center;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0;
+}
+.sn--collapsed .sn__me {
+  background: none;
+}
+@media (width < 1200px) {
+  .sn {
+    width: 65px;
+  }
+  .sn :is(.sn__category, .sn__name, .sn__who, .sn__item span, .rt-badge, .sn__toggle) {
+    display: none;
+  }
+  .sn :is(.sn__item, .sn__me) {
+    justify-content: center;
+    height: 40px;
+    padding: 0;
+  }
+  .sn__me {
+    background: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sn,
+  .sn__toggle svg {
+    transition: none;
+  }
+}

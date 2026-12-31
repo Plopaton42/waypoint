@@ -1,0 +1,708 @@
+/* Vue d'ensemble du centre. Tout est à plat : le fond `ambient/surface-alt` porte les cartes blanches,
+   les chiffres portent le bleu `ambient/on-surface`, la hachure ne sert que dans le graphique. */
+.ce {
+  --number: var(--rt-color-scene-ambient-on-surface);
+  --mute: var(--rt-color-scene-default-on-surface-subtle);
+  --hair: var(--rt-color-scene-ambient-border-subtle);
+  --calm: var(--rt-color-scene-ambient-surface-alt);
+  --run: var(--rt-color-action-primary-surface);
+  --warm: var(--rt-color-action-brand-alt-surface);
+
+  display: flex;
+  background: var(--rt-color-scene-ambient-surface-alt);
+}
+.ce ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ce-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  height: 100dvh;
+}
+.ce-bottom {
+  display: none;
+}
+
+/* En-tête : un seul bloc blanc, le titre et ses actions, puis les onglets et la date. */
+.ce-head {
+  flex: none;
+  border-bottom: 1px solid var(--hair);
+  background: var(--rt-color-scene-default-surface);
+}
+.ce-head .rt-page-header {
+  --_pad-x: 24px;
+  --_pad-y: 0;
+
+  align-items: center;
+  padding-top: 14px;
+}
+.ce-search {
+  width: 280px;
+}
+.ce-sub {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 24px;
+}
+/* Le filet de l'en-tête suffit : celui des onglets s'arrêterait au dernier. */
+.ce-sub .rt-tab-bar__item {
+  --_line: transparent;
+}
+.ce-sub .rt-date-nav {
+  align-self: center;
+}
+
+.ce-page {
+  display: grid;
+  flex: 1;
+  grid-template: auto auto auto / repeat(12, minmax(0, 1fr));
+  gap: 20px;
+  overflow: auto;
+  padding: 20px 24px 32px;
+}
+.ce .rt-card {
+  --_pad: 20px;
+  --_title: var(--rt-text-body-500-body-medium);
+
+  min-width: 0;
+}
+.ce .rt-card__header {
+  flex-wrap: nowrap;
+  min-height: 32px;
+}
+.ce .rt-card__actions {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 16px;
+}
+.ce .rt-card__body {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Repères */
+.ce-number {
+  color: var(--number);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 34px;
+}
+.ce-label,
+.ce-note {
+  color: var(--mute);
+  font: var(--rt-text-body-400-body-small);
+}
+.ce-figures {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+.ce-figure {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ce-figure svg {
+  width: 64px;
+  margin-left: auto;
+  fill: none;
+  stroke: var(--rt-color-scene-highlight-surface-inverse);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ce-figure svg.is-warm {
+  stroke: var(--warm);
+}
+
+/* Les ponts */
+.ce-day {
+  grid-column: 1 / -1;
+}
+.ce-legend {
+  display: flex;
+  white-space: nowrap;
+  gap: 16px;
+  color: var(--mute);
+}
+.ce-legend i,
+.ce-kinds i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--rt-color-scene-ambient-border);
+}
+.ce i:is(.is-run, .is-pneus) {
+  background: var(--run);
+}
+.ce i.is-late {
+  background: var(--warm);
+}
+.ce i.is-mecanique {
+  background: var(--number);
+}
+.ce-board {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+}
+.ce-who {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--rt-color-scene-ambient-surface-inverse);
+  color: var(--number);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ce-techs {
+  display: grid;
+  grid-auto-rows: 42px;
+  padding-top: 26px !important;
+}
+.ce-techs li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 1.3;
+}
+.ce-techs strong,
+.ce-guest strong {
+  display: block;
+  color: var(--rt-color-scene-default-on-surface);
+  font: var(--rt-text-body-500-body-small);
+}
+.ce-strip {
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.ce-strip__in {
+  position: relative;
+  min-width: 860px;
+  padding-top: 26px;
+}
+.ce-hour {
+  position: absolute;
+  inset-block: 24px 0;
+  border-left: 1px dashed var(--hair);
+}
+.ce-hour b {
+  position: absolute;
+  bottom: calc(100% + 3px);
+  left: 0;
+  color: var(--mute);
+  font-weight: 400;
+  white-space: nowrap;
+}
+.ce-row {
+  position: relative;
+  height: 42px;
+}
+.ce-now {
+  position: absolute;
+  inset-block: 22px 0;
+  border-left: 1px solid var(--run);
+  pointer-events: none;
+}
+.ce-now b {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--rt-color-action-secondary-surface);
+  color: var(--rt-color-action-secondary-on-surface);
+  font-weight: 500;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.ce-break {
+  position: absolute;
+  inset-block: 5px;
+  display: grid;
+  place-items: center;
+  color: var(--rt-color-scene-default-on-surface-extra-subtle);
+  font-size: 12px;
+}
+.ce-job {
+  --fill: var(--rt-color-scene-ambient-surface-inverse);
+
+  position: absolute;
+  z-index: 1;
+  inset-block: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  padding: 0 7px;
+  border: 1px solid var(--rt-color-scene-default-surface);
+  border-width: 0 1px;
+  border-radius: 8px;
+  background: var(--fill);
+  background-clip: padding-box;
+  color: var(--mute);
+  font: var(--rt-text-body-400-body-small);
+  text-align: left;
+  white-space: nowrap;
+  transition:
+    background-color var(--fast),
+    opacity var(--fast);
+}
+.ce-job b {
+  color: var(--number);
+  font-weight: 500;
+}
+.ce-job:hover,
+.ce-job[data-state="open"] {
+  --fill: var(--rt-color-scene-ambient-surface-strong);
+}
+.ce-job.is-termine {
+  --fill: var(--rt-color-scene-default-surface-alt);
+
+  gap: 4px;
+}
+.ce-job svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--rt-color-scene-default-on-surface-extra-subtle);
+}
+.ce-job.is-termine b {
+  color: var(--mute);
+  font-weight: 400;
+}
+.ce-job.is-termine:hover {
+  --fill: var(--rt-color-scene-ambient-surface-inverse);
+}
+/* L'avancement court au pied du bloc, sous le nom ; le retard dépasse en orange clair. */
+.ce-job.is-en-cours {
+  background:
+    linear-gradient(var(--run) 0 0) 0 100% / calc(var(--done) * 100%) 3px no-repeat,
+    linear-gradient(
+      90deg,
+      var(--rt-color-action-secondary-surface-hover) calc((1 - var(--late)) * 100%),
+      var(--rt-color-feedback-orange-surface) 0
+    );
+  background-clip: padding-box;
+}
+.ce-job.is-bloque {
+  --fill: var(--rt-color-feedback-orange-surface);
+}
+.ce-job.is-bloque,
+.ce-job.is-bloque b {
+  color: var(--rt-color-feedback-orange-on-surface);
+}
+.ce .is-dim {
+  opacity: 0.25;
+}
+.ce-job.is-pointed {
+  animation: ce-point 1.4s var(--rt-motion-easing-standard);
+}
+@keyframes ce-point {
+  0%,
+  60% {
+    box-shadow: 0 0 0 2px var(--run);
+  }
+}
+.ce-sheet {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 250px;
+  padding: 8px;
+  color: var(--rt-color-scene-default-on-surface);
+  font: var(--rt-text-body-400-body-small);
+}
+.ce-sheet > strong {
+  font: var(--rt-text-body-700-body-medium);
+}
+.ce-sheet :is(p, dl, dd) {
+  margin: 0;
+}
+.ce-sheet dl {
+  display: grid;
+  justify-self: stretch;
+  gap: 6px;
+  margin: 4px 0;
+}
+.ce-sheet dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+.ce-sheet dt {
+  color: var(--rt-color-scene-default-on-surface-subtle);
+}
+.ce-sheet dd {
+  font-weight: 500;
+}
+.ce-sheet > p {
+  max-width: 260px;
+}
+.ce-sheet > .rt-button {
+  justify-self: stretch;
+}
+
+.ce-link {
+  color: var(--rt-color-action-secondary-on-surface);
+  font-weight: 500;
+}
+.ce-link:not(:hover) {
+  text-decoration: none;
+}
+
+/* Chiffre d'affaires */
+.ce-money {
+  grid-column: span 6;
+}
+.ce-money .rt-card__body {
+  display: flex;
+  flex-direction: column;
+}
+.ce-money .ce-sum .rt-tag,
+.ce-figure .rt-tag,
+.ce-guest .rt-tag {
+  padding-inline: 0;
+}
+.ce-sum {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: -8px;
+}
+.ce-plot + .ce-legend {
+  margin-top: 12px;
+}
+.ce-plot {
+  position: relative;
+  flex: 1;
+  min-height: 130px;
+  margin: 48px 0 24px;
+}
+.ce-rule {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px dashed var(--hair);
+}
+.ce-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.ce-bar {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font-size: 12px;
+}
+.ce-bar__fill {
+  display: flex;
+  align-items: flex-end;
+  width: min(26px, 70%);
+  height: calc(var(--v) * 100%);
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--rt-color-scene-ambient-surface-inverse);
+  transform-origin: bottom;
+  transition:
+    height var(--rt-motion-duration-450) var(--rt-motion-easing-standard),
+    background-color var(--fast);
+  animation: ce-grow var(--rt-motion-duration-450) var(--rt-motion-easing-standard)
+    calc(var(--i) * 25ms) backwards;
+}
+.ce-bar__fill i,
+.ce i.is-hatch {
+  background: repeating-linear-gradient(
+      -45deg,
+      var(--rt-color-scene-ambient-surface-strong) 0 1px,
+      transparent 1px 5px
+    )
+    var(--calm);
+}
+.ce-bar__fill i {
+  width: 100%;
+  height: calc(var(--p) * 100%);
+  border-radius: 8px 8px 0 0;
+  transition: height var(--rt-motion-duration-450) var(--rt-motion-easing-standard);
+}
+.ce i.is-hatch {
+  box-shadow: inset 0 0 0 1px var(--rt-color-scene-ambient-border);
+}
+.ce-bar.is-on .ce-bar__fill {
+  background: var(--run);
+}
+.ce-bar__label {
+  position: absolute;
+  top: calc(100% + 8px);
+  white-space: nowrap;
+}
+.ce-bar.is-on .ce-bar__label {
+  color: var(--number);
+  font-weight: 600;
+}
+@keyframes ce-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+.ce-tip {
+  position: absolute;
+  bottom: calc(var(--v) * 100% + 8px);
+  left: calc((var(--at) + 0.5) / var(--n) * 100%);
+  display: grid;
+  justify-items: center;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--rt-color-scene-default-surface);
+  box-shadow: var(--rt-effect-elevation-lg);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition:
+    left var(--rt-motion-duration-300) var(--rt-motion-easing-bounce),
+    bottom var(--rt-motion-duration-300) var(--rt-motion-easing-standard);
+}
+.ce-tip > span {
+  color: var(--mute);
+}
+.ce-tip strong {
+  color: var(--number);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Métiers */
+.ce-mix {
+  grid-column: span 3;
+}
+.ce-mix .rt-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.ce-ring {
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: center;
+}
+.ce-ring svg {
+  width: 120px;
+  rotate: -90deg;
+}
+.ce-ring circle {
+  fill: none;
+  stroke: var(--rt-color-scene-ambient-border);
+  stroke-linecap: round;
+  stroke-width: 7;
+  cursor: pointer;
+  pointer-events: stroke;
+  transition:
+    stroke-width var(--fast),
+    opacity var(--fast);
+}
+.ce-ring circle:hover {
+  stroke-width: 9;
+}
+.ce-ring .is-pneus {
+  stroke: var(--run);
+}
+.ce-ring .is-mecanique {
+  stroke: var(--number);
+}
+.ce-ring__hub {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+.ce-kinds {
+  display: grid;
+  gap: 4px;
+}
+.ce-kinds li {
+  display: flex;
+  align-items: center;
+  color: var(--mute);
+}
+.ce-kinds b {
+  margin-left: auto;
+  color: var(--number);
+  font-weight: 600;
+}
+
+/* Clients */
+.ce-guests {
+  grid-column: span 3;
+}
+.ce-guests ul {
+  position: relative;
+  margin: -6px -8px 0;
+}
+.ce-guests li {
+  display: flex;
+  align-items: center;
+  padding-right: 8px;
+  border-radius: 12px;
+  transition: background-color var(--fast);
+}
+.ce-guests li:hover {
+  background: var(--rt-color-scene-default-surface-alt);
+}
+.ce-guest {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 42px;
+  padding: 0 0 0 8px;
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font: var(--rt-text-body-400-body-small);
+  text-align: left;
+}
+.ce-guest__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ce-guest-move,
+.ce-guest-leave-active,
+.ce-guest-enter-active {
+  transition:
+    transform var(--open),
+    opacity var(--open);
+}
+.ce-guest-leave-active {
+  position: absolute;
+  width: 100%;
+}
+.ce-guest-leave-to,
+.ce-guest-enter-from {
+  opacity: 0;
+}
+.ce .ws-toast-zone {
+  inset-block: 20px auto;
+}
+
+@media (width < 1200px) {
+  /* Frise plus étroite : la coche laisse sa place au nom, qui reste entier. */
+  .ce-job svg {
+    display: none;
+  }
+  .ce-page {
+    grid-template-rows: none;
+    grid-auto-rows: max-content;
+  }
+  .ce-money {
+    grid-column: 1 / -1;
+    min-height: 320px;
+  }
+  .ce-mix,
+  .ce-guests {
+    grid-column: span 6;
+  }
+}
+@media (width < 760px) {
+  .ce {
+    flex-direction: column;
+  }
+  .ce-side {
+    display: none;
+  }
+  .ce-bottom {
+    display: grid;
+    flex: none;
+  }
+  .ce-main {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    overflow: auto;
+  }
+  .ce-page {
+    flex: none;
+  }
+  .ce-sum .ce-note {
+    display: none;
+  }
+  /* La recherche et le bouton tiennent sur une ligne : le bouton garde son icône et son nom lu. */
+  .ce-head .rt-page-header__actions {
+    width: 100%;
+  }
+  .ce-search {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .ce-new {
+    aspect-ratio: 1;
+    padding: 0;
+  }
+  .ce-new .rt-button__label {
+    display: none;
+  }
+  .ce-head .rt-page-header {
+    --_pad-x: 16px;
+
+    gap: 8px;
+  }
+  .ce-sub {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    padding: 0 16px;
+  }
+  .ce-page {
+    gap: 12px;
+    padding: 12px 16px 24px;
+  }
+  .ce-figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .ce-figure svg,
+  .ce .ce-legend {
+    display: none;
+  }
+  .ce-board {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+  .ce-mix,
+  .ce-guests {
+    grid-column: 1 / -1;
+  }
+  .ce-bar:nth-child(even) .ce-bar__label {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ce *,
+  .ce *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

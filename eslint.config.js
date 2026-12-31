@@ -27,7 +27,7 @@ export default tseslint.config(
     rules: { "vue/multi-word-component-names": "off" },
   },
   {
-    files: ["apps/**", "components/**"],
+    files: ["apps/**", "components/**", "composition/**"],
     languageOptions: { globals: globals.browser },
   },
   {

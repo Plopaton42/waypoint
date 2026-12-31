@@ -1,0 +1,346 @@
+/* Planning de la semaine. Le vide se lit autant que le plein : une case montre l'occupation de la
+   journée et le temps encore libre. */
+.pl-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px 24px 32px;
+}
+.pl-week {
+  flex: 1 0 auto;
+  overflow: auto;
+}
+.pl-week.rt-card {
+  --_pad: 0;
+}
+.pl-week table {
+  width: 100%;
+  height: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.pl-week :is(th, td) {
+  padding: 0;
+  font-weight: 400;
+  text-align: left;
+}
+.pl-week tr > :first-child {
+  width: 120px;
+}
+.pl-week thead th {
+  height: 76px;
+  padding: 0 12px;
+}
+.pl-week thead th.is-closed {
+  width: 96px;
+}
+.pl-day b {
+  margin-right: 2px;
+  color: var(--rt-color-scene-default-on-surface);
+  font-weight: 500;
+}
+.pl-day b {
+  display: inline-block;
+}
+.pl-day b::first-letter {
+  text-transform: uppercase;
+}
+.is-today .pl-day b {
+  color: var(--rt-color-action-secondary-on-surface);
+  font-weight: 700;
+}
+.pl-week td.is-today,
+.pl-week thead .is-today {
+  background: var(--rt-color-scene-default-surface-alt);
+}
+.pl-day {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  color: var(--mute);
+  white-space: nowrap;
+}
+.pl-load {
+  color: var(--number);
+  font-weight: 500;
+}
+/* Six jours à la fois : la date et le taux passent l'un sous l'autre. */
+.is-week .pl-day {
+  display: block;
+  margin-bottom: 4px;
+}
+.is-week .pl-load {
+  display: block;
+}
+.is-week .is-spare {
+  display: none;
+}
+/* Les repères partagent l'origine des cases en dessous. */
+.pl-hours {
+  position: relative;
+  display: block;
+  height: 16px;
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 16px;
+}
+.pl-hours i {
+  position: absolute;
+  font-style: normal;
+  white-space: nowrap;
+}
+.pl-hours i + i {
+  transform: translateX(-50%);
+}
+.pl-tech {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 16px;
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 1.3;
+}
+.pl-tech strong {
+  display: block;
+  color: var(--rt-color-scene-default-on-surface);
+  font: var(--rt-text-body-500-body-small);
+}
+.pl-week td {
+  position: relative;
+  height: 72px;
+}
+.pl-cell {
+  position: absolute;
+  inset: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--mute);
+  font: var(--rt-text-body-400-body-small);
+  transition:
+    background-color var(--fast),
+    opacity var(--fast);
+}
+.pl-cell:hover,
+.pl-cell[data-state="open"] {
+  background: var(--calm);
+}
+.pl-strip {
+  position: relative;
+  height: 28px;
+}
+.pl-strip i {
+  position: absolute;
+  inset-block: 0;
+  box-sizing: border-box;
+  border-radius: 6px;
+}
+/* Un seul rail, le temps de service : tout ce qui n'est pas libre y est fondu. */
+.pl-strip .is-shift {
+  background: var(--rt-color-scene-ambient-surface-inverse);
+}
+/* L'heure qu'il est, comme sur la frise de la vue d'ensemble. */
+.pl-strip .is-now {
+  inset-block: -6px;
+  border-left: 1px solid var(--run);
+  border-radius: 0;
+}
+.pl-hours b {
+  position: absolute;
+  color: var(--rt-color-action-secondary-on-surface);
+  font-weight: 500;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.pl-strip .is-found {
+  background: var(--rt-color-scene-ambient-border-strong);
+}
+.pl-strip .is-fresh {
+  background: var(--run);
+}
+.pl-strip .is-open {
+  border: solid var(--rt-color-scene-default-surface);
+  border-width: 0 1px;
+  background: var(--rt-color-scene-highlight-surface-inverse);
+}
+.pl-strip .is-new {
+  background: var(--run);
+  animation: ce-grow-x var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
+}
+@keyframes ce-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* Chaque heure s'écrit sous son bloc, sans dépasser le bord de la case. */
+.pl-sum {
+  position: relative;
+  height: 20px;
+  text-align: left;
+  white-space: nowrap;
+}
+.pl-sum b {
+  position: absolute;
+  left: min(var(--at), 100% - 42px);
+  color: var(--number);
+  font-weight: 500;
+}
+/* « au plus tôt » allonge le texte : en fin de journée, il s'aligne sur le bord droit. */
+.pl-sum b.is-end {
+  right: 0;
+  left: auto;
+}
+.pl-done {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--number);
+  font: var(--rt-text-body-500-body-small);
+}
+.pl-closed {
+  background: var(--calm);
+  color: var(--mute);
+  text-align: center !important;
+}
+.pl-week thead .is-closed {
+  background: var(--calm);
+}
+.is-closed .pl-day {
+  display: block;
+  margin: 0;
+}
+.is-closed .pl-day b {
+  display: block;
+}
+.pl-closed b {
+  display: block;
+  color: var(--number);
+  font-weight: 500;
+}
+/* Pendant un placement, seules les cases qui conviennent restent franches. */
+.pl-cell.is-off {
+  opacity: 0.35;
+  cursor: default;
+}
+.pl-cell.is-offer {
+  background: var(--rt-color-action-secondary-surface);
+  color: var(--rt-color-action-secondary-on-surface);
+}
+.pl-cell.is-offer:hover {
+  background: var(--rt-color-action-secondary-surface-hover);
+}
+.pl-cell.is-offer .is-open {
+  display: none;
+}
+.pl-cell.is-offer b {
+  color: inherit;
+  font-weight: 700;
+}
+.pl-sheet ul {
+  display: grid;
+  gap: 10px;
+  justify-self: stretch;
+}
+.pl-sheet li {
+  display: grid;
+  grid-template-columns: 58px 1fr auto;
+  gap: 8px;
+  color: var(--mute);
+}
+.pl-sheet li :is(a, b) {
+  display: block;
+  color: var(--rt-color-scene-default-on-surface);
+  font-weight: 500;
+}
+.pl-sheet time {
+  color: var(--number);
+  font-weight: 500;
+}
+.pl-sheet > strong::first-letter {
+  text-transform: uppercase;
+}
+
+/* Demandes */
+.pl-asks {
+  flex: none;
+}
+.pl-asks ul {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.pl-ask {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--calm);
+  color: var(--mute);
+  font: var(--rt-text-body-400-body-small);
+  text-align: left;
+  transition: background-color var(--fast);
+}
+.pl-ask:hover {
+  background: var(--rt-color-scene-ambient-surface-inverse);
+}
+.pl-ask[aria-pressed="true"] {
+  border-color: var(--run);
+  background: var(--rt-color-action-secondary-surface);
+}
+.pl-ask > span:last-child {
+  grid-column: 1 / -1;
+}
+.pl-ask strong {
+  color: var(--rt-color-scene-default-on-surface);
+  font-weight: 500;
+}
+
+@media (width < 1200px) {
+  .pl-asks ul {
+    grid-template-columns: none;
+    grid-auto-columns: 280px;
+    grid-auto-flow: column;
+    overflow: auto;
+  }
+}
+@media (width < 760px) {
+  .pl-page {
+    flex: none;
+    gap: 12px;
+    padding: 12px 16px 24px;
+  }
+  .is-spare + .is-spare,
+  .pl-asks .ce-note {
+    display: none;
+  }
+  .pl-week tr > :first-child {
+    position: sticky;
+    z-index: 3;
+    left: 0;
+    width: 92px;
+    background: var(--rt-color-scene-default-surface);
+  }
+  .pl-week table {
+    min-width: 860px;
+  }
+  .pl-tech {
+    padding-left: 12px;
+  }
+}

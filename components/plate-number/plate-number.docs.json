@@ -1,0 +1,88 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "rectangle-horizontal",
+  "thumbnail": {
+    "props": {
+      "label": "AB-123-CD"
+    }
+  },
+  "chooser": {
+    "lead": "Une question : l'endroit où la plaque se lit.",
+    "steps": [
+      {
+        "title": "Où est la plaque ?",
+        "options": [
+          {
+            "id": "ligne",
+            "label": "Dans une ligne",
+            "hint": "À côté d'un modèle.",
+            "set": {
+              "size": "sm"
+            },
+            "why": "« sm » suit la hauteur du texte."
+          },
+          {
+            "id": "titre",
+            "label": "À côté d'un titre",
+            "hint": "La fiche d'un véhicule.",
+            "set": {
+              "size": "md"
+            },
+            "why": "« md » tient à côté d'un titre."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Écrire les tirets",
+      "do": {
+        "caption": "L'immatriculation comme sur la carte grise.",
+        "examples": [
+          {
+            "label": "AB-123-CD"
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Sans tirets, elle se relit mal.",
+        "examples": [
+          {
+            "label": "AB123CD"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "text-field",
+          "props": {
+            "label": "Immatriculation"
+          },
+          "label": "Une plaque à saisir"
+        }
+      ]
+    },
+    {
+      "section": "La taille",
+      "vary": "size",
+      "base": {
+        "label": "AB-123-CD"
+      }
+    }
+  ],
+  "context": {
+    "props": {
+      "label": "AB-123-CD"
+    }
+  }
+}

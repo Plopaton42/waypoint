@@ -1,0 +1,285 @@
+<script setup lang="ts">
+// La file du jour : on ne regarde pas une grille, on traite une liste. Ce qui bloque est en
+// haut, ce qui est fini se replie, et la fiche reste ouverte à droite.
+import { computed, nextTick, ref } from "vue"
+import Button from "../../../components/button/Button.vue"
+import { icon } from "../../icons"
+import RollingText from "../../RollingText.vue"
+import { DAY, statuses, type Job, type Status } from "./data"
+import Face from "./Face.vue"
+import JobRecord from "./JobRecord.vue"
+import StatusMark from "./StatusMark.vue"
+import Toast from "./Toast.vue"
+import { endOf, hm, span, useWorkshop } from "./useWorkshop"
+import "./common.css"
+import "./queue.css"
+
+const shop = useWorkshop()
+const { jobs, techs, selected, selectedId, query, now, stats } = shop
+const total = DAY.close - DAY.open
+const x = (minutes: number) => `${((minutes - DAY.open) / total) * 100}%`
+
+const Search = icon("search")
+const Chevron = icon("chevron-down")
+const Plus = icon("navigation-add-more")
+const Garage = icon("garage")
+const Up = icon("list-chevrons-up-down")
+
+const late = (job: Job) => Boolean((job.status === "en-cours" && job.late) || shop.pushed(job))
+type View = {
+  id: string
+  label: string
+  icon: ReturnType<typeof icon>
+  test: (job: Job) => boolean
+}
+const views: View[] = [
+  { id: "tout", label: "Toute la journée", icon: icon("calendar-day"), test: () => true },
+  { id: "retard", label: "En retard", icon: icon("timer"), test: late },
+  {
+    id: "place",
+    label: "Clients sur place",
+    icon: icon("people"),
+    test: (j) => Boolean(j.onSite) && j.status !== "termine",
+  },
+  { id: "placer", label: "Sans technicien", icon: icon("calendar-repeat"), test: (j) => !j.tech },
+]
+const team = techs.map((tech) => ({
+  id: tech.id,
+  label: tech.name,
+  bay: tech.bay,
+}))
+const viewId = ref("tout")
+const view = computed(() => views.find((v) => v.id === viewId.value))
+const person = computed(() => team.find((t) => t.id === viewId.value))
+const inView = (job: Job) =>
+  person.value ? job.tech === person.value.id : (view.value?.test(job) ?? true)
+const title = computed(() =>
+  viewId.value === "tout" ? "Jeudi 14 janvier" : (person.value?.label ?? view.value?.label),
+)
+
+const others = [
+  { label: "Planning des ponts", icon: icon("calendar-week"), href: "#/atelier/pilotage" },
+  { label: "Devis", icon: icon("file-edit"), count: 5 },
+  { label: "Pièces et pneus", icon: icon("package") },
+  { label: "Clients", icon: icon("people-card") },
+  { label: "Activité", icon: icon("navigation-dashboard"), href: "#/atelier/activite" },
+]
+const order: Status[] = ["bloque", "en-cours", "arrive", "prevu", "termine"]
+const closed = ref<Partial<Record<Status, boolean>>>({ termine: true })
+const groups = computed(() =>
+  order
+    .map((status) => ({
+      status,
+      jobs: jobs
+        .filter((job) => job.status === status && inView(job) && shop.matches(job))
+        .sort((a, b) => a.start - b.start),
+    }))
+    .filter((group) => group.jobs.length),
+)
+const flat = computed(() => groups.value.flatMap((g) => (closed.value[g.status] ? [] : g.jobs)))
+if (window.innerWidth > 1320) selectedId.value = jobs.find((job) => job.late)?.id
+
+const table = ref<HTMLElement>()
+const walk = async (event: KeyboardEvent) => {
+  const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
+  if (!step) return
+  event.preventDefault()
+  const index = flat.value.findIndex((job) => job.id === selectedId.value)
+  const next = flat.value[Math.min(flat.value.length - 1, Math.max(0, index + step))]
+  if (!next) return
+  selectedId.value = next.id
+  await nextTick()
+  const button = table.value?.querySelector<HTMLElement>(`[data-job="${next.id}"]`)
+  button?.focus({ preventScroll: true })
+  button?.closest("tr")?.scrollIntoView({ block: "nearest" })
+}
+const techOf = (job: Job) => techs.find((t) => t.id === job.tech)
+</script>
+
+<template>
+  <div class="ws qu">
+    <aside class="qu-side">
+      <button class="qu-site" type="button">
+        <span><Garage /></span><b>Villeneuve-d'Ascq</b><Up />
+      </button>
+      <nav aria-label="Vues du planning">
+        <h2>Atelier</h2>
+        <button
+          v-for="item in views"
+          :key="item.id"
+          type="button"
+          :aria-current="viewId === item.id ? 'page' : undefined"
+          @click="viewId = item.id"
+        >
+          <component :is="item.icon" />{{ item.label
+          }}<span><RollingText :text="String(jobs.filter(item.test).length)" /></span>
+        </button>
+        <h2>Équipe</h2>
+        <button
+          v-for="item in team"
+          :key="item.id"
+          type="button"
+          :aria-current="viewId === item.id ? 'page' : undefined"
+          @click="viewId = item.id"
+        >
+          <Face :id="item.id" />{{ item.label
+          }}<span>{{ item.bay.replace("Pont ", "P").replace("Zone rapide", "ZR") }}</span>
+        </button>
+        <h2>Magasin</h2>
+        <a v-for="item in others" :key="item.label" :href="item.href ?? '#/atelier/file'">
+          <component :is="item.icon" />{{ item.label
+          }}<span v-if="item.count">{{ item.count }}</span>
+        </a>
+      </nav>
+    </aside>
+
+    <main class="qu-main">
+      <header class="qu-head">
+        <h1>{{ title }}</h1>
+        <p>
+          <RollingText :text="String(stats.done)" /> terminés sur {{ stats.total }},
+          <template v-if="stats.late"
+            ><span class="is-late"><RollingText :text="String(stats.late)" /> en retard</span>,
+          </template>
+          <RollingText :text="span(stats.free)" /> encore libres
+        </p>
+        <label class="ws-search"
+          ><Search /><span class="ws-sr">Chercher un véhicule ou un client</span
+          ><input v-model="query" type="search" placeholder="Plaque, client…"
+        /></label>
+        <Button
+          label="Rendez-vous"
+          size="sm"
+          :variant="selected ? 'outlined' : 'primary'"
+          :leading-icon="Plus"
+          @click="shop.say('La prise de rendez-vous ne fait pas partie de cet essai')"
+        />
+      </header>
+
+      <div ref="table" class="qu-scroll" @keydown="walk">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Véhicule</th>
+              <th scope="col">Plaque</th>
+              <th scope="col">Travaux</th>
+              <th scope="col">Technicien</th>
+              <th scope="col" class="qu-track-head">
+                <span class="ws-sr">Place dans la journée</span>
+                <div aria-hidden="true">
+                  <span
+                    v-for="hour in [8, 10, 12, 14, 16, 18]"
+                    v-show="Math.abs(hour * 60 - now) > 50"
+                    :key="hour"
+                    :style="{ left: x(hour * 60) }"
+                    >{{ hour }} h</span
+                  >
+                  <span class="is-now" :style="{ left: x(now) }">{{ hm(now) }}</span>
+                </div>
+              </th>
+              <th scope="col" class="is-end">Promis</th>
+            </tr>
+          </thead>
+          <tbody v-for="group in groups" :key="group.status">
+            <tr class="qu-group">
+              <th colspan="4" scope="rowgroup">
+                <button
+                  type="button"
+                  :aria-expanded="!closed[group.status]"
+                  @click="closed[group.status] = !closed[group.status]"
+                >
+                  <Chevron /><StatusMark :status="group.status" :progress="0.6" /><span>{{
+                    statuses[group.status]
+                  }}</span
+                  ><small>{{ group.jobs.length }}</small>
+                </button>
+              </th>
+              <td class="qu-track">
+                <div><span class="qu-now" :style="{ left: x(now) }" /></div>
+              </td>
+              <td />
+            </tr>
+            <template v-if="!closed[group.status]">
+              <tr
+                v-for="job in group.jobs"
+                :key="job.id"
+                class="qu-row"
+                :class="[`is-${job.status}`, { 'is-selected': job.id === selectedId }]"
+                @click="selectedId = job.id"
+              >
+                <td>
+                  <button
+                    type="button"
+                    :data-job="job.id"
+                    :aria-pressed="job.id === selectedId"
+                    :aria-label="`Ouvrir la fiche de la ${job.car}, ${job.plate}`"
+                  >
+                    <StatusMark :status="job.status" :progress="shop.progress(job)" />{{ job.car }}
+                  </button>
+                </td>
+                <td class="qu-plate">{{ job.plate }}</td>
+                <td class="qu-work">{{ job.service }}</td>
+                <td>
+                  <span v-if="job.tech" class="qu-tech"
+                    ><Face :id="job.tech" />{{ techOf(job)?.first }}</span
+                  >
+                  <button
+                    v-else
+                    type="button"
+                    class="qu-place"
+                    @click.stop="
+                      ((selectedId = job.id),
+                      ((slot) => slot && shop.move(job, slot.tech.id, slot.start))(
+                        shop.firstSlot(job),
+                      ))
+                    "
+                  >
+                    Placer
+                  </button>
+                </td>
+                <td class="qu-track">
+                  <div>
+                    <span
+                      class="qu-bar"
+                      :style="{
+                        left: x(shop.startOf(job)),
+                        width: `${((job.duration + (job.late ?? 0)) / total) * 100}%`,
+                      }"
+                      ><b
+                        v-if="job.status === 'en-cours'"
+                        :style="{ width: `${shop.progress(job) * 100}%` }"
+                    /></span>
+                    <span class="qu-now" :style="{ left: x(now) }" />
+                  </div>
+                </td>
+                <td
+                  class="is-end"
+                  :class="{ 'is-late': endOf(job) + shop.pushed(job) > job.promised }"
+                >
+                  {{ hm(job.promised) }}
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+        <p v-if="!groups.length" class="qu-none">
+          Aucun véhicule ne correspond. Essaie avec une partie de la plaque.
+        </p>
+      </div>
+    </main>
+
+    <aside class="qu-panel" :class="{ 'is-open': selected }" aria-label="Fiche">
+      <Transition name="qu-swap" mode="out-in">
+        <JobRecord
+          v-if="selected"
+          :key="selected.id"
+          :shop="shop"
+          :job="selected"
+          @close="selectedId = undefined"
+        />
+        <p v-else class="qu-none">Choisis un véhicule dans la liste.</p>
+      </Transition>
+    </aside>
+    <Toast :shop="shop" />
+  </div>
+</template>
