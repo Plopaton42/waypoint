@@ -1,7 +1,10 @@
 import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 import { checkCatalog } from "../../tools/check/build.mjs"
+import { buildCatalog } from "../../tools/mcp/build.mjs"
 import { checkSource } from "./src/code.mjs"
+import { linkModules } from "./src/modules.mjs"
+import { formatUsage, measureUsage } from "./src/usage.mjs"
 
 const catalog = checkCatalog(resolve(__dirname, "../.."))
 const run = (source: string, file = "App.vue") => checkSource(source, file, catalog)
@@ -176,6 +179,42 @@ describe("contrôle des composants", () => {
     expect(checkSource(alone, "App.vue", catalog, { global: true }).problems).toHaveLength(1)
   })
 
+  it.each([
+    [`<TreeView :items="[{ value: '1', label: 'a' }]" />`, ["champ-manquant", "champ-inconnu"]],
+    [`<TreeView :items="nodes" />`, ["champ-manquant"]],
+    [`<TreeView :items="[{ id: '1', label: 'a', icon: Home }]" />`, []],
+    [`<TreeView :items="[{ ...a }, { [k]: 1 }, b, ...c]" />`, []],
+    [`<TreeView :items="other" />`, []],
+  ])("lit les champs d'une liste : %s", (template, expected) => {
+    const source = `<script setup lang="ts">
+import { TreeView } from "@plopaton42/waypoint-vue"
+const nodes = ref<Node[]>([
+  { id: "1", label: "a", children: [{ label: "b" }] },
+])
+</script>
+<template>${template}</template>`
+    const { problems } = run(source)
+    expect(problems.map((p) => p.rule)).toEqual(expected)
+    if (template.includes("nodes")) expect(problems[0]?.line).toBe(4)
+  })
+
+  it("n'a rien à redire aux exemples que le MCP donne aux agents", () => {
+    for (const { name, example } of buildCatalog(resolve(__dirname, "../..")).components)
+      expect(run(example).problems, name).toEqual([])
+  })
+
+  it("contrôle un composant réexporté par l'application, même renommé", () => {
+    const index = {
+      file: "src/ui/index.ts",
+      source: `export { Button as AppButton } from "@plopaton42/waypoint-vue"`,
+    }
+    const source = `<script setup>\nimport { AppButton } from "@/ui"\n</script>\n<template><AppButton variant="solid" label="a" /></template>`
+    const link = linkModules([index], catalog)
+    expect(
+      checkSource(source, "src/App.vue", catalog, { link }).problems.map((p) => p.rule),
+    ).toEqual(["valeur-de-prop"])
+  })
+
   it("dispense toute une balise par un commentaire au-dessus d'elle", () => {
     const tag = `<div\n  class="a"\n  style="gap: 7px"\n/>`
     expect(rules(`<template>\n<!-- waypoint-ignore: carte -->\n${tag}\n</template>`)).toEqual([])
@@ -187,5 +226,115 @@ describe("contrôle des composants", () => {
       "valeur-de-prop",
     ])
     expect(rules(`<template><Button variant="solid" /></template>`)).toEqual([])
+  })
+})
+
+describe("mesure de l'usage", () => {
+  const usage = (source: string, global = false, file = "App.vue") =>
+    measureUsage([{ file, source }], catalog, { global })
+
+  it("compare les composants aux mêmes contrôles refaits à la main", () => {
+    const result = usage(
+      vue(
+        `<Button label="a" /><checkbox label="b" /><DateNav />\n<button>c</button><div role="switch" /><details />`,
+      ),
+    )
+    expect(result).toMatchObject({
+      share: 40,
+      compared: { roadtrip: 2, handmade: 3 },
+      roadtrip: { Button: 1, Checkbox: 1, DateNav: 1 },
+      filesWithRoadtrip: 1,
+    })
+    expect(result.handmade.map(({ line, component }) => [line, component])).toEqual([
+      [5, "Button"],
+      [5, "Switch"],
+      [5, "Accordion"],
+    ])
+  })
+
+  it("compte une barre d'onglets une seule fois", () => {
+    const tabs = `<div role="tablist"><button role="tab">a</button><button role="tab">b</button></div>`
+    expect(usage(vue(tabs)).compared).toEqual({ roadtrip: 0, handmade: 1 })
+  })
+
+  it("met à part les champs sans équivalent et ignore un champ caché", () => {
+    const result = usage(vue(`<input /><input :type="t" /><select /><input type="hidden" />`))
+    expect(result.share).toBeNull()
+    expect(result.withoutEquivalent.map(({ tag }) => tag)).toEqual([
+      "input type=text",
+      "input type=?",
+      "select",
+    ])
+  })
+
+  it("distingue une autre bibliothèque, l'application et une origine inconnue", () => {
+    const source = `<script setup>
+import { Button } from "autre-lib"
+import Card from "./Card.vue"
+import { Field } from "@/ui"
+</script>
+<template><Button /><Card /><Field /><VBtn /><RouterLink to="/" /><Transition /></template>`
+    expect(usage(source)).toMatchObject({
+      share: null,
+      filesWithRoadtrip: 0,
+      libraries: { "autre-lib": 1 },
+      unknown: { Field: 1, VBtn: 1 },
+    })
+  })
+
+  it("suit les réexports de l'application", () => {
+    const page = (names: string, from: string, template: string) => ({
+      file: "src/pages/Home.vue",
+      source: `<script setup>\nimport { ${names} } from "${from}"\n</script>\n<template>${template}</template>`,
+    })
+    const ui = {
+      file: "src/ui/index.ts",
+      source: `// export { Tag } from "ailleurs"
+import { Switch } from "@plopaton42/waypoint-vue"
+export { Button as AppButton, type ButtonProps } from "@plopaton42/waypoint-vue"
+export * from "./more"
+export { default as Card } from "./Card.vue"
+export { Switch }`,
+    }
+    const more = {
+      file: "src/ui/more.ts",
+      source: `export * from "@plopaton42/waypoint-vue"\nexport * from "./index"`,
+    }
+    const names = "AppButton, Switch, Checkbox, Card, Rien"
+    const template = "<AppButton /><Switch /><Checkbox /><Card /><Rien /><button />"
+    for (const from of ["@/ui", "../ui", "../ui/index.ts", "~/ui"])
+      expect(measureUsage([page(names, from, template), ui, more], catalog)).toMatchObject({
+        share: 75,
+        roadtrip: { Button: 1, Checkbox: 1, Switch: 1 },
+        unknown: { Rien: 1 },
+        libraries: {},
+      })
+    // Hors des fichiers lus, un composant importé de l'application est au moins signalé.
+    expect(measureUsage([page("AppButton", "@/ui", "<AppButton />")], catalog).unknown).toEqual({
+      AppButton: 1,
+    })
+  })
+
+  it("avec --global, reconnaît le nom, sauf un fichier de l'application", () => {
+    const template = `<template><Button label="a" /></template>`
+    expect(usage(template, true).share).toBe(100)
+    const own = `<script setup>\nimport Button from "./Button.vue"\n</script>${template}`
+    expect(usage(own, true).roadtrip).toEqual({})
+  })
+
+  it("écrit le chiffre, puis où sont les contrôles à remplacer", () => {
+    const text = formatUsage(usage(vue(`<Button label="a" /><button>b</button><select />`)))
+    expect(text).toContain("50 % des contrôles (1 sur 2)")
+    expect(text).toContain("App.vue:4  <button>  Button")
+    expect(text).toContain("Sans équivalent Roadtrip : select 1.")
+    expect(formatUsage(usage(vue("<p />")))).toContain("aucun contrôle à comparer")
+  })
+
+  it("dit ce qu'elle n'a pas lu", () => {
+    expect(usage(`<template lang="pug">\nbutton a\n</template>`)).toMatchObject({
+      files: 0,
+      notRead: ["App.vue"],
+    })
+    expect(usage("", false, "App.tsx").notRead).toEqual(["App.tsx"])
   })
 })

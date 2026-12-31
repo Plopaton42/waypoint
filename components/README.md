@@ -20,7 +20,7 @@ components/button/
 
 ## Le contrat
 
-On écrit le contrat en premier, le reste en découle. Il déclare, dans cet ordre : l'identité (`name`, `title`, `status`, `category`, `summary`), les `props` avec leur plateforme (`both`, `vue` ou `figma`), les `slots`, les `events`, les `combinations` de props qui existent, les `tokens` consommés, l'accessibilité (`a11y` : élément, clavier, règles), le `motion` et le nœud `figma`.
+On écrit le contrat en premier, le reste en découle. Il déclare, dans cet ordre : l'identité (`name`, `title`, `status`, `category`, `summary`, et `keywords`, les autres noms sous lesquels on le cherche), les `props` avec leur plateforme (`both`, `vue` ou `figma`), les `slots`, les `events`, les `combinations` de props qui existent, les `tokens` consommés, l'accessibilité (`a11y` : élément, clavier, règles), le `motion` et le nœud `figma`.
 
 Avant, une prop d'état exposée au dev :
 

@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "form",
   "summary": "Groupe de boutons radio : un seul choix parmi quelques-uns, tous visibles.",
+  "keywords": ["bouton radio", "choix unique", "option"],
   "figma": {
     "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
     "nodeId": "22303:1664",

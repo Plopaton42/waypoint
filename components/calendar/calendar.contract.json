@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "form",
   "summary": "Choisit une date ou une période dans une grille : des jours, des mois ou des années.",
+  "keywords": ["calendrier", "date", "sélecteur de date", "date picker", "période"],
   "props": [
     {
       "name": "size",

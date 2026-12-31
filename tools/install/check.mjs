@@ -47,31 +47,43 @@ const expect = (/** @type {unknown} */ condition, /** @type {string} */ message)
   if (!condition) throw new Error(message)
 }
 
+/** Met les cinq packages d'un repo en archives dans un dossier. */
+const pack = (/** @type {string} */ from, /** @type {string} */ to) => {
+  mkdirSync(to)
+  for (const name of PACKAGES)
+    run("pnpm", ["pack", "--pack-destination", to], join(from, "packages", name))
+  expect(readdirSync(to).length === PACKAGES.length, "Il manque une archive.")
+}
+/** Installe dans l'application les archives d'un dossier, à la place des précédentes. */
+const install = (/** @type {string} */ folder) => {
+  const file = join(app, "package.json")
+  const manifest = JSON.parse(readFileSync(file, "utf8"))
+  for (const name of PACKAGES) {
+    const archive = readdirSync(join(work, folder)).find((a) => a.includes(`waypoint-${name}-`))
+    const target = ["mcp", "check"].includes(name) ? "devDependencies" : "dependencies"
+    manifest[target][`@plopaton42/waypoint-${name}`] = `file:../${folder}/${archive}`
+  }
+  writeFileSync(file, JSON.stringify(manifest, null, 2))
+  run("npm", ["install", "--no-audit", "--no-fund"])
+}
+const versionOf = (/** @type {string} */ folder) =>
+  JSON.parse(readFileSync(join(folder, "package.json"), "utf8")).version
+
 try {
-  mkdirSync(archives)
-  step("Cinq packages en archives", () => {
-    for (const name of PACKAGES)
-      run("pnpm", ["pack", "--pack-destination", archives], join(root, "packages", name))
-    expect(readdirSync(archives).length === PACKAGES.length, "Il manque une archive.")
-  })
+  step("Cinq packages en archives", () => pack(root, archives))
 
   cpSync(join(root, "examples/demarrer"), app, {
     recursive: true,
     filter: (path) => !/node_modules|dist/.test(path.slice(root.length)),
   })
-  step("Installation dans un projet vide", () => {
-    const file = join(app, "package.json")
-    const manifest = JSON.parse(readFileSync(file, "utf8"))
-    for (const name of PACKAGES) {
-      const archive = readdirSync(archives).find((a) => a.includes(`waypoint-${name}-`))
-      const target = ["mcp", "check"].includes(name) ? "devDependencies" : "dependencies"
-      manifest[target][`@plopaton42/waypoint-${name}`] = `file:../archives/${archive}`
-    }
-    writeFileSync(file, JSON.stringify(manifest, null, 2))
-    run("npm", ["install", "--no-audit", "--no-fund"])
-  })
+  step("Installation dans un projet vide", () => install("archives"))
   step("Types et construction", () => void run("npm", ["run", "build"]))
   step("Contrôle du code : ", () => run("npx", ["waypoint-check", "src"]).trim())
+
+  step("Mesure de l'usage", () => {
+    const usage = JSON.parse(run("npx", ["waypoint-check", "src", "--usage", "--format", "json"]))
+    expect(usage.share === 100 && usage.roadtrip.Button === 1, `Usage : ${JSON.stringify(usage)}`)
+  })
 
   step("Un code hors contrat est refusé par les types et par le contrôle", () => {
     const file = join(app, "src/App.vue")
@@ -119,6 +131,51 @@ try {
       },
     )
     expect(text.includes("list_components"), text)
+  })
+
+  // La version suivante, préparée dans une copie du repo : le vrai ne bouge pas.
+  step("Montée de version : ", () => {
+    const next = join(work, "repo")
+    mkdirSync(join(next, "packages"), { recursive: true })
+    for (const file of ["package.json", "pnpm-workspace.yaml", ".changeset"])
+      cpSync(join(root, file), join(next, file), { recursive: true })
+    for (const name of PACKAGES)
+      cpSync(join(root, "packages", name), join(next, "packages", name), {
+        recursive: true,
+        filter: (path) => !path.endsWith("node_modules"),
+      })
+    writeFileSync(
+      join(next, ".changeset/essai.md"),
+      '---\n"@plopaton42/waypoint-vue": minor\n---\n\nEssai de montée de version.\n',
+    )
+    const git = (/** @type {string[]} */ ...args) =>
+      run("git", ["-c", "user.name=essai", "-c", "user.email=essai@localhost", ...args], next)
+    git("init", "--quiet")
+    git("add", ".")
+    git("commit", "--quiet", "--no-gpg-sign", "-m", "essai")
+    run(process.execPath, [join(root, "node_modules/@changesets/cli/bin.js"), "version"], next)
+
+    const before = versionOf(join(root, "packages/vue"))
+    const after = versionOf(join(next, "packages/vue"))
+    expect(after !== before, `La version reste à ${before}.`)
+    for (const name of PACKAGES)
+      expect(
+        versionOf(join(next, "packages", name)) === after,
+        `waypoint-${name} n'est pas à ${after}.`,
+      )
+    expect(
+      readFileSync(join(next, "packages/vue/CHANGELOG.md"), "utf8").includes("Essai de montée"),
+      "Le changement n'est pas dans le CHANGELOG.",
+    )
+    pack(next, join(work, "suivantes"))
+    install("suivantes")
+    expect(
+      versionOf(join(app, "node_modules/@plopaton42/waypoint-vue")) === after,
+      "L'application n'a pas reçu la nouvelle version.",
+    )
+    run("npm", ["run", "build"])
+    run("npx", ["waypoint-check", "src"])
+    return `${before} vers ${after}, l'application construit toujours`
   })
 
   if (process.argv.includes("--page")) {

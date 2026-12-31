@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "form",
   "summary": "Active ou désactive un réglage, avec effet immédiat.",
+  "keywords": ["interrupteur", "toggle", "bascule", "réglage"],
   "props": [
     {
       "name": "size",
