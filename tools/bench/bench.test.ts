@@ -138,3 +138,15 @@ describe("juge visuel", () => {
     expect(parseNotes("pas de JSON")).toBeNull()
   })
 })
+
+describe("règles de composition de la campagne", () => {
+  it("cache l'outil de contrôle à tous les bras et les noms de tokens au bras 0", async () => {
+    const { rulesText } = await import("./workspace.mjs")
+    for (const arm of ["0", "A", "B", "C"])
+      expect(rulesText("composition", arm)).not.toContain("render.mjs")
+    const zero = rulesText("composition", "0")
+    expect(zero).not.toMatch(/`(fluid|scene|secondary|tertiary|motion)/)
+    expect(rulesText("composition", "B")).toContain("fluid-display")
+    expect(rulesText("bench", "A")).toContain("--rt-dimension-gap")
+  })
+})

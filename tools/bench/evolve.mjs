@@ -16,7 +16,7 @@ import {
   primaryStyle,
   serve,
 } from "./measure.mjs"
-import { mcpConfig, prepareWorkspace } from "./workspace.mjs"
+import { campaignRules, mcpConfig, prepareWorkspace } from "./workspace.mjs"
 
 async function expected(page) {
   return page.evaluate(() => {
@@ -83,7 +83,13 @@ try {
     // Le bras sans Roadtrip n'a aucun lien avec le design system : rien ne peut s'y propager.
     if (!ARMS[result.arm].tokens) continue
     const ws = join(tmpdir(), "waypoint-bench", args.name, "evolution", id)
-    prepareWorkspace({ dir: ws, arm: result.arm, screen: result.screen, vendorOverride: vendor })
+    prepareWorkspace({
+      dir: ws,
+      arm: result.arm,
+      screen: result.screen,
+      vendorOverride: vendor,
+      rules: campaignRules(args.name),
+    })
     copyDir(join(runsDir, id, "src"), join(ws, "src"))
     const before = listFiles(join(ws, "src"))
       .map((f) => readFileSync(f, "utf8"))

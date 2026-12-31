@@ -24,6 +24,12 @@ const model = args.model && args.model !== true ? args.model : undefined
 
 const out = join(RESULTS, name)
 const previous = existsSync(join(out, "config.json")) ? readJson(join(out, "config.json")) : null
+// Version des règles de composition : fixée au premier lancement d'une campagne, jamais mélangée.
+const rules = previous?.rules ?? (args.regles && args.regles !== true ? args.regles : "bench")
+if (args.regles && args.regles !== true && args.regles !== rules)
+  throw new Error(
+    `La campagne ${name} utilise les règles « ${rules} » : changer de nom pour en essayer d'autres.`,
+  )
 writeJson(join(out, "config.json"), {
   name,
   arms,
@@ -32,6 +38,7 @@ writeJson(join(out, "config.json"), {
   maxFix,
   agent,
   model: model ?? "défaut de Claude Code",
+  rules,
   startedAt: previous?.startedAt ?? new Date().toISOString(),
   lastRunAt: new Date().toISOString(),
 })
@@ -52,7 +59,7 @@ try {
           continue
         }
         const ws = join(tmpdir(), "waypoint-bench", name, id)
-        prepareWorkspace({ dir: ws, arm, screen })
+        prepareWorkspace({ dir: ws, arm, screen, rules })
         console.log(`[${done}/${total}] ${id} : génération…`)
 
         const call = (prompt, resume) =>

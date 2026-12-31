@@ -73,7 +73,7 @@ Chaque exécution tourne dans un dossier temporaire hors du repo, avec ses seule
 
 ## Lancer le banc la nuit (Windows)
 
-`bench/nuit.ps1 -Ampleur <ampleur>` enchaîne tout sans surveillance : mise de côté des retouches locales (`git stash`), reprise de la branche, build, contrôle de la connexion de Claude Code, puis l'ampleur choisie. Les exécutions déjà mesurées sont sautées, donc chaque ampleur complète les précédentes. Le journal est dans `bench/results/<nom>-<ampleur>.log`.
+`bench/nuit.ps1 -Ampleur <ampleur>` enchaîne tout sans surveillance : mise de côté des retouches locales (`git stash`), reprise de la branche, build, contrôle de la connexion de Claude Code, puis l'ampleur choisie. Les exécutions déjà mesurées sont sautées, donc chaque ampleur complète les précédentes. `bench/campagne.txt` donne le nom de la campagne (ligne 1) et la version des règles de composition (ligne 2) : `bench` pour celles du 21 décembre, `composition` pour la proposition du 31 décembre (`composition/rules.md`, non validée). Une campagne garde sa version : pour en changer, on change de nom. Le journal est dans `bench/results/<nom>-<ampleur>.log`.
 
 | Ampleur    | Ce qui tourne                                                      | Équivalent API |
 | ---------- | ------------------------------------------------------------------ | -------------- |

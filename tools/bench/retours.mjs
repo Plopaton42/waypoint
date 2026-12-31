@@ -14,7 +14,7 @@ import { join } from "node:path"
 import { addUsage, resumedCost, runClaude } from "./agent.mjs"
 import { ARMS, BENCH, RESULTS, copyDir, list, parseArgs, readJson, writeJson } from "./lib.mjs"
 import { launchBrowser, measureWorkspace, serve, sourceFiles, staticMeasures } from "./measure.mjs"
-import { mcpConfig, prepareWorkspace } from "./workspace.mjs"
+import { campaignRules, mcpConfig, prepareWorkspace } from "./workspace.mjs"
 
 const INTRO = `Tu es développeur front-end. L'écran Vue 3 de ce dossier (\`src/\`) est déjà livré ; sa description est dans \`ECRAN.md\` et les règles de composition dans \`REGLES.md\`. Je l'ai relu et j'ai un retour.
 
@@ -196,7 +196,7 @@ async function main() {
         : join(RESULTS, args.name, "runs", `${arm}-${screen}-1`, "src")
       if (!existsSync(source)) throw new Error(`Écran de départ introuvable : ${source}`)
       const ws = join(tmpdir(), "waypoint-bench", args.name, `retours-${arm}`)
-      prepareWorkspace({ dir: ws, arm, screen })
+      prepareWorkspace({ dir: ws, arm, screen, rules: campaignRules(args.name) })
       if (!fixture || arm === "B") copyDir(source, join(ws, "src"))
 
       let sessionId

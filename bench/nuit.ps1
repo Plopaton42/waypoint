@@ -40,23 +40,33 @@ try {
     Step "Dépendances" { pnpm install --frozen-lockfile }
     Step "Packages" { pnpm build }
   }
+  # bench/campagne.txt : ligne 1 = nom de la campagne, ligne 2 = version des règles (bench ou composition).
+  $Regles = "bench"
   if ($Ampleur -ne "a-blanc" -and -not $PSBoundParameters.ContainsKey("Name") -and (Test-Path "bench\campagne.txt")) {
-    $Name = (Get-Content "bench\campagne.txt" -TotalCount 1).Trim()
-    Write-Host "Campagne : $Name"
+    $lines = @(Get-Content "bench\campagne.txt" | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    $Name = $lines[0]
+    if ($lines.Count -gt 1) { $Regles = $lines[1] }
   }
+  Write-Host "Campagne : $Name, règles : $Regles"
   if ($Ampleur -eq "a-blanc") {
-    Step "Banc à blanc" { pnpm bench:run --name=$Name --agent=fixture --runs=1 }
+    Step "Banc à blanc" { pnpm bench:run --name=$Name --agent=fixture --runs=1 --regles=composition }
     Step "Retours à blanc" { pnpm bench:retours --name=$Name --agent=fixture --arms=0,B }
     Step "Évolution à blanc" { pnpm bench:evolve --name=$Name --agent=fixture }
     Step "Juge à blanc" { pnpm bench:juge --name=$Name --agent=fixture }
     Step "Rapport" { pnpm bench:report --name=$Name }
   } else {
     Step "Connexion de Claude Code" { claude.exe -p "Réponds ok" --output-format json }
-    $arms = if ($Ampleur -eq "retours") { "B,C" } else { "0,A,B,C" }
-    Step "Test des retours ($arms)" { pnpm bench:retours --name=$Name --arms=$arms }
-    if ($Ampleur -ne "retours") {
+    if ($Ampleur -eq "retours") {
+      Step "Test des retours (B,C)" { pnpm bench:retours --name=$Name --arms=B,C }
+    } else {
+      # Un premier essai des 4 bras, puis les retours (ils partent de cet essai), puis les autres essais :
+      # des résultats complets et comparables existent tôt si la limite d'usage coupe le banc.
       $runs = if ($Ampleur -eq "3-essais") { 3 } else { 5 }
-      Step "Banc ($runs essais par écran)" { pnpm bench:run --name=$Name --runs=$runs }
+      Step "Banc, premier essai" { pnpm bench:run --name=$Name --runs=1 --regles=$Regles }
+      Step "Rapport intermédiaire" { pnpm bench:report --name=$Name }
+      Step "Test des retours (0,A,B,C)" { pnpm bench:retours --name=$Name --arms=0,A,B,C --budget=12 }
+      Step "Banc ($runs essais par écran)" { pnpm bench:run --name=$Name --runs=$runs --regles=$Regles }
+      Step "Rapport intermédiaire" { pnpm bench:report --name=$Name }
       Step "Test d'évolution" { pnpm bench:evolve --name=$Name }
     }
     Step "Juge visuel en aveugle" { pnpm bench:juge --name=$Name --budget=10 }

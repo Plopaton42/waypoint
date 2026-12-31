@@ -1,8 +1,8 @@
 // Prépare l'espace de travail d'une exécution : une petite application Vite isolée,
 // hors du repo, avec les seules ressources de son bras.
-import { existsSync, mkdirSync, rmSync, symlinkSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync } from "node:fs"
 import { join } from "node:path"
-import { ARMS, BENCH, ROOT, copyDir, readJson, writeJson, writeText } from "./lib.mjs"
+import { ARMS, BENCH, RESULTS, ROOT, copyDir, readJson, writeJson, writeText } from "./lib.mjs"
 import { docFiles, loadCatalog, skillFiles } from "./resources.mjs"
 
 const VENDOR = {
@@ -68,15 +68,41 @@ function linkNodeModules(dir) {
   )
 }
 
-export function prepareWorkspace({ dir, arm, screen, vendorOverride }) {
+// Règles de composition données à l'agent, selon la version de la campagne :
+// « bench » = règles du 21 décembre (bench/rules/), « composition » = proposition du 31 décembre
+// (composition/rules.md, PR 60). Le bras sans Roadtrip reçoit le même texte, sans les noms de
+// tokens qu'il n'a pas. Le paragraphe sur l'outil de contrôle n'est montré à aucun bras.
+const SANS_TOKENS = [
+  [/,? avec un style `fluid-display-\*`/g, ""],
+  [/ \(`fluid-\*-sm-\*`\)/g, ""],
+  [/`secondary` ou `tertiary`/g, "secondaires ou tertiaires"],
+  [
+    /Le fond est `scene\/default\/surface` ou une teinte `scene\/ambient`, uni\./g,
+    "Le fond est uni : blanc ou légèrement teinté.",
+  ],
+  [/avec les durées et les courbes de `motion`,/g, "avec des durées et des courbes cohérentes,"],
+]
+export function rulesText(version, arm) {
+  if (version === "bench")
+    return readFileSync(
+      join(BENCH, "rules", ARMS[arm].tokens ? "composition.md" : "composition-sans-roadtrip.md"),
+      "utf8",
+    )
+  let text = readFileSync(join(ROOT, "composition/rules.md"), "utf8").replace(
+    /\n`node tools\/composition\/render\.mjs[^\n]*\n?/,
+    "\n",
+  )
+  if (!ARMS[arm].tokens) for (const [from, to] of SANS_TOKENS) text = text.replace(from, to)
+  return text
+}
+
+export function prepareWorkspace({ dir, arm, screen, vendorOverride, rules = "bench" }) {
   checkBuilt(arm)
   if (existsSync(dir)) rmSync(dir, { recursive: true, force: true })
   mkdirSync(dir, { recursive: true })
   copyDir(join(BENCH, "template"), dir)
   copyDir(join(BENCH, "screens", `${screen}.md`), join(dir, "ECRAN.md"))
-  // Le bras sans Roadtrip reçoit les mêmes règles, sans les noms de tokens qu'il n'a pas.
-  const rules = ARMS[arm].tokens ? "composition.md" : "composition-sans-roadtrip.md"
-  copyDir(join(BENCH, "rules", rules), join(dir, "REGLES.md"))
+  writeText(join(dir, "REGLES.md"), rulesText(rules, arm))
   writeJson(join(dir, "src/data.json"), readJson(join(BENCH, "screens/data.json")))
   writeText(join(dir, "src/main.js"), mainJs(arm))
   writeText(join(dir, "vite.config.mjs"), viteConfig(arm))
@@ -121,4 +147,10 @@ export function mcpConfig(path) {
     },
   })
   return path
+}
+
+// Version des règles d'une campagne déjà lancée (config.json), « bench » par défaut.
+export function campaignRules(name) {
+  const file = join(RESULTS, name, "config.json")
+  return existsSync(file) ? (readJson(file).rules ?? "bench") : "bench"
 }
