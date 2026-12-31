@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "navigation",
   "summary": "Barre de navigation en bas d'un écran mobile : trois à cinq destinations principales, toujours à portée de pouce.",
+  "keywords": ["navigation mobile", "barre du bas", "menu mobile"],
   "props": [
     {
       "name": "state",

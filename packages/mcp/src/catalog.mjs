@@ -1,18 +1,10 @@
 // Les quatre lectures du catalogue qu'expose le serveur MCP. Fonctions pures : elles prennent le
 // catalogue et rendent la réponse, sans rien savoir du protocole.
 
+import { fold, tokenTest, wordsOf } from "./words.mjs"
+
 /** @typedef {{ [key: string]: any }} Json */
 
-/** Minuscules et sans accents : « declenche » trouve « Déclenche ». */
-const fold = (/** @type {string} */ text) =>
-  text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-const wordsOf = (/** @type {string | undefined} */ query) =>
-  fold(query ?? "")
-    .split(/\s+/)
-    .filter(Boolean)
 const flat = (/** @type {string} */ text) => text.toLowerCase().replace(/[^a-z0-9]/g, "")
 
 /**
@@ -32,6 +24,8 @@ const unknown = (/** @type {Json} */ catalog, /** @type {string} */ name) => ({
 })
 
 /**
+ * Les composants qui répondent à une recherche. Si rien ne répond, la réponse le dit : ce qui
+ * n'existe pas encore, et la liste de ce qui existe, pour ne pas laisser un agent l'inventer.
  * @param {Json} catalog
  * @param {{ category?: string, query?: string }} [filter]
  */
@@ -41,22 +35,57 @@ export function listComponents(catalog, filter = {}) {
     const folded = fold(text)
     return words.every((word) => folded.includes(word))
   }
-  const direct = (/** @type {Json} */ c) => matches(`${c.name} ${c.title} ${c.summary}`)
-  // Les mots cherchés dans le nom et le résumé d'abord, puis dans le texte d'usage.
   const inCategory = catalog.components.filter(
     (/** @type {Json} */ c) => !filter.category || c.category === filter.category,
   )
-  const components = [
-    ...inCategory.filter(direct),
-    ...inCategory.filter((/** @type {Json} */ c) => !direct(c) && matches(c.usage)),
-  ].map((/** @type {Json} */ c) => ({
-    name: c.name,
-    component: c.component,
-    category: c.category,
-    status: c.status,
-    summary: c.summary,
-  }))
-  return { setup: catalog.setup, rules: catalog.rules, count: components.length, components }
+  const named = (/** @type {Json} */ c) =>
+    [c.name, c.title, ...(c.keywords ?? [])].some((name) => matches(name))
+  const summed = (/** @type {Json} */ c) =>
+    matches(`${c.name} ${c.title} ${(c.keywords ?? []).join(" ")} ${c.summary}`)
+  const gaps = words.length
+    ? (catalog.missing ?? []).filter((/** @type {Json} */ gap) =>
+        [gap.need, ...gap.keywords].some(matches),
+      )
+    : []
+  // Le nom d'abord, puis le résumé, puis le texte d'usage. Un besoin connu et sans composant ne va
+  // pas chercher ses mots dans l'usage : il en sortirait des composants sans rapport.
+  const levels = [
+    named,
+    summed,
+    ...(gaps.length ? [] : [(/** @type {Json} */ c) => matches(c.usage)]),
+  ]
+  const components = [...new Set(levels.flatMap((level) => inCategory.filter(level)))].map(
+    (/** @type {Json} */ c) => ({
+      name: c.name,
+      component: c.component,
+      category: c.category,
+      status: c.status,
+      summary: c.summary,
+    }),
+  )
+  return {
+    setup: catalog.setup,
+    rules: catalog.rules,
+    count: components.length,
+    components,
+    ...(gaps.length
+      ? {
+          missing: gaps.map((/** @type {Json} */ { need, near }) => ({
+            need,
+            ...(near ? { near } : {}),
+          })),
+          note: "Roadtrip n'a pas encore de composant pour `missing`. Écrire l'élément HTML natif avec les tokens Roadtrip, sans imiter un composant qui n'existe pas, et le signaler.",
+        }
+      : {}),
+    ...(!components.length && !gaps.length
+      ? {
+          note: `Aucun composant pour « ${filter.query ?? filter.category} ». Essayez un seul mot, ou prenez dans \`available\`.`,
+        }
+      : {}),
+    ...(components.length
+      ? {}
+      : { available: catalog.components.map((/** @type {Json} */ c) => c.name) }),
+  }
 }
 
 /**
@@ -79,13 +108,18 @@ export function getComponent(catalog, name) {
   }
 }
 
+const TIERS = ["semantic", "style", "motion", "component", "primitive"]
+/** Dans les Semantic, `scene` vient en tête : ce sont les fonds, textes et bordures d'une page. */
+const rank = (/** @type {Json} */ token) =>
+  TIERS.indexOf(token.tier) - (token.name.startsWith("color/scene/default/") ? 0.5 : 0)
+
 /**
  * @param {Json} catalog
  * @param {{ query?: string, tier?: string, type?: string, component?: string, limit?: number }} [filter]
  * @returns {Json}
  */
 export function getTokens(catalog, filter = {}) {
-  const words = wordsOf(filter.query)
+  const tests = wordsOf(filter.query).map(tokenTest)
   const owner = filter.component ? findComponent(catalog, filter.component) : undefined
   if (filter.component && !owner) return unknown(catalog, filter.component)
   // Pour un composant : les tokens que son CSS consomme, les siens comme les Semantic.
@@ -94,15 +128,23 @@ export function getTokens(catalog, filter = {}) {
     .filter((/** @type {Json} */ t) => !filter.tier || t.tier === filter.tier)
     .filter((/** @type {Json} */ t) => !filter.type || t.type === filter.type)
     .filter((/** @type {Json} */ t) => !scope || scope.has(t.cssVar))
-    .filter((/** @type {Json} */ t) =>
-      words.every((word) => fold(`${t.name} ${t.cssVar} ${t.value}`).includes(word)),
-    )
+    .filter((/** @type {Json} */ t) => {
+      const text = fold(`${t.name} ${t.cssVar} ${t.value}`)
+      return tests.every((test) => test(text))
+    })
+  // Une recherche montre d'abord ce qui s'écrit dans un écran : une primitive n'y a pas sa place.
+  if (tests.length) found.sort((/** @type {Json} */ a, /** @type {Json} */ b) => rank(a) - rank(b))
   const limit = Math.min(Math.max(filter.limit ?? 60, 1), 400)
   return {
     count: found.length,
     ...(found.length > limit
       ? { note: `${limit} premiers sur ${found.length} : précisez query, tier, type ou component.` }
       : {}),
+    ...(found.length
+      ? {}
+      : {
+          note: `Aucun token pour « ${filter.query ?? ""} » avec ces filtres. Essayez un seul mot : couleur, fond, texte, bordure, espacement, arrondi, ombre, taille, titre, durée. Ne pas inventer de variable.`,
+        }),
     tokens: found.slice(0, limit),
   }
 }

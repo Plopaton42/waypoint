@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "display",
   "summary": "Étiquette courte qui qualifie un élément : un statut, une catégorie, un attribut.",
+  "keywords": ["étiquette", "statut", "libellé"],
   "props": [
     {
       "name": "intent",

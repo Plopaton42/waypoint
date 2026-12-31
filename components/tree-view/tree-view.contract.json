@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "navigation",
   "summary": "Présente une arborescence dont chaque nœud se déplie pour montrer ses enfants.",
+  "keywords": ["arbre", "arborescence", "dossiers", "hiérarchie"],
   "props": [
     {
       "name": "state",

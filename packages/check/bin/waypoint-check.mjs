@@ -5,6 +5,7 @@ import { join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
 import { checkSource } from "../src/code.mjs"
+import { linkModules } from "../src/modules.mjs"
 import { formatUsage, measureUsage } from "../src/usage.mjs"
 
 const HELP = `waypoint-check [chemins] [options]
@@ -88,14 +89,11 @@ if (!files.length && !values.url.length) fail(`Aucun fichier à contrôler dans 
 // GitHub attend des chemins depuis la racine du repo, où que la commande soit lancée.
 const base = (values.format === "github" && process.env.GITHUB_WORKSPACE) || process.cwd()
 const nameOf = (/** @type {string} */ file) => relative(base, file).replaceAll("\\", "/")
+const sources = files.map((file) => ({ file: nameOf(file), source: readFileSync(file, "utf8") }))
 
 if (values.usage) {
   if (values.url.length) fail("--usage lit le code, pas une page : retirez --url.")
-  const usage = measureUsage(
-    files.map((file) => ({ file: nameOf(file), source: readFileSync(file, "utf8") })),
-    catalog,
-    { global: values.global },
-  )
+  const usage = measureUsage(sources, catalog, { global: values.global })
   if (!usage.files) fail(`Aucun template Vue lisible dans ${paths.join(", ")}.`)
   console.log(values.format === "json" ? JSON.stringify(usage, null, 2) : formatUsage(usage))
   process.exit(0)
@@ -104,12 +102,10 @@ if (values.usage) {
 /** @type {{ [key: string]: any }[]} */
 const problems = []
 let ignored = 0
-for (const file of files) {
-  const result = checkSource(readFileSync(file, "utf8"), file, catalog, {
-    global: values.global,
-  })
-  const name = nameOf(file)
-  problems.push(...result.problems.map((problem) => ({ file: name, ...problem })))
+const link = linkModules(sources, catalog)
+for (const { file, source } of sources) {
+  const result = checkSource(source, file, catalog, { global: values.global, link })
+  problems.push(...result.problems.map((problem) => ({ file, ...problem })))
   ignored += result.ignored
 }
 if (values.url.length) {
