@@ -27,6 +27,7 @@ const shop = useWorkshop()
 const { techs, jobs, now, query } = shop
 
 const Search = icon("search")
+const Check = icon("check-wide")
 const Plus = icon("navigation-add-more")
 const tabbed = [
   { value: "centre", label: "Centre", icon: icon("navigation-dashboard") },
@@ -267,7 +268,13 @@ const hotkey = (event: KeyboardEvent) => {
               :leading-icon="Search"
               aria-label="Chercher un véhicule ou un client"
             />
-            <Button size="lg" label="Nouveau rendez-vous" :leading-icon="Plus" />
+            <Button
+              size="lg"
+              class="ce-new"
+              aria-label="Nouveau rendez-vous"
+              label="Nouveau rendez-vous"
+              :leading-icon="Plus"
+            />
           </template>
         </PageHeader>
         <div class="ce-sub">
@@ -358,7 +365,8 @@ const hotkey = (event: KeyboardEvent) => {
                           '--late': (job.late ?? 0) / (job.duration + (job.late ?? 0)),
                         }"
                       >
-                        <b>{{ model(job.car) }}</b><span v-if="detail(job)">{{ detail(job) }}</span>
+                        <Check v-if="job.status === 'termine'" /><b>{{ model(job.car) }}</b
+                        ><span v-if="detail(job)">{{ detail(job) }}</span>
                       </button>
                     </template>
                     <div class="ce-sheet">

@@ -146,8 +146,11 @@
 .ce i:is(.is-run, .is-pneus) {
   background: var(--run);
 }
-.ce i:is(.is-late, .is-mecanique) {
+.ce i.is-late {
   background: var(--warm);
+}
+.ce i.is-mecanique {
+  background: var(--number);
 }
 .ce-board {
   display: grid;
@@ -240,7 +243,7 @@
   font-size: 12px;
 }
 .ce-job {
-  --fill: var(--calm);
+  --fill: var(--rt-color-scene-ambient-surface-inverse);
 
   position: absolute;
   z-index: 1;
@@ -272,26 +275,30 @@
   --fill: var(--rt-color-scene-ambient-surface-strong);
 }
 .ce-job.is-termine {
-  --fill: transparent;
+  --fill: var(--rt-color-scene-default-surface-alt);
+
+  gap: 4px;
+}
+.ce-job svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--rt-color-scene-default-on-surface-extra-subtle);
 }
 .ce-job.is-termine b {
-  color: var(--rt-color-scene-default-on-surface-extra-subtle);
+  color: var(--mute);
   font-weight: 400;
 }
 .ce-job.is-termine:hover {
-  --fill: var(--calm);
+  --fill: var(--rt-color-scene-ambient-surface-inverse);
 }
-/* L'avancement se remplit sous le nom, le retard dépasse en orange clair. */
+/* L'avancement court au pied du bloc, sous le nom ; le retard dépasse en orange clair. */
 .ce-job.is-en-cours {
   background:
+    linear-gradient(var(--run) 0 0) 0 100% / calc(var(--done) * 100%) 3px no-repeat,
     linear-gradient(
       90deg,
-      var(--rt-color-action-secondary-surface-hover) calc(var(--done) * 100%),
-      transparent 0
-    ),
-    linear-gradient(
-      90deg,
-      var(--rt-color-action-secondary-surface) calc((1 - var(--late)) * 100%),
+      var(--rt-color-action-secondary-surface-hover) calc((1 - var(--late)) * 100%),
       var(--rt-color-feedback-orange-surface) 0
     );
   background-clip: padding-box;
@@ -520,7 +527,7 @@
   stroke: var(--run);
 }
 .ce-ring .is-mecanique {
-  stroke: var(--warm);
+  stroke: var(--number);
 }
 .ce-ring__hub {
   position: absolute;
@@ -602,6 +609,10 @@
 }
 
 @media (width < 1200px) {
+  /* Frise plus étroite : la coche laisse sa place au nom, qui reste entier. */
+  .ce-job svg {
+    display: none;
+  }
   .ce-page {
     grid-template-rows: none;
     grid-auto-rows: max-content;
@@ -638,20 +649,26 @@
   .ce-sum .ce-note {
     display: none;
   }
-  .ce-head .rt-page-header .rt-button {
+  /* La recherche et le bouton tiennent sur une ligne : le bouton garde son icône et son nom lu. */
+  .ce-head .rt-page-header__actions {
     width: 100%;
   }
-  .ce-head .rt-page-header__actions,
   .ce-search {
-    width: 100%;
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .ce-new {
+    aspect-ratio: 1;
+    padding: 0;
+  }
+  .ce-new .rt-button__label {
+    display: none;
   }
   .ce-head .rt-page-header {
     --_pad-x: 16px;
 
     gap: 8px;
-  }
-  .ce-head .rt-page-header__actions {
-    flex-wrap: wrap;
   }
   .ce-sub {
     flex-direction: column-reverse;
