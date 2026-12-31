@@ -134,6 +134,7 @@ const trust = [
       <BookingPage v-else-if="path === 'rendez-vous'" />
       <ProductPage v-else-if="product" :product="product" />
       <EmptyState
+        :level="1"
         v-else
         :title="shelf ? `Le rayon ${shelf} reste à remplir` : `Cette page n'existe pas`"
         description="La démonstration s'arrête aux pneus et aux coffres de toit."
