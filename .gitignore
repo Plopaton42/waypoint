@@ -8,3 +8,5 @@ coverage/
 .DS_Store
 # Entrée du package vue, générée par tools/vue/build.mjs
 packages/vue/src/
+# Résultats du banc A/B/C, produits en local
+bench/results/

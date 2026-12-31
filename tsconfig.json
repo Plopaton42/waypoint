@@ -14,13 +14,21 @@
     "types": ["node", "vite/client"],
     "resolveJsonModule": true
   },
-  "include": ["components/**/*", "packages/**/*", "apps/**/*", "tools/**/*", "*.config.*"],
+  "include": [
+    "components/**/*",
+    "packages/**/*",
+    "apps/**/*",
+    "composition/**/*",
+    "tools/**/*",
+    "*.config.*"
+  ],
   "exclude": [
     "**/dist/**",
     "**/node_modules/**",
     "tools/tokens/figma-export.js",
     "tools/tokens/figma-styles-export.js",
     "tools/figma/*.js",
-    "components/*/*.figma*.js"
+    "components/*/*.figma*.js",
+    "tools/bench/**"
   ]
 }

@@ -20,6 +20,12 @@ const title = (calendar: ReturnType<typeof mountCalendar>) =>
   calendar.find(".rt-date-nav__value").text()
 
 describe("Calendar", () => {
+  it("rend le mois du jour quand la valeur est vide", () => {
+    const calendar = mountCalendar({ modelValue: "" })
+    expect(title(calendar)).toBe("Août 2026")
+    expect(calendar.findAll(".rt-calendar__cell")).toHaveLength(42)
+  })
+
   it("rend le mois de la valeur, du lundi au dimanche", () => {
     const calendar = mountCalendar()
     expect(title(calendar)).toBe("Août 2026")

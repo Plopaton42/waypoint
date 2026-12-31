@@ -67,7 +67,7 @@ watch(
   (next) => (panel.value = next),
 )
 // Le mois visible, par son premier jour. Il suit la valeur quand elle change de l'extérieur.
-const cursor = ref(floor(props.modelValue ?? now.value, "month"))
+const cursor = ref(floor(props.modelValue || now.value, "month"))
 watch(
   () => props.modelValue,
   (next) => next && (cursor.value = floor(next, "month")),

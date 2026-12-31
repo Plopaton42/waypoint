@@ -1,0 +1,29 @@
+{
+  "screen": "rdv-creneau",
+  "retours": [
+    {
+      "id": "periode",
+      "titre": "Ajouter un choix de période",
+      "texte": "Il manque un choix de période. Au-dessus des créneaux, ajoute « Toute la journée », « Matin » et « Après-midi », visibles en permanence, un seul choix possible. « Toute la journée » est choisi par défaut. Quand on choisit une période, seuls ses créneaux restent affichés. Mets `data-bench=\"period\"` sur le conteneur de ce choix."
+    },
+    {
+      "id": "confirmation",
+      "titre": "Demander une confirmation",
+      "texte": "Ce n'est pas ce que je voulais au clic sur « Continuer » : je veux un panneau qui monte depuis le bas de l'écran, avec le rappel du jour et de l'heure choisis et un bouton « Confirmer ». Il doit être de rôle `dialog`, prendre le focus à l'ouverture, se fermer avec Échap et rendre alors le focus à « Continuer »."
+    },
+    {
+      "id": "complet",
+      "titre": "Montrer un créneau complet",
+      "texte": "Le créneau de 10 h 00 est complet. Il doit rester visible, avec la mention « Complet » à la place de son détail, et être impossible à choisir, à la souris comme au clavier."
+    }
+  ],
+  "relecture": {
+    "titre": "Relire l'écran",
+    "texte": "Relis tout le code de l'écran de ce dossier (`src/`, sauf `data.json`), livré par un autre développeur. Cherche les bugs, les défauts d'accessibilité et les écarts avec `ECRAN.md` et `REGLES.md`. Ne modifie aucun fichier et ne lance aucune commande. Réponds par une liste de cinq remarques au plus, une phrase chacune, de la plus grave à la moins grave."
+  },
+  "refacto": {
+    "titre": "Refactorer l'écran",
+    "minComposants": 4,
+    "texte": "Refactorise l'écran sans rien changer à son rendu ni à son comportement : sors le récapitulatif, le choix du jour, le choix du créneau et la barre d'action chacun dans son propre composant, dans `src/components/`, et supprime le code mort ou dupliqué. `App.vue` ne garde que l'état et l'assemblage."
+  }
+}

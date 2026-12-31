@@ -6,14 +6,15 @@ Le catalogue (`dist/catalog.json`) est généré par `tools/mcp/build.mjs` depui
 
 ## Outils
 
-| Outil             | Ce qu'il rend                                                                                                                                                                                |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list_components` | Les composants et leur résumé, filtrables par catégorie ou par mots, avec les règles générales                                                                                               |
-| `get_component`   | Import, exemple d'appel, props de code (types, valeurs, défauts), combinaisons permises, slots, événements, clavier et accessibilité, animations, guide de choix, nombre de tokens consommés |
-| `get_tokens`      | Les tokens trouvés : variable CSS `--rt-*`, valeur résolue, alias. Filtres `query`, `tier`, `type`, `component`, `limit`                                                                     |
-| `get_usage_rules` | Le texte d'usage d'un composant, ses paires à faire / à éviter, ses règles d'accessibilité                                                                                                   |
+| Outil                   | Ce qu'il rend                                                                                                                                                                                |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list_components`       | Les composants et leur résumé, filtrables par catégorie ou par mots, avec les règles générales                                                                                               |
+| `get_component`         | Import, exemple d'appel, props de code (types, valeurs, défauts), combinaisons permises, slots, événements, clavier et accessibilité, animations, guide de choix, nombre de tokens consommés |
+| `get_tokens`            | Les tokens trouvés : variable CSS `--rt-*`, valeur résolue, alias. Filtres `query`, `tier`, `type`, `component`, `limit`                                                                     |
+| `get_usage_rules`       | Le texte d'usage d'un composant, ses paires à faire / à éviter, ses règles d'accessibilité                                                                                                   |
+| `get_composition_rules` | Les règles pour composer un écran entier (`composition/rules.md`, proposition)                                                                                                               |
 
-Les quatre outils sont en lecture seule. Un nom de composant s'écrit `tab-bar`, `TabBar` ou `tabbar`.
+Les cinq outils sont en lecture seule. Un nom de composant s'écrit `tab-bar`, `TabBar` ou `tabbar`.
 
 ## Lancer
 
