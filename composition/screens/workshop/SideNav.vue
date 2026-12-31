@@ -2,21 +2,25 @@
 // La sidebar du fichier Figma `Roadtrip - Components` (page sidebar, nœud 18106:11912), relevée au
 // pixel : logo, catégories, compte en bas, bouton pour la replier. À sortir en composant du design
 // system une fois l'écran validé.
-import { ref } from "vue"
+import { ref, type Component } from "vue"
 import Badge from "../../../components/badge/Badge.vue"
 import { icon } from "../../icons"
 import "./sidenav.css"
 
+withDefaults(defineProps<{ current?: "centre" | "planning" }>(), { current: "centre" })
 const collapsed = ref(false)
 const Chevron = icon("chevron-left")
 const Help = icon("alert-question")
 const Out = icon("log-out")
-const groups = [
+const groups: {
+  label: string
+  items: { label: string; icon: Component; page?: string; count?: number }[]
+}[] = [
   {
     label: "Atelier",
     items: [
-      { label: "Vue d'ensemble", icon: icon("navigation-dashboard"), current: true },
-      { label: "Planning", icon: icon("calendar-week") },
+      { label: "Vue d'ensemble", icon: icon("navigation-dashboard"), page: "centre" },
+      { label: "Planning", icon: icon("calendar-week"), page: "planning" },
       { label: "Véhicules", icon: icon("vehicule-car") },
       { label: "Devis", icon: icon("file-edit"), count: 5 },
     ],
@@ -56,9 +60,9 @@ const groups = [
         <a
           v-for="item in group.items"
           :key="item.label"
-          href="#/atelier/centre"
+          :href="`#/atelier/${item.page ?? current}`"
           class="sn__item"
-          :aria-current="item.current ? 'page' : undefined"
+          :aria-current="item.page === current ? 'page' : undefined"
           :title="collapsed ? item.label : undefined"
         >
           <component :is="item.icon" /><span>{{ item.label }}</span>
@@ -71,7 +75,7 @@ const groups = [
         <span class="ce-who">MD</span>
         <span class="sn__who"><strong>Mélanie Dupuis</strong>Cheffe de centre</span>
       </div>
-      <a href="#/atelier/centre" class="sn__item"><Help /><span>Aide et support</span></a>
+      <a :href="`#/atelier/${current}`" class="sn__item"><Help /><span>Aide et support</span></a>
       <button type="button" class="sn__item sn__item--out"><Out /><span>Déconnexion</span></button>
     </div>
   </aside>

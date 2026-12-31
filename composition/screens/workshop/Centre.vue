@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // La vue d'ensemble d'un centre, montée avec les composants du design system. Tout est à plat : les
-// cartes blanches se détachent seules du fond `surface-inverse`, les chiffres portent le bleu dédié.
+// cartes blanches se détachent seules du fond `ambient/surface-alt`, les chiffres portent le bleu dédié.
 import { computed, nextTick, ref, watch } from "vue"
 import Badge from "../../../components/badge/Badge.vue"
 import Button from "../../../components/button/Button.vue"
@@ -17,6 +17,7 @@ import { icon } from "../../icons"
 import RollingText from "../../RollingText.vue"
 import { booked, periods, revenue, thursdays, type Measure } from "./centre-data"
 import { DAY, statuses, type Job, type Kind } from "./data"
+import { bottom, go as goTo, kinds, tabs } from "./nav"
 import SideNav from "./SideNav.vue"
 import Toast from "./Toast.vue"
 import { euros, hm, model, nextStep, short, useWorkshop } from "./useWorkshop"
@@ -29,21 +30,6 @@ const { techs, jobs, now, query } = shop
 const Search = icon("search")
 const Check = icon("check-wide")
 const Plus = icon("navigation-add-more")
-const tabbed = [
-  { value: "centre", label: "Centre", icon: icon("navigation-dashboard") },
-  { value: "planning", label: "Planning", icon: icon("calendar-week") },
-  { value: "vehicules", label: "Véhicules", icon: icon("vehicule-car") },
-  { value: "devis", label: "Devis", icon: icon("file-edit"), badge: 5 },
-]
-const kinds: { id: Kind; label: string }[] = [
-  { id: "pneus", label: "Pneus" },
-  { id: "mecanique", label: "Mécanique" },
-  { id: "entretien", label: "Entretien" },
-]
-const tabs = [
-  { value: "tout", label: "Tout l'atelier" },
-  ...kinds.map((kind) => ({ value: kind.id, label: kind.label })),
-]
 const scope = ref("tout")
 const inScope = (kind: Kind) => scope.value === "tout" || scope.value === kind
 const mine = computed(() => jobs.filter((job) => inScope(job.kind)))
@@ -529,7 +515,7 @@ const hotkey = (event: KeyboardEvent) => {
         </Card>
       </div>
     </main>
-    <BottomNav class="ce-bottom" model-value="centre" :items="tabbed" />
+    <BottomNav class="ce-bottom" model-value="centre" :items="bottom" @update:model-value="goTo" />
     <Toast :shop="shop" />
   </div>
 </template>
