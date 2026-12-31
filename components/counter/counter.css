@@ -7,7 +7,7 @@
     width: max-content;
     border: var(--rt-dimension-stroke-1) solid var(--rt-color-action-outlined-border);
     border-radius: var(--rt-dimension-radius-12);
-    background-color: var(--rt-color-scene-default-surface);
+    background-color: var(--rt-color-scene-default-surface-alt);
     color: var(--rt-color-scene-default-on-surface);
     grid-template-columns: var(--_size) var(--_size) var(--_size);
   }

@@ -4,7 +4,7 @@
 
     display: inline-grid;
     align-items: baseline;
-    color: var(--rt-color-scene-default-on-surface);
+    color: var(--rt-color-scene-ambient-on-surface);
     font: var(--rt-text-body-400-body-small);
     gap: 0 var(--rt-dimension-gap-8);
     grid-template-columns: auto 1fr;
@@ -49,7 +49,7 @@
   }
 
   .rt-price__label {
-    color: var(--rt-color-scene-default-on-surface-subtle);
+    color: var(--rt-color-scene-ambient-on-surface-subtle);
   }
 
   .rt-price__spoken {

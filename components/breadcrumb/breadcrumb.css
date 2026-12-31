@@ -51,7 +51,7 @@
 
   .rt-breadcrumb__current {
     overflow: hidden;
-    color: var(--rt-color-scene-default-on-surface);
+    color: var(--rt-color-scene-ambient-on-surface);
     font: var(--rt-text-body-700-body-small);
     text-overflow: ellipsis;
     white-space: nowrap;

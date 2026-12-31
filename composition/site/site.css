@@ -15,7 +15,7 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: var(--rt-color-scene-ambient-surface-inverse);
+  background: var(--rt-color-scene-ambient-surface-alt);
   color: var(--ink);
   font: var(--rt-text-body-400-body-medium);
 }
