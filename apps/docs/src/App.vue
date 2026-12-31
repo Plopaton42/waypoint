@@ -2,6 +2,7 @@
 import { ChevronRight } from "lucide-vue-next"
 import { computed, onBeforeUnmount, onMounted, ref } from "vue"
 import ComponentPage from "./ComponentPage.vue"
+import Workshop from "../../../composition/screens/workshop/Workshop.vue"
 import IndexPage from "./IndexPage.vue"
 import IconsPage from "./pages/IconsPage.vue"
 import TokensPage from "./pages/TokensPage.vue"
@@ -25,7 +26,8 @@ const go = (id: string) => {
 </script>
 
 <template>
-  <div class="dev-shell">
+  <Workshop v-if="route.startsWith('atelier')" :view="route.split('/')[1]" />
+  <div v-else class="dev-shell">
     <header class="dev-header">
       <div class="dev-header__inner">
         <a href="#/" class="dev-brand" aria-label="Roadtrip, bibliothèque de composants">
