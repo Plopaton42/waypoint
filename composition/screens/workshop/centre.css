@@ -383,8 +383,8 @@
   gap: 8px;
   margin-top: -8px;
 }
-.ce-sum .ce-legend {
-  margin-left: auto;
+.ce-plot + .ce-legend {
+  margin-top: 12px;
 }
 .ce-plot {
   position: relative;

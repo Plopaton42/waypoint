@@ -374,11 +374,10 @@ const describe = (tech: Tech, day: Day) => {
                           <span class="pl-sum">
                             <b
                               v-if="offer(tech, day) !== undefined"
-                              :class="{ 'is-end': offer(tech, day)! > 14 * 60 }"
-                              :style="{
-                                '--at': place(offer(tech, day)!),
-                                '--to': place(offer(tech, day)! + chosen!.duration),
+                              :class="{
+                                'is-end': soonest === key(tech, day) && offer(tech, day)! > 14 * 60,
                               }"
+                              :style="{ '--at': place(offer(tech, day)!) }"
                               >{{ hm(offer(tech, day)!)
                               }}{{ soonest === key(tech, day) ? ", au plus tôt" : "" }}</b
                             >

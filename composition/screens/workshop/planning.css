@@ -197,8 +197,9 @@
   color: var(--number);
   font-weight: 500;
 }
+/* « au plus tôt » allonge le texte : en fin de journée, il s'aligne sur le bord droit. */
 .pl-sum b.is-end {
-  right: calc(100% - var(--to));
+  right: 0;
   left: auto;
 }
 .pl-done {
@@ -212,6 +213,9 @@
   background: var(--calm);
   color: var(--mute);
   text-align: center !important;
+}
+.pl-week thead .is-closed {
+  background: var(--calm);
 }
 .is-closed .pl-day {
   display: block;

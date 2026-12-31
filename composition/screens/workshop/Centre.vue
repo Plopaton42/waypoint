@@ -416,11 +416,7 @@ const hotkey = (event: KeyboardEvent) => {
           <div class="ce-sum">
             <strong class="ce-number"><RollingText :text="average" /></strong>
             <Tag :label="`+${period.growth} %`.replace('.', ',')" variant="ghost" intent="info" />
-            <span class="ce-note">par {{ period.unit }}</span>
-            <ul class="ce-legend">
-              <li><i class="is-hatch" />Sur rendez-vous</li>
-              <li><i class="is-run" />Sans rendez-vous</li>
-            </ul>
+            <span class="ce-note">par {{ period.unit }} en moyenne</span>
           </div>
           <div class="ce-plot">
             <div v-for="n in 4" :key="n" class="ce-rule" :style="{ bottom: `${n * 25}%` }" />
@@ -452,6 +448,10 @@ const hotkey = (event: KeyboardEvent) => {
               </div>
             </div>
           </div>
+          <ul class="ce-legend">
+            <li><i class="is-hatch" />Sur rendez-vous</li>
+            <li><i class="is-run" />Sans rendez-vous</li>
+          </ul>
         </Card>
 
         <Card size="md" class="ce-mix" title="Métiers">
