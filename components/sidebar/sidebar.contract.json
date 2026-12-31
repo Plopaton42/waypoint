@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "navigation",
   "summary": "Barre de navigation latérale d'une application : ses pages, ses sections et le compte, dépliée avec les libellés ou repliée sur les icônes.",
+  "keywords": ["barre latérale", "navbar", "menu latéral", "navigation latérale"],
   "props": [
     {
       "name": "state",
