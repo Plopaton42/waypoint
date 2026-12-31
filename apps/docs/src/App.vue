@@ -2,8 +2,8 @@
 import { ChevronRight } from "lucide-vue-next"
 import { computed, onBeforeUnmount, onMounted, ref } from "vue"
 import ComponentPage from "./ComponentPage.vue"
+import TireList from "../../../composition/screens/tire-list/TireList.vue"
 import IndexPage from "./IndexPage.vue"
-import ComparePage from "./pages/ComparePage.vue"
 import IconsPage from "./pages/IconsPage.vue"
 import TokensPage from "./pages/TokensPage.vue"
 import { entries } from "./registry"
@@ -19,11 +19,6 @@ const sync = () => {
 onMounted(() => window.addEventListener("hashchange", sync))
 onBeforeUnmount(() => window.removeEventListener("hashchange", sync))
 const current = computed(() => entries.find((entry) => entry.contract.name === route.value))
-// Un écran modèle seul, sans l'habillage de la vitrine.
-const screen = computed(
-  () =>
-    /^avant-apres\/(avant|apres|piece|journee|devis-pneus|releve-atelier)$/.exec(route.value)?.[1],
-)
 const go = (id: string) => {
   query.value = ""
   window.location.hash = `#/${id}`
@@ -31,7 +26,7 @@ const go = (id: string) => {
 </script>
 
 <template>
-  <ComparePage v-if="screen" :only="screen" />
+  <TireList v-if="route === 'pneus'" />
   <div v-else class="dev-shell">
     <header class="dev-header">
       <div class="dev-header__inner">
@@ -57,7 +52,6 @@ const go = (id: string) => {
     <ComponentPage v-if="current" :key="current.contract.name" :entry="current" />
     <TokensPage v-else-if="route === 'tokens'" />
     <IconsPage v-else-if="route === 'icons'" />
-    <ComparePage v-else-if="route === 'avant-apres'" />
     <IndexPage v-else :query="query" />
   </div>
 </template>

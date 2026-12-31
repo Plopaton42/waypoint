@@ -1,6 +1,6 @@
 # Composer un écran Roadtrip
 
-> Proposition à valider par Simon (31 décembre 2026). Rien ici n'est encore une règle officielle.
+> Refusées par Simon le 31 décembre 2026 : les écrans qu'elles donnent ressemblent à des concepts, sans navigation ni repères. En réécriture à partir de la liste de pneus (`composition/screens/tire-list`). Ne pas appliquer.
 
 Les composants règlent les détails. Ces règles disent comment les assembler pour que l'écran ait un point de vue. À appliquer dans l'ordre.
 
