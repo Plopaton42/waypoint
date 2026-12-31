@@ -4,6 +4,7 @@ import { computed } from "vue"
 import Button from "../../../components/button/Button.vue"
 import { icon } from "../../icons"
 import { statuses, type Job } from "./data"
+import Face from "./Face.vue"
 import Plate from "./Plate.vue"
 import StatusMark from "./StatusMark.vue"
 import { endOf, euros, hm, nextStep, span, type Workshop } from "./useWorkshop"
@@ -120,7 +121,11 @@ const stateOf = (line: Job["lines"][number]) => {
       </div>
       <div>
         <dt><People />Technicien</dt>
-        <dd>{{ tech ? `${tech.name}, ${tech.bay.toLowerCase()}` : "À choisir" }}</dd>
+        <dd class="ws-state">
+          <Face v-if="tech" :id="tech.id" />{{
+            tech ? `${tech.name}, ${tech.bay.toLowerCase()}` : "À choisir"
+          }}
+        </dd>
       </div>
       <div>
         <dt><Card />Client</dt>

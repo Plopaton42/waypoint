@@ -6,6 +6,7 @@ import Button from "../../../components/button/Button.vue"
 import { icon } from "../../icons"
 import RollingText from "../../RollingText.vue"
 import { DAY, statuses, type Job, type Status } from "./data"
+import Face from "./Face.vue"
 import JobRecord from "./JobRecord.vue"
 import StatusMark from "./StatusMark.vue"
 import Toast from "./Toast.vue"
@@ -57,10 +58,11 @@ const title = computed(() =>
 )
 
 const others = [
+  { label: "Planning des ponts", icon: icon("calendar-week"), href: "#/atelier/pilotage" },
   { label: "Devis", icon: icon("file-edit"), count: 5 },
   { label: "Pièces et pneus", icon: icon("package") },
   { label: "Clients", icon: icon("people-card") },
-  { label: "Activité", icon: icon("navigation-dashboard") },
+  { label: "Activité", icon: icon("navigation-dashboard"), href: "#/atelier/activite" },
 ]
 const order: Status[] = ["bloque", "en-cours", "arrive", "prevu", "termine"]
 const closed = ref<Partial<Record<Status, boolean>>>({ termine: true })
@@ -120,11 +122,11 @@ const techOf = (job: Job) => techs.find((t) => t.id === job.tech)
           :aria-current="viewId === item.id ? 'page' : undefined"
           @click="viewId = item.id"
         >
-          {{ item.label
+          <Face :id="item.id" />{{ item.label
           }}<span>{{ item.bay.replace("Pont ", "P").replace("Zone rapide", "ZR") }}</span>
         </button>
         <h2>Magasin</h2>
-        <a v-for="item in others" :key="item.label" href="#/atelier/file">
+        <a v-for="item in others" :key="item.label" :href="item.href ?? '#/atelier/file'">
           <component :is="item.icon" />{{ item.label
           }}<span v-if="item.count">{{ item.count }}</span>
         </a>
@@ -148,6 +150,7 @@ const techOf = (job: Job) => techs.find((t) => t.id === job.tech)
         <Button
           label="Rendez-vous"
           size="sm"
+          :variant="selected ? 'outlined' : 'primary'"
           :leading-icon="Plus"
           @click="shop.say('La prise de rendez-vous ne fait pas partie de cet essai')"
         />
@@ -166,7 +169,7 @@ const techOf = (job: Job) => techs.find((t) => t.id === job.tech)
                 <div aria-hidden="true">
                   <span
                     v-for="hour in [8, 10, 12, 14, 16, 18]"
-                    v-show="Math.abs(hour * 60 - now) > 85"
+                    v-show="Math.abs(hour * 60 - now) > 50"
                     :key="hour"
                     :style="{ left: x(hour * 60) }"
                     >{{ hour }} h</span
@@ -217,7 +220,9 @@ const techOf = (job: Job) => techs.find((t) => t.id === job.tech)
                 <td class="qu-plate">{{ job.plate }}</td>
                 <td class="qu-work">{{ job.service }}</td>
                 <td>
-                  <template v-if="job.tech">{{ techOf(job)?.first }}</template>
+                  <span v-if="job.tech" class="qu-tech"
+                    ><Face :id="job.tech" />{{ techOf(job)?.first }}</span
+                  >
                   <button
                     v-else
                     type="button"

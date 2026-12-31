@@ -6,6 +6,7 @@ import Button from "../../../components/button/Button.vue"
 import { icon } from "../../icons"
 import RollingText from "../../RollingText.vue"
 import { DAY, statuses, type Job } from "./data"
+import Face from "./Face.vue"
 import JobRecord from "./JobRecord.vue"
 import Toast from "./Toast.vue"
 import { useDrag } from "./useDrag"
@@ -22,11 +23,11 @@ const hours = Array.from({ length: total / 60 + 1 }, (_, i) => DAY.open + i * 60
 
 const rail = [
   { label: "Planning", icon: icon("calendar-week"), current: true },
-  { label: "Véhicules", icon: icon("vehicule-car") },
+  { label: "Véhicules", icon: icon("vehicule-car"), href: "#/atelier/file" },
   { label: "Devis", icon: icon("file-edit") },
   { label: "Pièces", icon: icon("package") },
   { label: "Clients", icon: icon("people") },
-  { label: "Activité", icon: icon("navigation-dashboard") },
+  { label: "Activité", icon: icon("navigation-dashboard"), href: "#/atelier/activite" },
 ]
 const Search = icon("search")
 const Garage = icon("garage")
@@ -144,7 +145,6 @@ const nudge = (event: KeyboardEvent, job: Job) => {
   const tech = techs[techs.findIndex((t) => t.id === job.tech) + (side ?? 0)]
   if (tech) shop.move(job, tech.id, job.start + (step ?? 0))
 }
-if (window.innerWidth > 1000) selectedId.value = jobs.find((job) => job.status === "bloque")?.id
 // Un véhicule qui déborde sur la pause en cache le mot : on le retire plutôt que de le couper.
 const covered = (tech: string, pause: { start: number; duration: number }) =>
   shop
@@ -163,7 +163,7 @@ const covered = (tech: string, pause: { start: number; duration: number }) =>
       <a
         v-for="item in rail"
         :key="item.label"
-        href="#/atelier/pilotage"
+        :href="item.href ?? '#/atelier/pilotage'"
         :aria-current="item.current ? 'page' : undefined"
       >
         <component :is="item.icon" /><span>{{ item.label }}</span>
@@ -196,6 +196,7 @@ const covered = (tech: string, pause: { start: number; duration: number }) =>
         <Button
           label="Rendez-vous"
           size="sm"
+          :variant="selected ? 'outlined' : 'primary'"
           :leading-icon="Plus"
           @click="shop.say('La prise de rendez-vous ne fait pas partie de cet essai')"
         />
@@ -233,13 +234,17 @@ const covered = (tech: string, pause: { start: number; duration: number }) =>
 
           <div v-for="row in rows" :key="row.name" class="bo-row" :class="{ 'is-tray': !row.id }">
             <div class="bo-label">
-              <b>{{ row.name }}</b><span>{{ row.note }}</span>
+              <Face v-if="row.id" :id="row.id" />
+              <div>
+                <b>{{ row.name }}</b><span>{{ row.note }}</span>
+              </div>
             </div>
             <section class="bo-lane" :data-tech="row.id" :aria-label="`${row.name}, ${row.note}`">
               <span
                 v-for="off in row.off"
                 :key="off.start"
                 class="bo-off"
+                :class="{ 'is-pause': off.label }"
                 :style="{ left: x(off.start), width: pc(off.duration) }"
                 >{{ row.id && covered(row.id, off) ? "" : off.label }}</span
               >
@@ -309,7 +314,7 @@ const covered = (tech: string, pause: { start: number; duration: number }) =>
         transform: `translate(${dragging.x}px, ${dragging.y}px)`,
       }"
     >
-      <b>{{ dragging.job.car }}</b><span>{{ short(dragging.job.service) }}</span>
+      <b>{{ model(dragging.job.car) }}</b><span>{{ short(dragging.job.service) }}</span>
     </div>
     <Toast :shop="shop" />
   </div>

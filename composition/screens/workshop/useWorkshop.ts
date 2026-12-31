@@ -32,8 +32,6 @@ const brief: Record<string, string> = {
   "Diagnostic voyant moteur": "Diagnostic",
   "Vidange et filtres": "Vidange",
 }
-/** Le nom complet s'il tient, sinon le modèle seul : jamais un nom coupé. */
-export const carName = (car: string, room = 15) => (car.length > room ? model(car) : car)
 export const short = (service: string) => brief[service] ?? service
 export const endOf = (job: Job) => job.start + job.duration + (job.late ?? 0)
 

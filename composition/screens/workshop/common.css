@@ -91,6 +91,46 @@
   width: 8px;
 }
 
+/* Personnes */
+.ws-face {
+  vertical-align: middle;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--tone);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+.ws-face[data-hue="0"] {
+  --tint: oklch(0.91 0.05 250);
+  --tone: oklch(0.42 0.1 250);
+}
+.ws-face[data-hue="1"] {
+  --tint: oklch(0.91 0.05 305);
+  --tone: oklch(0.42 0.1 305);
+}
+.ws-face[data-hue="2"] {
+  --tint: oklch(0.91 0.05 160);
+  --tone: oklch(0.42 0.1 160);
+}
+.ws-face[data-hue="3"] {
+  --tint: oklch(0.91 0.05 65);
+  --tone: oklch(0.42 0.1 65);
+}
+.ws-face[data-hue="4"] {
+  --tint: oklch(0.91 0.05 15);
+  --tone: oklch(0.42 0.1 15);
+}
+.ws-face[data-hue="5"] {
+  --tint: oklch(0.91 0.05 200);
+  --tone: oklch(0.42 0.1 200);
+}
+
 /* États */
 .ws-mark {
   width: 16px;
@@ -150,7 +190,7 @@
 }
 .ws-record__facts > div {
   display: grid;
-  grid-template-columns: 124px 1fr;
+  grid-template-columns: 112px 1fr;
   align-items: center;
   min-height: 30px;
 }
