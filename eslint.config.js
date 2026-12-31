@@ -34,4 +34,9 @@ export default tseslint.config(
     files: ["tools/**", "*.config.*", "**/vite.config.ts"],
     languageOptions: { globals: globals.node },
   },
+  {
+    // La commande tourne dans Node, et ses mesures de page dans le navigateur.
+    files: ["packages/check/**"],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
 )
