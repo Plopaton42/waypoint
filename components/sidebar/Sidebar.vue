@@ -221,25 +221,33 @@ const control = (item: SidebarItem | SidebarFooterItem) => ({
                     </CollapsibleTrigger>
                   </template>
                 </Tooltip>
-                <!-- Les sous-pages restent montées : leur hauteur s'anime, et repliées elles sont inertes. -->
+                <!-- Les sous-pages restent montées, inertes quand la section est fermée. Leur hauteur
+                 s'anime sur un élément à part : Reka UI coupe les transitions du sien pour le
+                 mesurer. -->
                 <CollapsibleContent
                   force-mount
                   class="rt-sidebar__panel"
-                  :class="{ 'rt-sidebar__panel--open': isOpen(item) }"
                   :inert="!isOpen(item) || undefined"
                 >
-                  <ul class="rt-sidebar__options" role="list" :aria-label="item.label">
-                    <li v-for="child in item.children" :key="child.value">
-                      <component
-                        :is="isLink(child) ? 'a' : 'button'"
-                        class="rt-sidebar__option"
-                        :class="{ 'rt-sidebar__option--active': child.value === modelValue }"
-                        v-bind="control(child)"
-                        @click="emit('update:modelValue', child.value)"
-                        >{{ child.label }}</component
-                      >
-                    </li>
-                  </ul>
+                  <div
+                    class="rt-sidebar__reveal"
+                    :class="{ 'rt-sidebar__reveal--open': isOpen(item) }"
+                  >
+                    <ul class="rt-sidebar__options" role="list" :aria-label="item.label">
+                      <li v-for="child in item.children" :key="child.value">
+                        <component
+                          :is="isLink(child) ? 'a' : 'button'"
+                          class="rt-sidebar__option"
+                          :class="{ 'rt-sidebar__option--active': child.value === modelValue }"
+                          v-bind="control(child)"
+                          @click="emit('update:modelValue', child.value)"
+                          ><span class="rt-sidebar__option-label">{{
+                            child.label
+                          }}</span></component
+                        >
+                      </li>
+                    </ul>
+                  </div>
                 </CollapsibleContent>
               </CollapsibleRoot>
               <li v-else>
