@@ -15,7 +15,7 @@ import {
 const PACKAGE = "@plopaton42/waypoint-vue"
 const camel = (/** @type {string} */ name) =>
   name.replace(/-(\w)/g, (_, /** @type {string} */ letter) => letter.toUpperCase())
-const flat = (/** @type {string} */ name) => name.replace(/-/g, "").toLowerCase()
+export const flat = (/** @type {string} */ name) => name.replace(/-/g, "").toLowerCase()
 
 // Attributs que Vue et HTML acceptent partout : ils vont à l'élément racine du composant.
 const NATIVE =
@@ -26,24 +26,48 @@ const DOM_EVENT =
 const VALUE_CONTROLS = ["Checkbox", "Radio", "Switch"]
 
 /**
- * Les noms donnés aux composants Roadtrip dans ce fichier, `Rt.*` pour un import global du package.
+ * Les imports d'un script : le nom local, le nom d'origine (`default`, ou `*` pour tout le module)
+ * et le module.
  * @param {string} script
  */
-function importsOf(script) {
-  /** @type {Map<string, string>} */
-  const names = new Map()
-  for (const [, clause = "", from] of script.matchAll(
+export function importsIn(script) {
+  /** @type {{ local: string, name: string, from: string }[]} */
+  const imports = []
+  for (const [, clause = "", from = ""] of script.matchAll(
     /import\s+(?!type\b)([^;"']*?)\s+from\s*["']([^"']+)["']/g,
   )) {
-    if (from !== PACKAGE) continue
     const space = clause.match(/\*\s*as\s+(\w+)/)?.[1]
-    if (space) names.set(`${space}.*`, "*")
+    if (space) imports.push({ local: space, name: "*", from })
+    const single = clause.match(/^\s*(\w+)\s*(?:,|$)/)?.[1]
+    if (single) imports.push({ local: single, name: "default", from })
     for (const part of (clause.match(/\{([^}]*)\}/)?.[1] ?? "").split(",")) {
       const [name = "", alias] = part.trim().split(/\s+as\s+/)
-      if (name && !name.startsWith("type ")) names.set(alias ?? name, name)
+      if (name && !name.startsWith("type ")) imports.push({ local: alias ?? name, name, from })
     }
   }
-  return names
+  return imports
+}
+
+/**
+ * Rend la fonction qui dit quel composant Roadtrip se cache derrière une balise du fichier.
+ * @param {ReturnType<typeof importsIn>} imports
+ * @param {Json} catalog
+ * @param {boolean} global
+ * @returns {(tag: string) => Json | undefined}
+ */
+export function finder(imports, catalog, global) {
+  const named = (/** @type {string | undefined} */ name) =>
+    catalog.components.find((/** @type {Json} */ c) => flat(c.component) === flat(name ?? ""))
+  const ours = imports.filter(({ from }) => from === PACKAGE)
+  const aliases = new Map(ours.map(({ local, name }) => [flat(local), name]))
+  return (tag) => {
+    const [space, member] = tag.split(".")
+    if (member)
+      return ours.some(({ local, name }) => name === "*" && local === space)
+        ? named(member)
+        : undefined
+    return named(aliases.get(flat(tag)) ?? (global ? tag : undefined))
+  }
 }
 
 /** Une valeur écrite en clair : `'sm'`, `3`, `true`. */
@@ -283,15 +307,8 @@ export function checkSource(source, file, catalog, { global = false } = {}) {
           message: `Fichier illisible : ${error.message}`,
         })
     const scripts = [descriptor.script, descriptor.scriptSetup].flatMap((block) => block ?? [])
-    const imports = importsOf(scripts.map((block) => block.content).join("\n"))
-    const named = (/** @type {string | undefined} */ name) =>
-      catalog.components.find((/** @type {Json} */ c) => flat(c.component) === flat(name ?? ""))
-    const aliases = new Map([...imports].map(([alias, name]) => [flat(alias), name]))
-    const find = (/** @type {string} */ tag) => {
-      const [space, member] = tag.split(".")
-      if (member) return imports.has(`${space}.*`) ? named(member) : undefined
-      return named(aliases.get(flat(tag)) ?? (global ? tag : undefined))
-    }
+    const imports = importsIn(scripts.map((block) => block.content).join("\n"))
+    const find = finder(imports, catalog, global)
     if (template?.lang && template.lang !== "html")
       skipped(template.loc.start.line, `Template ${template.lang}`)
     else if (template?.ast)
