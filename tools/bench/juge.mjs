@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { runClaude } from "./agent.mjs"
+import { campaignSpent } from "./budget.mjs"
 import { BENCH, RESULTS, copyDir, parseArgs, readJson, writeJson } from "./lib.mjs"
 
 export const CRITERES = ["action", "hierarchie", "espacement", "typo", "etats", "finition"]
@@ -56,6 +57,11 @@ if (isMain) {
 
   let spent = done.notes.reduce((s, n) => s + (n.costUsd ?? 0), 0)
   for (const id of ids) {
+    const plafond = Number(args.plafond)
+    if (plafond && campaignSpent(args.name).total >= plafond) {
+      console.log(`Plafond de ${plafond} $ atteint, juge arrêté`)
+      break
+    }
     if (spent >= budget) {
       console.log(`Budget du juge atteint (${spent.toFixed(2)} $), arrêt`)
       break

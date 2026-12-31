@@ -12,6 +12,7 @@ import { existsSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { addUsage, resumedCost, runClaude } from "./agent.mjs"
+import { campaignSpent } from "./budget.mjs"
 import { ARMS, BENCH, RESULTS, copyDir, list, parseArgs, readJson, writeJson } from "./lib.mjs"
 import { launchBrowser, measureWorkspace, serve, sourceFiles, staticMeasures } from "./measure.mjs"
 import { campaignRules, mcpConfig, prepareWorkspace } from "./workspace.mjs"
@@ -186,6 +187,11 @@ async function main() {
 
   try {
     for (const arm of arms) {
+      const plafond = Number(args.plafond)
+      if (plafond && campaignSpent(args.name).total + 3 > plafond) {
+        console.log(`${arm} : plafond de ${plafond} $ atteint, retours non lancés`)
+        continue
+      }
       const file = join(out, arm, "result.json")
       if (existsSync(file)) {
         console.log(`${arm} : déjà mesuré, sauté`)

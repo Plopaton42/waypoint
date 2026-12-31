@@ -150,3 +150,13 @@ describe("règles de composition de la campagne", () => {
     expect(rulesText("bench", "A")).toContain("--rt-dimension-gap")
   })
 })
+
+describe("plafond de campagne", () => {
+  it("compte zéro pour une campagne vide et réserve l'évolution et le juge par essai", async () => {
+    const { campaignSpent, reserveFor, fixResumedCost } = await import("./budget.mjs")
+    expect(campaignSpent("campagne-inexistante").total).toBe(0)
+    expect(reserveFor(3)).toBeCloseTo(9)
+    const old = { usage: { costUsd: 2.3 }, rounds: [{ costUsd: 1.1 }, { costUsd: 1.2 }] }
+    expect(fixResumedCost(old).usage.costUsd).toBe(1.2)
+  })
+})

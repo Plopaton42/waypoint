@@ -5,6 +5,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import pixelmatch from "pixelmatch"
+import { campaignSpent, fixResumedCost } from "./budget.mjs"
 import { PNG } from "pngjs"
 import {
   ARMS,
@@ -25,13 +26,6 @@ const runs = readdirSync(join(out, "runs"))
   .filter((id) => existsSync(join(out, "runs", id, "result.json")))
   .map((id) => readJson(join(out, "runs", id, "result.json")))
   .map(fixResumedCost)
-
-// Avant le 31 décembre, le coût d'un tour de correction (conversation reprise, qui rend son coût
-// cumulé) était ajouté au précédent. Pour ces exécutions, le vrai coût est celui du dernier tour.
-function fixResumedCost(r) {
-  if (r.costCounting === "incremental" || !r.rounds?.length || r.rounds.length < 2) return r
-  return { ...r, usage: { ...r.usage, costUsd: r.rounds.at(-1).costUsd ?? r.usage.costUsd } }
-}
 
 // Écart visuel moyen (en % de pixels) entre toutes les paires de répétitions d'un même bras et écran.
 function visualSpread(arm, screen) {
@@ -207,6 +201,11 @@ const md = [
   `# Banc A/B/C : ${args.name}`,
   "",
   `Agent : ${config.agent}, modèle : ${config.model}. ${config.runs} répétition(s), jusqu'à ${config.maxFix} tour(s) de correction. Valeurs médianes par exécution, sauf l'évolution (totaux).`,
+  "",
+  `Dépense de la campagne, en équivalent API : ${(() => {
+    const s = campaignSpent(args.name)
+    return `${fmt(s.total, 2)} $ (essais ${fmt(s.essais, 2)}, retours ${fmt(s.retours, 2)}, évolution ${fmt(s.evolution, 2)}, juge ${fmt(s.juge, 2)})`
+  })()}.`,
   "",
   "## Vue d'ensemble",
   "",

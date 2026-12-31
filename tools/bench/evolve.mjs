@@ -9,6 +9,7 @@ import { join } from "node:path"
 import { evolutionPrompt, runClaude } from "./agent.mjs"
 import { ARMS, RESULTS, copyDir, listFiles, parseArgs, readJson, writeJson } from "./lib.mjs"
 import { NOTE, buildVendorV2 } from "./evolution.mjs"
+import { campaignSpent } from "./budget.mjs"
 import {
   buildWorkspace,
   focusRingOfPrimary,
@@ -76,6 +77,7 @@ const model = args.model && args.model !== true ? args.model : undefined
 
 const browser = await launchBrowser()
 const rows = []
+let evoSpent = 0
 try {
   for (const id of readdirSync(runsDir).sort()) {
     const result = readJson(join(runsDir, id, "result.json"))
@@ -96,7 +98,10 @@ try {
       .join("\n")
 
     let usage = { durationMs: 0, outputTokens: 0, inputTokens: 0, costUsd: 0, turns: 0, ok: true }
-    if (result.arm === "A" && args.agent !== "fixture") {
+    const plafond = Number(args.plafond)
+    const overCap = plafond && campaignSpent(args.name).total + evoSpent + 0.6 > plafond
+    if (overCap) console.log(`${id} : plafond de ${plafond} $ atteint, agent non lancé`)
+    if (result.arm === "A" && args.agent !== "fixture" && !overCap) {
       console.log(`${id} : l'agent applique le changement…`)
       usage = await runClaude({
         cwd: ws,
@@ -105,6 +110,7 @@ try {
         model,
         mcpConfigPath: mcpPath,
       })
+      evoSpent += usage.costUsd ?? 0
     } else {
       console.log(`${id} : nouvelle version des packages, aucun agent`)
     }

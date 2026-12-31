@@ -10,6 +10,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { addUsage, firstPrompt, fixPrompt, resumedCost, runClaude, runFixture } from "./agent.mjs"
 import { ARMS, RESULTS, SCREENS, copyDir, list, parseArgs, readJson, writeJson } from "./lib.mjs"
+import { campaignSpent, reserveFor } from "./budget.mjs"
 import { launchBrowser, measureWorkspace } from "./measure.mjs"
 import { mcpConfig, prepareWorkspace } from "./workspace.mjs"
 
@@ -49,6 +50,18 @@ let done = 0
 const total = arms.length * screens.length * runs
 try {
   for (let n = 1; n <= runs; n++) {
+    // Plafond : un essai complet ne démarre que s'il tient, avec la réserve de l'évolution et du juge.
+    const plafond = Number(args.plafond)
+    if (plafond && n > 1) {
+      const spent = campaignSpent(name)
+      const repCost = spent.essais / (n - 1)
+      if (spent.total + repCost + reserveFor(n) > plafond) {
+        console.log(
+          `Plafond de ${plafond} $ : essai ${n} non lancé (déjà ${spent.total.toFixed(2)} $, un essai coûte environ ${repCost.toFixed(2)} $)`,
+        )
+        break
+      }
+    }
     for (const screen of screens) {
       for (const arm of arms) {
         const id = `${arm}-${screen}-${n}`
