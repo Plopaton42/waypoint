@@ -19,7 +19,8 @@
     "check:tokens": "node tools/tokens/check.mjs",
     "check:contracts": "node tools/contract/check.mjs",
     "check:css": "node tools/css/check.mjs",
-    "report:contrast": "node tools/a11y/contrast.mjs"
+    "report:contrast": "node tools/a11y/contrast.mjs",
+    "report:status": "node tools/report/status.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
