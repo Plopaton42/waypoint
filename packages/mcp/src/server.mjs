@@ -29,7 +29,12 @@ export function createServer(catalog, version = "0.0.0") {
           .enum(["action", "form", "navigation", "feedback", "overlay", "layout", "display"])
           .optional()
           .describe("Ne garder qu'une catégorie."),
-        query: z.string().optional().describe("Mots à trouver dans le nom ou le résumé."),
+        query: z
+          .string()
+          .optional()
+          .describe(
+            "Mots à trouver dans le nom, le résumé ou les règles d'usage, avec ou sans accents.",
+          ),
       },
       annotations: readOnly,
     },
@@ -41,7 +46,7 @@ export function createServer(catalog, version = "0.0.0") {
     {
       title: "Lire un composant",
       description:
-        "Donne tout ce qu'il faut pour coder avec un composant : import, exemple d'appel qui fonctionne, props (types, valeurs, défauts), slots, événements, clavier et accessibilité, animations, guide de choix des props, tokens consommés.",
+        "Donne tout ce qu'il faut pour coder avec un composant : import, exemple d'appel, props (types, valeurs, défauts), combinaisons permises, slots, événements, clavier et accessibilité, animations, guide de choix des props.",
       inputSchema: {
         name: z.string().describe("Nom du composant : `button`, `tab-bar` ou `TabBar`."),
       },

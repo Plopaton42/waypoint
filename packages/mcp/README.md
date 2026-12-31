@@ -6,12 +6,12 @@ Le catalogue (`dist/catalog.json`) est généré par `tools/mcp/build.mjs` depui
 
 ## Outils
 
-| Outil             | Ce qu'il rend                                                                                                                                               |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list_components` | Les composants et leur résumé, filtrables par catégorie ou par mots, avec les règles générales                                                              |
-| `get_component`   | Import, exemple d'appel, props de code (types, valeurs, défauts), slots, événements, clavier et accessibilité, animations, guide de choix, tokens consommés |
-| `get_tokens`      | Les tokens trouvés : variable CSS `--rt-*`, valeur résolue, alias. Filtres `query`, `tier`, `type`, `component`, `limit`                                    |
-| `get_usage_rules` | Le texte d'usage d'un composant, ses paires à faire / à éviter, ses règles d'accessibilité                                                                  |
+| Outil             | Ce qu'il rend                                                                                                                                                                                |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list_components` | Les composants et leur résumé, filtrables par catégorie ou par mots, avec les règles générales                                                                                               |
+| `get_component`   | Import, exemple d'appel, props de code (types, valeurs, défauts), combinaisons permises, slots, événements, clavier et accessibilité, animations, guide de choix, nombre de tokens consommés |
+| `get_tokens`      | Les tokens trouvés : variable CSS `--rt-*`, valeur résolue, alias. Filtres `query`, `tier`, `type`, `component`, `limit`                                                                     |
+| `get_usage_rules` | Le texte d'usage d'un composant, ses paires à faire / à éviter, ses règles d'accessibilité                                                                                                   |
 
 Les quatre outils sont en lecture seule. Un nom de composant s'écrit `tab-bar`, `TabBar` ou `tabbar`.
 
@@ -34,3 +34,5 @@ Le serveur parle sur l'entrée et la sortie standard. Déclaration type dans un 
   }
 }
 ```
+
+Le chemin de `args` part de la racine du repo : ailleurs, écrire un chemin absolu. Le serveur lit `dist/` : relancer le build après un changement de composant ou de token.
