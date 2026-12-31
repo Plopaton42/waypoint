@@ -4,7 +4,7 @@ Le projet complet est dans [`examples/demarrer`](../examples/demarrer). `pnpm ch
 
 ## 1. Les packages
 
-Ils ne sont pas encore sur un registre. On les prend en archives, depuis ce repo :
+Ils ne sont pas encore sur un registre. On les prend en archives, depuis ce repo (commandes écrites pour bash ; sous Windows, utiliser Git Bash) :
 
 ```bash
 pnpm install && pnpm build

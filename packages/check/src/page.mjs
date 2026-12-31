@@ -12,7 +12,7 @@ const SIZES = [
   { width: 390, height: 844 },
   { width: 1366, height: 768 },
 ]
-const TABS = 80
+const TABS = 150
 
 /** @param {string} cwd */
 async function launch(cwd) {
@@ -30,76 +30,72 @@ async function launch(cwd) {
   throw new Error("--url a besoin de Playwright : npm install -D playwright")
 }
 
-/** Dans la page : tout ce qui peut montrer le focus, de l'élément jusqu'à trois parents. */
-const paint = () => {
-  /** @type {string[]} */
-  const seen = []
-  /** @type {Element | null} */
-  let node = document.activeElement
-  for (
-    let depth = 0;
-    node && node !== document.body && depth < 4;
-    depth++, node = node.parentElement
-  )
-    for (const target of [node, ...(depth ? [] : (node.parentElement?.children ?? []))])
-      for (const pseudo of [null, "::before", "::after"]) {
-        const s = getComputedStyle(target, pseudo)
-        seen.push(
-          [
-            s.outlineStyle === "none" ? "" : s.outline,
-            s.boxShadow,
-            s.borderColor,
-            s.backgroundColor,
-            s.textDecorationLine,
-            s.color,
-          ].join("|"),
-        )
-      }
-  return seen.join("\n")
-}
-
 /**
- * Parcourt la page avec Tab et compare chaque élément avec et sans focus.
+ * Parcourt la page avec Tab et la photographie avec puis sans focus : si rien ne change à l'écran,
+ * le focus est invisible, quel que soit l'élément qui le dessine.
  * @param {Json} page
+ * @param {(rule: string, message: string, level?: "error" | "warning") => void} report
  */
-async function focusProblems(page) {
-  await page.addStyleTag({
-    content: "*,::before,::after{transition:none!important;animation:none!important}",
+async function checkFocus(page, report) {
+  await page.evaluate(() => {
+    const own = /** @type {any} */ (window)
+    // Repart du début du document : un champ autofocus décalerait le parcours.
+    const start = document.createElement("span")
+    start.tabIndex = -1
+    document.body.prepend(start)
+    start.focus()
+    start.remove()
+    window.scrollTo(0, 0)
+    own.waypointSeen = new WeakSet()
+    own.waypointFocused = () => {
+      let node = document.activeElement
+      while (node?.shadowRoot?.activeElement) node = node.shadowRoot.activeElement
+      return node
+    }
   })
-  await page.evaluate(() => /** @type {any} */ (window).scrollTo(0, 0))
-  /** @type {string[]} */
-  const hidden = []
+  const photo = () => page.screenshot({ animations: "disabled", caret: "hide" })
   for (let i = 0; i < TABS; i++) {
     await page.keyboard.press("Tab")
-    const name = await page.evaluate(() => {
-      const el = /** @type {HTMLElement | null} */ (document.activeElement)
-      if (!el || el === document.body || el.dataset.waypointSeen) return null
-      el.dataset.waypointSeen = "1"
+    const step = await page.evaluate(() => {
+      const own = /** @type {any} */ (window)
+      const el = own.waypointFocused()
+      if (!el || el === document.body) return { end: true }
       const text = (el.getAttribute("aria-label") ?? el.innerText ?? "").trim().replace(/\s+/g, " ")
-      return `<${el.tagName.toLowerCase()}> ${text.slice(0, 40)}`.trim()
+      const name = `<${el.tagName.toLowerCase()}> ${text.slice(0, 40)}`.trim()
+      const stuck = own.waypointLast === el && !el.closest("dialog, [role='dialog']")
+      own.waypointLast = el
+      // Une page embarquée se parcourt, mais son contenu n'est pas celui de l'application.
+      if (el.tagName === "IFRAME") return { name, frame: true }
+      if (own.waypointSeen.has(el)) return { name, end: true, stuck }
+      own.waypointSeen.add(el)
+      return { name }
     })
-    if (name === null) break
-    const focused = await page.evaluate(paint)
-    // Sans focus, au même endroit : on retire le focus, on relit, on le rend.
-    const rest = await page.evaluate((/** @type {string} */ source) => {
-      const el = /** @type {HTMLElement} */ (document.activeElement)
-      const read = new Function("document", `return (${source})()`)
-      el.blur()
-      const result = read(
-        new Proxy(document, {
-          get: (target, key) => {
-            if (key === "activeElement") return el
-            const value = Reflect.get(target, key)
-            return typeof value === "function" ? value.bind(target) : value
-          },
-        }),
+    if (step.stuck)
+      report(
+        "piege-clavier",
+        `${step.name} : Tab n'en sort pas, la suite de la page est inaccessible.`,
       )
-      el.focus({ preventScroll: true })
-      return result
-    }, paint.toString())
-    if (focused === rest) hidden.push(name)
+    if (step.end) return
+    if (step.frame) continue
+    const focused = await photo()
+    await page.evaluate(async () => {
+      const own = /** @type {any} */ (window)
+      own.waypointFocused()?.blur()
+      // Le temps qu'un composant Vue retire une classe posée au focus.
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+    })
+    const rest = await photo()
+    await page.evaluate(() =>
+      /** @type {any} */ (window).waypointLast?.focus({ preventScroll: true }),
+    )
+    if (focused.equals(rest))
+      report("focus-invisible", `${step.name} : rien ne change à l'écran quand il prend le focus.`)
   }
-  return hidden
+  report(
+    "focus-invisible",
+    `Parcours au clavier arrêté après ${TABS} éléments : la suite n'est pas contrôlée.`,
+    "warning",
+  )
 }
 
 /**
@@ -147,7 +143,7 @@ export async function checkPages(urls, cwd = process.cwd()) {
           const root = getComputedStyle(document.documentElement)
           return {
             tokens: root.getPropertyValue("--rt-color-scene-default-surface").trim(),
-            components: !!document.querySelector("[class*='rt-']"),
+            components: !!document.querySelector("[class^='rt-'], [class*=' rt-']"),
             font: [...document.fonts].some(
               (f) => /DM Sans/.test(f.family) && f.status === "loaded",
             ),
@@ -190,8 +186,7 @@ export async function checkPages(urls, cwd = process.cwd()) {
         }, locale)
         for (const v of violations)
           report("axe", `${v.id} : ${v.help} (${v.count}). ${v.targets.join(" ; ")}`)
-        for (const name of await focusProblems(page))
-          report("focus-invisible", `${name} : rien ne change à l'écran quand il prend le focus.`)
+        await checkFocus(page, report)
         await context.close()
       }
     }

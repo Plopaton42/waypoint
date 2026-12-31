@@ -12,6 +12,7 @@ Contrôle les fichiers .vue, .css, .scss, .less, .ts et .js des chemins donnés 
 
   --url <adresse>    contrôle aussi une page ouverte (répétable), avec Playwright
   --format <format>  text (par défaut), json ou github
+  --global           reconnaît les composants à leur nom, sans import du package
   --help
 
 Sortie : 0 sans problème, 1 avec au moins une erreur, 2 si le contrôle n'a pas pu tourner.
@@ -22,13 +23,21 @@ const fail = (/** @type {string} */ message) => {
   process.exit(2)
 }
 
-/** @param {string} path @returns {string[]} */
-const filesIn = (path) => {
-  if (!statSync(path).isDirectory()) return [path]
-  return readdirSync(path)
-    .filter((name) => !name.startsWith(".") && !["node_modules", "dist", "coverage"].includes(name))
-    .flatMap((name) => filesIn(join(path, name)))
-}
+/**
+ * Un lien symbolique ne se suit pas : il peut être cassé, ou boucler.
+ * @type {(path: string) => string[]}
+ */
+const filesIn = (path) =>
+  /** @type {string[]} */ (
+    readdirSync(path, { withFileTypes: true })
+      .filter(
+        ({ name }) => !name.startsWith(".") && !["node_modules", "dist", "coverage"].includes(name),
+      )
+      .flatMap((entry) => {
+        const child = join(path, entry.name)
+        return entry.isDirectory() ? filesIn(child) : entry.isFile() ? [child] : []
+      })
+  )
 
 /** @returns {any} */
 const options = () => {
@@ -38,6 +47,7 @@ const options = () => {
       options: {
         url: { type: "string", multiple: true, default: [] },
         format: { type: "string", default: process.env.GITHUB_ACTIONS ? "github" : "text" },
+        global: { type: "boolean", default: false },
         help: { type: "boolean", default: false },
       },
     })
@@ -45,6 +55,9 @@ const options = () => {
     return fail(`${/** @type {Error} */ (error).message}\n\n${HELP}`)
   }
 }
+
+// Un contrôle qui plante ne dit rien du code : il sort en 2, pas en 1.
+process.on("uncaughtException", (error) => fail(`Le contrôle s'est arrêté. ${error.stack}`))
 
 const { values, positionals } = options()
 if (values.help) {
@@ -59,16 +72,25 @@ const paths = positionals.length ? positionals : ["src"]
 for (const path of paths) if (!existsSync(path)) fail(`Chemin introuvable : ${path}`)
 
 const files = [
-  ...new Set(paths.flatMap((/** @type {string} */ path) => filesIn(resolve(path)))),
+  ...new Set(
+    paths.flatMap((/** @type {string} */ path) =>
+      statSync(path).isDirectory() ? filesIn(resolve(path)) : [resolve(path)],
+    ),
+  ),
 ].filter(
   (file) => /\.(?:vue|css|scss|less|ts|js|mjs|tsx|jsx)$/.test(file) && !/\.d\.ts$/.test(file),
 )
+if (!files.length && !values.url.length) fail(`Aucun fichier à contrôler dans ${paths.join(", ")}.`)
+// GitHub attend des chemins depuis la racine du repo, où que la commande soit lancée.
+const base = (values.format === "github" && process.env.GITHUB_WORKSPACE) || process.cwd()
 /** @type {{ [key: string]: any }[]} */
 const problems = []
 let ignored = 0
 for (const file of files) {
-  const result = checkSource(readFileSync(file, "utf8"), file, catalog)
-  const name = relative(process.cwd(), file).replaceAll("\\", "/")
+  const result = checkSource(readFileSync(file, "utf8"), file, catalog, {
+    global: values.global,
+  })
+  const name = relative(base, file).replaceAll("\\", "/")
   problems.push(...result.problems.map((problem) => ({ file: name, ...problem })))
   ignored += result.ignored
 }

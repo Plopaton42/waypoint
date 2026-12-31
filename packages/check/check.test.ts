@@ -49,6 +49,53 @@ describe("contrôle du style", () => {
     expect(rules(".a { // gap: 8px\n  gap: 0 }", "a.scss")).toEqual([])
   })
 
+  it.each([
+    ["a.css", ".a { color: white; background: hwb(0 0% 0%) }", 2],
+    ["a.scss", "$gap: 8px;\n$tailles: (sm: 8px);", 2],
+    ["a.less", "@gap: 8px;", 1],
+    ["a.scss", ".a { background: url(//cdn.x/y.png); gap: 7px; }", 1],
+  ])("lit %s : %s", (file, css, count) => {
+    expect(run(css, file).problems).toHaveLength(count)
+  })
+
+  it.each([
+    ["a.css", `.a::before { content: "#123 12px" }`],
+    [
+      "a.css",
+      `.a { background: url("data:image/svg+xml;utf8,<svg style='fill:#fff;stroke:#000'/>") }`,
+    ],
+    ["a.css", ".sr-only { margin: -1px }"],
+    ["a.css", ".a { color: rgb(from var(--rt-color-scene-default-on-surface) r g b / 50%) }"],
+    ["a.scss", ".a { gap: var(--rt-dimension-gap-#{$i}); &:hover { opacity: 0.5 } }"],
+    ["a.ts", "const c = (i: string) => `var(--rt-color-action-${i}-surface)`"],
+    ["a.ts", "// Ancien nom : var(--rt-ancien-token)"],
+  ])("accepte %s : %s", (file, source) => {
+    expect(rules(source, file)).toEqual([])
+  })
+
+  it("refuse un nom composé dont le début n'existe pas", () => {
+    expect(rules("const c = `var(--rt-couleur-${i})`", "a.ts")).toEqual(["token-inconnu"])
+  })
+
+  it("dit ce qu'il ne lit pas, et ce qu'il n'arrive pas à lire", () => {
+    expect(
+      rules("<template><p /></template>\n<style lang='sass'>\n.a\n  gap: 8px\n</style>"),
+    ).toEqual(["non-controle"])
+    expect(rules(".a { gap: 8px", "a.css")).toEqual(["lecture"])
+  })
+
+  it("juge une classe Tailwind comme la propriété qu'elle écrit", () => {
+    const levels = (classes: string) =>
+      run(`<template><p class="${classes}" /></template>`).problems.map((p) => p.level)
+    expect(levels("w-[320px] max-w-[600px] grid-cols-[200px_1fr]")).toEqual(
+      Array(3).fill("warning"),
+    )
+    expect(
+      levels("duration-[200ms] bg-[rgb(5,86,208)] text-[red] bg-red-500 bg-[var(--rt-color-nope)]"),
+    ).toEqual(Array(5).fill("error"))
+    expect(levels("p-4 flex bg-[var(--rt-color-scene-default-surface)] [&>p]:block")).toEqual([])
+  })
+
   it("signale une dimension de mise en page sans faire échouer", () => {
     expect(run(".a { max-width: 1200px }", "a.css").problems.map((p) => p.level)).toEqual([
       "warning",
@@ -88,9 +135,14 @@ describe("contrôle des composants", () => {
     [`<Button state="hover" label="a" />`, "prop-figma"],
     [`<Button intent="destructive" variant="ghost" label="a" />`, "combinaison"],
     [`<DateNav />`, "prop-manquante"],
-    [`<Checkbox label="a" @click="go" />`, "evenement-clic"],
+    [`<Checkbox label="a" @click="go" />`, "evenement-natif"],
     [`<Checkbox label="a" @update:value="go" />`, "evenement-inconnu"],
     [`<Checkbox v-model:open="a" label="a" />`, "prop-inconnue"],
+    [`<Checkbox label="a" @change="go" />`, "evenement-natif"],
+    [`<DateNav model-value="x" @opened="go" />`, "evenement-inconnu"],
+    [`<Checkbox label="a" disabled="false" />`, "valeur-de-prop"],
+    [`<Button label="a" :icon-only="'oui'" />`, "valeur-de-prop"],
+    [`<Button label="a" :intent="ok ? 'default' : 'danger'" />`, "valeur-de-prop"],
   ])("refuse %s", (template, rule) => {
     expect(rules(vue(template))).toEqual([rule])
   })
@@ -100,9 +152,27 @@ describe("contrôle des composants", () => {
     `<Checkbox v-model="a" label="a" class="b" />`,
     `<Checkbox :model-value="a" label="a" @update:model-value="go" />`,
     `<DateNav v-bind="props" />`,
+    `<button type="button" value="1">Fermer</button>`,
+    `<Button label="a" accesskey="s" itemprop="x" onclick="go()" :onClick="go" disabled="disabled" />`,
+    `<Button label="a" :disabled="a?.b ?? false" @keydown.enter="go" @vue:mounted="go" />`,
     `<Button v-for="b in list" :key="b.id" v-bind="b" :variant="b.variant" />`,
   ])("accepte %s", (template) => {
     expect(rules(vue(template))).toEqual([])
+  })
+
+  it("suit un import global, et le nom seul quand on le demande", () => {
+    const space = `<script setup>\nimport * as Rt from "@plopaton42/waypoint-vue"\n</script>`
+    expect(rules(`${space}<template><Rt.Button variant="solid" label="a" /></template>`)).toEqual([
+      "valeur-de-prop",
+    ])
+    const alone = `<template><Button variant="solid" label="a" /></template>`
+    expect(checkSource(alone, "App.vue", catalog, { global: true }).problems).toHaveLength(1)
+  })
+
+  it("dispense toute une balise par un commentaire au-dessus d'elle", () => {
+    const tag = `<div\n  class="a"\n  style="gap: 7px"\n/>`
+    expect(rules(`<template>\n<!-- waypoint-ignore: carte -->\n${tag}\n</template>`)).toEqual([])
+    expect(rules(`<template>\n<!-- carte -->\n${tag}\n</template>`)).toEqual(["valeur-en-dur"])
   })
 
   it("suit un alias et ignore les composants de l'application", () => {

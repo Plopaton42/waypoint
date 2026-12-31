@@ -1,15 +1,43 @@
 // Lecture d'un style : valeurs en dur et tokens. Une dimension de mise en page (largeur d'une page,
 // position) n'a pas toujours de token : elle est signalée sans faire échouer le contrôle.
+import postcss from "postcss"
+// @ts-expect-error : le package ne livre pas ses types.
+import less from "postcss-less"
+import scss from "postcss-scss"
+import valueParser from "postcss-value-parser"
 
 /** @typedef {{ [key: string]: any }} Json */
 /** @typedef {{ line: number, rule: string, level: "error" | "warning", message: string }} Problem */
 
-const COLOR = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\([^)]*\)/gi
-const DIMENSION = /(?<![\w.#-])-?\d*\.?\d+(?:px|rem|em)\b/g
-const DURATION = /(?<![\w.-])\d*\.?\d+m?s\b/g
-const CURVE = /\b(?:cubic-bezier|steps)\([^)]*\)/g
+const HEX = /^#[0-9a-f]{3,8}$/i
+const COLOR_FUNCTION = /^(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch|color)$/i
+const DIMENSION = /(?<![\w.#$@-])-?\d*\.?\d+(?:px|rem|em)\b/g
+const DURATION = /(?<![\w.#$@-])\d*\.?\d+m?s\b/g
+/** Propriétés, et variables, où un mot seul peut être une couleur : `color: white`. */
+const COLORED = /color|background|border|outline|shadow|^fill$|^stroke$|^text-decoration$|^[-$@]/
+const NAMED = new Set(
+  (
+    "aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet " +
+    "brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan " +
+    "darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta " +
+    "darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue " +
+    "darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey " +
+    "dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray " +
+    "green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush " +
+    "lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray " +
+    "lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray " +
+    "lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon " +
+    "mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue " +
+    "mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin " +
+    "navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen " +
+    "paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple " +
+    "rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna " +
+    "silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle " +
+    "tomato turquoise violet wheat white whitesmoke yellow yellowgreen"
+  ).split(" "),
+)
 const LAYOUT =
-  /^(?:(?:min-|max-)?(?:width|height|inline-size|block-size)|inset.*|top|right|bottom|left|flex|flex-basis|grid.*|columns|column-width|transform|translate|perspective.*|(?:background|mask|object)-(?:size|position)|scroll-.*|aspect-ratio|clip-path|contain-intrinsic.*)$/
+  /^(?:(?:min-|max-)?(?:width|height|inline-size|block-size)|inset.*|top|right|bottom|left|flex|flex-basis|grid.*|columns|column-width|transform|translate|perspective.*|(?:background|mask|object)-(?:size|position)|scroll-.*|aspect-ratio|clip-path|contain-intrinsic.*|[-$@].*)$/
 
 /** Familles de tokens qui répondent à une propriété, de la plus juste à la plus large. */
 const FAMILIES = /** @type {[RegExp, string[]][]} */ ([
@@ -25,7 +53,10 @@ const FAMILIES = /** @type {[RegExp, string[]][]} */ ([
 
 /** `#FFF`, `#ffffff` et `rgb(255, 255, 255)` se comparent sous la même forme. */
 const hexOf = (/** @type {string} */ color) => {
-  const value = color.toLowerCase()
+  const value = color
+    .toLowerCase()
+    .replace(/^white$/, "#ffffff")
+    .replace(/^black$/, "#000000")
   if (value.startsWith("#")) {
     const digits = value.slice(1)
     const long = digits.length <= 4 ? [...digits].map((d) => d + d).join("") : digits
@@ -94,6 +125,12 @@ function suggest(catalog, property, value, kind) {
   return names.length ? `Utilisez ${names.map((n) => `var(${n})`).join(" ou ")}.` : ""
 }
 
+/** Efface les commentaires d'un script, sans toucher aux adresses `https://`. */
+export const withoutComments = (/** @type {string} */ code) =>
+  code
+    .replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, " "))
+    .replace(/(?<!:)\/\/[^\n]*/g, "")
+
 /**
  * Les `var(--rt-*)` d'un texte : un token inconnu ne donne aucun style, une primitive contourne le
  * thème de la marque.
@@ -105,24 +142,25 @@ function suggest(catalog, property, value, kind) {
 export function checkTokens(text, catalog, first = 1) {
   /** @type {Problem[]} */
   const problems = []
-  const known = new Map(catalog.tokens.map((/** @type {Json} */ t) => [t.cssVar, t]))
   text.split("\n").forEach((line, index) => {
-    for (const [, name = ""] of line.matchAll(/var\(\s*(--rt-[\w-]+)/g)) {
-      const token = known.get(name)
-      if (!token)
-        problems.push({
-          line: first + index,
-          rule: "token-inconnu",
-          level: "error",
-          message: `${name} n'existe pas : la déclaration est ignorée par le navigateur.`,
-        })
+    const report = (/** @type {string} */ rule, /** @type {string} */ message) =>
+      problems.push({ line: first + index, rule, level: "error", message })
+    for (const [, name = "", end] of line.matchAll(/var\(\s*(--rt-[\w-]*)(\s*(?:[,)]|$))?/g)) {
+      const token = catalog.tokens.find((/** @type {Json} */ t) => t.cssVar === name)
+      // Un nom composé (`--rt-color-action-${intent}-surface`) se juge sur son début.
+      if (end === undefined) {
+        if (!catalog.tokens.some((/** @type {Json} */ t) => t.cssVar.startsWith(name)))
+          report("token-inconnu", `Aucun token ne commence par ${name}.`)
+      } else if (!token)
+        report(
+          "token-inconnu",
+          `${name} n'existe pas : la déclaration est ignorée par le navigateur.`,
+        )
       else if (token.tier === "primitive")
-        problems.push({
-          line: first + index,
-          rule: "token-primitif",
-          level: "error",
-          message: `${name} est une primitive : prenez un token Semantic, qui suit la marque.`,
-        })
+        report(
+          "token-primitif",
+          `${name} est une primitive : prenez un token Semantic, qui suit la marque.`,
+        )
     }
   })
   return problems
@@ -136,63 +174,147 @@ export function checkTokens(text, catalog, first = 1) {
  * @returns {Problem[]}
  */
 export function checkDeclaration(property, value, line, catalog) {
-  /** @type {Problem[]} */
-  const problems = []
-  // Une variable a pu recevoir une valeur de repli : `var(--rt-x, #fff)` reste une valeur en dur.
-  const source = value.replace(/url\([^)]*\)/g, "").replace(/--[\w-]+/g, "")
+  /** @type {Map<string, Problem>} */
+  const problems = new Map()
   const add = (
-    /** @type {RegExp} */ pattern,
+    /** @type {string} */ found,
     /** @type {"couleur" | "dimension" | "durée" | "courbe"} */ kind,
-  ) => {
-    for (const found of new Set(source.match(pattern))) {
-      if (kind !== "couleur" && kind !== "courbe" && parseFloat(found) === 0) continue
-      const free = kind === "dimension" && LAYOUT.test(property)
-      problems.push({
-        line,
-        rule: "valeur-en-dur",
-        level: free ? "warning" : "error",
-        message: [
-          `${property} : ${kind} en dur (${found}).`,
-          suggest(catalog, property, found, kind),
-        ]
-          .filter(Boolean)
-          .join(" "),
-      })
+  ) =>
+    problems.set(found, {
+      line,
+      rule: "valeur-en-dur",
+      level: kind === "dimension" && LAYOUT.test(property) ? "warning" : "error",
+      message: [`${property} : ${kind} en dur (${found}).`, suggest(catalog, property, found, kind)]
+        .filter(Boolean)
+        .join(" "),
+    })
+  valueParser(value).walk((node) => {
+    if (node.type === "function") {
+      const name = node.value.toLowerCase()
+      if (name === "url") return false
+      const text = valueParser.stringify(node)
+      // `rgb(from var(--rt-x) r g b / 50%)` dérive d'un token : ce n'est pas une valeur en dur.
+      if (COLOR_FUNCTION.test(name)) {
+        if (!/var\(|[$@]/.test(text)) add(text, "couleur")
+        return false
+      }
+      if (/^(?:cubic-bezier|steps)$/.test(name)) {
+        add(text, "courbe")
+        return false
+      }
+      return
     }
-  }
-  add(COLOR, "couleur")
-  add(DIMENSION, "dimension")
-  if (/^(?:transition|animation)/.test(property)) add(DURATION, "durée")
-  add(CURVE, "courbe")
-  return problems
+    if (node.type !== "word" || node.value.startsWith("--")) return
+    if (HEX.test(node.value) || (COLORED.test(property) && NAMED.has(node.value.toLowerCase())))
+      add(node.value, "couleur")
+    for (const [found] of node.value.matchAll(DIMENSION)) {
+      // `margin: -1px` est l'écriture consacrée d'un texte réservé aux lecteurs d'écran.
+      if (parseFloat(found) !== 0 && !(property === "margin" && found === "-1px"))
+        add(found, "dimension")
+    }
+    if (/^(?:transition|animation|[-$@])/.test(property))
+      for (const [found] of node.value.matchAll(DURATION))
+        if (parseFloat(found) !== 0) add(found, "durée")
+  })
+  return [...problems.values()]
 }
 
 /**
  * @param {string} css
  * @param {Json} catalog
  * @param {number} [first]
- * @param {boolean} [lineComments] vrai en SCSS et en Less, où `//` ouvre un commentaire
+ * @param {string} [lang] `css`, `scss` ou `less`
  * @returns {Problem[]}
  */
-export function checkStyle(css, catalog, first = 1, lineComments = false) {
-  const blank = (/** @type {string} */ text) => text.replace(/[^\n]/g, " ")
-  let source = css.replace(/\/\*[\s\S]*?\*\//g, blank)
-  if (lineComments) source = source.replace(/(?<!:)\/\/[^\n]*/g, blank)
-  const problems = checkTokens(source, catalog, first)
-  const lineAt = (/** @type {number} */ index) =>
-    first + source.slice(0, index).split("\n").length - 1
-  // Une requête @media ou @container ne lit pas les variables : sa valeur en dur est normale, et le
-  // motif, qui s'arrête à l'accolade, ne la voit pas.
-  for (const match of source.matchAll(/(?<=^|[;{}])(\s*)([\w-]+)\s*:([^;{}]+)(?=[;}]|$)/g)) {
-    const [, space = "", property = "", value = ""] = match
+export function checkStyle(css, catalog, first = 1, lang = "css") {
+  /** @type {Problem[]} */
+  const problems = []
+  const read = (
+    /** @type {string} */ property,
+    /** @type {string} */ value,
+    /** @type {any} */ node,
+  ) => {
+    const line = first + (node.source?.start?.line ?? 1) - 1
     problems.push(
-      ...checkDeclaration(
-        property.toLowerCase(),
-        value,
-        lineAt(match.index + space.length),
-        catalog,
-      ),
+      ...checkTokens(value, catalog, line),
+      ...checkDeclaration(property.toLowerCase(), value, line, catalog),
     )
   }
+  try {
+    const parse = lang === "scss" ? scss.parse : lang === "less" ? less.parse : postcss.parse
+    // Une requête @media ou @container ne lit pas les variables : sa valeur en dur est normale.
+    parse(css).walk((/** @type {any} */ node) => {
+      if (node.type === "decl") read(node.prop, node.value, node)
+      // En Less, `@gap: 8px` est une règle @ marquée comme variable.
+      else if (node.type === "atrule" && node.variable && node.value)
+        read(`@${node.name}`, node.value, node)
+    })
+  } catch (error) {
+    const { line = 1, reason = "" } = /** @type {Json} */ (error)
+    problems.push({
+      line: first + line - 1,
+      rule: "lecture",
+      level: "error",
+      message: `Style illisible : ${reason || /** @type {Error} */ (error).message}`,
+    })
+  }
   return problems.sort((a, b) => a.line - b.line)
+}
+
+/** La propriété CSS derrière un préfixe Tailwind, pour juger et conseiller comme en CSS. */
+const TAILWIND = /** @type {[RegExp, string][]} */ ([
+  [/^p[xrlse]$/, "padding-inline"],
+  [/^p[ytb]$/, "padding-block"],
+  [/^p$/, "padding"],
+  [/^-?m[xytrblse]?$|^-?space-[xy]$/, "margin"],
+  [/^gap(?:-[xy])?$/, "gap"],
+  [/^rounded/, "border-radius"],
+  [/^(?:border|divide)/, "border"],
+  [/^(?:outline|ring)/, "outline"],
+  [/^bg$|^(?:from|via|to)$/, "background"],
+  [/^text$/, "color"],
+  [/^(?:leading|tracking)$/, "line-height"],
+  [/^(?:fill|stroke)$/, "fill"],
+  [/shadow$/, "box-shadow"],
+  [/^(?:duration|delay|ease|transition|animate)$/, "transition"],
+  [/^(?:w|size|basis)$/, "width"],
+  [/^h$/, "height"],
+  [/^(?:min|max)-[wh]$/, "max-width"],
+])
+
+/**
+ * Valeurs arbitraires (`p-[13px]`) et palette par défaut (`bg-red-500`) de Tailwind.
+ * @param {string} classes
+ * @param {number} line
+ * @param {Json} catalog
+ * @returns {Problem[]}
+ */
+export function checkTailwind(classes, line, catalog) {
+  /** @type {Problem[]} */
+  const problems = []
+  for (const [, prefix = "", raw = ""] of classes.matchAll(
+    /(?<![\w-])(-?[a-z][a-z-]*)-\[([^\]\s]+)\]/g,
+  )) {
+    const value = raw.replaceAll("_", " ")
+    let property = TAILWIND.find(([pattern]) => pattern.test(prefix))?.[1] ?? "grid"
+    if (property === "color" && /^[\d.]+(?:px|rem|em)$/.test(value)) property = "font-size"
+    for (const problem of [
+      ...checkTokens(value, catalog, line),
+      ...checkDeclaration(property, value, line, catalog),
+    ])
+      problems.push({
+        ...problem,
+        message: `Classe ${prefix}-[${raw}], ${problem.message}`,
+      })
+  }
+  for (const [found] of classes.matchAll(
+    /(?<![\w-])(?:bg|text|border|ring|outline|fill|stroke|from|via|to|divide|shadow)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|[1-9]00|950)\b/g,
+  ))
+    problems.push({
+      line,
+      rule: "valeur-en-dur",
+      level: "error",
+      message: `Classe ${found} : couleur de la palette de Tailwind. Écrivez un token Roadtrip, par exemple bg-[var(--rt-color-scene-default-surface)].`,
+    })
+  return problems
 }

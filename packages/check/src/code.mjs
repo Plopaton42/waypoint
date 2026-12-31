@@ -1,7 +1,13 @@
 // Contrôle d'un fichier source : son style et son usage des composants Roadtrip. Fonctions pures,
 // sans disque ni navigateur, pour servir aussi bien la commande que l'outil d'un agent.
 import { parse } from "vue/compiler-sfc"
-import { checkDeclaration, checkStyle, checkTokens } from "./style.mjs"
+import {
+  checkDeclaration,
+  checkStyle,
+  checkTailwind,
+  checkTokens,
+  withoutComments,
+} from "./style.mjs"
 
 /** @typedef {{ [key: string]: any }} Json */
 /** @typedef {import("./style.mjs").Problem} Problem */
@@ -13,18 +19,26 @@ const flat = (/** @type {string} */ name) => name.replace(/-/g, "").toLowerCase(
 
 // Attributs que Vue et HTML acceptent partout : ils vont à l'élément racine du composant.
 const NATIVE =
-  /^(?:id|class|style|key|ref|is|slot|title|hidden|tabindex|role|lang|dir|name|form\w*|autofocus|autocomplete|inputmode|enterkeyhint|required|readonly|minlength|maxlength|pattern|target|rel|download|draggable|inert|popover\w*|command\w*|data-.+|aria-.+|v-.+)$/i
+  /^(?:id|class|style|key|ref|is|slot|part|exportparts|title|hidden|tabindex|role|lang|dir|translate|name|form\w*|accesskey|autofocus|autocomplete|autocapitalize|autocorrect|spellcheck|contenteditable|inputmode|enterkeyhint|virtualkeyboardpolicy|required|readonly|minlength|maxlength|pattern|target|rel|hreflang|ping|referrerpolicy|download|draggable|inert|nonce|popover\w*|command\w*|interestfor|item(?:prop|scope|type|id|ref)|data-.+|aria-.+|v-.+|on[a-z]+)$/i
+// Événements qui remontent de l'élément racine sans que le composant les déclare.
+const DOM_EVENT =
+  /^(?:click|dblclick|auxclick|contextmenu|wheel|scroll|scrollend|resize|(?:mouse|pointer|touch|key|drag|animation|transition|composition)\w+|drag|drop|focus|blur|focusin|focusout|change|input|beforeinput|invalid|reset|submit|select|copy|cut|paste|(?:got|lost)pointercapture|vue:\w+|vnode.+)$/i
 const VALUE_CONTROLS = ["Checkbox", "Radio", "Switch"]
 
-/** @param {string} script */
+/**
+ * Les noms donnés aux composants Roadtrip dans ce fichier, `Rt.*` pour un import global du package.
+ * @param {string} script
+ */
 function importsOf(script) {
   /** @type {Map<string, string>} */
   const names = new Map()
-  for (const [statement, list = ""] of script.matchAll(
-    /import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*["']([^"']+)["']/g,
+  for (const [, clause = "", from] of script.matchAll(
+    /import\s+(?!type\b)([^;"']*?)\s+from\s*["']([^"']+)["']/g,
   )) {
-    if (!statement.includes(PACKAGE) || /^import\s*type\b/.test(statement)) continue
-    for (const part of list.split(",")) {
+    if (from !== PACKAGE) continue
+    const space = clause.match(/\*\s*as\s+(\w+)/)?.[1]
+    if (space) names.set(`${space}.*`, "*")
+    for (const part of (clause.match(/\{([^}]*)\}/)?.[1] ?? "").split(",")) {
       const [name = "", alias] = part.trim().split(/\s+as\s+/)
       if (name && !name.startsWith("type ")) names.set(alias ?? name, name)
     }
@@ -32,12 +46,37 @@ function importsOf(script) {
   return names
 }
 
-/** La valeur écrite en clair d'un attribut ou d'une directive, sinon `undefined`. */
-const literalOf = (/** @type {Json} */ prop) => {
-  if (prop.type === 6) return prop.value?.content ?? ""
-  const text = prop.exp?.content?.trim()
-  if (/^(["'`])[^"'`${}]*\1$/.test(text ?? "")) return text.slice(1, -1)
+/** Une valeur écrite en clair : `'sm'`, `3`, `true`. */
+const literal = (/** @type {string} */ text) => {
+  if (/^(["'`])[^"'`${}]*\1$/.test(text)) return text.slice(1, -1)
+  if (/^-?\d+(?:\.\d+)?$/.test(text)) return Number(text)
   return text === "true" || text === "false" ? text === "true" : undefined
+}
+
+/**
+ * Les valeurs qu'un attribut peut prendre, quand elles sont écrites en clair : une seule, ou les
+ * deux branches de `ok ? 'a' : 'b'`.
+ * @param {Json} attribute
+ * @returns {(string | number | boolean)[]}
+ */
+const literalsOf = (attribute) => {
+  if (attribute.type === 6) return [attribute.value?.content ?? ""]
+  const text = attribute.exp?.content?.trim() ?? ""
+  const branches = text.match(/^[^?]+\?(?![.?])([^?:]+):([^?:]+)$/)?.slice(1) ?? [text]
+  return branches.flatMap((/** @type {string} */ branch) => literal(branch.trim()) ?? [])
+}
+
+/**
+ * Vrai si une valeur écrite en clair convient au type de la prop.
+ * @param {Json} contract
+ * @param {string | number | boolean} value
+ */
+const fits = (contract, value) => {
+  if (contract.values) return contract.values.map(String).includes(String(value))
+  // Vue lit `disabled` et `disabled="disabled"` comme vrai ; `disabled="false"` aussi, par erreur.
+  if (contract.type === "boolean")
+    return typeof value === "boolean" || value === "" || flat(String(value)) === flat(contract.name)
+  return contract.type !== "number" || typeof value === "number"
 }
 
 /**
@@ -62,23 +101,30 @@ function checkUse(element, component) {
   for (const attribute of element.props) {
     const { type, name } = attribute
     const argument = attribute.arg?.isStatic === false ? undefined : attribute.arg?.content
-    if (type === 7 && name === "on") {
-      if (!argument) continue
-      const event = argument.replace(
-        /^update:(.+)$/,
-        (/** @type {string} */ _, /** @type {string} */ n) => `update:${camel(n)}`,
-      )
-      if (event.startsWith("update:") && !component.events.includes(event))
+    // `@click`, `:onClick` et `onClick` posent le même écouteur.
+    const listener = type === 6 ? name : name === "bind" ? argument : undefined
+    if ((type === 7 && name === "on") || /^on[A-Z]/.test(listener ?? "")) {
+      const written = listener
+        ? `${listener.charAt(2).toLowerCase()}${listener.slice(3)}`
+        : argument
+      if (!written) continue
+      const event = written.includes(":")
+        ? written.replace(
+            /:(.+)$/,
+            (/** @type {string} */ _, /** @type {string} */ n) => `:${camel(n)}`,
+          )
+        : camel(written)
+      if (!component.events.includes(event) && !DOM_EVENT.test(written))
         report(
           attribute,
           "evenement-inconnu",
           `${title} n'émet pas ${event}. Événements : ${component.events.join(", ") || "aucun"}.`,
         )
-      if (event === "click" && VALUE_CONTROLS.includes(title))
+      if (["click", "change", "input"].includes(event) && VALUE_CONTROLS.includes(title))
         report(
           attribute,
-          "evenement-clic",
-          `Sur ${title}, écoutez update:modelValue : @click ne donne pas la valeur choisie.`,
+          "evenement-natif",
+          `Sur ${title}, écoutez update:modelValue : @${event} ne donne pas la valeur choisie.`,
         )
       continue
     }
@@ -95,7 +141,8 @@ function checkUse(element, component) {
     const written = model ? (argument ?? "modelValue") : type === 6 ? name : argument
     const prop = camel(written)
     const contract = props.get(prop)
-    given[prop] = model ? undefined : literalOf(attribute)
+    const values = model ? [] : literalsOf(attribute)
+    given[prop] = values.length === 1 ? values[0] : undefined
     if (model && !component.events.includes(`update:${prop}`)) {
       report(
         attribute,
@@ -119,17 +166,15 @@ function checkUse(element, component) {
         )
       continue
     }
-    const value = given[prop]
-    if (
-      contract.values &&
-      value !== undefined &&
-      !contract.values.map(String).includes(String(value))
-    )
-      report(
-        attribute,
-        "valeur-de-prop",
-        `${title} : ${written}="${value}" n'existe pas. Valeurs : ${contract.values.join(", ")}.`,
-      )
+    for (const value of values)
+      if (!fits(contract, value))
+        report(
+          attribute,
+          "valeur-de-prop",
+          contract.values
+            ? `${title} : ${written}="${value}" n'existe pas. Valeurs : ${contract.values.join(", ")}.`
+            : `${title} : ${written} attend un ${contract.type === "boolean" ? "booléen" : "nombre"}, pas la chaîne "${value}". Écrivez :${written}="…".`,
+        )
   }
 
   if (!spread)
@@ -156,54 +201,47 @@ function checkUse(element, component) {
 
 /**
  * @param {Json} node
- * @param {Map<string, Json>} components
+ * @param {(tag: string) => Json | undefined} find
  * @param {Json} catalog
- * @param {Problem[]} problems
+ * @param {(Problem & { tag: number })[]} problems
  */
-function walk(node, components, catalog, problems) {
+function walk(node, find, catalog, problems) {
   if (node.type === 1) {
-    const component = components.get(flat(node.tag))
-    if (component) problems.push(...checkUse(node, component))
+    const tag = node.loc.start.line
+    const add = (/** @type {Problem[]} */ list) =>
+      problems.push(...list.map((problem) => ({ ...problem, tag })))
+    // `<button>` reste du HTML, même dans un fichier qui importe Button.
+    const component = node.tagType === 1 ? find(node.tag) : undefined
+    if (component) add(checkUse(node, component))
     for (const attribute of node.props) {
       const line = attribute.loc.start.line
       const name = attribute.type === 6 ? attribute.name : attribute.arg?.content
       const text = attribute.type === 6 ? attribute.value?.content : attribute.exp?.content
       if (!text) continue
-      if (name === "style") {
-        problems.push(...checkTokens(text, catalog, line))
-        // `style="gap: 8px"` et `:style="{ gap: '8px' }"` se lisent de la même façon.
-        for (const [, property = "", value = ""] of text.matchAll(
-          /["']?([\w-]+)["']?\s*:\s*((?:["'`][^"'`]*["'`]|[^;,{}])+)/g,
-        ))
-          problems.push(
-            ...checkDeclaration(
-              property.replace(
-                /[A-Z]/g,
-                (/** @type {string} */ letter) => `-${letter.toLowerCase()}`,
-              ),
-              value,
-              line,
-              catalog,
-            ),
-          )
+      if (name === "class") add(checkTailwind(text, line, catalog))
+      if (name !== "style") continue
+      if (attribute.type === 6) {
+        add(checkStyle(text, catalog, line))
+        continue
       }
-      // Valeurs arbitraires de Tailwind : `p-[13px]`, `bg-[#0556d0]`.
-      if (name === "class")
-        for (const [found] of text.matchAll(
-          /[\w:/-]+-\[(?:#[0-9a-f]{3,8}|\d*\.?\d+(?:px|rem|em))\]/gi,
-        ))
-          problems.push({
+      add(checkTokens(text, catalog, line))
+      for (const [, property = "", , value = ""] of text.matchAll(
+        /["']?((?!\d)[\w-]+)["']?\s*:\s*(["'`])((?:(?!\2).)*)\2/g,
+      ))
+        add(
+          checkDeclaration(
+            property.replace(/[A-Z]/g, (/** @type {string} */ c) => `-${c.toLowerCase()}`),
+            value.replace(/\$\{[^}]*\}/g, "x"),
             line,
-            rule: "valeur-en-dur",
-            level: "error",
-            message: `Classe ${found} : valeur en dur. Prenez une classe du thème Tailwind de Roadtrip.`,
-          })
+            catalog,
+          ),
+        )
     }
   }
-  for (const child of node.children ?? []) walk(child, components, catalog, problems)
+  for (const child of node.children ?? []) walk(child, find, catalog, problems)
 }
 
-/** Une ligne se dispense du contrôle avec une raison, sur elle ou juste au-dessus. */
+/** Une dispense vaut sur sa ligne, sur la suivante et, dans un template, sur toute la balise. */
 const IGNORE = /waypoint-ignore\s*:\s*(?!\*\/|-->)\S/
 const COMMENT_LINE = /^\s*(?:\/\*|\/\/|<!--)/
 
@@ -211,45 +249,69 @@ const COMMENT_LINE = /^\s*(?:\/\*|\/\/|<!--)/
  * @param {string} source
  * @param {string} file nom du fichier, pour son extension
  * @param {Json} catalog
+ * @param {{ global?: boolean }} [options] `global` : les composants sont enregistrés pour toute
+ *   l'application ou réexportés, donc reconnus à leur nom sans import du package.
  * @returns {{ problems: Problem[], ignored: number }}
  */
-export function checkSource(source, file, catalog) {
-  /** @type {Problem[]} */
-  let problems = []
-  if (/\.(?:css|scss|less)$/.test(file))
-    problems = checkStyle(source, catalog, 1, !file.endsWith(".css"))
+export function checkSource(source, file, catalog, { global = false } = {}) {
+  /** @type {(Problem & { tag?: number })[]} */
+  const problems = []
+  const style = file.match(/\.(css|scss|less)$/)?.[1]
+  const skipped = (/** @type {number} */ line, /** @type {string} */ what) =>
+    problems.push({
+      line,
+      rule: "non-controle",
+      level: "warning",
+      message: `${what} : ce bloc n'est pas contrôlé.`,
+    })
+  if (style) problems.push(...checkStyle(source, catalog, 1, style))
   else if (file.endsWith(".vue")) {
     const { descriptor, errors } = parse(source, { filename: file, sourceMap: false })
-    for (const error of errors)
-      problems.push({
-        line: /** @type {Json} */ (error).loc?.start.line ?? 1,
-        rule: "lecture",
-        level: "error",
-        message: `Fichier illisible : ${error.message}`,
-      })
-    const script = `${descriptor.script?.content ?? ""}\n${descriptor.scriptSetup?.content ?? ""}`
-    const byName = new Map(catalog.components.map((/** @type {Json} */ c) => [c.component, c]))
-    const used = new Map()
-    for (const [alias, name] of importsOf(script))
-      if (byName.has(name)) used.set(flat(alias), byName.get(name))
-    if (descriptor.template?.ast) walk(descriptor.template.ast, used, catalog, problems)
-    for (const block of [descriptor.script, descriptor.scriptSetup])
-      if (block) problems.push(...checkTokens(block.content, catalog, block.loc.start.line))
-    for (const style of descriptor.styles)
-      problems.push(
-        ...checkStyle(
-          style.content,
-          catalog,
-          style.loc.start.line,
-          !!style.lang && style.lang !== "css",
-        ),
-      )
-  } else problems = checkTokens(source, catalog)
+    const { template } = descriptor
+    // Un fichier sans template ni script n'est pas une erreur de Roadtrip.
+    if (template || descriptor.script || descriptor.scriptSetup)
+      for (const error of errors)
+        problems.push({
+          line: /** @type {Json} */ (error).loc?.start.line ?? 1,
+          rule: "lecture",
+          level: "error",
+          message: `Fichier illisible : ${error.message}`,
+        })
+    const scripts = [descriptor.script, descriptor.scriptSetup].flatMap((block) => block ?? [])
+    const imports = importsOf(scripts.map((block) => block.content).join("\n"))
+    const named = (/** @type {string | undefined} */ name) =>
+      catalog.components.find((/** @type {Json} */ c) => flat(c.component) === flat(name ?? ""))
+    const aliases = new Map([...imports].map(([alias, name]) => [flat(alias), name]))
+    const find = (/** @type {string} */ tag) => {
+      const [space, member] = tag.split(".")
+      if (member) return imports.has(`${space}.*`) ? named(member) : undefined
+      return named(aliases.get(flat(tag)) ?? (global ? tag : undefined))
+    }
+    if (template?.lang && template.lang !== "html")
+      skipped(template.loc.start.line, `Template ${template.lang}`)
+    else if (template?.ast)
+      walk(template.ast, find, catalog, /** @type {(Problem & { tag: number })[]} */ (problems))
+    for (const block of scripts)
+      problems.push(...checkTokens(withoutComments(block.content), catalog, block.loc.start.line))
+    for (const { content, loc, lang = "css" } of descriptor.styles)
+      if (["css", "postcss", "scss", "less"].includes(lang))
+        problems.push(...checkStyle(content, catalog, loc.start.line, lang))
+      else skipped(loc.start.line, `Style ${lang}`)
+  } else problems.push(...checkTokens(withoutComments(source), catalog))
 
   const lines = source.split("\n")
-  const kept = problems.filter(({ line }) => {
-    const above = lines[line - 2] ?? ""
-    return !IGNORE.test(lines[line - 1] ?? "") && !(COMMENT_LINE.test(above) && IGNORE.test(above))
-  })
-  return { problems: kept.sort((a, b) => a.line - b.line), ignored: problems.length - kept.length }
+  const above = (/** @type {number} */ line) => {
+    const text = lines[line - 2] ?? ""
+    return COMMENT_LINE.test(text) && IGNORE.test(text)
+  }
+  const kept = problems.filter(
+    ({ line, tag }) =>
+      !IGNORE.test(lines[line - 1] ?? "") && !above(line) && !(tag !== undefined && above(tag)),
+  )
+  return {
+    problems: kept
+      .map(({ line, rule, level, message }) => ({ line, rule, level, message }))
+      .sort((a, b) => a.line - b.line),
+    ignored: problems.length - kept.length,
+  }
 }
