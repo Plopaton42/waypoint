@@ -7,7 +7,7 @@ import Price from "../../components/price/Price.vue"
 import ProductCard from "../../components/product-card/ProductCard.vue"
 import Tread from "../screens/tire-shop/Tread.vue"
 import wheel from "./img/roue-nuit.webp"
-import { day } from "./booking"
+import { day, DAYS } from "./booking"
 import Grid from "./Grid.vue"
 import { boxOf } from "./photos"
 import { find, fourFrom, products, type Product } from "./products"
@@ -52,7 +52,9 @@ const rest = products.filter((product) => !stars.includes(product)).slice(1, 5)
     <a class="door door--four" href="#/boutique/pneus?quantite=4">
       <span>
         <strong>Les quatre, montés</strong>
-        <Price size="lg" :amount="fourFrom" label="dès" class="door__price" />
+        <span class="door__price"
+          ><span class="muted">dès</span><Price size="lg" :amount="fourFrom"
+        /></span>
       </span>
       <span class="door__treads" aria-hidden="true">
         <Tread v-for="shape in ['vee', 'asym', 'sport', 'rib']" :key="shape" :name="shape" />
@@ -75,7 +77,7 @@ const rest = products.filter((product) => !stars.includes(product)).slice(1, 5)
         v-model="day"
         start="2027-01-04"
         format="day/month"
-        :count="6"
+        :count="DAYS"
         today="2026-12-31"
         fill
         aria-label="Jour du rendez-vous"

@@ -12,7 +12,7 @@ import Banner from "./Banner.vue"
 import Grid from "./Grid.vue"
 import { boxOf } from "./photos"
 import { products, shelves, type Kind } from "./products"
-import { query } from "./search"
+import { choices, matches, query } from "./search"
 import { useNarrow } from "./useNarrow"
 
 const narrow = useNarrow()
@@ -20,22 +20,19 @@ const props = defineProps<{ kind: Kind; params: URLSearchParams }>()
 const Sort = icon("arrow-up-down")
 const shelf = computed(() => shelves[props.kind])
 const all = computed(() => products.filter((product) => product.kind === props.kind))
-const picked = ref<Record<string, string[]>>(
-  props.params.has("saison") ? { season: [props.params.get("saison") ?? ""] } : {},
-)
+const picked = computed({
+  get: () => choices[props.kind].picked,
+  set: (value) => (choices[props.kind].picked = value),
+})
+const season = props.params.get("saison")
+if (season) picked.value = { season: [season] }
 const quantity = ref(props.params.get("quantite") ?? "1")
 const fitted = ref(props.params.has("quantite"))
-const sort = ref("popular")
-const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
-const found = computed(() =>
-  all.value.filter((product) =>
-    plain(query.value)
-      .split(/\s+/)
-      .every((word) =>
-        plain(`${product.brand} ${product.title} ${product.description}`).includes(word),
-      ),
-  ),
-)
+const sort = computed({
+  get: () => choices[props.kind].sort,
+  set: (value) => (choices[props.kind].sort = value),
+})
+const found = computed(() => all.value.filter(matches))
 /** « Ou » dans un filtre, « et » entre les filtres. */
 const passes = (traits: Record<string, string>, ignore?: string) =>
   shelf.value.filters.every(({ id }) => {

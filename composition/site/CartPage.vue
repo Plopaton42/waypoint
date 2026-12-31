@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue"
+import { computed, ref } from "vue"
 import Breadcrumb from "../../components/breadcrumb/Breadcrumb.vue"
 import Button from "../../components/button/Button.vue"
 import Card from "../../components/card/Card.vue"
@@ -20,12 +20,18 @@ const ideas = computed(() =>
     )
     .slice(0, 4),
 )
+const heading = ref<HTMLElement>()
+/** Le bouton disparaît avec sa ligne : le focus revient au titre du panier. */
+const drop = (id: string) => {
+  remove(id)
+  heading.value?.focus()
+}
 </script>
 
 <template>
   <div class="plain-title">
     <Breadcrumb :items="[{ label: 'Accueil', href: '#/boutique' }, { label: 'Mon panier' }]" />
-    <h1>Mon panier</h1>
+    <h1 ref="heading" tabindex="-1">Mon panier</h1>
   </div>
   <EmptyState
     v-if="!cart.length"
@@ -74,7 +80,7 @@ const ideas = computed(() =>
               variant="ghost"
               label="Retirer"
               :aria-label="`Retirer ${line.product.title}`"
-              @click="remove(line.product.id)"
+              @click="drop(line.product.id)"
             />
           </div>
         </Card>

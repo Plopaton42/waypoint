@@ -18,24 +18,43 @@ import Lineup from "./Lineup.vue"
 import ListPage from "./ListPage.vue"
 import { euros, find } from "./products"
 import ProductPage from "./ProductPage.vue"
-import { query } from "./search"
+import { query, shelfFor } from "./search"
 import "./site.css"
-import { added, cart, change, count, total } from "./store"
+import { added, cart, change, count, MAX, total } from "./store"
 
 const read = () => window.location.hash.replace(/^#\/boutique\/?/, "")
 const route = ref(read())
 const main = ref<HTMLElement>()
+/** L'onglet porte le nom de la page (WCAG 2.4.2). */
+const initial = document.title
+const name = () => {
+  const title = path.value && main.value?.querySelector("h1")?.textContent?.trim()
+  document.title = `${title || "Accueil"} · Démonstration Roadtrip`
+}
+let searching = false
 const sync = async () => {
   if (!window.location.hash.startsWith("#/boutique")) return
+  // Une recherche ne suit pas dans un autre rayon, sauf si c'est elle qui y mène.
+  const before = path.value
   route.value = read()
+  const shelfChanged = before !== path.value && ["pneus", "coffres"].includes(path.value)
+  if (shelfChanged && !searching && !before.startsWith("produit/")) query.value = ""
+  searching = false
   added.value = undefined
   burger.value = false
   await nextTick()
   window.scrollTo(0, 0)
+  name()
   main.value?.focus({ preventScroll: true })
 }
-onMounted(() => window.addEventListener("hashchange", sync))
-onBeforeUnmount(() => window.removeEventListener("hashchange", sync))
+onMounted(() => {
+  name()
+  window.addEventListener("hashchange", sync)
+})
+onBeforeUnmount(() => {
+  document.title = initial
+  window.removeEventListener("hashchange", sync)
+})
 const path = computed(() => route.value.split("?")[0] ?? "")
 const params = computed(() => new URLSearchParams(route.value.split("?")[1]))
 const product = computed(() => find(path.value.replace("produit/", "")))
@@ -56,7 +75,10 @@ const current = (href: string) => href.replace("#/boutique/", "") === path.value
 const line = computed(() => cart.value.find((item) => item.product.id === added.value?.id))
 const shelf = computed(() => links.find((link) => current(link.href))?.label)
 const search = () => {
-  if (path.value !== "pneus" && path.value !== "coffres") window.location.hash = "#/boutique/pneus"
+  const shelf = shelfFor(path.value)
+  if (shelf === path.value) return
+  searching = true
+  window.location.hash = `#/boutique/${shelf}`
 }
 const trust = [
   { icon: icon("shipping-checked"), text: "Livraison gratuite en centre" },
@@ -156,7 +178,7 @@ const trust = [
     <Drawer v-model:open="burger" title="Rayons" side="auto">
       <ul class="menu">
         <li v-for="link in links" :key="link.href">
-          <a :href="link.href">{{ link.label }}</a>
+          <a :href="link.href" @click="burger = false">{{ link.label }}</a>
         </li>
       </ul>
     </Drawer>
@@ -171,7 +193,10 @@ const trust = [
         <div class="added__line">
           <div>
             <h3>{{ line.product.brand }} {{ line.product.title }}</h3>
-            <p class="muted">{{ line.quantity }} × {{ euros(line.product.price) }}</p>
+            <p class="muted">
+              {{ line.quantity }} × {{ euros(line.product.price)
+              }}<template v-if="line.quantity === MAX">, le maximum par commande</template>
+            </p>
           </div>
           <Price :amount="line.quantity * line.product.price" />
         </div>
@@ -193,7 +218,12 @@ const trust = [
       <template #footer>
         <div class="added__actions">
           <p class="added__total">Total du panier, {{ count }} articles<Price :amount="total" /></p>
-          <Button size="lg" label="Voir le panier" href="#/boutique/panier" />
+          <Button
+            size="lg"
+            label="Voir le panier"
+            href="#/boutique/panier"
+            @click="added = undefined"
+          />
           <Button size="lg" variant="secondary" label="Continuer" @click="added = undefined" />
         </div>
       </template>

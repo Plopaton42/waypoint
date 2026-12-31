@@ -349,8 +349,15 @@
 .door strong {
   font: var(--rt-text-fluid-sub-heading-sm-700-sub-heading-large);
 }
-.door__price .rt-price__label {
-  order: -1;
+.door__price {
+  display: flex;
+  align-items: baseline;
+  gap: var(--rt-dimension-gap-8);
+}
+/* Un texte qui reçoit le focus par le code n'est pas un contrôle : pas d'anneau. */
+.booking__done,
+.plain-title h1 {
+  outline: none;
 }
 .door__treads {
   position: absolute;
@@ -931,4 +938,38 @@
 }
 .booking .lineup {
   height: 104px;
+}
+
+/* Téléphone étroit et zoom à 400 % : le texte et l'achat passent avant l'image (WCAG 1.4.10). */
+@media (width < 640px) {
+  .door {
+    padding-inline: var(--rt-dimension-padding-x-18);
+  }
+  .door > span:first-child {
+    max-width: 58%;
+  }
+  .door__treads {
+    right: 12px;
+  }
+  .door__treads .tread {
+    width: 52px;
+  }
+  .door--box img {
+    right: -90px;
+  }
+}
+@media (width < 380px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero > img {
+    right: -210px;
+  }
+  .hero__car {
+    max-width: 190px;
+  }
+  .product__add,
+  .site .product__delivery {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
 }

@@ -5,6 +5,8 @@ export const centers = [
   { value: "englos", label: "Norauto Englos", description: "À 6 km, ouvert jusqu'à 20 h" },
   { value: "seclin", label: "Norauto Seclin", description: "À 14 km, ouvert jusqu'à 19 h" },
 ]
+/** Les jours proposés, les mêmes sur l'accueil et sur la page de rendez-vous. */
+export const DAYS = 5
 export const center = ref("lomme")
 export const day = ref("2027-01-04")
 export const time = ref("09:30")
