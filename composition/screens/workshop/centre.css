@@ -672,9 +672,9 @@
   inset-block: 5px;
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   overflow: hidden;
-  padding: 0 8px 0 5px;
+  padding: 0 5px 0 4px;
   border: 0;
   border-radius: 99px;
   background: var(--sheet);
