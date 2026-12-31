@@ -191,7 +191,12 @@ describe("lectures du catalogue", () => {
   })
 
   it("dit ce qui n'existe pas encore au lieu de rendre un composant sans rapport", () => {
-    const field = listComponents(catalog, { query: "champ texte" })
+    const without = {
+      ...catalog,
+      components: catalog.components.filter((c: { name: string }) => c.name !== "text-field"),
+      missing: [{ need: "champ de saisie", keywords: ["champ texte"] }],
+    }
+    const field = listComponents(without, { query: "champ texte" })
     expect(field.components).toEqual([])
     expect(field.missing?.[0].need).toBe("champ de saisie")
     expect(field.available).toContain("button")

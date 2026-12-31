@@ -5,6 +5,15 @@
   "status": "draft",
   "category": "form",
   "summary": "Champ de saisie d'une ligne : un libellé, une aide, une valeur, et une erreur qui dit comment la corriger.",
+  "keywords": [
+    "champ de saisie",
+    "champ texte",
+    "input",
+    "saisie",
+    "recherche",
+    "mot de passe",
+    "formulaire"
+  ],
   "props": [
     {
       "name": "size",
