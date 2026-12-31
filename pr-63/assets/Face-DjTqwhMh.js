@@ -1,0 +1,1 @@
+import{$ as e,At as t,Nt as n,ft as r,nt as i}from"./index-DrY7VegV.js";import{f as a}from"./common-kyWpSEch.js";var o=[`data-hue`],s=i({__name:`Face`,props:{id:{}},setup(i){let s=i,c=a.findIndex(e=>e.id===s.id);return(i,s)=>(r(),e(`span`,{class:`ws-face`,"data-hue":t(c),"aria-hidden":`true`},n(t(a)[t(c)]?.initials),9,o))}});export{s as t};
