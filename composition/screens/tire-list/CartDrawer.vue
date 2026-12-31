@@ -58,11 +58,7 @@ watch(open, (value) => {
     />
     <template v-else-if="step === 'cart'">
       <ul class="cart">
-        <li
-          v-for="line in cart.detail.value"
-          :key="line.tire.id"
-          :data-tone="line.tire.refurbished ? 'green' : line.tire.season === 'Été' ? 'sun' : 'blue'"
-        >
+        <li v-for="line in cart.detail.value" :key="line.tire.id">
           <img :src="line.tire.photo" alt="" width="405" height="560" />
           <div class="cart__name">
             <strong>{{ line.tire.brand }} {{ line.tire.model }}</strong>

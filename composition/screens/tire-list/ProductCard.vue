@@ -7,7 +7,7 @@ import { icon } from "../../icons"
 import RollingText from "../../RollingText.vue"
 import { euros, type Tire } from "./data"
 
-const props = defineProps<{ tire: Tire; pack: number; fitted: boolean }>()
+const props = defineProps<{ tire: Tire; pack: number; fitted: boolean; compact?: boolean }>()
 const emit = defineEmits<{ add: [tire: Tire] }>()
 const Star = icon("star")
 const Check = icon("check-wide")
@@ -33,11 +33,7 @@ const intent = computed(() => (props.tire.refurbished ? "success" : "info"))
 </script>
 
 <template>
-  <article
-    class="product"
-    :data-tone="tire.refurbished ? 'green' : tire.season === 'Été' ? 'sun' : 'blue'"
-    :data-deal="tire.highlight === '1er prix' || undefined"
-  >
+  <article class="product">
     <div class="product__photo">
       <img :src="tire.photo" alt="" width="405" height="560" loading="lazy" />
       <Tag
@@ -94,7 +90,8 @@ const intent = computed(() => (props.tire.refurbished ? "success" : "info"))
       <Button
         class="product__add"
         :class="{ 'product__add--done': added }"
-        size="lg"
+        :size="compact ? 'md' : 'lg'"
+        :icon-only="compact"
         :label="added ? 'Ajouté' : 'Ajouter'"
         :aria-label="`Ajouter ${pack} pneu${pack > 1 ? 's' : ''} ${tire.brand} ${tire.model} au panier`"
         :leading-icon="added ? Check : Cart"

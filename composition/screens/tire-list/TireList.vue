@@ -4,27 +4,30 @@ import { computed, nextTick, ref } from "vue"
 import Button from "../../../components/button/Button.vue"
 import Drawer from "../../../components/drawer/Drawer.vue"
 import EmptyState from "../../../components/empty-state/EmptyState.vue"
-import Popover from "../../../components/popover/Popover.vue"
 import FilterSelect from "../../../components/filter-select/FilterSelect.vue"
-import Switch from "../../../components/switch/Switch.vue"
-import TabBar from "../../../components/tab-bar/TabBar.vue"
 import { icon } from "../../icons"
+import RollingText from "../../RollingText.vue"
 import CartDrawer from "./CartDrawer.vue"
 import { euros, groups, sorts, tires, type Tire } from "./data"
 import FilterPanel from "./FilterPanel.vue"
+import PriceMode from "./PriceMode.vue"
 import ProductCard from "./ProductCard.vue"
 import SiteFooter from "./SiteFooter.vue"
 import SiteHeader from "./SiteHeader.vue"
+import snow from "./img/neige.webp"
+import pile from "./img/pile.webp"
 import { useCart } from "./useCart"
+import VehicleCard from "./VehicleCard.vue"
 import "./tire-list.css"
+import "./looks.css"
 
-const Car = icon("vehicule-car-ok")
 const Filter = icon("navigation-filter")
 const Sort = icon("arrow-up-down")
 const Cross = icon("navigation-close")
 const Mountain = icon("mountain-snow")
 
-defineProps<{ header?: "plein" }>()
+// Trois directions à comparer sur la même page : photo, bleu, lignes.
+const { look = "photo" } = defineProps<{ look?: "photo" | "bleu" | "lignes" }>()
 const picked = ref<string[]>([])
 const sort = ref("popular")
 const pack = ref("1")
@@ -100,27 +103,41 @@ const toggle = (key: string) => {
     ? picked.value.filter((item) => item !== key)
     : [...picked.value, key]
 }
-const print = computed(() =>
-  picked.value.includes("season:Été") && !picked.value.includes("season:4 saisons")
-    ? "asym"
-    : "vee",
+// Les raccourcis sous l'image : chacun pose un filtre et annonce son premier prix.
+const quick = ["season:4 saisons", "season:Été", "more:Premier prix", "more:Reconditionné"].map(
+  (key) => {
+    const [id, label = ""] = key.split(":")
+    const test = groups
+      .find((group) => group.id === id)
+      ?.options.find((option) => option.label === label)?.test
+    return {
+      key,
+      label,
+      from: Math.min(...tires.filter((tire) => test?.(tire)).map((tire) => tire.price)),
+    }
+  },
 )
-const tiles = [
-  { key: "season:4 saisons", label: "4 saisons", tone: "blue", photo: 1 },
-  { key: "season:Été", label: "Été", tone: "sun", photo: 5 },
-  { key: "more:Premier prix", label: "Premier prix", tone: "yellow", photo: 3 },
-  { key: "more:Reconditionné", label: "Reconditionné", tone: "green", photo: 9 },
-].map((tile) => {
-  const [group, label] = tile.key.split(":")
-  const test = groups
-    .find((item) => item.id === group)
-    ?.options.find((option) => option.label === label)?.test
-  return {
-    ...tile,
-    photo: tires[tile.photo]?.photo ?? "",
-    from: Math.min(...tires.filter((tire) => test?.(tire)).map((tire) => tire.price)),
-  }
-})
+/** Le premier prix de la liste affichée, pour la quantité et le montage choisis. */
+const offerAt = look === "bleu" ? 8 : look === "lignes" ? 3 : 6
+const cheapest = computed(
+  () =>
+    Math.min(...shown.value.map((tire) => tire.price + (fitted.value ? tire.fitting : 0))) *
+    Number(pack.value),
+)
+/** L'offre de la liste : quatre pneus montés, tous les prix de la page se recalculent. */
+const four = Math.min(...tires.map((tire) => tire.price + tire.fitting)) * 4
+const showFour = () => {
+  pack.value = "4"
+  fitted.value = true
+  sort.value = "cheap"
+  goToList()
+}
+/** L'offre s'intercale dans la liste complète, tant qu'on n'a ni filtré ni choisi quatre pneus. */
+const rows = computed<(Tire | undefined)[]>(() =>
+  shown.value.length < tires.length || pack.value === "4"
+    ? shown.value
+    : [...shown.value.slice(0, offerAt), undefined, ...shown.value.slice(offerAt)],
+)
 const results = computed(() => `${shown.value.length} pneu${shown.value.length > 1 ? "s" : ""}`)
 const add = (tire: Tire) => {
   cart.add(tire, Number(pack.value), fitted.value)
@@ -136,7 +153,7 @@ const size = [
 </script>
 
 <template>
-  <div class="shop" :data-header="header">
+  <div class="shop" :data-look="look">
     <SiteHeader
       v-model:query="query"
       :count="cart.count.value"
@@ -146,9 +163,15 @@ const size = [
       @search="goToList"
     />
     <main>
-      <div class="hero" :data-print="print">
-        <!-- L'empreinte du pneu : quatre saisons par défaut, été quand on choisit l'été. -->
-        <span :key="print" class="hero__print" aria-hidden="true" />
+      <div class="hero">
+        <img
+          v-if="look === 'photo'"
+          class="hero__photo"
+          :src="snow"
+          alt=""
+          width="2880"
+          height="576"
+        />
         <div class="page-width">
           <nav class="crumbs" aria-label="Fil d'Ariane">
             <ol>
@@ -162,71 +185,44 @@ const size = [
             <div class="hero__title">
               <h1>Pneus 205/55 R16 91V</h1>
               <p>Livrés ou montés dans votre centre, à partir de 48,90&nbsp;€.</p>
-              <section class="vehicle" aria-label="Mon véhicule">
-                <Car />
-                <p><strong>Peugeot 308</strong><span>Compatible, avant et arrière</span></p>
-                <Popover align="end" aria-label="Mon véhicule">
-                  <template #trigger><Button variant="ghost" size="sm" label="Détails" /></template>
-                  <dl class="vehicle__detail">
-                    <div>
-                      <dt>Immatriculation</dt>
-                      <dd>AB-123-CD</dd>
-                    </div>
-                    <div>
-                      <dt>Avant</dt>
-                      <dd>205/55 R16 91V</dd>
-                    </div>
-                    <div>
-                      <dt>Arrière</dt>
-                      <dd>205/55 R16 91V</dd>
-                    </div>
-                    <div>
-                      <dt>Pression conseillée</dt>
-                      <dd>Sur l'étiquette de la portière</dd>
-                    </div>
-                  </dl>
-                </Popover>
-              </section>
+              <VehicleCard v-if="look !== 'lignes'" />
             </div>
-            <ul class="picks" aria-label="Choix rapides">
-              <li v-for="tile in tiles" :key="tile.key">
-                <button
-                  type="button"
-                  :data-tone="tile.tone"
-                  :aria-pressed="picked.includes(tile.key)"
-                  @click="toggle(tile.key)"
-                >
-                  <strong>{{ tile.label }}</strong>
-                  <span>dès {{ euros(tile.from) }}</span>
-                  <img :src="tile.photo" alt="" width="405" height="560" />
-                </button>
-              </li>
-            </ul>
           </div>
         </div>
       </div>
       <div class="page-width">
+        <ul class="quick" aria-label="Choix rapides">
+          <li v-for="item in quick" :key="item.key">
+            <button
+              type="button"
+              :aria-pressed="picked.includes(item.key)"
+              @click="toggle(item.key)"
+            >
+              <strong>{{ item.label }}</strong>
+              <span>dès {{ euros(item.from) }}</span>
+            </button>
+          </li>
+        </ul>
         <div class="shop-layout">
-          <aside class="shop-side" aria-label="Filtres">
+          <aside v-if="look === 'photo'" class="shop-side" aria-label="Filtres">
             <h2>Filtrer</h2>
             <FilterPanel :picked="picked" :counts="counts" @toggle="toggle" />
           </aside>
+          <aside v-else-if="look === 'lignes'" class="shop-setup" aria-label="Mon besoin">
+            <VehicleCard />
+            <PriceMode v-model:pack="pack" v-model:fitted="fitted" />
+            <p class="shop-setup__from">
+              <span>À partir de</span>
+              <strong><RollingText :text="euros(cheapest)" /></strong>
+              <span
+                >{{ pack === "1" ? "le pneu" : `les ${pack} pneus`
+                }}{{ fitted ? ", montage compris" : "" }}</span
+              >
+            </p>
+          </aside>
 
           <section ref="list" class="shop-list" aria-label="Résultats" tabindex="-1">
-            <div class="price-mode">
-              <span id="pack-label">Prix pour</span>
-              <TabBar
-                v-model="pack"
-                variant="secondary"
-                aria-label="Prix pour"
-                :items="[
-                  { value: '1', label: '1 pneu' },
-                  { value: '2', label: '2 pneus' },
-                  { value: '4', label: '4 pneus' },
-                ]"
-              />
-              <Switch v-model="fitted" size="xs" label="Montage compris" />
-            </div>
+            <PriceMode v-if="look !== 'lignes'" v-model:pack="pack" v-model:fitted="fitted" />
             <div class="toolbar">
               <p class="toolbar__count" role="status">{{ results }}</p>
               <Drawer v-model:open="filtersOpen" title="Filtrer" side="auto">
@@ -276,8 +272,21 @@ const size = [
             </ul>
 
             <TransitionGroup v-if="shown.length" tag="ul" name="grid" class="grid">
-              <li v-for="tire in shown" :key="tire.id">
-                <ProductCard :tire="tire" :pack="Number(pack)" :fitted="fitted" @add="add" />
+              <li v-for="tire in rows" :key="tire?.id ?? 'offer'" :class="{ offer: !tire }">
+                <ProductCard
+                  v-if="tire"
+                  :tire="tire"
+                  :pack="Number(pack)"
+                  :fitted="fitted"
+                  :compact="look === 'bleu'"
+                  @add="add"
+                />
+                <template v-else>
+                  <img :src="pile" alt="" width="2100" height="600" loading="lazy" />
+                  <h2>Les quatre, montés, dès {{ euros(four) }}</h2>
+                  <p>Équilibrage et valves compris, dans votre centre.</p>
+                  <Button label="Voir les prix pour 4 pneus" @click="showFour" />
+                </template>
               </li>
             </TransitionGroup>
             <EmptyState

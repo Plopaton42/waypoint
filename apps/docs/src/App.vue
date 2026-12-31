@@ -19,6 +19,12 @@ const sync = () => {
 onMounted(() => window.addEventListener("hashchange", sync))
 onBeforeUnmount(() => window.removeEventListener("hashchange", sync))
 const current = computed(() => entries.find((entry) => entry.contract.name === route.value))
+const looks: Record<string, "photo" | "bleu" | "lignes"> = {
+  pneus: "photo",
+  "pneus/bleu": "bleu",
+  "pneus/lignes": "lignes",
+}
+const look = computed(() => looks[route.value])
 const go = (id: string) => {
   query.value = ""
   window.location.hash = `#/${id}`
@@ -26,10 +32,8 @@ const go = (id: string) => {
 </script>
 
 <template>
-  <TireList
-    v-if="route === 'pneus' || route === 'pneus/plein'"
-    :header="route === 'pneus/plein' ? 'plein' : undefined"
-  />
+  <!-- Trois directions à comparer : #/pneus, #/pneus/bleu, #/pneus/lignes. -->
+  <TireList v-if="look" :key="look" :look="look" />
   <div v-else class="dev-shell">
     <header class="dev-header">
       <div class="dev-header__inner">
