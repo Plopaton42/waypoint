@@ -36,7 +36,7 @@ const intent = computed(() => (props.tire.refurbished ? "success" : "info"))
   <article class="product">
     <div class="product__photo">
       <img :src="tire.photo" alt="" width="405" height="560" loading="lazy" />
-      <Tag v-if="tire.highlight" :label="tire.highlight" :intent="intent" size="sm" />
+      <Tag v-if="tire.highlight" :label="tire.highlight" :intent="intent" size="md" />
     </div>
     <div class="product__body">
       <h3>
@@ -52,6 +52,10 @@ const intent = computed(() => (props.tire.refurbished ? "success" : "info"))
       <p class="product__season">
         <component :is="tire.season === 'Été' ? Sun : FourSeasons" />{{ tire.season
         }}<template v-if="tire.season !== 'Été'">, conforme loi montagne</template>
+      </p>
+      <p class="product__index">
+        205/55 R16 {{ tire.index
+        }}<template v-if="tire.warranty">, {{ tire.warranty.toLowerCase() }}</template>
       </p>
       <ul v-if="tire.fuel" class="product__label" aria-label="Étiquette européenne">
         <li>

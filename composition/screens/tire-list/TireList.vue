@@ -1,16 +1,16 @@
 <script setup lang="ts">
 // Liste de pneus d'un site marchand : on arrive avec sa dimension, on filtre, on compare, on ajoute.
-import { computed, ref } from "vue"
+import { computed, nextTick, ref } from "vue"
 import Button from "../../../components/button/Button.vue"
-import Checkbox from "../../../components/checkbox/Checkbox.vue"
 import Drawer from "../../../components/drawer/Drawer.vue"
 import EmptyState from "../../../components/empty-state/EmptyState.vue"
+import Popover from "../../../components/popover/Popover.vue"
 import FilterSelect from "../../../components/filter-select/FilterSelect.vue"
 import Switch from "../../../components/switch/Switch.vue"
 import TabBar from "../../../components/tab-bar/TabBar.vue"
 import { icon } from "../../icons"
-import RollingText from "../../RollingText.vue"
-import { euros, groups, services, sorts, tires, type Tire } from "./data"
+import CartDrawer from "./CartDrawer.vue"
+import { groups, sorts, tires, type Tire } from "./data"
 import FilterPanel from "./FilterPanel.vue"
 import ProductCard from "./ProductCard.vue"
 import SiteFooter from "./SiteFooter.vue"
@@ -22,8 +22,6 @@ const Car = icon("vehicule-car-ok")
 const Filter = icon("navigation-filter")
 const Sort = icon("arrow-up-down")
 const Cross = icon("navigation-close")
-const Plus = icon("navigation-add-more")
-const Less = icon("navigation-add-less")
 const Mountain = icon("mountain-snow")
 
 const picked = ref<string[]>([])
@@ -33,6 +31,44 @@ const fitted = ref(false)
 const filtersOpen = ref(false)
 const cartOpen = ref(false)
 const cart = useCart()
+const query = ref("")
+const list = ref<HTMLElement>()
+const chips = ref<HTMLElement>()
+
+// La recherche porte sur la marque, le modèle et la saison, sans accents ni casse.
+const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+const found = computed(() =>
+  tires.filter((tire) =>
+    plain(query.value)
+      .split(/\s+/)
+      .every((word) => plain(`${tire.brand} ${tire.model} ${tire.season}`).includes(word)),
+  ),
+)
+const goToList = async () => {
+  await nextTick()
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  list.value?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" })
+  list.value?.focus({ preventScroll: true })
+}
+/** Un lien du menu qui mène à cette page y pose son filtre. */
+const pickSeason = (season?: string) => {
+  query.value = ""
+  picked.value = season ? [`season:${season}`] : []
+  goToList()
+}
+const clear = () => {
+  picked.value = []
+  query.value = ""
+  goToList()
+}
+/** Retirer une puce garde le focus dans la rangée, ou le rend à la liste. */
+const removeChip = async (key: string) => {
+  const index = picked.value.indexOf(key)
+  toggle(key)
+  await nextTick()
+  const left = chips.value?.querySelectorAll<HTMLElement>("li > button")
+  ;(left?.[Math.min(index, left.length - 1)] ?? list.value)?.focus({ preventScroll: true })
+}
 
 // Un produit reste s'il répond à chaque groupe : « ou » dans un groupe, « et » entre les groupes.
 const passes = (tire: Tire, keys: string[], ignore?: string) =>
@@ -45,14 +81,16 @@ const counts = computed(() =>
     groups.flatMap((group) =>
       group.options.map((option) => [
         `${group.id}:${option.label}`,
-        tires.filter((tire) => option.test(tire) && passes(tire, picked.value, group.id)).length,
+        found.value.filter((tire) => option.test(tire) && passes(tire, picked.value, group.id))
+          .length,
       ]),
     ),
   ),
 )
 const shown = computed(() => {
-  const list = tires.filter((tire) => passes(tire, picked.value))
+  const list = found.value.filter((tire) => passes(tire, picked.value))
   if (sort.value === "cheap") return [...list].sort((a, b) => a.price - b.price)
+  if (sort.value === "dear") return [...list].sort((a, b) => b.price - a.price)
   if (sort.value === "rated") return [...list].sort((a, b) => b.rating - a.rating)
   return list
 })
@@ -77,7 +115,14 @@ const size = [
 
 <template>
   <div class="shop">
-    <SiteHeader :count="cart.count.value" :total="cart.total.value" @cart="cartOpen = true" />
+    <SiteHeader
+      v-model:query="query"
+      :count="cart.count.value"
+      :total="cart.total.value"
+      @cart="cartOpen = true"
+      @season="pickSeason"
+      @search="goToList"
+    />
     <main class="page-width">
       <nav class="crumbs" aria-label="Fil d'Ariane">
         <ol>
@@ -95,7 +140,27 @@ const size = [
         <section class="vehicle" aria-label="Mon véhicule">
           <Car />
           <p><strong>Peugeot 308</strong><span>Dimension compatible, avant et arrière</span></p>
-          <Button variant="ghost" size="sm" label="Modifier" />
+          <Popover align="end" aria-label="Mon véhicule">
+            <template #trigger><Button variant="ghost" size="sm" label="Détails" /></template>
+            <dl class="vehicle__detail">
+              <div>
+                <dt>Immatriculation</dt>
+                <dd>AB-123-CD</dd>
+              </div>
+              <div>
+                <dt>Avant</dt>
+                <dd>205/55 R16 91V</dd>
+              </div>
+              <div>
+                <dt>Arrière</dt>
+                <dd>205/55 R16 91V</dd>
+              </div>
+              <div>
+                <dt>Pression conseillée</dt>
+                <dd>Sur l'étiquette de la portière</dd>
+              </div>
+            </dl>
+          </Popover>
         </section>
       </div>
 
@@ -105,7 +170,7 @@ const size = [
           <FilterPanel :picked="picked" :counts="counts" @toggle="toggle" />
         </aside>
 
-        <section class="shop-list" aria-label="Résultats">
+        <section ref="list" class="shop-list" aria-label="Résultats" tabindex="-1">
           <div class="price-mode">
             <span id="pack-label">Prix pour</span>
             <TabBar
@@ -146,17 +211,26 @@ const size = [
             />
           </div>
 
-          <ul v-if="picked.length" class="chips" aria-label="Filtres actifs">
+          <ul v-if="picked.length || query" ref="chips" class="chips" aria-label="Filtres actifs">
+            <li v-if="query">
+              <button
+                type="button"
+                :aria-label="`Retirer la recherche ${query}`"
+                @click="query = ''"
+              >
+                « {{ query }} »<Cross />
+              </button>
+            </li>
             <li v-for="key in picked" :key="key">
               <button
                 type="button"
                 :aria-label="`Retirer ${key.split(':')[1]}`"
-                @click="toggle(key)"
+                @click="removeChip(key)"
               >
                 {{ key.split(":")[1] }}<Cross />
               </button>
             </li>
-            <li><Button variant="ghost" size="sm" label="Tout effacer" @click="picked = []" /></li>
+            <li><Button variant="ghost" size="sm" label="Tout effacer" @click="clear" /></li>
           </ul>
 
           <TransitionGroup v-if="shown.length" tag="ul" name="grid" class="grid">
@@ -169,7 +243,7 @@ const size = [
             title="Aucun pneu avec ces filtres"
             description="Retirez un filtre pour élargir la recherche."
           >
-            <template #actions><Button label="Tout effacer" @click="picked = []" /></template>
+            <template #actions><Button label="Tout effacer" @click="clear" /></template>
           </EmptyState>
         </section>
       </div>
@@ -185,7 +259,7 @@ const size = [
           <Button
             variant="outlined"
             label="Voir les pneus 4 saisons"
-            @click="picked = ['season:4 saisons']"
+            @click="pickSeason('4 saisons')"
           />
         </div>
         <div class="advice__size">
@@ -203,76 +277,6 @@ const size = [
     </main>
     <SiteFooter />
 
-    <Drawer v-model:open="cartOpen" title="Mon panier" side="auto">
-      <ul v-if="cart.detail.value.length" class="cart">
-        <li v-for="line in cart.detail.value" :key="line.tire.id">
-          <img :src="line.tire.photo" alt="" width="405" height="560" />
-          <div class="cart__name">
-            <strong>{{ line.tire.brand }} {{ line.tire.model }}</strong>
-            <span>205/55 R16 91V, {{ line.tire.season.toLowerCase() }}</span>
-          </div>
-          <div class="cart__quantity" role="group" :aria-label="`Quantité, ${line.tire.model}`">
-            <Button
-              icon-only
-              variant="tertiary"
-              size="sm"
-              label="Un pneu de moins"
-              :leading-icon="Less"
-              @click="cart.setQuantity(line.tire.id, line.quantity - 1)"
-            />
-            <RollingText :text="String(line.quantity)" />
-            <Button
-              icon-only
-              variant="tertiary"
-              size="sm"
-              label="Un pneu de plus"
-              :leading-icon="Plus"
-              @click="cart.setQuantity(line.tire.id, line.quantity + 1)"
-            />
-          </div>
-          <strong class="cart__price"
-            ><RollingText :text="euros(line.tire.price * line.quantity)"
-          /></strong>
-          <Checkbox
-            class="cart__fitting"
-            variant="card"
-            size="sm"
-            fill
-            :model-value="line.fitted"
-            label="Montage à Norauto Lomme"
-            :description="`${euros(line.tire.fitting)} par pneu, équilibrage et valve compris`"
-            @update:model-value="cart.setFitted(line.tire.id, $event)"
-          />
-        </li>
-      </ul>
-      <EmptyState
-        v-else
-        size="md"
-        title="Votre panier est vide"
-        description="Ajoutez un pneu pour voir le prix monté."
-      />
-      <section v-if="cart.detail.value.length" class="services">
-        <h3>À faire en même temps</h3>
-        <ul>
-          <li v-for="service in services" :key="service.id">
-            <Checkbox
-              variant="card"
-              size="sm"
-              fill
-              :model-value="cart.services.value.includes(service.id)"
-              :label="`${service.label}, ${euros(service.price)}`"
-              :description="service.hint"
-              @update:model-value="cart.toggleService(service.id)"
-            />
-          </li>
-        </ul>
-      </section>
-      <template v-if="cart.detail.value.length" #footer>
-        <div class="cart__total">
-          <span>Total</span><strong><RollingText :text="euros(cart.total.value)" /></strong>
-        </div>
-        <Button size="xl" label="Choisir mon créneau" />
-      </template>
-    </Drawer>
+    <CartDrawer v-model:open="cartOpen" :cart="cart" />
   </div>
 </template>

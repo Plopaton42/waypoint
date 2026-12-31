@@ -10,8 +10,8 @@ import RollingText from "../../RollingText.vue"
 import { euros, menu } from "./data"
 
 defineProps<{ count: number; total: number }>()
-defineEmits<{ cart: [] }>()
-const query = ref("")
+const emit = defineEmits<{ cart: []; season: [season?: string]; search: [] }>()
+const query = defineModel<string>("query", { required: true })
 const opened = ref<string>()
 const burger = ref(false)
 const Search = icon("search")
@@ -28,6 +28,21 @@ const away = (event: Event) => {
 }
 onMounted(() => document.addEventListener("pointerdown", away))
 onBeforeUnmount(() => document.removeEventListener("pointerdown", away))
+// Les liens de cette page agissent ; les autres rayons n'existent pas dans la démonstration.
+const seasons: Record<string, string | undefined> = {
+  "Tous les pneus": undefined,
+  "Pneus 4 saisons": "4 saisons",
+  "Pneus été": "Été",
+}
+const follow = (link: string) => {
+  opened.value = undefined
+  if (link in seasons) emit("season", seasons[link])
+}
+const escape = () => {
+  if (!opened.value) return
+  opened.value = undefined
+  bar.value?.querySelector<HTMLElement>('[aria-expanded="true"]')?.focus()
+}
 const leave = (event: FocusEvent) => {
   if (event.relatedTarget && !bar.value?.contains(event.relatedTarget as Node))
     opened.value = undefined
@@ -56,7 +71,7 @@ const leave = (event: FocusEvent) => {
         </ul>
       </Drawer>
       <a href="#" class="site-logo" aria-label="Norauto, accueil" @click.prevent>norauto</a>
-      <form class="site-search" role="search" @submit.prevent>
+      <form class="site-search" role="search" @submit.prevent="$emit('search')">
         <TextField
           v-model="query"
           type="search"
@@ -92,13 +107,7 @@ const leave = (event: FocusEvent) => {
         </button>
       </nav>
     </div>
-    <nav
-      ref="bar"
-      class="site-nav"
-      aria-label="Rayons"
-      @keydown.esc="opened = undefined"
-      @focusout="leave"
-    >
+    <nav ref="bar" class="site-nav" aria-label="Rayons" @keydown.esc="escape" @focusout="leave">
       <ul class="page-width">
         <li v-for="entry in menu" :key="entry.label">
           <button
@@ -114,7 +123,7 @@ const leave = (event: FocusEvent) => {
               <div class="page-width">
                 <ul v-for="(column, i) in entry.columns" :key="i">
                   <li v-for="link in column" :key="link">
-                    <a href="#" @click.prevent="opened = undefined">{{ link }}</a>
+                    <a href="#" @click.prevent="follow(link)">{{ link }}</a>
                   </li>
                 </ul>
                 <div v-if="entry.label === 'Pneus'" class="site-mega__push">
@@ -134,4 +143,15 @@ const leave = (event: FocusEvent) => {
       </ul>
     </nav>
   </header>
+  <!-- Sur mobile, la recherche défile avec la page : l'en-tête collant garde menu et panier. -->
+  <form class="site-search site-search--mobile" role="search" @submit.prevent="$emit('search')">
+    <TextField
+      v-model="query"
+      type="search"
+      size="md"
+      aria-label="Rechercher"
+      placeholder="Un pneu, une pièce, un service…"
+      :leading-icon="Search"
+    />
+  </form>
 </template>

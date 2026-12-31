@@ -11,6 +11,8 @@ export type Tire = {
   id: string
   brand: string
   model: string
+  /** Charge et vitesse : peut dépasser le 91V demandé, jamais l'inverse. */
+  index: string
   season: "4 saisons" | "Été"
   highlight?: string
   warranty?: string
@@ -28,13 +30,14 @@ export type Tire = {
 }
 
 const VALUE = "Meilleur rapport qualité / prix"
-const rows: Omit<Tire, "id">[] = [
+const rows: (Omit<Tire, "id" | "index"> & { index?: string })[] = [
   {
     brand: "Norauto",
     model: "4 Seasons 2",
+    index: "94V XL",
     season: "4 saisons",
     highlight: VALUE,
-    warranty: "Garantie 50 000 km",
+    warranty: "Garantie 50\u00a0000\u00a0km",
     rating: 4.5,
     reviews: 1010,
     fuel: "B",
@@ -66,7 +69,7 @@ const rows: Omit<Tire, "id">[] = [
     model: "Prevensys 5",
     season: "Été",
     highlight: VALUE,
-    warranty: "Garantie 50 000 km",
+    warranty: "Garantie 50\u00a0000\u00a0km",
     rating: 4.5,
     reviews: 440,
     fuel: "B",
@@ -211,6 +214,7 @@ const rows: Omit<Tire, "id">[] = [
   },
 ]
 export const tires: Tire[] = rows.map((row, index) => ({
+  index: "91V",
   ...row,
   id: String(index),
   photo: photos[`./img/${row.photo}.webp`] ?? "",
@@ -287,6 +291,7 @@ export const services = [
 export const sorts = [
   { value: "popular", label: "Popularité" },
   { value: "cheap", label: "Prix croissant" },
+  { value: "dear", label: "Prix décroissant" },
   { value: "rated", label: "Mieux notés" },
 ]
 

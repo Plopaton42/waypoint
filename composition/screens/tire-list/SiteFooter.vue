@@ -1,11 +1,18 @@
 <script setup lang="ts">
 import { ref } from "vue"
+import Alert from "../../../components/alert/Alert.vue"
 import Button from "../../../components/button/Button.vue"
 import TextField from "../../../components/text-field/TextField.vue"
 import { icon } from "../../icons"
 import { footer } from "./data"
 
 const email = ref("")
+const sent = ref(false)
+const wrong = ref(false)
+const subscribe = () => {
+  wrong.value = !/^\S+@\S+\.\S+$/.test(email.value)
+  sent.value = !wrong.value
+}
 const trust = [
   {
     icon: icon("shipping-checked"),
@@ -35,7 +42,7 @@ const trust = [
     </ul>
     <div class="site-footer__main">
       <div class="page-width">
-        <form class="site-news" @submit.prevent>
+        <form class="site-news" novalidate @submit.prevent="subscribe">
           <h2>Les bons plans, avant tout le monde</h2>
           <div>
             <TextField
@@ -43,11 +50,19 @@ const trust = [
               type="email"
               size="md"
               label="Votre e-mail"
+              :invalid="wrong"
+              error-message="Il manque une partie de l'adresse, par exemple camille@exemple.fr."
               autocomplete="email"
               placeholder="camille@exemple.fr"
             />
             <Button type="submit" size="lg" variant="secondary" label="S'inscrire" />
           </div>
+          <Alert
+            v-model:open="sent"
+            intent="success"
+            title="C'est noté"
+            description="Démonstration : aucun e-mail n'est enregistré."
+          />
         </form>
         <div class="site-links">
           <section v-for="column in footer" :key="column.title">
