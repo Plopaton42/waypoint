@@ -19,10 +19,10 @@ import {
   TODAY,
   capacity,
   daysOf,
+  gaps,
   merge,
   mondayOf,
   shift,
-  shifts,
   skills,
   slot,
   visitsOf,
@@ -32,7 +32,6 @@ import {
   type Wish,
 } from "./planning-data"
 import SideNav from "./SideNav.vue"
-import Toast from "./Toast.vue"
 import { hm, model, short, span, useWorkshop } from "./useWorkshop"
 import "./common.css"
 import "./centre.css"
@@ -71,7 +70,16 @@ watch(
 )
 const visits = (tech: Tech, day: Day) => book.value[key(tech, day)] ?? []
 const busy = (tech: Tech, day: Day) => visits(tech, day).reduce((sum, v) => sum + v.duration, 0)
-const left = (tech: Tech, day: Day) => Math.max(0, capacity(tech, day.date) - busy(tech, day))
+const open = (tech: Tech, day: Day) => gaps(tech, day.date, visits(tech, day), DAY.now)
+const room = (tech: Tech, day: Day) => {
+  const [first] = open(tech, day)
+  return first ? `Libre à ${hm(first.start)}` : "Complet"
+}
+/** Les jours passés se replient dès qu'il en reste à venir. */
+const slim = (day: Day) => day.past && days.value.some((other) => !other.past)
+const rate = (tech: Tech, day: Day) =>
+  Math.round((busy(tech, day) / capacity(tech, day.date)) * 100)
+const HOURS = [8, 12, 18]
 const load = (day: Day) => {
   const total = techs.reduce((sum, tech) => sum + capacity(tech, day.date), 0)
   return Math.round((techs.reduce((sum, tech) => sum + busy(tech, day), 0) / total) * 100)
@@ -139,7 +147,7 @@ const describe = (tech: Tech, day: Day) => {
   const start = offer(tech, day)
   return start !== undefined
     ? `Placer ${chosen.value?.customer} avec ${tech.first}, ${day.name} à ${hm(start)}`
-    : `${tech.first}, ${day.name} : ${count(tech, day)} véhicules, ${span(left(tech, day))} libres`
+    : `${tech.first}, ${day.name} : ${count(tech, day)} véhicules, ${room(tech, day)}`
 }
 </script>
 
@@ -184,9 +192,19 @@ const describe = (tech: Tech, day: Day) => {
       </header>
 
       <div class="pl-page">
-        <Card v-if="asks.length" size="md" bordered class="pl-asks" title="À placer">
+        <Card
+          v-if="asks.length || shop.toast.value"
+          size="md"
+          bordered
+          class="pl-asks"
+          title="À placer"
+        >
           <template #actions>
-            <span class="ce-note" role="status">{{
+            <span v-if="shop.toast.value && !chosen" class="pl-done" role="status">
+              {{ shop.toast.value.text }}
+              <Button variant="ghost" size="sm" label="Annuler" @click="shop.undo()" />
+            </span>
+            <span v-else class="ce-note" role="status">{{
               chosen
                 ? `Choisir une case pour la ${model(chosen.car)}`
                 : "Choisir une demande pour voir où elle passe"
@@ -228,15 +246,24 @@ const describe = (tech: Tech, day: Day) => {
                   :class="{
                     'is-today': day.date === TODAY,
                     'is-closed': day.closed,
-                    'is-past': day.past,
+                    'is-slim': slim(day),
                   }"
                 >
                   <span class="pl-day"
-                    ><b>{{ day.name }}</b> <span>{{ day.number }}</span></span
+                    ><b>{{ slim(day) ? `${day.name.slice(0, 3)}.` : day.name }}</b>
+                    {{ slim(day) ? day.number.split(" ")[0] : day.number }}</span
                   >
                   <span v-if="!day.closed" class="pl-load"
-                    ><i :style="{ '--v': load(day) / 100 }" />{{ load(day) }} %</span
+                    ><i v-if="!slim(day)" :style="{ '--v': load(day) / 100 }" />{{
+                      load(day)
+                    }}
+                    %</span
                   >
+                  <span v-if="!day.closed && !slim(day)" class="pl-hours" aria-hidden="true">
+                    <i v-for="h in HOURS" :key="h" :style="{ left: place(h * 60) }"
+                      >{{ h }}{{ h === 8 ? " h" : "" }}</i
+                    >
+                  </span>
                 </th>
               </tr>
             </thead>
@@ -255,7 +282,10 @@ const describe = (tech: Tech, day: Day) => {
                   <td v-if="day.closed && row === 0" :rowspan="techs.length" class="pl-closed">
                     <span><b>Fermé</b>{{ day.closed }}</span>
                   </td>
-                  <td v-else-if="!day.closed" :class="{ 'is-today': day.date === TODAY }">
+                  <td
+                    v-else-if="!day.closed"
+                    :class="{ 'is-today': day.date === TODAY, 'is-slim': slim(day) }"
+                  >
                     <Popover
                       :open="opened === key(tech, day)"
                       :aria-label="`${tech.first}, ${day.name}`"
@@ -267,7 +297,7 @@ const describe = (tech: Tech, day: Day) => {
                           type="button"
                           class="pl-cell"
                           :class="{
-                            'is-past': day.past,
+                            'is-slim': slim(day),
                             'is-narrowed': narrowed,
                             'is-off': chosen && offer(tech, day) === undefined,
                             'is-offer': offer(tech, day) !== undefined,
@@ -275,46 +305,54 @@ const describe = (tech: Tech, day: Day) => {
                           :disabled="!!chosen && offer(tech, day) === undefined"
                           :aria-label="describe(tech, day)"
                         >
-                          <span class="pl-strip">
-                            <i
-                              v-for="s in shifts(tech, day.date)"
-                              :key="`s${s.start}`"
-                              class="is-open"
-                              :style="{ left: place(s.start), width: wide(s.duration) }"
-                            />
-                            <i
-                              v-for="s in merge(visits(tech, day))"
-                              :key="`b${s.start}`"
-                              class="is-busy"
-                              :style="{ left: place(s.start), width: wide(s.duration) }"
-                            />
-                            <template v-for="visit in visits(tech, day)" :key="visit.id">
+                          <template v-if="slim(day)">{{ rate(tech, day) }} %</template>
+                          <template v-else>
+                            <span class="pl-strip">
                               <i
-                                v-if="visit.id === fresh || (narrowed && found(visit))"
-                                class="is-found"
-                                :style="{ left: place(visit.start), width: wide(visit.duration) }"
+                                v-for="s in merge(visits(tech, day))"
+                                :key="`b${s.start}`"
+                                class="is-busy"
+                                :style="{ left: place(s.start), width: wide(s.duration) }"
                               />
-                            </template>
-                            <i
-                              v-if="chosen && offer(tech, day) !== undefined"
-                              class="is-new"
-                              :style="{
-                                left: place(offer(tech, day)!),
-                                width: wide(chosen.duration),
-                              }"
-                            />
-                          </span>
-                          <span v-if="offer(tech, day) !== undefined" class="pl-sum">
-                            <b>{{ hm(offer(tech, day)!) }}</b>
-                            <span v-if="soonest === key(tech, day)">Le plus tôt</span>
-                          </span>
-                          <span v-else class="pl-sum">
-                            <span>{{ count(tech, day) }} véh.</span>
-                            <b v-if="!day.past && left(tech, day) >= 30"
-                              >{{ span(left(tech, day)) }}<em> libre</em></b
-                            >
-                            <span v-else-if="!day.past">Complet</span>
-                          </span>
+                              <template v-for="visit in visits(tech, day)" :key="visit.id">
+                                <i
+                                  v-if="visit.id === fresh || (narrowed && found(visit))"
+                                  class="is-found"
+                                  :class="{ 'is-fresh': visit.id === fresh }"
+                                  :style="{
+                                    left: place(visit.start),
+                                    width: wide(visit.duration),
+                                  }"
+                                />
+                              </template>
+                              <i
+                                v-for="s in open(tech, day)"
+                                :key="`o${s.start}`"
+                                class="is-open"
+                                :style="{ left: place(s.start), width: wide(s.duration) }"
+                              />
+                              <i
+                                v-if="chosen && offer(tech, day) !== undefined"
+                                class="is-new"
+                                :style="{
+                                  left: place(offer(tech, day)!),
+                                  width: wide(chosen.duration),
+                                }"
+                              />
+                            </span>
+                            <span v-if="offer(tech, day) !== undefined" class="pl-sum">
+                              <b>{{ hm(offer(tech, day)!) }}</b>
+                              <span v-if="soonest === key(tech, day)">Le plus tôt</span>
+                            </span>
+                            <span v-else class="pl-sum">
+                              <b v-if="open(tech, day).length">{{ room(tech, day) }}</b>
+                              <span v-else>Complet</span>
+                              <span class="pl-count"
+                                >{{ count(tech, day) }}
+                                {{ count(tech, day) > 1 ? "véhicules" : "véhicule" }}</span
+                              >
+                            </span>
+                          </template>
                         </button>
                       </template>
                       <div class="ce-sheet pl-sheet">
@@ -340,6 +378,5 @@ const describe = (tech: Tech, day: Day) => {
       </div>
     </main>
     <BottomNav class="ce-bottom" model-value="planning" :items="bottom" @update:model-value="go" />
-    <Toast :shop="shop" />
   </div>
 </template>

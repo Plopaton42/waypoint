@@ -62,15 +62,17 @@ export const merge = (list: Span[]): Span[] => {
   }
   return out
 }
-/** Les heures travaillées, coupées par la pause. */
-export const shifts = (tech: Tech, date: string): Span[] => {
+/** Ce qui reste à vendre, d'une demi-heure au moins ; aujourd'hui, seulement après l'heure qu'il est. */
+export const gaps = (tech: Tech, date: string, list: Visit[], now: number): Span[] => {
+  if (date < TODAY) return []
   const out: Span[] = []
-  let from = tech.from
-  for (const b of breaksOf(tech, date)) {
-    out.push({ start: from, duration: b.start - from })
-    from = b.start + b.duration
+  let from = Math.max(tech.from, date === TODAY ? Math.ceil(now / 15) * 15 : 0)
+  const taken: Span[] = [...breaksOf(tech, date), ...list].sort((a, b) => a.start - b.start)
+  for (const { start, duration } of [...taken, { start: tech.to, duration: 0 }]) {
+    if (start - from >= 30) out.push({ start: from, duration: start - from })
+    from = Math.max(from, start + duration)
   }
-  return [...out, { start: from, duration: tech.to - from }].filter((s) => s.duration > 0)
+  return out
 }
 
 /** Plus la date est loin, moins le carnet est rempli. */
