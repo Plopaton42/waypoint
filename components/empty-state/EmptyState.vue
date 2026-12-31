@@ -20,8 +20,10 @@ withDefaults(
         <component :is="leadingIcon" class="rt-empty-state__icon" aria-hidden="true" />
       </slot>
     </div>
-    <component :is="`h${level}`" class="rt-empty-state__title">{{ title }}</component>
-    <p v-if="description" class="rt-empty-state__description">{{ description }}</p>
+    <div class="rt-empty-state__text">
+      <component :is="`h${level}`" class="rt-empty-state__title">{{ title }}</component>
+      <p v-if="description" class="rt-empty-state__description">{{ description }}</p>
+    </div>
     <div v-if="$slots.actions" class="rt-empty-state__actions"><slot name="actions" /></div>
   </div>
 </template>

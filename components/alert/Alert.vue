@@ -68,27 +68,29 @@ const close = () => {
   <div class="rt-alert" :role="intent === 'danger' ? 'alert' : 'status'">
     <Transition name="rt-alert__motion">
       <div v-if="shown" class="rt-alert__reveal">
-        <div
-          class="rt-alert__box"
-          :class="[`rt-alert__box--${intent}`, { 'rt-alert__box--bordered': bordered }]"
-        >
-          <component :is="symbol" class="rt-alert__icon" aria-hidden="true" />
-          <div class="rt-alert__content">
-            <div class="rt-alert__text">
-              <p v-if="title" class="rt-alert__title">{{ title }}</p>
-              <p v-if="description" class="rt-alert__description">{{ description }}</p>
-            </div>
-            <div v-if="$slots.actions" class="rt-alert__actions"><slot name="actions" /></div>
-          </div>
-          <button
-            v-if="showClose"
-            type="button"
-            class="rt-alert__close"
-            :aria-label="closeLabel"
-            @click="close"
+        <div class="rt-alert__clip">
+          <div
+            class="rt-alert__box"
+            :class="[`rt-alert__box--${intent}`, { 'rt-alert__box--bordered': bordered }]"
           >
-            <Cross />
-          </button>
+            <component :is="symbol" class="rt-alert__icon" aria-hidden="true" />
+            <div class="rt-alert__content">
+              <div class="rt-alert__text">
+                <p v-if="title" class="rt-alert__title">{{ title }}</p>
+                <p v-if="description" class="rt-alert__description">{{ description }}</p>
+              </div>
+              <div v-if="$slots.actions" class="rt-alert__actions"><slot name="actions" /></div>
+            </div>
+            <button
+              v-if="showClose"
+              type="button"
+              class="rt-alert__close"
+              :aria-label="closeLabel"
+              @click="close"
+            >
+              <Cross />
+            </button>
+          </div>
         </div>
       </div>
     </Transition>

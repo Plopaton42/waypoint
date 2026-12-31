@@ -30,7 +30,7 @@
       "type": "string",
       "platform": "both",
       "description": "Pourquoi c'est vide, ou ce qui va remplir cette zone.",
-      "example": "Le prochain est demain à 9 h 30, une vidange sur une Peugeot 208."
+      "example": "Le prochain est demain à 9 h 30, une vidange sur une Peugeot 208."
     },
     {
       "name": "leadingIcon",
@@ -72,7 +72,7 @@
   "motion": [
     {
       "trigger": "arrivée",
-      "property": "le dessin monte de 16 px",
+      "property": "le dessin monte de 16 px",
       "duration": "--rt-motion-duration-450",
       "easing": "--rt-motion-easing-bounce"
     }

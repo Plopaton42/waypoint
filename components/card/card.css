@@ -7,6 +7,7 @@
     --_icon: var(--rt-dimension-height-content-h-32);
     --_title: var(--rt-text-fluid-sub-heading-sm-700-sub-heading-large);
     --_subtitle: var(--rt-text-body-250-body-medium);
+    --_body: var(--rt-text-body-400-body-medium);
 
     position: relative;
     display: flex;
@@ -28,6 +29,7 @@
     --_icon: var(--rt-dimension-height-content-h-28);
     --_title: var(--rt-text-body-700-body-large);
     --_subtitle: var(--rt-text-body-250-body-small);
+    --_body: var(--rt-text-body-400-body-small);
   }
 
   .rt-card--xl {
@@ -40,6 +42,7 @@
 
   .rt-card__header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--rt-dimension-gap-12);
   }
@@ -66,15 +69,18 @@
     height: 100%;
   }
 
+  /* Trop étroit pour le titre et l'action côte à côte : l'action passe dessous. */
   .rt-card__text {
-    flex: 1 1 auto;
+    display: grid;
+    flex: 1 1 16ch;
+    gap: var(--rt-dimension-gap-4);
     min-width: 0;
   }
 
   .rt-card__title {
     margin: 0;
     font: var(--_title);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   .rt-card__subtitle {
@@ -83,13 +89,24 @@
     font: var(--_subtitle);
   }
 
+  .rt-card__body {
+    font: var(--_body);
+  }
+
   /* Au-dessus du lien qui couvre la carte : une action reste cliquable à part. */
-  .rt-card__actions {
+  .rt-card__actions,
+  .rt-card__footer {
     position: relative;
     z-index: 1;
+  }
+
+  .rt-card__actions {
     display: flex;
     flex: none;
     gap: var(--rt-dimension-gap-8);
+  }
+
+  .rt-card__actions:first-child {
     margin-inline-start: auto;
   }
 
@@ -118,18 +135,23 @@
       transform var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
   }
 
-  .rt-card--link:hover {
+  .rt-card--link:hover,
+  .rt-card[data-rt-state="hover"] {
     box-shadow: var(--rt-effect-elevation-md);
     transform: translateY(calc(var(--rt-dimension-gap-4) * -1));
   }
 
-  .rt-card--link:has(.rt-card__link:active) {
+  .rt-card--link:has(.rt-card__link:active),
+  .rt-card[data-rt-state="active"] {
     box-shadow: var(--rt-effect-elevation-sm);
     transform: scale(var(--rt-motion-scale-press));
     transition-duration: var(--rt-motion-duration-150);
   }
 
-  .rt-card--link:has(.rt-card__link:focus-visible) {
+  .rt-card--link:has(.rt-card__link:focus-visible),
+  .rt-card[data-rt-state="focus"] {
+    /* L'ombre disparaît en couleurs forcées : ce contour y prend le relais. */
+    outline: var(--rt-dimension-stroke-2) solid transparent;
     box-shadow: var(--rt-effect-focus-lg);
   }
 

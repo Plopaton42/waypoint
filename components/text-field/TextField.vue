@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, ref, useId, type Component, type FunctionalComponent } from "vue"
+import { computed, h, ref, useId, watch, type Component, type FunctionalComponent } from "vue"
 
 defineOptions({ inheritAttrs: false })
 const props = withDefaults(
@@ -58,11 +58,24 @@ const revealed = ref(false)
 const failing = computed(() => Boolean(props.invalid && props.errorMessage))
 const described = computed(
   () =>
-    [props.description ? `${id}-description` : "", failing.value ? `${id}-error` : ""]
+    [
+      props.description ? `${id}-description` : "",
+      props.suffix ? `${id}-suffix` : "",
+      failing.value ? `${id}-error` : "",
+    ]
       .filter(Boolean)
       .join(" ") || undefined,
 )
-const write = (event: Event) => emit("update:modelValue", (event.target as HTMLInputElement).value)
+// Sans `v-model`, le champ garde sa valeur : un nouveau rendu ne l'efface pas.
+const value = ref(props.modelValue)
+watch(
+  () => props.modelValue,
+  (next) => (value.value = next),
+)
+const write = (event: Event) => {
+  value.value = (event.target as HTMLInputElement).value
+  emit("update:modelValue", value.value)
+}
 // Un appui sur l'icône ou l'unité vise le champ.
 const aim = (event: MouseEvent) => {
   if (!(event.target as HTMLElement).closest("input, button")) {
@@ -102,7 +115,7 @@ defineExpose({ focus: () => input.value?.focus() })
         ref="input"
         class="rt-text-field__input"
         :type="type === 'password' && revealed ? 'text' : type"
-        :value="modelValue"
+        :value="value"
         :placeholder="placeholder"
         :disabled="disabled"
         :readonly="readonly"
@@ -112,7 +125,7 @@ defineExpose({ focus: () => input.value?.focus() })
         :aria-describedby="described"
         @input="write"
       />
-      <span v-if="suffix" class="rt-text-field__suffix">{{ suffix }}</span>
+      <span v-if="suffix" :id="`${id}-suffix`" class="rt-text-field__suffix">{{ suffix }}</span>
       <button
         v-if="type === 'password'"
         type="button"
@@ -130,7 +143,9 @@ defineExpose({ focus: () => input.value?.focus() })
     <div class="rt-text-field__live" aria-live="polite">
       <Transition name="rt-text-field__motion">
         <div v-if="failing" class="rt-text-field__reveal-error">
-          <p :id="`${id}-error`" class="rt-text-field__error">{{ errorMessage }}</p>
+          <p :id="`${id}-error`" class="rt-text-field__error">
+            <span class="rt-text-field__error-text">{{ errorMessage }}</span>
+          </p>
         </div>
       </Transition>
     </div>

@@ -9,16 +9,16 @@ defineProps<{ bound: Record<string, unknown> }>()
 </script>
 
 <template>
-  <MobileFrame section="Mon garage" title="Peugeot 208" subtitle="AB-123-CD, 48 200 km">
+  <MobileFrame section="Mon garage" title="Peugeot 208" subtitle="AB-123-CD, 48&nbsp;200&nbsp;km">
     <template #content>
       <Card v-bind="bound" href="#/card">
         <template #actions><Tag label="Confirmé" intent="success" /></template>
-        <p>Prête vers 11 h 30. 89,90 € à régler au retrait.</p>
+        <p>Prête vers 11&nbsp;h&nbsp;30. 89,90&nbsp;€ à régler au retrait.</p>
       </Card>
       <div class="mobile-section-title"><strong>Entretien passé</strong></div>
       <div class="agenda-row">
         <span>Mars</span>
-        <div><strong>Deux pneus avant</strong><small>Norauto Lomme · 244,80 €</small></div>
+        <div><strong>Deux pneus avant</strong><small>Norauto Lomme · 244,80&nbsp;€</small></div>
       </div>
     </template>
   </MobileFrame>

@@ -10,16 +10,21 @@
     grid-template-rows: 1fr;
   }
 
+  /* Sans marge ni bord : c'est elle qui se réduit à zéro, sans saut à la fin. */
+  .rt-alert__clip {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
   .rt-alert__box {
     --_accent: var(--rt-color-scene-default-on-surface-subtle);
     --_surface: var(--rt-color-scene-default-surface-inverse);
 
     display: flex;
     box-sizing: border-box;
-    min-height: 0;
     align-items: flex-start;
     gap: var(--rt-dimension-gap-12);
-    overflow: hidden;
     padding: var(--rt-dimension-padding-y-12) var(--rt-dimension-padding-x-12);
     border: var(--rt-dimension-stroke-1) solid transparent;
     border-radius: var(--rt-dimension-radius-16);
@@ -130,6 +135,8 @@
   }
 
   .rt-alert__close:focus-visible {
+    /* L'ombre disparaît en couleurs forcées : ce contour y prend le relais. */
+    outline: var(--rt-dimension-stroke-2) solid transparent;
     box-shadow: var(--rt-effect-focus-md);
   }
 

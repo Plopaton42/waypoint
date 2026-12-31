@@ -26,7 +26,7 @@
             "set": {
               "size": "lg"
             },
-            "why": "« lg » fait 56 px de haut."
+            "why": "« lg » fait 56 px de haut."
           },
           {
             "id": "tool",
@@ -35,7 +35,7 @@
             "set": {
               "size": "md"
             },
-            "why": "« md » fait 44 px, la cible minimale au doigt."
+            "why": "« md » fait 44 px, la cible minimale au doigt."
           }
         ]
       },
@@ -62,7 +62,7 @@
               "suffix": "km",
               "type": "text",
               "label": "Kilométrage",
-              "description": "Au compteur, à 1 000 km près."
+              "description": "Au compteur, à 1 000 km près."
             },
             "why": "L'unité reste visible après la valeur. Poser aussi `inputmode=\"numeric\"`."
           },
@@ -117,7 +117,7 @@
         "examples": [
           {
             "label": "Kilométrage",
-            "placeholder": "48 200",
+            "placeholder": "48 200",
             "suffix": "km",
             "description": ""
           }

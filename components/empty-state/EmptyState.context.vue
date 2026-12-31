@@ -15,7 +15,7 @@ defineProps<{ bound: Record<string, unknown> }>()
         <!-- La journée telle qu'elle sera : des créneaux libres, et celui de demain qui arrive. -->
         <template #media>
           <svg class="empty-day" viewBox="0 0 240 96" fill="none" aria-hidden="true">
-            <g v-for="(hour, i) in ['9 h', '10 h', '11 h']" :key="hour">
+            <g v-for="(hour, i) in ['9&nbsp;h', '10&nbsp;h', '11&nbsp;h']" :key="hour">
               <text x="0" :y="19 + i * 36">{{ hour }}</text>
               <path :d="`M44 ${14 + i * 36}H240`" />
             </g>

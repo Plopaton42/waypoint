@@ -35,6 +35,11 @@
     color: var(--rt-color-action-secondary-on-surface);
   }
 
+  .rt-empty-state__text {
+    display: grid;
+    gap: var(--rt-dimension-gap-8);
+  }
+
   .rt-empty-state__title {
     margin: 0;
     font: var(--_title);
@@ -43,7 +48,7 @@
 
   .rt-empty-state__description {
     max-width: 48ch;
-    margin: var(--rt-dimension-gap-8) 0 0;
+    margin: 0;
     color: var(--rt-color-scene-default-on-surface-subtle);
     font: var(--_description);
     text-wrap: pretty;

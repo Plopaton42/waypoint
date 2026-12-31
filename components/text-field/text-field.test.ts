@@ -31,6 +31,16 @@ describe("TextField", () => {
     expect(wrapper.emitted("update:modelValue")).toEqual([["A"]])
   })
 
+  it("garde la saisie sans v-model quand on affiche le mot de passe", async () => {
+    const user = userEvent.setup()
+    const wrapper = make({ type: "password" })
+    await user.type(wrapper.get("input").element, "abc")
+    await user.click(wrapper.get("button").element)
+    await nextTick()
+    expect(wrapper.get("input").element.value).toBe("abc")
+    expect(wrapper.get("input").attributes("type")).toBe("text")
+  })
+
   it("passe les attributs HTML au champ, pas à la racine", () => {
     const wrapper = make({}, { autocomplete: "email", name: "mail" })
     expect(wrapper.get("input").attributes()).toMatchObject({ autocomplete: "email", name: "mail" })

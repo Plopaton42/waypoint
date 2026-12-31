@@ -51,11 +51,15 @@
     margin-top: var(--rt-dimension-gap-8);
   }
 
-  .rt-text-field__control:hover {
+  .rt-text-field__control:hover,
+  .rt-text-field__control:has([data-rt-state="hover"]) {
     border-color: var(--rt-color-scene-default-border-strong);
   }
 
-  .rt-text-field__control:has(.rt-text-field__input:focus) {
+  .rt-text-field__control:has(.rt-text-field__input:focus),
+  .rt-text-field__control:has([data-rt-state="focus"]) {
+    /* L'ombre disparaît en couleurs forcées : ce contour y prend le relais. */
+    outline: var(--rt-dimension-stroke-2) solid transparent;
     border-color: var(--rt-color-interactive-border-active);
     background-color: var(--rt-color-scene-default-surface);
     box-shadow: var(--rt-effect-focus-md);
@@ -127,6 +131,8 @@
   }
 
   .rt-text-field__reveal:focus-visible {
+    /* L'ombre disparaît en couleurs forcées : ce contour y prend le relais. */
+    outline: var(--rt-dimension-stroke-2) solid transparent;
     box-shadow: var(--rt-effect-focus-md);
   }
 
@@ -149,9 +155,14 @@
     min-height: 0;
     margin: 0;
     overflow: hidden;
-    padding-top: var(--rt-dimension-padding-y-4);
     color: var(--rt-color-feedback-red-on-surface);
     font: var(--rt-text-body-500-body-small);
+  }
+
+  /* La marge est ici, pour que la ligne au-dessus se réduise à zéro sans saut. */
+  .rt-text-field__error-text {
+    display: block;
+    padding-top: var(--rt-dimension-padding-y-4);
   }
 
   .rt-text-field__motion-enter-active,

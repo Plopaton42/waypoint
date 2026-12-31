@@ -10,7 +10,7 @@
       "size": "md",
       "bordered": true,
       "title": "Vidange",
-      "subtitle": "Demain à 9 h 30"
+      "subtitle": "Demain à 9 h 30"
     },
     "slots": {
       "default": "empty"
@@ -85,7 +85,7 @@
           {
             "bordered": true,
             "title": "Vidange et filtre à huile",
-            "subtitle": "Demain à 9 h 30"
+            "subtitle": "Demain à 9 h 30"
           }
         ]
       },
@@ -126,7 +126,7 @@
   "context": {
     "props": {
       "title": "Vidange",
-      "subtitle": "Demain à 9 h 30"
+      "subtitle": "Demain à 9 h 30"
     }
   }
 }

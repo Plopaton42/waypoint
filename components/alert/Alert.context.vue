@@ -17,7 +17,7 @@ defineProps<{ bound: Record<string, unknown> }>()
     <template #content>
       <Alert v-bind="bound">
         <template #actions
-          ><Button size="sm" variant="outlined" label="Placer au pont 3"
+          ><Button size="sm" variant="outlined" label="Placer au pont&nbsp;3"
         /></template>
       </Alert>
       <div class="mobile-section-title"><strong>Pont 2</strong><span>2 voitures</span></div>

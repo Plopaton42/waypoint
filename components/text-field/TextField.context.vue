@@ -30,7 +30,7 @@ const plate = ref("")
           suffix="km"
           inputmode="numeric"
           :invalid="wrong"
-          error-message="Des chiffres seulement, par exemple 48 200."
+          error-message="Des chiffres seulement, par exemple 48&nbsp;200."
           @blur="left = true"
         />
         <Button size="lg" label="Ajouter" />

@@ -8,8 +8,8 @@
     "width": 300,
     "props": {
       "intent": "warning",
-      "title": "10 min de retard",
-      "description": "Le pont 3 est libre."
+      "title": "10 min de retard",
+      "description": "Le pont 3 est libre."
     }
   },
   "chooser": {
@@ -132,8 +132,8 @@
   "context": {
     "props": {
       "intent": "warning",
-      "title": "La Clio a 10 min de retard",
-      "description": "La Sandero de 14 h 15 attend le pont 2."
+      "title": "La Clio a 10 min de retard",
+      "description": "La Sandero de 14 h 15 attend le pont 2."
     }
   }
 }
