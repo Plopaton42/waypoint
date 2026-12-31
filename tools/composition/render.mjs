@@ -16,8 +16,7 @@ import { fileURLToPath } from "node:url"
 export const measure = (selector) => {
   const root = document.querySelector(selector) ?? document.body
   const seen = (/** @type {Element} */ el) =>
-    el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
-    !el.closest("[aria-hidden='true']:not(.rolling__cells)")
+    el.checkVisibility({ opacityProperty: true, visibilityProperty: true })
   /** @type {Map<number, number>} */
   const sizes = new Map()
   /** @type {string[]} */
@@ -121,9 +120,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   }
   const browser = await playwright.chromium.launch()
   let failed = false
-  for (const [width, height] of [
-    [1440, 900],
-    [390, 844],
+  for (const { width, height } of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
   ]) {
     const page = await browser.newPage({ viewport: { width, height } })
     await page.goto(url, { waitUntil: "load" })
