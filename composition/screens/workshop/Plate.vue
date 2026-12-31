@@ -1,10 +1,10 @@
 <script setup lang="ts">
-// La plaque : c'est elle qu'on cherche des yeux sur le parking, donc elle identifie le véhicule partout.
-defineProps<{ value: string; size?: "sm" | "md" | "lg" }>()
+// La plaque : la signature de la fiche. Dans une liste, l'immatriculation reste un simple texte.
+defineProps<{ value: string }>()
 </script>
 
 <template>
-  <span class="ws-plate" :class="`ws-plate--${size ?? 'sm'}`">
-    <span class="ws-plate__band" aria-hidden="true" />{{ value }}
-  </span>
+  <span class="ws-plate ws-plate--lg"
+    ><span class="ws-plate__band" aria-hidden="true" />{{ value }}</span
+  >
 </template>

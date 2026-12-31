@@ -1,16 +1,15 @@
 <script setup lang="ts">
-// Essai B, le poste de pilotage : le temps va de gauche à droite, un pont par ligne, et la charge
-// de l'atelier au-dessus, sur la même échelle. Tout se tient sur un écran, sans défiler.
-import { computed, ref } from "vue"
+// Le poste de pilotage : le temps va de gauche à droite, un pont par ligne, les véhicules à placer
+// sur la dernière. La charge de l'atelier court au-dessus, sur la même échelle.
+import { computed, nextTick, onMounted, ref } from "vue"
 import Button from "../../../components/button/Button.vue"
 import { icon } from "../../icons"
 import RollingText from "../../RollingText.vue"
 import { DAY, statuses, type Job } from "./data"
-import Plate from "./Plate.vue"
-import StatusMark from "./StatusMark.vue"
+import JobRecord from "./JobRecord.vue"
 import Toast from "./Toast.vue"
 import { useDrag } from "./useDrag"
-import { endOf, euros, hm, model, nextStep, short, span, useWorkshop } from "./useWorkshop"
+import { endOf, hm, model, short, span, useWorkshop } from "./useWorkshop"
 import "./common.css"
 import "./board.css"
 
@@ -24,7 +23,7 @@ const hours = Array.from({ length: total / 60 + 1 }, (_, i) => DAY.open + i * 60
 const rail = [
   { label: "Planning", icon: icon("calendar-week"), current: true },
   { label: "Véhicules", icon: icon("vehicule-car") },
-  { label: "Devis", icon: icon("file-edit"), alert: true },
+  { label: "Devis", icon: icon("file-edit") },
   { label: "Pièces", icon: icon("package") },
   { label: "Clients", icon: icon("people") },
   { label: "Activité", icon: icon("navigation-dashboard") },
@@ -34,15 +33,13 @@ const Garage = icon("garage")
 const Left = icon("chevron-left")
 const Right = icon("chevron-right")
 const Plus = icon("navigation-add-more")
-const Phone = icon("phone")
-const Close = icon("navigation-close")
 
 type Focus = "tout" | "late" | "blocked" | "onSite"
 const focus = ref<Focus>("tout")
 const chips = computed(() => [
-  { id: "late" as const, label: "En retard", value: stats.value.late },
-  { id: "blocked" as const, label: "Bloqué", value: stats.value.blocked },
-  { id: "onSite" as const, label: "Clients sur place", value: stats.value.onSite },
+  { id: "late" as const, label: "en retard", value: stats.value.late },
+  { id: "blocked" as const, label: "bloqué", value: stats.value.blocked },
+  { id: "onSite" as const, label: "clients sur place", value: stats.value.onSite },
 ])
 const lit = (job: Job) =>
   shop.matches(job) &&
@@ -68,6 +65,45 @@ const curve = computed(() =>
     return { t, open, busy: Math.min(busy, techs.length) }
   }),
 )
+/** La part des postes occupés, en une ligne : elle monte, il n'y a plus de place. */
+const line = computed(() =>
+  curve.value
+    .map((p, i) => {
+      const y = 22 - (p.busy / techs.length) * 20
+      return `L${i * 15} ${y}L${i * 15 + 15} ${y}`
+    })
+    .join("")
+    .replace(/^/, "M0 24")
+    .concat(`L${total} 24`),
+)
+const rows = computed(() => [
+  ...techs.map((tech) => ({
+    id: tech.id,
+    name: tech.bay,
+    note: tech.name,
+    jobs: shop.of(tech.id),
+    off: [
+      { start: DAY.open, duration: tech.from - DAY.open, label: "" },
+      { start: tech.to, duration: DAY.close - tech.to, label: "" },
+      ...tech.breaks,
+    ].filter((off) => off.duration > 0),
+  })),
+  {
+    id: undefined,
+    name: "À placer",
+    note: `${waiting.value.length} véhicules`,
+    jobs: waiting.value,
+    off: [],
+  },
+])
+const scroller = ref<HTMLElement>()
+onMounted(async () => {
+  await nextTick()
+  // Sur un petit écran, la journée s'ouvre sur l'heure qu'il est.
+  const el = scroller.value
+  if (el && el.clientWidth < 700)
+    el.scrollLeft = ((now.value - DAY.open - 45) / total) * (el.scrollWidth - 120)
+})
 const hover = ref<number>()
 const reading = computed(() => {
   const t = hover.value ?? now.value
@@ -108,12 +144,7 @@ const nudge = (event: KeyboardEvent, job: Job) => {
   const tech = techs[techs.findIndex((t) => t.id === job.tech) + (side ?? 0)]
   if (tech) shop.move(job, tech.id, job.start + (step ?? 0))
 }
-selectedId.value = jobs.find((job) => job.status === "bloque")?.id
-const step = computed(() => (selected.value ? nextStep[selected.value.status] : undefined))
-const slot = computed(() =>
-  selected.value && !selected.value.tech ? shop.firstSlot(selected.value) : undefined,
-)
-const selectedTech = computed(() => techs.find((t) => t.id === selected.value?.tech))
+if (window.innerWidth > 1000) selectedId.value = jobs.find((job) => job.status === "bloque")?.id
 // Un véhicule qui déborde sur la pause en cache le mot : on le retire plutôt que de le couper.
 const covered = (tech: string, pause: { start: number; duration: number }) =>
   shop
@@ -126,7 +157,7 @@ const covered = (tech: string, pause: { start: number; duration: number }) =>
 </script>
 
 <template>
-  <div class="ws bo">
+  <div class="ws bo" :class="{ 'has-panel': selected }">
     <nav class="bo-rail" aria-label="Navigation principale">
       <span class="bo-brand"><Garage /></span>
       <a
@@ -135,23 +166,15 @@ const covered = (tech: string, pause: { start: number; duration: number }) =>
         href="#/atelier/pilotage"
         :aria-current="item.current ? 'page' : undefined"
       >
-        <component :is="item.icon" /><span>{{ item.label }}</span
-        ><i v-if="item.alert" />
+        <component :is="item.icon" /><span>{{ item.label }}</span>
       </a>
-      <button type="button" class="bo-face" aria-label="Mélanie Dupuis, cheffe d'atelier">
-        MD
-      </button>
     </nav>
 
-    <main class="bo-sheet">
+    <main class="bo-main">
       <header class="bo-head">
-        <div class="bo-title">
-          <p>Villeneuve-d'Ascq</p>
-          <h1>Planning de l'atelier</h1>
-        </div>
+        <h1>Jeudi 14 janvier</h1>
         <div class="bo-date">
           <button type="button" aria-label="Jour précédent"><Left /></button>
-          <span>Jeudi 14 janvier</span>
           <button type="button" aria-label="Jour suivant"><Right /></button>
         </div>
         <div class="bo-chips" role="group" aria-label="Mettre en évidence">
@@ -163,10 +186,10 @@ const covered = (tech: string, pause: { start: number; duration: number }) =>
             :aria-pressed="focus === chip.id"
             @click="focus = focus === chip.id ? 'tout' : chip.id"
           >
-            <b><RollingText :text="String(chip.value)" /></b>{{ chip.label }}
+            <RollingText :text="String(chip.value)" /> {{ chip.label }}
           </button>
         </div>
-        <label class="bo-search"
+        <label class="ws-search"
           ><Search /><span class="ws-sr">Chercher un véhicule ou un client</span
           ><input v-model="query" type="search" placeholder="Plaque, client…"
         /></label>
@@ -178,77 +201,50 @@ const covered = (tech: string, pause: { start: number; duration: number }) =>
         />
       </header>
 
-      <div class="bo-board" @pointermove="readTime" @pointerleave="hover = undefined">
-        <div class="bo-charge">
-          <div class="bo-charge__read">
-            <span>Charge du jour</span>
-            <strong><RollingText :text="String(stats.load)" /><small>%</small></strong>
-            <span v-if="reading"
-              >{{ hm(hover ?? now) }} : {{ reading.busy }} sur {{ reading.open }}</span
-            >
-          </div>
-          <div class="bo-curve" aria-hidden="true">
-            <em>{{ techs.length }}</em>
-            <span
-              v-for="point in curve"
-              :key="point.t"
-              :class="{
-                'is-past': point.t + 15 <= now,
-                'is-over': point.busy > point.open,
-                'is-read': reading?.t === point.t,
-              }"
-            >
-              <i :style="{ height: `${(point.open / techs.length) * 100}%` }" /><b
-                :style="{
-                  height: `${(point.busy / techs.length) * 100}%`,
-                  '--fit': `${(point.open / point.busy) * 100}%`,
-                }"
-              />
-            </span>
-          </div>
-        </div>
-        <div class="bo-axis" aria-hidden="true">
-          <span class="bo-axis__gap" />
-          <div>
-            <span
-              v-for="hour in hours.filter((h) => h !== now)"
-              :key="hour"
-              :class="{ 'is-first': hour === DAY.open, 'is-last': hour === DAY.close }"
-              :style="{ left: x(hour) }"
-              >{{ hour / 60 }} h</span
-            >
-          </div>
-        </div>
-
-        <div class="bo-rows">
-          <div v-for="tech in techs" :key="tech.id" class="bo-row">
-            <div class="bo-row__head">
-              <b>{{ tech.bay }}</b><span>{{ tech.name }}</span>
-              <i
-                :style="{ '--load': shop.load(tech.id).ratio }"
-                :title="`${span(shop.load(tech.id).booked)} prises sur ${span(shop.load(tech.id).capacity)}`"
-              />
+      <div ref="scroller" class="bo-scroll">
+        <div class="bo-board" @pointermove="readTime" @pointerleave="hover = undefined">
+          <div class="bo-charge">
+            <div class="bo-label">
+              <span>Charge</span>
+              <span v-if="hover && reading">{{ reading.busy }} sur {{ reading.open }}</span>
+              <span v-else><RollingText :text="`${stats.load} %`" /></span>
             </div>
-            <section class="bo-lane" :data-tech="tech.id" :aria-label="`${tech.bay}, ${tech.name}`">
+            <svg
+              :viewBox="`0 0 ${total} 24`"
+              preserveAspectRatio="none"
+              role="img"
+              :aria-label="`Charge du jour : ${stats.load} %`"
+            >
+              <path :d="line" />
+            </svg>
+          </div>
+          <div class="bo-axis" aria-hidden="true">
+            <span class="bo-label" />
+            <div>
               <span
-                v-if="tech.from > DAY.open"
+                v-for="hour in hours.slice(0, -1)"
+                v-show="Math.abs(hour - now) > 25"
+                :key="hour"
+                :style="{ left: x(hour) }"
+                >{{ hour / 60 }} h</span
+              >
+            </div>
+          </div>
+
+          <div v-for="row in rows" :key="row.name" class="bo-row" :class="{ 'is-tray': !row.id }">
+            <div class="bo-label">
+              <b>{{ row.name }}</b><span>{{ row.note }}</span>
+            </div>
+            <section class="bo-lane" :data-tech="row.id" :aria-label="`${row.name}, ${row.note}`">
+              <span
+                v-for="off in row.off"
+                :key="off.start"
                 class="bo-off"
-                :style="{ left: 0, width: pc(tech.from - DAY.open) }"
-              />
-              <span
-                v-if="tech.to < DAY.close"
-                class="bo-off"
-                :style="{ left: x(tech.to), width: pc(DAY.close - tech.to) }"
-              />
-              <span
-                v-for="pause in tech.breaks"
-                :key="pause.start"
-                class="bo-off is-pause"
-                :style="{ left: x(pause.start), width: pc(pause.duration) }"
-                >{{ covered(tech.id, pause) ? "" : pause.label }}</span
+                :style="{ left: x(off.start), width: pc(off.duration) }"
+                >{{ row.id && covered(row.id, off) ? "" : off.label }}</span
               >
               <button
-                v-for="job in shop.of(tech.id)"
+                v-for="job in row.jobs"
                 :key="job.id"
                 type="button"
                 class="bo-job"
@@ -258,39 +254,28 @@ const covered = (tech: string, pause: { start: number; duration: number }) =>
                     'is-selected': job.id === selectedId,
                     'is-dim': !lit(job),
                     'is-held': dragging?.job.id === job.id,
-                    'is-pushed': shop.pushed(job),
                   },
                 ]"
                 :style="{ left: x(shop.startOf(job)), width: pc(job.duration + (job.late ?? 0)) }"
-                :title="`${job.car}, ${job.service}`"
+                :title="`${job.plate}, ${job.car}, ${job.service}`"
                 :aria-label="`${hm(job.start)}, ${job.car}, ${job.plate}, ${job.service}, ${statuses[job.status]}`"
                 @pointerdown="press($event, job)"
                 @click="selectedId = job.id"
                 @keydown="nudge($event, job)"
               >
                 <span
-                  v-if="job.late"
-                  class="bo-job__late"
-                  :style="{ width: `${(job.late / (job.duration + job.late)) * 100}%` }"
-                />
-                <span
                   v-if="job.status === 'en-cours'"
                   class="bo-job__done"
                   :style="{ width: `${shop.progress(job) * 100}%` }"
                 />
                 <b>{{ job.duration > 75 ? job.car : model(job.car) }}</b>
-                <span class="bo-job__line">{{
-                  job.duration > 60 && !job.late ? job.service : short(job.service)
-                }}</span>
-                <span v-if="job.duration >= 45" class="bo-job__foot"
-                  ><Plate :value="job.plate" /><em
-                    v-if="(job.late || shop.pushed(job)) && job.duration + (job.late ?? 0) > 75"
-                    >+{{ job.late || shop.pushed(job) }} min</em
-                  ></span
+                <span v-if="job.late || shop.pushed(job)" class="is-late"
+                  >+{{ span(job.late || shop.pushed(job)) }}</span
                 >
+                <span v-else>{{ job.duration > 75 ? job.service : short(job.service) }}</span>
               </button>
               <span
-                v-if="dragging?.spot?.tech === tech.id"
+                v-if="row.id && dragging?.spot?.tech === row.id"
                 class="ws-target bo-target"
                 :class="{ 'is-refused': refused, 'is-end': dragging.spot.start > 14 * 60 }"
                 :style="{ left: x(dragging.spot.start), width: pc(dragging.job.duration) }"
@@ -298,140 +283,33 @@ const covered = (tech: string, pause: { start: number; duration: number }) =>
               >
             </section>
           </div>
-        </div>
-        <div class="bo-over">
-          <div ref="lanes">
-            <span class="bo-now" :style="{ left: x(now) }"
-              ><em :class="{ 'is-left': now % 60 > 30 }">{{ hm(now) }}</em></span
-            >
-            <span v-if="hover" class="bo-hover" :style="{ left: x(hover) }" />
+
+          <div class="bo-over">
+            <div ref="lanes">
+              <span class="bo-now" :style="{ left: x(now) }"
+                ><em>{{ hm(now) }}</em></span
+              >
+              <span v-if="hover" class="bo-hover" :style="{ left: x(hover) }" />
+            </div>
           </div>
         </div>
       </div>
-
-      <footer class="bo-dock">
-        <section class="bo-tray" aria-label="À placer">
-          <h2>
-            À placer <span><RollingText :text="String(waiting.length)" /></span>
-          </h2>
-          <TransitionGroup name="bo-tray" tag="ul">
-            <li v-for="job in waiting" :key="job.id">
-              <button
-                type="button"
-                :class="{ 'is-selected': job.id === selectedId }"
-                @pointerdown="press($event, job)"
-                @click="selectedId = job.id"
-              >
-                <Plate :value="job.plate" /><span
-                  ><b>{{ job.car }}</b
-                  >{{ short(job.service) }}</span
-                ><em>{{ span(job.duration) }}</em>
-              </button>
-            </li>
-          </TransitionGroup>
-          <p v-if="!waiting.length">Tous les véhicules du jour ont un pont.</p>
-        </section>
-
-        <section v-if="selected" class="bo-inspect" :aria-label="`Fiche de la ${selected.car}`">
-          <div class="bo-inspect__id">
-            <Plate :value="selected.plate" size="lg" />
-            <h2>{{ selected.car }}</h2>
-            <p>{{ selected.year }}, {{ selected.km.toLocaleString("fr-FR") }} km</p>
-            <p>{{ selected.customer }}<br />{{ selected.phone }}</p>
-          </div>
-          <div class="bo-inspect__work">
-            <h3>
-              {{ selected.service }}<b>{{ euros(selected.price) }}</b>
-            </h3>
-            <ul>
-              <li v-for="line in selected.lines" :key="line.label">
-                <span>{{ line.label }}</span><small>{{ line.detail }}</small>
-              </li>
-            </ul>
-          </div>
-          <ol class="ws-events">
-            <li
-              v-for="event in shop.history(selected)"
-              :key="event.text"
-              :class="{ 'is-alert': event.tone }"
-            >
-              <time>{{ event.time }}</time><span>{{ event.text }}</span>
-            </li>
-          </ol>
-          <div class="bo-inspect__go">
-            <span class="ws-state"
-              ><StatusMark :status="selected.status" :progress="shop.progress(selected)" />{{
-                statuses[selected.status]
-              }}</span
-            >
-            <p v-if="selected.status === 'bloque'" class="is-alert">{{ selected.reason }}</p>
-            <p v-else-if="selected.late || shop.pushed(selected)" class="is-late">
-              {{ span(selected.late || shop.pushed(selected)) }} de retard, promis pour
-              {{ hm(selected.promised) }}
-            </p>
-            <p v-else>
-              {{
-                selectedTech
-                  ? `${selectedTech.bay}, promis pour ${hm(selected.promised)}`
-                  : `Souhaité vers ${hm(selected.start)}`
-              }}
-            </p>
-            <div>
-              <Button
-                v-if="slot"
-                size="sm"
-                :label="`Placer à ${hm(slot.start)}, ${slot.tech.bay.toLowerCase()}`"
-                @click="shop.move(selected, slot.tech.id, slot.start)"
-              />
-              <Button
-                v-else-if="selected.status === 'bloque'"
-                size="sm"
-                label="Appeler le client"
-                :leading-icon="Phone"
-                :href="`tel:${selected.phone.replace(/ /g, '')}`"
-              />
-              <Button
-                v-if="step && selected.tech"
-                :variant="selected.status === 'bloque' ? 'outlined' : 'primary'"
-                size="sm"
-                :label="step.label"
-                @click="shop.advance(selected)"
-              />
-              <Button
-                v-if="selected.status !== 'bloque'"
-                size="sm"
-                variant="outlined"
-                label="Appeler"
-                :leading-icon="Phone"
-                :href="`tel:${selected.phone.replace(/ /g, '')}`"
-              />
-            </div>
-          </div>
-          <Button
-            class="bo-inspect__close"
-            label="Fermer la fiche"
-            icon-only
-            variant="ghost"
-            size="sm"
-            :leading-icon="Close"
-            @click="selectedId = undefined"
-          />
-        </section>
-        <section v-else class="bo-inspect is-empty">
-          <p>Choisis un véhicule pour voir ses travaux, son client et l'étape suivante.</p>
-        </section>
-      </footer>
     </main>
+
+    <aside v-if="selected" class="bo-panel" aria-label="Fiche">
+      <JobRecord :key="selected.id" :shop="shop" :job="selected" @close="selectedId = undefined" />
+    </aside>
 
     <div
       v-if="dragging"
-      class="ws-ghost bo-job is-prevu"
+      class="ws-ghost bo-job"
       :style="{
         width: `${Math.min(dragging.w, 170)}px`,
+        height: `${dragging.h}px`,
         transform: `translate(${dragging.x}px, ${dragging.y}px)`,
       }"
     >
-      <b>{{ dragging.job.car }}</b><span class="bo-job__line">{{ dragging.job.service }}</span>
+      <b>{{ dragging.job.car }}</b><span>{{ short(dragging.job.service) }}</span>
     </div>
     <Toast :shop="shop" />
   </div>

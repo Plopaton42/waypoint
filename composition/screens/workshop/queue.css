@@ -1,11 +1,12 @@
 .qu {
   display: grid;
-  grid-template-columns: 212px minmax(0, 1fr) 344px;
+  grid-template-columns: 208px minmax(0, 1fr) 336px;
 }
 .qu-side {
   overflow-y: auto;
-  padding: 12px 10px;
+  padding: 10px;
   border-right: 1px solid var(--line);
+  background: var(--rt-color-scene-default-surface-alt);
   scrollbar-width: thin;
 }
 .qu-site {
@@ -13,31 +14,26 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  height: 36px;
-  padding: 0 4px 0 8px;
-  border-radius: 7px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 6px;
   text-align: left;
 }
-.qu-site:hover {
-  background: var(--soft);
-}
 .qu-site > span {
+  flex: none;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
   background: var(--amber);
 }
 .qu-site span svg {
-  width: 15px;
+  width: 14px;
 }
 .qu-site b {
-  overflow: hidden;
   flex: 1;
-  letter-spacing: -0.02em;
-  font-weight: 700;
-  text-overflow: ellipsis;
+  font-weight: 500;
   white-space: nowrap;
 }
 .qu-site > svg {
@@ -45,61 +41,35 @@
   color: var(--ink-2);
 }
 .qu-side h2 {
-  padding: 18px 8px 6px;
+  padding: 20px 8px 4px;
   color: var(--ink-2);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 400;
 }
 .qu-side nav :is(button, a) {
   display: flex;
   align-items: center;
   gap: 9px;
   width: 100%;
-  height: 31px;
+  height: 30px;
   padding: 0 8px;
-  border-radius: 7px;
-  color: var(--ink-2);
-  font-weight: 500;
+  border-radius: 6px;
   text-align: left;
   transition: background var(--fast);
 }
-.qu-side nav :is(button, a):hover {
-  background: var(--rt-color-scene-default-surface-alt);
-}
+.qu-site:hover,
+.qu-side nav :is(button, a):hover,
 .qu-side nav [aria-current] {
-  background: var(--soft) !important;
-  color: var(--ink);
-  font-weight: 600;
+  background: var(--soft);
 }
 .qu-side nav svg {
-  width: 17px;
+  width: 16px;
+  color: var(--ink-2);
 }
 .qu-side nav :is(button, a) > span {
   margin-left: auto;
-  font-size: 12px;
-  font-weight: 500;
-}
-.qu i {
-  font-style: normal;
-}
-.qu-side nav i,
-.qu-tech i {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--soft);
   color: var(--ink-2);
-  font-size: 10px;
-  font-weight: 700;
-}
-.qu-side nav [aria-current] i {
-  background: var(--sheet);
-}
-.qu-side nav button:has(> i) {
-  padding-left: 5px;
-  gap: 7px;
+  font-size: 12px;
 }
 
 .qu-main {
@@ -111,106 +81,23 @@
 .qu-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 20px;
-}
-.qu-head h1 {
-  margin-right: auto;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-.qu-search {
-  display: flex;
-  align-items: center;
   gap: 8px;
-  width: 220px;
-  height: 36px;
-  padding: 0 10px;
-  border-radius: 8px;
-  background: var(--soft);
-}
-.qu-search:focus-within {
-  background: var(--sheet);
-  box-shadow: 0 0 0 2px var(--blue);
-}
-.qu-search svg {
-  width: 16px;
-  color: var(--ink-2);
-}
-.qu-search input {
-  width: 100%;
-  min-width: 0;
-  outline: 0 !important;
-}
-.qu-search input::placeholder {
-  color: var(--ink-2);
-}
-
-/* Un trait par véhicule : la journée se remplit de gauche à droite. */
-.qu-day {
-  flex: none;
-  padding: 2px 20px 14px;
+  height: 52px;
+  padding: 0 20px;
   border-bottom: 1px solid var(--line);
 }
-.qu-ticks {
-  display: flex;
-  gap: 2px;
-  height: 10px;
-}
-.qu-ticks i {
-  flex: 1;
-  border-radius: 2px;
-  transition:
-    background-color var(--open),
-    opacity var(--fast);
-}
-.qu-ticks .is-off {
-  opacity: 0.25;
-}
-.qu-day .is-termine {
-  --c: var(--rt-color-scene-default-border-strong);
-}
-.qu-day .is-en-cours {
-  --c: var(--blue);
-}
-.qu-day .is-bloque {
-  --c: var(--red-ink);
-}
-.qu-day .is-arrive {
-  --c: var(--ink);
-}
-.qu-day .is-prevu {
-  --c: var(--rt-color-scene-ambient-border);
-}
-.qu-day i {
-  background: var(--c);
-}
-.qu-day p {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 18px;
-  margin-top: 9px;
-  color: var(--ink-2);
-  font-size: 13px;
-}
-.qu-day p > span {
+.qu-head h1 {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   white-space: nowrap;
 }
-.qu-day p i {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 7px;
-  border-radius: 2px;
-}
-.qu-day b {
-  color: var(--ink);
-  font-weight: 700;
-}
-.qu-free {
-  margin-left: auto;
+.qu .qu-head p {
+  overflow: hidden;
+  margin: 0 auto 0 6px;
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .qu-scroll {
@@ -224,31 +111,33 @@
   table-layout: fixed;
 }
 .qu th {
-  font-weight: 500;
+  font-weight: 400;
   text-align: left;
 }
 .qu thead th {
   position: sticky;
   z-index: 4;
   top: 0;
-  height: 32px;
+  height: 36px;
   padding: 0 8px;
   background: var(--sheet);
-  box-shadow: inset 0 -1px var(--line);
   color: var(--ink-2);
   font-size: 12px;
 }
 .qu thead th:nth-child(1) {
-  width: 250px;
+  width: 184px;
   padding-left: 20px;
 }
-.qu thead th:nth-child(3) {
-  width: 100px;
+.qu thead th:nth-child(2) {
+  width: 98px;
 }
 .qu thead th:nth-child(4) {
-  width: 232px;
+  width: 82px;
 }
 .qu thead th:nth-child(5) {
+  width: 27%;
+}
+.qu thead th:nth-child(6) {
   width: 78px;
   padding-right: 20px;
 }
@@ -257,24 +146,29 @@
 }
 .qu-track-head div {
   position: relative;
-  height: 32px;
+  height: 36px;
 }
 .qu-track-head div span {
-  translate: -50%;
   position: absolute;
-  top: 8px;
-  font-weight: 400;
+  top: 10px;
+  translate: -50%;
   white-space: nowrap;
 }
 .qu-track-head div span:first-child {
   translate: 0;
 }
-.qu-group th {
-  position: sticky;
-  z-index: 3;
-  top: 32px;
+.qu-track-head .is-now {
+  color: var(--ink);
+  font-weight: 500;
+}
+.qu-group :is(th, td) {
+  height: 44px;
   padding: 0;
-  background: var(--rt-color-scene-default-surface-alt);
+  border-bottom: 1px solid var(--line);
+  vertical-align: bottom;
+}
+.qu-group td {
+  padding: 0 8px;
 }
 .qu-group button {
   display: flex;
@@ -282,30 +176,40 @@
   gap: 8px;
   width: 100%;
   height: 34px;
-  padding: 0 20px 0 14px;
-  font-weight: 600;
+  padding: 0 20px;
+  font-weight: 500;
+}
+.qu-group .ws-mark {
+  display: none;
 }
 .qu-group button > svg:first-child {
+  order: 3;
   width: 14px;
   color: var(--ink-2);
-  transition: rotate var(--fast);
+  opacity: 0;
+  transition:
+    rotate var(--fast),
+    opacity var(--fast);
+}
+.qu-group :is(button:hover, button:focus-visible, [aria-expanded="false"]) > svg:first-child {
+  opacity: 1;
 }
 .qu-group [aria-expanded="false"] > svg:first-child {
   rotate: -90deg;
 }
-.qu-group span {
+.qu-group small {
   color: var(--ink-2);
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 400;
 }
 .qu-row {
   cursor: pointer;
   transition: background var(--fast);
 }
 .qu-row td {
-  height: 42px;
+  height: 40px;
   padding: 0 8px;
   overflow: hidden;
-  border-bottom: 1px solid var(--soft);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -319,64 +223,46 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  max-width: 100%;
   border-radius: 4px;
+  font-weight: 500;
 }
-.qu-row .ws-plate {
-  min-width: 96px;
-}
-.qu-row b {
-  overflow: hidden;
-  font-weight: 600;
-  text-overflow: ellipsis;
+.qu-plate,
+.qu-work,
+.qu-row td:nth-child(4) {
+  color: var(--ink-2);
 }
 .qu-row:hover {
   background: var(--rt-color-scene-default-surface-alt);
 }
 .qu-row.is-selected {
-  background: var(--rt-color-action-secondary-surface);
-  box-shadow: inset 3px 0 var(--blue);
+  background: var(--soft);
 }
 .qu-row.is-termine {
   color: var(--ink-2);
 }
-.qu-row .is-late {
-  color: var(--orange-ink);
-  font-weight: 700;
-}
-.qu-tech {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
 .qu-place {
-  height: 26px;
-  padding: 0 10px;
-  border: 1px solid var(--line-2);
-  border-radius: 6px;
-  background: var(--sheet);
-  font-size: 13px;
-  font-weight: 600;
+  color: var(--blue);
 }
 .qu-place:hover {
-  border-color: var(--blue);
-  color: var(--blue);
+  text-decoration: underline;
 }
 .qu-track div {
   position: relative;
-  height: 42px;
+  height: 40px;
+}
+.qu-group .qu-track div {
+  height: 44px;
 }
 .qu-bar,
-.qu-late,
 .qu-now {
   position: absolute;
 }
 .qu-bar {
-  top: 16px;
-  height: 10px;
+  top: 14px;
+  height: 12px;
   overflow: hidden;
-  border-radius: 3px;
-  background: var(--rt-color-scene-ambient-border-strong);
+  border-radius: 4px;
+  background: var(--line-2);
   transition: left var(--open);
 }
 .qu-bar b {
@@ -387,26 +273,15 @@
 .is-en-cours .qu-bar {
   background: var(--rt-color-action-secondary-surface-hover);
 }
-.is-arrive .qu-bar {
-  background: var(--ink);
-}
-.is-bloque .qu-bar {
-  background: var(--red-ink);
-}
 .is-termine .qu-bar {
-  background: var(--line-2);
-}
-.qu-late {
-  top: 16px;
-  height: 10px;
-  border-radius: 0 3px 3px 0;
-  background: var(--amber);
+  background: var(--line);
 }
 .qu-now {
   top: 0;
-  bottom: 0;
+  bottom: -1px;
   width: 1px;
-  background: var(--rt-color-scene-default-border-strong);
+  background: var(--ink);
+  opacity: 0.35;
 }
 .qu-none {
   padding: 48px 24px;
@@ -457,23 +332,30 @@
   .qu thead {
     display: none;
   }
-  .qu-ticks {
-    gap: 2px;
-  }
-  .qu-free {
-    margin: 0;
-  }
   .qu-head {
     flex-wrap: wrap;
-    padding: 12px 16px;
+    height: auto;
+    padding: 10px 16px;
   }
-  .qu-search {
+  .qu-head h1 {
+    margin-right: auto;
+  }
+  .qu-head p {
     order: 3;
     width: 100%;
-    height: 44px;
+    margin: 0;
+    white-space: normal;
   }
-  .qu-group th {
-    top: 0;
+  .qu-group {
+    padding: 0;
+  }
+  .qu-group button {
+    padding: 0 16px;
+  }
+  .qu .ws-search {
+    order: 4;
+    width: 100%;
+    height: 44px;
   }
   .qu table,
   .qu tbody {
@@ -487,27 +369,32 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     padding: 10px 16px;
-    border-bottom: 1px solid var(--line);
+  }
+  .qu-group td {
+    display: none;
   }
   .qu-row td {
     height: auto;
-    padding: 2px 0 !important;
-    border: 0;
+    padding: 1px 0 !important;
+  }
+  .qu-row :is(.qu-work, td:nth-child(4)) {
+    font-size: 14px;
   }
   .qu-row td:nth-child(1) {
     order: 1;
   }
-  .qu-row td:nth-child(5) {
+  .qu-row td:nth-child(6) {
     order: 2;
   }
-  .qu-row td:nth-child(2) {
+  .qu-row .qu-work {
     order: 3;
-    color: var(--ink-2);
+    padding-left: 26px !important;
   }
-  .qu-row td:nth-child(3) {
+  .qu-row td:nth-child(4) {
     order: 4;
+    text-align: right;
   }
-  .qu-row .qu-track {
+  .qu-row :is(.qu-track, .qu-plate) {
     display: none;
   }
 }
