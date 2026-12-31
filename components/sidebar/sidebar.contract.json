@@ -365,6 +365,7 @@
       "Repliée, chaque entrée garde son libellé comme nom accessible, et une bulle le montre au survol et au focus (WCAG 4.1.2, 1.4.13).",
       "Une section porte `aria-expanded` ; fermée, ses sous-pages sont inertes.",
       "Le bouton rond fait 24 px, les entrées repliées 36 px : les cibles tiennent le minimum de 24 px (WCAG 2.5.8).",
+      "Un libellé long passe à la ligne, et toute la barre défile quand la hauteur manque (WCAG 1.4.4, 1.4.10, 1.4.12).",
       "Les mouvements sont coupés quand l'utilisateur demande moins de mouvement (prefers-reduced-motion)."
     ]
   },

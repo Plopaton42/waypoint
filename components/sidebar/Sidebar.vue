@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from "reka-ui"
-import { computed, ref, useId, watch, type Component } from "vue"
+import { computed, onBeforeUnmount, onMounted, ref, useId, watch, type Component } from "vue"
 import Tooltip from "../tooltip/Tooltip.vue"
 
 export type SidebarItem = {
@@ -58,6 +58,42 @@ watch(
   () => props.collapsed,
   (value) => (folded.value = value),
 )
+const root = ref<HTMLElement>()
+watch(folded, () => {
+  hint.value = undefined
+  // Une sous-page qui disparaît rend le focus à sa section.
+  const panel = root.value?.ownerDocument.activeElement?.closest(".rt-sidebar__panel")
+  if (folded.value && panel && root.value?.contains(panel))
+    (panel.previousElementSibling as HTMLElement | null)?.focus()
+})
+
+// La bulle montrée, barre repliée : une seule à la fois. Reka UI la ferme au défilement ; quand
+// c'est le focus qui a fait défiler la barre jusqu'à l'icône, elle reste.
+const SETTLE = 300
+const hint = ref<string>()
+let focusedAt = 0
+let scrolling = false
+const show = (value: string, open: boolean) => {
+  if (open) hint.value = value
+  else if (hint.value === value && !scrolling) hint.value = undefined
+}
+const onFocus = () => (focusedAt = Date.now())
+// Posé avant l'écouteur de la bulle, celui-ci passe le premier.
+const onScroll = () => {
+  if (!folded.value || Date.now() - focusedAt > SETTLE) return
+  // Un défilement adouci dure plus que SETTLE : chaque pas prolonge l'attente.
+  focusedAt = Date.now()
+  scrolling = true
+  requestAnimationFrame(() => (scrolling = false))
+}
+onMounted(() => window.addEventListener("scroll", onScroll, { capture: true, passive: true }))
+onBeforeUnmount(() => window.removeEventListener("scroll", onScroll, { capture: true }))
+const bubble = (value: string) => ({
+  side: "left" as const,
+  disabled: !folded.value,
+  open: folded.value && hint.value === value,
+  "onUpdate:open": (open: boolean) => show(value, open),
+})
 const fold = (value: boolean) => {
   folded.value = value
   emit("update:collapsed", value)
@@ -106,7 +142,12 @@ const control = (item: SidebarItem | SidebarFooterItem) => ({
 </script>
 
 <template>
-  <nav class="rt-sidebar" :class="{ 'rt-sidebar--collapsed': folded }" :aria-label="ariaLabel">
+  <nav
+    ref="root"
+    class="rt-sidebar"
+    :class="{ 'rt-sidebar--collapsed': folded }"
+    :aria-label="ariaLabel"
+  >
     <div class="rt-sidebar__header">
       <span v-if="$slots.logo" class="rt-sidebar__logo"><slot name="logo" /></span>
       <span v-if="title" class="rt-sidebar__title">{{ title }}</span>
@@ -131,138 +172,142 @@ const control = (item: SidebarItem | SidebarFooterItem) => ({
       </button>
     </div>
 
-    <div class="rt-sidebar__content">
-      <div v-if="$slots.search && !folded" class="rt-sidebar__search"><slot name="search" /></div>
-      <div v-for="(group, index) in groups" :key="group.title" class="rt-sidebar__group">
-        <p v-if="group.title" :id="`${id}-${index}`" class="rt-sidebar__category">
-          {{ group.title }}
-        </p>
-        <!-- role="list" : Safari retire la sémantique d'une liste sans puces. -->
-        <ul
-          class="rt-sidebar__list"
-          role="list"
-          :aria-labelledby="group.title ? `${id}-${index}` : undefined"
-        >
-          <template v-for="item in group.items" :key="item.value">
-            <CollapsibleRoot
-              v-if="item.children?.length"
-              as="li"
-              :open="isOpen(item)"
-              :disabled="item.disabled"
-              @update:open="toggle(item)"
-            >
-              <Tooltip side="left" :label="item.label" :disabled="!folded">
-                <template #trigger>
-                  <CollapsibleTrigger
-                    class="rt-sidebar__item"
-                    :class="{ 'rt-sidebar__item--active': holdsActive(item) }"
-                  >
-                    <component
-                      :is="item.icon"
-                      v-if="item.icon"
-                      class="rt-sidebar__icon"
-                      aria-hidden="true"
-                    />
-                    <span class="rt-sidebar__label">{{ item.label }}</span>
-                    <svg
-                      class="rt-sidebar__chevron"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="m6 9 6 6 6-6" />
-                    </svg>
-                  </CollapsibleTrigger>
-                </template>
-              </Tooltip>
-              <!-- Les sous-pages restent montées : leur hauteur s'anime, et repliées elles sont inertes. -->
-              <CollapsibleContent
-                force-mount
-                class="rt-sidebar__panel"
-                :class="{ 'rt-sidebar__panel--open': isOpen(item) }"
-                :inert="!isOpen(item) || undefined"
+    <div class="rt-sidebar__body">
+      <div class="rt-sidebar__content">
+        <div v-if="$slots.search && !folded" class="rt-sidebar__search"><slot name="search" /></div>
+        <div v-for="(group, index) in groups" :key="group.title" class="rt-sidebar__group">
+          <p v-if="group.title" :id="`${id}-${index}`" class="rt-sidebar__category">
+            {{ group.title }}
+          </p>
+          <!-- role="list" : Safari retire la sémantique d'une liste sans puces. -->
+          <ul
+            class="rt-sidebar__list"
+            role="list"
+            :aria-labelledby="group.title ? `${id}-${index}` : undefined"
+          >
+            <template v-for="item in group.items" :key="item.value">
+              <CollapsibleRoot
+                v-if="item.children?.length"
+                as="li"
+                :open="isOpen(item)"
+                :disabled="item.disabled"
+                @update:open="toggle(item)"
               >
-                <ul class="rt-sidebar__options" role="list" :aria-label="item.label">
-                  <li v-for="child in item.children" :key="child.value">
-                    <component
-                      :is="isLink(child) ? 'a' : 'button'"
-                      class="rt-sidebar__option"
-                      :class="{ 'rt-sidebar__option--active': child.value === modelValue }"
-                      v-bind="control(child)"
-                      @click="emit('update:modelValue', child.value)"
-                      >{{ child.label }}</component
+                <Tooltip :label="item.label" v-bind="bubble(item.value)">
+                  <template #trigger>
+                    <CollapsibleTrigger
+                      class="rt-sidebar__item"
+                      @focus="onFocus"
+                      :class="{ 'rt-sidebar__item--active': holdsActive(item) }"
                     >
-                  </li>
-                </ul>
-              </CollapsibleContent>
-            </CollapsibleRoot>
-            <li v-else>
-              <Tooltip side="left" :label="item.label" :disabled="!folded">
-                <template #trigger>
-                  <component
-                    :is="isLink(item) ? 'a' : 'button'"
-                    class="rt-sidebar__item"
-                    :class="{ 'rt-sidebar__item--active': item.value === modelValue }"
-                    v-bind="control(item)"
-                    @click="emit('update:modelValue', item.value)"
-                  >
+                      <component
+                        :is="item.icon"
+                        v-if="item.icon"
+                        class="rt-sidebar__icon"
+                        aria-hidden="true"
+                      />
+                      <span class="rt-sidebar__label">{{ item.label }}</span>
+                      <svg
+                        class="rt-sidebar__chevron"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </CollapsibleTrigger>
+                  </template>
+                </Tooltip>
+                <!-- Les sous-pages restent montées : leur hauteur s'anime, et repliées elles sont inertes. -->
+                <CollapsibleContent
+                  force-mount
+                  class="rt-sidebar__panel"
+                  :class="{ 'rt-sidebar__panel--open': isOpen(item) }"
+                  :inert="!isOpen(item) || undefined"
+                >
+                  <ul class="rt-sidebar__options" role="list" :aria-label="item.label">
+                    <li v-for="child in item.children" :key="child.value">
+                      <component
+                        :is="isLink(child) ? 'a' : 'button'"
+                        class="rt-sidebar__option"
+                        :class="{ 'rt-sidebar__option--active': child.value === modelValue }"
+                        v-bind="control(child)"
+                        @click="emit('update:modelValue', child.value)"
+                        >{{ child.label }}</component
+                      >
+                    </li>
+                  </ul>
+                </CollapsibleContent>
+              </CollapsibleRoot>
+              <li v-else>
+                <Tooltip :label="item.label" v-bind="bubble(item.value)">
+                  <template #trigger>
                     <component
-                      :is="item.icon"
-                      v-if="item.icon"
-                      class="rt-sidebar__icon"
-                      aria-hidden="true"
-                    />
-                    <span class="rt-sidebar__label">{{ item.label }}</span>
-                  </component>
-                </template>
-              </Tooltip>
-            </li>
-          </template>
-        </ul>
+                      :is="isLink(item) ? 'a' : 'button'"
+                      class="rt-sidebar__item"
+                      @focus="onFocus"
+                      :class="{ 'rt-sidebar__item--active': item.value === modelValue }"
+                      v-bind="control(item)"
+                      @click="emit('update:modelValue', item.value)"
+                    >
+                      <component
+                        :is="item.icon"
+                        v-if="item.icon"
+                        class="rt-sidebar__icon"
+                        aria-hidden="true"
+                      />
+                      <span class="rt-sidebar__label">{{ item.label }}</span>
+                    </component>
+                  </template>
+                </Tooltip>
+              </li>
+            </template>
+          </ul>
+        </div>
       </div>
-    </div>
 
-    <div v-if="$slots.footer || footerItems.length" class="rt-sidebar__footer">
-      <slot name="footer" :collapsed="folded">
-        <Tooltip
-          v-for="item in footerItems"
-          :key="item.value"
-          side="left"
-          :label="item.label"
-          :disabled="!folded"
-        >
-          <template #trigger>
-            <component
-              :is="isLink(item) ? 'a' : 'button'"
-              class="rt-sidebar__item"
-              :class="{
-                'rt-sidebar__item--active': item.value === modelValue,
-                'rt-sidebar__item--destructive': item.destructive,
-                'rt-sidebar__item--profile': item.description,
-              }"
-              v-bind="control(item)"
-              @click="emit('select', item.value)"
-            >
-              <img v-if="item.picture" class="rt-sidebar__picture" :src="item.picture" alt="" />
+      <div v-if="$slots.footer || footerItems.length" class="rt-sidebar__footer">
+        <slot name="footer" :collapsed="folded">
+          <Tooltip
+            v-for="item in footerItems"
+            :key="item.value"
+            :label="item.description ? `${item.label}, ${item.description}` : item.label"
+            v-bind="bubble(item.value)"
+          >
+            <template #trigger>
               <component
-                :is="item.icon"
-                v-else-if="item.icon"
-                class="rt-sidebar__icon"
-                aria-hidden="true"
-              />
-              <span class="rt-sidebar__label"
-                >{{ item.label
-                }}<span v-if="item.description" class="rt-sidebar__description">{{
-                  item.description
-                }}</span></span
+                :is="isLink(item) ? 'a' : 'button'"
+                class="rt-sidebar__item"
+                @focus="onFocus"
+                :class="{
+                  'rt-sidebar__item--active': item.value === modelValue,
+                  'rt-sidebar__item--destructive': item.destructive,
+                  'rt-sidebar__item--profile': item.description,
+                }"
+                v-bind="control(item)"
+                @click="emit('select', item.value)"
               >
-            </component>
-          </template>
-        </Tooltip>
-      </slot>
+                <img v-if="item.picture" class="rt-sidebar__picture" :src="item.picture" alt="" />
+                <component
+                  :is="item.icon"
+                  v-else-if="item.icon"
+                  class="rt-sidebar__icon"
+                  aria-hidden="true"
+                />
+                <span class="rt-sidebar__label"
+                  >{{ item.label
+                  }}<span v-if="item.description" class="rt-sidebar__description">{{
+                    item.description
+                  }}</span></span
+                >
+              </component>
+            </template>
+          </Tooltip>
+        </slot>
+      </div>
     </div>
   </nav>
 </template>

@@ -170,6 +170,25 @@ describe("Sidebar au clavier", () => {
     expect(focused()).toBe("Véhicules")
   })
 
+  it("rend le focus à la section quand la page replie la barre sur une sous-page", async () => {
+    const bar = mountBar({ modelValue: "here" })
+    ;(entry(bar, "Au centre").element as HTMLElement).focus()
+    await bar.setProps({ collapsed: true })
+    expect(document.activeElement).toBe(entry(bar, "Véhicules").element)
+  })
+
+  it("garde la bulle quand le focus a fait défiler la barre jusqu'à l'icône", async () => {
+    const user = userEvent.setup()
+    const bar = mountBar({ collapsed: true })
+    await user.tab()
+    await user.tab()
+    await expect.poll(() => document.querySelector(".rt-tooltip")).not.toBeNull()
+    bar.find(".rt-sidebar__content").element.dispatchEvent(new Event("scroll"))
+    await bar.vm.$nextTick()
+    await bar.vm.$nextTick()
+    expect(document.querySelector(".rt-tooltip")).not.toBeNull()
+  })
+
   it("Entrée, Espace : ouvre la page, la section, et replie la barre", async () => {
     const user = userEvent.setup()
     const bar = mountBar()
@@ -184,7 +203,8 @@ describe("Sidebar au clavier", () => {
     expect(entry(bar, "Véhicules").attributes("aria-expanded")).toBe("false")
     ;(entry(bar, "Pièces").element as HTMLElement).focus()
     await user.keyboard("{Enter}")
-    expect(bar.emitted("update:modelValue")).toEqual([["stock"]])
+    await user.keyboard(" ")
+    expect(bar.emitted("update:modelValue")).toEqual([["stock"], ["stock"]])
   })
 
   it("Échap : montre la bulle au focus quand la barre est repliée, puis la ferme", async () => {

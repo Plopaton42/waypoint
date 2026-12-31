@@ -13,12 +13,20 @@
         var(--rt-navbar-control-bottom-px-sm)
     );
 
+    /* Place d'un libellé dans la barre dépliée : il la garde pendant que la largeur s'anime. */
+    --_width: calc(10 * var(--rt-dimension-width-26));
+    --_label: calc(
+      var(--_width) - var(--rt-navbar-control-border-width-md) - 2 *
+        var(--rt-navbar-control-list-px-md) - 2 * var(--rt-navbar-control-item-px-md) - 2 *
+        var(--_icon) - 2 * var(--rt-navbar-control-item-gap-md)
+    );
+
     position: relative;
     display: flex;
     box-sizing: border-box;
     flex: none;
     flex-direction: column;
-    width: calc(10 * var(--rt-dimension-width-26));
+    width: var(--_width);
     height: 100%;
     border-inline-end: var(--_border);
     background-color: var(--rt-navbar-default-surface);
@@ -42,13 +50,14 @@
     flex: none;
     align-items: center;
     gap: var(--rt-navbar-control-header-gap-md);
-    height: var(--_logo);
+    min-height: var(--_logo);
     padding: var(--rt-navbar-control-header-py-md) var(--rt-navbar-control-header-px-md);
     border-bottom: var(--_border);
     transition: padding var(--rt-motion-duration-300) var(--rt-motion-easing-standard);
   }
 
   .rt-sidebar--collapsed .rt-sidebar__header {
+    height: var(--_logo);
     padding-inline: calc((var(--_rail) - var(--_logo)) / 2);
   }
 
@@ -67,11 +76,9 @@
 
   .rt-sidebar__title {
     flex: 1;
-    min-width: 0;
-    overflow: hidden;
+    min-width: var(--_label);
     font: var(--rt-text-body-700-body-large);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   .rt-sidebar__toggle {
@@ -113,13 +120,30 @@
     rotate: 180deg;
   }
 
-  /* Contenu qui défile : recherche, puis groupes d'entrées. */
-  .rt-sidebar__content {
+  /* Les entrées défilent, le bas de barre reste en place. Quand la hauteur ne laisse plus voir
+     quatre entrées (zoom, petit écran), c'est tout le corps qui défile, bas de barre compris. */
+  .rt-sidebar__body {
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: var(--rt-navbar-control-list-gap-category-md);
     min-height: 0;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+  }
+
+  .rt-sidebar__content {
+    display: flex;
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--rt-navbar-control-list-gap-category-md);
+    min-height: calc(
+      4 *
+        (
+          var(--_icon) + 2 * var(--rt-navbar-control-item-py-md) +
+            var(--rt-navbar-control-list-gap-flat-md)
+        )
+    );
     padding: var(--rt-navbar-control-content-pt-md) var(--_px)
       var(--rt-navbar-control-content-pb-md);
     overflow: hidden auto;
@@ -195,7 +219,6 @@
     border-radius: var(--rt-navbar-control-item-radius-md);
     color: var(--rt-navbar-item-on-surface);
     font: var(--rt-text-body-700-body-medium);
-    white-space: nowrap;
     transition:
       width var(--rt-motion-duration-300) var(--rt-motion-easing-standard),
       padding var(--rt-motion-duration-300) var(--rt-motion-easing-standard),
@@ -217,8 +240,6 @@
 
   .rt-sidebar__item--active,
   .rt-sidebar__item--active:hover,
-  .rt-sidebar__option--active,
-  .rt-sidebar__option--active:hover,
   .rt-sidebar[data-rt-state="active"] .rt-sidebar__item {
     background-color: var(--rt-navbar-item-surface-active);
     color: var(--rt-navbar-item-on-surface-active);
@@ -231,8 +252,7 @@
     transition-timing-function: var(--rt-motion-easing-standard);
   }
 
-  .rt-sidebar__item:disabled,
-  .rt-sidebar__option:disabled {
+  .rt-sidebar :is(.rt-sidebar__item, .rt-sidebar__option):disabled {
     background-color: transparent;
     color: var(--rt-color-scene-default-on-surface-disabled);
     cursor: not-allowed;
@@ -270,9 +290,8 @@
 
   .rt-sidebar__label {
     flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    min-width: var(--_label);
+    overflow-wrap: anywhere;
   }
 
   /* Les textes s'effacent avant que la barre ne se ferme, et reviennent une fois la place faite. */
@@ -318,23 +337,24 @@
 
   .rt-sidebar__option {
     padding: var(--rt-dimension-padding-y-8) var(--rt-dimension-padding-x-12);
-    overflow: hidden;
     border-radius: var(--rt-dimension-radius-8);
     color: var(--rt-navbar-item-on-surface-subtle);
     font: var(--rt-text-body-400-body-small);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
     transition:
       background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
       color var(--rt-motion-duration-150) var(--rt-motion-easing-standard);
   }
 
-  .rt-sidebar__option:focus-visible {
+  .rt-sidebar .rt-sidebar__option:focus-visible {
     /* Le panneau rogne ce qui dépasse : l'anneau se dessine à l'intérieur de la ligne. */
     outline-offset: calc(-1 * var(--rt-dimension-stroke-2));
   }
 
-  .rt-sidebar__option--active {
+  .rt-sidebar__option--active,
+  .rt-sidebar__option--active:hover {
+    background-color: var(--rt-navbar-item-surface-active);
+    color: var(--rt-navbar-item-on-surface-active);
     font: var(--rt-text-body-700-body-small);
   }
 
@@ -363,10 +383,8 @@
 
   .rt-sidebar__description {
     display: block;
-    overflow: hidden;
     color: var(--rt-navbar-item-on-surface-subtle);
     font: var(--rt-text-body-400-body-small);
-    text-overflow: ellipsis;
   }
 
   .rt-sidebar__picture {
@@ -400,9 +418,17 @@
     }
   }
 
+  /* Contraste élevé : les fonds disparaissent, un contour dit où l'on est. */
+  @media (forced-colors: active) {
+    .rt-sidebar :is(.rt-sidebar__item--active, .rt-sidebar__option--active) {
+      border: var(--rt-dimension-stroke-2) solid currentcolor;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .rt-sidebar,
-    .rt-sidebar :is(div, span, p, img, svg, a, button) {
+    .rt-sidebar :is(div, span, p, img, svg, a, button),
+    .rt-sidebar .rt-sidebar__item--active .rt-sidebar__icon {
       animation: none;
       transition: none;
     }
