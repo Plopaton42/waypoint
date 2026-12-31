@@ -1,6 +1,6 @@
 /* Vue d'ensemble du centre : cartes blanches sans filet sur un fond bleuté soutenu. */
 .ce {
-  --ground: color-mix(in srgb, var(--rt-color-expressive-150) 80%, var(--rt-color-expressive-300));
+  --ground: color-mix(in srgb, var(--rt-color-neutral-100) 64%, var(--rt-color-expressive-300));
   --hush: var(--rt-color-expressive-50);
   --stripe: color-mix(in srgb, var(--rt-color-expressive-300) 78%, transparent);
   --mute: var(--rt-color-scene-default-on-surface-subtle);
@@ -155,7 +155,7 @@
 /* Page */
 .ce-main {
   display: grid;
-  grid-template: auto auto minmax(306px, 1fr) auto / minmax(0, 1fr) 336px;
+  grid-template: auto auto minmax(318px, 1fr) auto / minmax(0, 1fr) 336px;
   gap: 18px;
   height: 100dvh;
   overflow: auto;
@@ -170,12 +170,16 @@
 }
 .ce-top h1 {
   font-size: 30px;
-  font-weight: 500;
+  font-weight: 450;
   letter-spacing: -0.02em;
 }
 .ce .ce-tabs {
   grid-column: 1 / -1;
   width: 100%;
+}
+.ce .ce-tabs :is(.rt-tab-bar__item, .rt-tab-bar__label),
+.ce .ce-top .rt-button {
+  font-weight: 500;
 }
 .ce-search {
   display: flex;
@@ -327,14 +331,15 @@
   color: var(--sheet);
 }
 .ce-money__sum {
+  display: grid;
   flex: none;
-  display: flex;
+  grid-template-columns: auto 1fr auto;
   align-items: baseline;
   gap: 0 10px;
-  flex-wrap: wrap;
+  margin-top: 8px;
 }
 .ce-money__sum p {
-  flex-basis: 100%;
+  grid-column: 1 / 3;
   color: var(--mute);
 }
 .ce-money__sum strong {
@@ -351,8 +356,7 @@
   padding: 0;
   list-style: none;
 }
-.ce-money > header .ce-legend {
-  margin: 0 auto 0 14px;
+.ce-money__sum .ce-legend {
   color: var(--mute);
 }
 .ce-legend i {
@@ -378,7 +382,7 @@
 .ce-plot {
   position: relative;
   flex: 1;
-  margin: 40px 0 28px;
+  margin: 44px 0 28px;
 }
 .ce-rule {
   position: absolute;
@@ -702,8 +706,10 @@
 .ce-job__text:first-child {
   padding-left: 9px;
 }
+.ce-job__text b + span {
+  margin-left: 6px;
+}
 .ce-job__text b {
-  margin-right: 4px;
   color: var(--ink);
   font-weight: 500;
 }
@@ -755,9 +761,13 @@
 .ce-job.is-termine b {
   color: var(--mute);
 }
+/* À l'arrêt : gris plein. La hachure jaune ne dit qu'une chose, le retard. */
 .ce-job.is-bloque {
-  background: var(--rt-color-norauto-secondary-100);
-  color: var(--ink);
+  background: var(--rt-color-expressive-150);
+}
+.ce-job.is-bloque .ce-job__disc {
+  background: var(--ink);
+  color: var(--sheet);
 }
 .ce .is-dim {
   opacity: 0.22;
@@ -913,16 +923,8 @@
   .ce-figure svg {
     width: 56px;
   }
-  .ce-money > header {
-    flex-wrap: wrap;
-  }
-  .ce .ce-money > header .ce-legend {
-    order: 3;
-    flex-basis: 100%;
-    margin: 0;
-  }
   .ce-main {
-    grid-template-rows: auto auto minmax(350px, 1fr) auto;
+    grid-template-rows: auto auto minmax(318px, 1fr) auto;
   }
 }
 @media (width < 1000px) {
@@ -982,7 +984,22 @@
     display: none;
   }
   .ce-money {
-    min-height: 380px;
+    min-height: 400px;
+  }
+  .ce-money > header {
+    flex-wrap: wrap;
+  }
+  .ce-money__sum :is(p, .ce-legend) {
+    grid-column: 1 / -1;
+  }
+  .ce-money__sum .ce-legend {
+    grid-row: 3;
+  }
+  .ce-plot {
+    margin-top: 60px;
+  }
+  .ce-money__sum {
+    margin-top: 12px;
   }
   .ce-bars {
     left: 44px;

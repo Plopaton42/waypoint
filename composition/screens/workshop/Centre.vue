@@ -213,6 +213,21 @@ const point = async (job: Job) => {
   slide(shop.startOf(job) - 60)
 }
 
+/** Ce qui tient dans la pastille sans couper un mot : le modèle toujours, le reste s'il a la place. */
+const fit = (job: Job) => {
+  const HOUR = 128
+  const LETTER = 7.6
+  const name = model(job.car)
+  const more = job.status === "bloque" ? "attend un accord" : short(job.service)
+  const room = (job.duration / 60) * HOUR
+  const text = room - 49
+  return {
+    name,
+    disc: name.length * LETTER <= text,
+    more: (name.length + 1 + more.length) * LETTER <= text ? more : "",
+  }
+}
+
 // Les clients
 const ready = (job: Job) =>
   Math.max(job.promised, job.tech ? shop.startOf(job) + job.duration + (job.late ?? 0) : 0)
@@ -324,10 +339,6 @@ const hotkey = (event: KeyboardEvent) => {
       <section class="ce-card ce-money" aria-labelledby="ce-money">
         <header>
           <h2 id="ce-money">Chiffre d'affaires</h2>
-          <ul class="ce-legend">
-            <li><i class="is-hatch" />Sur rendez-vous</li>
-            <li><i class="is-blue" />Sans rendez-vous</li>
-          </ul>
           <div class="ce-chips" role="group" aria-label="Période">
             <button
               v-for="p in periods"
@@ -342,6 +353,10 @@ const hotkey = (event: KeyboardEvent) => {
         </header>
         <div class="ce-money__sum">
           <p>Moyenne par {{ period.unit }}</p>
+          <ul class="ce-legend">
+            <li><i class="is-hatch" />Sur rendez-vous</li>
+            <li><i class="is-blue" />Sans rendez-vous</li>
+          </ul>
           <strong><RollingText :text="average" /></strong>
           <span class="ce-move">+{{ `${period.growth}`.replace(".", ",") }} %<i /></span>
         </div>
@@ -460,6 +475,7 @@ const hotkey = (event: KeyboardEvent) => {
                     <button
                       type="button"
                       class="ce-job"
+                      :title="`${job.car}, ${job.service}`"
                       :class="[
                         `is-${job.status}`,
                         {
@@ -475,16 +491,14 @@ const hotkey = (event: KeyboardEvent) => {
                         '--late': (job.late ?? 0) / (job.duration + (job.late ?? 0)),
                       }"
                     >
-                      <span v-if="job.duration > 30" class="ce-job__disc" :class="`is-${job.kind}`">
+                      <span v-if="fit(job).disc" class="ce-job__disc" :class="`is-${job.kind}`">
                         <Check v-if="job.status === 'termine'" />
                         <Pause v-else-if="job.status === 'bloque'" />
                         <component :is="kindOf(job.kind)?.icon" v-else />
                       </span>
                       <span class="ce-job__text"
-                        ><b>{{ model(job.car) }}</b>
-                        <template v-if="job.duration >= 75">{{
-                          short(job.service)
-                        }}</template></span
+                        ><b>{{ fit(job).name }}</b
+                        ><span v-if="fit(job).more">{{ fit(job).more }}</span></span
                       >
                     </button>
                   </template>
