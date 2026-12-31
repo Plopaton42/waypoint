@@ -26,7 +26,10 @@ const go = (id: string) => {
 </script>
 
 <template>
-  <TireList v-if="route === 'pneus'" />
+  <TireList
+    v-if="route === 'pneus' || route === 'pneus/plein'"
+    :header="route === 'pneus/plein' ? 'plein' : undefined"
+  />
   <div v-else class="dev-shell">
     <header class="dev-header">
       <div class="dev-header__inner">

@@ -33,10 +33,20 @@ const intent = computed(() => (props.tire.refurbished ? "success" : "info"))
 </script>
 
 <template>
-  <article class="product">
+  <article
+    class="product"
+    :data-tone="tire.refurbished ? 'green' : tire.season === 'Été' ? 'sun' : 'blue'"
+    :data-deal="tire.highlight === '1er prix' || undefined"
+  >
     <div class="product__photo">
       <img :src="tire.photo" alt="" width="405" height="560" loading="lazy" />
-      <Tag v-if="tire.highlight" :label="tire.highlight" :intent="intent" size="md" />
+      <Tag
+        v-if="tire.highlight && tire.highlight !== '1er prix'"
+        :label="tire.highlight"
+        :intent="intent"
+        size="md"
+      />
+      <span v-else-if="tire.highlight" class="product__deal">Premier prix</span>
     </div>
     <div class="product__body">
       <h3>
@@ -78,7 +88,7 @@ const intent = computed(() => (props.tire.refurbished ? "success" : "info"))
             >Soit {{ euros(unit) }} par pneu{{ fitted ? " monté" : "" }}</template
           >
           <template v-else-if="fitted">Le pneu monté, équilibré</template>
-          <template v-else>Le pneu, montage + {{ euros(tire.fitting) }}</template>
+          <template v-else>Montage + {{ euros(tire.fitting) }}</template>
         </small>
       </div>
       <Button

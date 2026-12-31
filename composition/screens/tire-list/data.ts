@@ -267,6 +267,7 @@ export const groups = [
     id: "more",
     title: "Particularités",
     options: [
+      { label: "Premier prix", hint: "", test: (t: Tire) => t.highlight === "1er prix" },
       { label: "Pour véhicule électrique", hint: "", test: (t: Tire) => !!t.ev },
       { label: "Reconditionné", hint: "", test: (t: Tire) => !!t.refurbished },
     ],

@@ -53,9 +53,9 @@ const leave = (event: FocusEvent) => {
   <header class="site-header">
     <div class="site-top">
       <ul class="page-width">
+        <li><strong>Montage dès 10,95&nbsp;€ sur les pneus premier prix</strong></li>
         <li>Livraison et retours gratuits</li>
         <li>Paiement au retrait</li>
-        <li>Plus de 400 centres</li>
         <li><a href="#" @click.prevent>Besoin d'aide ?</a></li>
       </ul>
     </div>
@@ -131,7 +131,7 @@ const leave = (event: FocusEvent) => {
                   <p>Sur les pneus premier prix, équilibrage et valve compris.</p>
                   <Button
                     size="sm"
-                    variant="outlined"
+                    variant="secondary"
                     label="Voir l'offre"
                     @click="opened = undefined"
                   />
