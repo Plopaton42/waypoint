@@ -167,4 +167,41 @@
       transition: none;
     }
   }
+
+  /* Contraste élevé : le système repeint les fonds et les ombres. L'état passe par ses couleurs. */
+  @media (forced-colors: active) {
+    .rt-switch .rt-switch__control {
+      --_knob: CanvasText;
+      --_icon: Canvas;
+
+      forced-color-adjust: none;
+      border-color: CanvasText;
+      background-color: Canvas;
+    }
+
+    .rt-switch .rt-switch__control[aria-checked="true"] {
+      --_knob: HighlightText;
+      --_icon: Highlight;
+
+      border-color: Highlight;
+      background-color: Highlight;
+    }
+
+    .rt-switch .rt-switch__control:disabled {
+      --_knob: GrayText;
+      --_icon: Canvas;
+
+      border-color: GrayText;
+      background-color: Canvas;
+    }
+
+    .rt-switch__control:focus-visible,
+    .rt-switch[data-rt-state="focus"] .rt-switch__control {
+      outline-color: CanvasText;
+    }
+
+    .rt-switch--disabled {
+      color: GrayText;
+    }
+  }
 }

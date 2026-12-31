@@ -382,4 +382,41 @@
       transition: none;
     }
   }
+
+  /* Contraste élevé : le système repeint les fonds et les ombres. L'état passe par ses couleurs. */
+  @media (forced-colors: active) {
+    /* L'anneau transparent au repos serait repeint : il ne se trace qu'au focus. */
+    .rt-filter-select:not(:has(.rt-filter-select__trigger:focus-visible), [data-rt-state="focus"]) {
+      outline: none;
+    }
+
+    .rt-filter-select--selected:not(.rt-filter-select--disabled) .rt-filter-select__trigger {
+      --_chevron: transparent;
+      --_badge: HighlightText;
+
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
+    .rt-filter-select--selected .rt-filter-select__clear {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
+    .rt-filter-select--selected .rt-filter-select__clear:focus-visible {
+      outline-color: CanvasText;
+    }
+
+    .rt-filter-select--selected .rt-filter-select__badge {
+      color: Highlight;
+    }
+
+    .rt-filter-select--disabled .rt-filter-select__trigger {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
 }

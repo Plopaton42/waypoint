@@ -163,4 +163,11 @@
       transition: none;
     }
   }
+
+  /* Contraste élevé : le système repeint les fonds et les ombres. L'état passe par ses couleurs. */
+  @media (forced-colors: active) {
+    .rt-day-strip__indicator {
+      background-color: Highlight;
+    }
+  }
 }

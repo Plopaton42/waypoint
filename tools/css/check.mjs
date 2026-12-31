@@ -16,6 +16,11 @@ const FORBIDDEN = [
   { pattern: /\b(cubic-bezier|steps)\(/, label: "courbe en dur" },
 ]
 
+// Un choix montré par un fond, une ombre ou une couleur disparaît en contraste élevé : le système les
+// repeint. Le composant doit alors le redire avec ses couleurs (`Highlight`, `CanvasText`).
+const CHOICE =
+  /\[data-state="(?:active|checked)"\]|\[aria-(?:checked|selected)="true"\]|--selected\b/
+
 /**
  * @param {string} css contenu du fichier
  * @param {string} name nom du composant
@@ -45,6 +50,8 @@ export function checkCss(css, name, tokens) {
         errors.push(`ligne ${index + 1} : classe .${className} hors du préfixe .rt-${name}`)
     }
   })
+  if (CHOICE.test(source) && !source.includes("(forced-colors: active)"))
+    errors.push("un état choisi sans règle @media (forced-colors: active)")
   return errors
 }
 

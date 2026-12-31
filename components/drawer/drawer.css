@@ -238,4 +238,11 @@
       animation: none;
     }
   }
+
+  /* Contraste élevé : sans fond ni ombre, un trait sépare le tiroir de la page. */
+  @media (forced-colors: active) {
+    .rt-drawer {
+      border: var(--rt-dimension-stroke-1) solid CanvasText;
+    }
+  }
 }

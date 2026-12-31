@@ -41,4 +41,12 @@ describe("CSS de composant", () => {
     expect(check(".btn { display: flex; }").join()).toMatch(/hors du préfixe/)
     expect(check(".rt-samples { display: flex; }").join()).toMatch(/hors du préfixe/)
   })
+
+  it("demande une règle de contraste élevé à un état choisi", () => {
+    const chosen = '.rt-sample[data-state="active"] { font-weight: inherit; }'
+    expect(check(chosen).join()).toMatch(/forced-colors/)
+    expect(
+      check(`${chosen} @media (forced-colors: active) { .rt-sample { color: Highlight; } }`),
+    ).toEqual([])
+  })
 })
