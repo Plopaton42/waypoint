@@ -184,6 +184,11 @@ const trust = [
           :description="`${euros(line.product.fitting)} pièce, à Norauto Lomme`"
           @update:model-value="change(line.product.id, { fitted: $event })"
         />
+        <p v-if="line.fitted" class="added__line">
+          {{ line.product.kind === "pneus" ? "Montage" : "Pose" }}, {{ line.quantity }} ×
+          {{ euros(line.product.fitting) }}
+          <Price :amount="line.quantity * line.product.fitting" />
+        </p>
       </div>
       <template #footer>
         <div class="added__actions">
