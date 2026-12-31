@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import { computed } from "vue"
+import Breadcrumb from "../../components/breadcrumb/Breadcrumb.vue"
 import Button from "../../components/button/Button.vue"
 import Card from "../../components/card/Card.vue"
 import Counter from "../../components/counter/Counter.vue"
 import EmptyState from "../../components/empty-state/EmptyState.vue"
 import Price from "../../components/price/Price.vue"
 import Switch from "../../components/switch/Switch.vue"
-import Tread from "../screens/tire-shop/Tread.vue"
-import Banner from "./Banner.vue"
 import Grid from "./Grid.vue"
-import { boxOf } from "./photos"
+import Lineup from "./Lineup.vue"
 import { euros, products } from "./products"
 import { cart, change, fitting, goods, MAX, remove, total } from "./store"
 
@@ -24,16 +23,10 @@ const ideas = computed(() =>
 </script>
 
 <template>
-  <Banner title="Mon panier">
-    {{ cart.length ? "Paiement au retrait" : "Il attend son premier pneu" }}
-    <template #art>
-      <template v-for="line in cart" :key="line.product.id">
-        <template v-if="line.product.kind === 'pneus'">
-          <Tread v-for="n in line.quantity" :key="n" :name="line.product.shape" />
-        </template>
-      </template>
-    </template>
-  </Banner>
+  <div class="plain-title">
+    <Breadcrumb :items="[{ label: 'Accueil', href: '#/boutique' }, { label: 'Mon panier' }]" />
+    <h1>Mon panier</h1>
+  </div>
   <EmptyState
     v-if="!cart.length"
     title="Votre panier est vide"
@@ -46,17 +39,7 @@ const ideas = computed(() =>
       <li v-for="line in cart" :key="line.product.id">
         <Card size="md">
           <div class="line">
-            <div class="line__tile" aria-hidden="true">
-              <TransitionGroup v-if="line.product.kind === 'pneus'" name="tire">
-                <Tread
-                  v-for="n in line.quantity"
-                  :key="n"
-                  :name="line.product.shape"
-                  class="tread--rolling"
-                />
-              </TransitionGroup>
-              <img v-else :src="boxOf('clair', line.product.shape)" alt="" />
-            </div>
+            <Lineup class="line__tile" :product="line.product" :quantity="line.quantity" />
             <div class="line__name">
               <h2>
                 <a :href="`#/boutique/produit/${line.product.id}`"

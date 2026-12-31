@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import { ChevronRight } from "lucide-vue-next"
-import { computed, onBeforeUnmount, onMounted, ref, type Component } from "vue"
+import {
+  computed,
+  defineAsyncComponent,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  type Component,
+} from "vue"
 import ComponentPage from "./ComponentPage.vue"
-import NightShop from "../../../composition/screens/tire-shop/NightShop.vue"
 import Site from "../../../composition/site/Site.vue"
-import YellowShop from "../../../composition/screens/tire-shop/YellowShop.vue"
 import IndexPage from "./IndexPage.vue"
 import IconsPage from "./pages/IconsPage.vue"
 import TokensPage from "./pages/TokensPage.vue"
@@ -21,9 +26,12 @@ const sync = () => {
 onMounted(() => window.addEventListener("hashchange", sync))
 onBeforeUnmount(() => window.removeEventListener("hashchange", sync))
 const current = computed(() => entries.find((entry) => entry.contract.name === route.value))
+// Chargé à part : ses styles ne doivent pas atteindre le site.
+const YellowShop = defineAsyncComponent(
+  () => import("../../../composition/screens/tire-shop/YellowShop.vue"),
+)
 const shops: Record<string, Component> = {
   "pneus/jaune": YellowShop,
-  "pneus/nuit": NightShop,
 }
 const shop = computed(() => (/^boutique(\/|$)/.test(route.value) ? Site : shops[route.value]))
 const go = (id: string) => {
@@ -33,7 +41,7 @@ const go = (id: string) => {
 </script>
 
 <template>
-  <!-- Essais à comparer : #/pneus/nuit et #/pneus/jaune. -->
+  <!-- #/boutique : le site en six pages. #/pneus/jaune : l'essai précédent. -->
   <component :is="shop" v-if="shop" />
   <div v-else class="dev-shell">
     <header class="dev-header">

@@ -12,13 +12,14 @@ import { icon } from "../icons"
 import BookingPage from "./BookingPage.vue"
 import CartPage from "./CartPage.vue"
 import HomePage from "./HomePage.vue"
+import logo from "./img/norauto.webp"
+import Lineup from "./Lineup.vue"
 import ListPage from "./ListPage.vue"
-import { find } from "./products"
+import { euros, find } from "./products"
 import ProductPage from "./ProductPage.vue"
 import { query } from "./search"
-import Shot from "./Shot.vue"
 import "./site.css"
-import { added, count, total } from "./store"
+import { added, cart, count, total } from "./store"
 
 const read = () => window.location.hash.replace(/^#\/boutique\/?/, "")
 const route = ref(read())
@@ -45,13 +46,14 @@ const Cart = icon("shopping-cart")
 const Calendar = icon("calendar-day")
 const links = [
   { label: "Pneus", href: "#/boutique/pneus" },
-  { label: "4 saisons", href: "#/boutique/pneus?saison=4 saisons" },
-  { label: "Été", href: "#/boutique/pneus?saison=Été" },
+  { label: "Entretien", href: "#/boutique/entretien" },
+  { label: "Freinage", href: "#/boutique/freinage" },
+  { label: "Batteries", href: "#/boutique/batteries" },
   { label: "Coffres de toit", href: "#/boutique/coffres" },
-  { label: "Rendez-vous atelier", href: "#/boutique/rendez-vous" },
 ]
-const current = (href: string) =>
-  decodeURI(href).replace("#/boutique/", "") === decodeURI(route.value)
+const current = (href: string) => href.replace("#/boutique/", "") === path.value
+const line = computed(() => cart.value.find((item) => item.product.id === added.value?.id))
+const shelf = computed(() => links.find((link) => current(link.href))?.label)
 const search = () => {
   if (path.value !== "pneus" && path.value !== "coffres") window.location.hash = "#/boutique/pneus"
 }
@@ -75,7 +77,9 @@ const trust = [
           :leading-icon="Menu"
           @click="burger = true"
         />
-        <a href="#/boutique" class="top__logo" aria-label="Norauto, accueil">norauto</a>
+        <a href="#/boutique" class="top__logo"
+          ><img :src="logo" alt="Norauto, accueil" width="360" height="100"
+        /></a>
         <form class="top__search" role="search" @submit.prevent="search">
           <TextField
             v-model="query"
@@ -130,10 +134,10 @@ const trust = [
       <ProductPage v-else-if="product" :product="product" />
       <EmptyState
         v-else
-        title="Cette page n'existe pas"
-        description="Le lien est peut-être ancien."
+        :title="shelf ? `Le rayon ${shelf} reste à remplir` : `Cette page n'existe pas`"
+        description="La démonstration s'arrête aux pneus et aux coffres de toit."
       >
-        <template #actions><Button label="Retour à l'accueil" href="#/boutique" /></template>
+        <template #actions><Button label="Voir les pneus" href="#/boutique/pneus" /></template>
       </EmptyState>
     </main>
 
@@ -160,14 +164,19 @@ const trust = [
       side="auto"
       @update:open="added = undefined"
     >
-      <div v-if="added" class="added">
-        <Shot :product="added" class="shot--lit" />
-        <h3>{{ added.brand }} {{ added.title }}</h3>
-        <p class="muted">{{ added.description }}</p>
-        <Price size="lg" :amount="total" :label="`pour ${count} articles`" />
+      <div v-if="line" class="added">
+        <Lineup :product="line.product" :quantity="line.quantity" />
+        <div class="added__line">
+          <div>
+            <h3>{{ line.product.brand }} {{ line.product.title }}</h3>
+            <p class="muted">{{ line.quantity }} × {{ euros(line.product.price) }}</p>
+          </div>
+          <Price :amount="line.quantity * line.product.price" />
+        </div>
       </div>
       <template #footer>
         <div class="added__actions">
+          <p class="added__total">Total du panier, {{ count }} articles<Price :amount="total" /></p>
           <Button size="lg" label="Voir le panier" href="#/boutique/panier" />
           <Button size="lg" variant="secondary" label="Continuer" @click="added = undefined" />
         </div>

@@ -173,19 +173,25 @@ def nuit(hdri, out, names, draft):
 
 
 def gros(hdri, out, names, draft):
-    """Gros plan de chaque sculpture, trois cadrages, dans la même lumière que la nuit."""
+    """Gros plan de chaque sculpture : un angle par pneu, le dessin éclairé de face et le bord détaché."""
     render.lettering = lambda theta, r: np.zeros_like(theta)
-    views = [(-38, 14, (-0.2, 0.6)), (28, -10, (0.1, 0.2)), (-14, 24, (0.0, 1.0))]
-    for i, name in enumerate(list(PITCH)):
-        if names and name not in names:
-            continue
-        turn, lean, (x, z) = views[i % 3]
-        sc = stage(hdri, 200, 0.03)
-        ob = render.tire(name); rubber(ob, 0.42, 0.5)
+    # Rotation, inclinaison, ce qu'on vise, focale.
+    views = {
+        "vee": (-8, 16, (0.0, 1.5), 118),
+        "vee2": (32, -12, (0.3, 0.7), 92),
+        "asym": (-34, 8, (-0.2, 0.9), 96),
+        "rib": (4, 0, (0.0, 1.7), 112),
+        "sport": (22, 22, (0.4, 1.2), 100),
+        "block": (-20, -20, (-0.3, 1.1), 104),
+    }
+    for name in names or list(PITCH):
+        turn, lean, (x, z), lens = views[name]
+        sc = stage(hdri, 200, 0.12)
+        ob = render.tire(name); rubber(ob, 0.4, 0.6)
         ob.rotation_euler = Euler((0, math.radians(lean), math.radians(turn)))
-        render.area((-7, 4, 9), (9, 1.5), 1700, (0, 0, 0.6)); render.area((9, 1, 4), (1, 8), 1100, (0, 0, 0)); render.area((-8, -9, 2), (1, 7), 420, (0, 0, 0))
-        render.area((3, -12, 9), (6, 1.5), 420, (0, 0, 0))
-        shoot(sc, f"{out}/gros-{name}.png", (0, -16, 1.2), (x, 0, z), 105, (300, 320) if draft else (900, 960), 20 if draft else 36)
+        render.area((-7, 4, 9), (9, 1.5), 2600, (0, 0, 0.6)); render.area((9, 2, 5), (1.2, 8), 2200, (0, 0, 0)); render.area((-9, -8, 3), (1.2, 8), 1300, (0, 0, 1))
+        render.area((2, -10, 11), (8, 2), 1500, (0, 0, 1.4))
+        shoot(sc, f"{out}/gros-{name}.png", (0, -16, 1.2), (x, 0, z), lens, (450, 252) if draft else (1000, 560), 16 if draft else 40)
 
 
 def clair(hdri, out, names, draft):

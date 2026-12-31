@@ -11,14 +11,16 @@ import Radio from "../../components/radio/Radio.vue"
 import Rating from "../../components/rating/Rating.vue"
 import TabBar from "../../components/tab-bar/TabBar.vue"
 import Tag from "../../components/tag/Tag.vue"
-import Tread from "../screens/tire-shop/Tread.vue"
 import { closeUp } from "../screens/tire-shop/photos"
 import Grid from "./Grid.vue"
+import Lineup from "./Lineup.vue"
 import { boxOf } from "./photos"
+import { icon } from "../icons"
 import { euros, products, shelves, type Product } from "./products"
 import { add, MAX } from "./store"
 
 const props = defineProps<{ product: Product }>()
+const Pay = icon("payment-card")
 const tire = computed(() => props.product.kind === "pneus")
 const quantity = ref(tire.value ? 2 : 1)
 const fitted = ref(false)
@@ -59,12 +61,7 @@ const near = computed(() =>
           :src="tire ? closeUp(product.shape) : boxOf('gros', product.shape)"
           :alt="`${product.brand} ${product.title}, gros plan`"
         />
-        <div v-else class="product__sun" role="img" :aria-label="`${product.title}, vue entière`">
-          <TransitionGroup v-if="tire" name="tire">
-            <Tread v-for="n in quantity" :key="n" :name="product.shape" class="tread--rolling" />
-          </TransitionGroup>
-          <img v-else :src="boxOf('clair', product.shape)" alt="" />
-        </div>
+        <Lineup v-else class="product__sun" :product="product" :quantity="quantity" />
       </Transition>
       <TabBar
         v-model="view"
@@ -98,8 +95,20 @@ const near = computed(() =>
         variant="card"
         size="md"
         fill
-        :label="tire ? 'Montage à Norauto Lomme' : 'Pose à Norauto Lomme'"
+        :label="tire ? 'Montage compris' : 'Pose comprise'"
         :description="`${euros(product.fitting)} par ${shelves[product.kind].unit}`"
+      />
+      <Radio
+        v-model="delivery"
+        class="product__delivery"
+        variant="card"
+        size="md"
+        fill
+        aria-label="Où le recevoir"
+        :items="[
+          { value: 'center', label: 'En centre', description: 'Lomme, gratuit' },
+          { value: 'home', label: 'À domicile', description: 'Sous trois jours' },
+        ]"
       />
       <div class="product__add">
         <Counter
@@ -110,6 +119,7 @@ const near = computed(() =>
         />
         <Button size="lg" label="Ajouter au panier" @click="add(product, quantity, fitted)" />
       </div>
+      <p class="product__pay"><Pay />Ou 4 fois {{ euros(price / 4) }} par carte</p>
     </Card>
   </div>
 
@@ -122,31 +132,20 @@ const near = computed(() =>
         </div>
       </dl>
     </Card>
-    <Card title="Où le recevoir" size="lg">
-      <Radio
-        v-model="delivery"
-        variant="card"
-        size="md"
-        fill
-        aria-label="Mode de livraison"
-        :items="[
-          { value: 'center', label: 'Dans mon centre', description: 'Norauto Lomme, gratuit' },
-          { value: 'home', label: 'À domicile', description: 'Sous trois jours, sans montage' },
-        ]"
-      />
-    </Card>
-  </div>
-  <div class="product__questions">
-    <Accordion :label="tire ? 'Est-ce la bonne dimension ?' : 'Est-ce que ça va sur ma voiture ?'">
-      {{
-        tire
-          ? "205/55 R16 est la monte d'origine de votre Peugeot 308. L'indice 91V ou plus convient."
-          : "Il se pose sur des barres de toit. Votre 308 accepte 75 kg sur le toit, coffre compris."
-      }}
-    </Accordion>
-    <Accordion label="Et si je change d'avis ?">
-      Rapportez-le dans votre centre sous 30 jours, tant qu'il n'est pas monté.
-    </Accordion>
+    <div class="product__questions">
+      <Accordion
+        :label="tire ? 'Est-ce la bonne dimension ?' : 'Est-ce que ça va sur ma voiture ?'"
+      >
+        {{
+          tire
+            ? "205/55 R16 est la monte d'origine de votre Peugeot 308. L'indice 91V ou plus convient."
+            : "Il se pose sur des barres de toit. Votre 308 accepte 75 kg sur le toit, coffre compris."
+        }}
+      </Accordion>
+      <Accordion label="Et si je change d'avis ?">
+        Rapportez-le dans votre centre sous 30 jours, tant qu'il n'est pas monté.
+      </Accordion>
+    </div>
   </div>
   <section>
     <h2>{{ tire ? "Dans la même dimension" : "Les autres coffres" }}</h2>

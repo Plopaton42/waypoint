@@ -6,7 +6,7 @@ import PlateNumber from "../../components/plate-number/PlateNumber.vue"
 import Price from "../../components/price/Price.vue"
 import ProductCard from "../../components/product-card/ProductCard.vue"
 import Tread from "../screens/tire-shop/Tread.vue"
-import night from "../screens/tire-shop/img/nuit.webp"
+import wheel from "./img/roue-nuit.webp"
 import { day } from "./booking"
 import Grid from "./Grid.vue"
 import { boxOf } from "./photos"
@@ -27,7 +27,7 @@ const rest = products.filter((product) => !stars.includes(product)).slice(1, 5)
         <p class="hero__car"><PlateNumber label="AB-123-CD" /> Peugeot&nbsp;308</p>
         <Button size="lg" label="Voir mes pneus" href="#/boutique/pneus" />
       </div>
-      <img :src="night" alt="" width="1240" height="800" />
+      <img :src="wheel" alt="" width="1020" height="800" />
     </section>
     <ul class="home__stars" aria-label="Les plus choisis">
       <li v-for="product in stars" :key="product.id">
