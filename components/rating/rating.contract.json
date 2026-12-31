@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "display",
   "summary": "La note moyenne d'un produit et le nombre d'avis qui la portent.",
+  "keywords": ["note", "avis", "étoiles"],
   "props": [
     {
       "name": "size",

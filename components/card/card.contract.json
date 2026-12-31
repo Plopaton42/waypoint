@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "layout",
   "summary": "Surface qui regroupe ce qui se choisit, s'ouvre ou se déplace d'un bloc : un titre, un contenu libre, des actions.",
+  "keywords": ["carte", "vignette", "tuile", "encart"],
   "props": [
     {
       "name": "size",

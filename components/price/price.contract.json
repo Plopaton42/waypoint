@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "display",
   "summary": "Un prix, ce qu'il couvre, et l'ancien prix quand il baisse. Les chiffres roulent quand il change.",
+  "keywords": ["prix", "tarif", "promotion", "prix barré"],
   "props": [
     {
       "name": "size",

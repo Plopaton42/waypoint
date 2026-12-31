@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "feedback",
   "summary": "Message dans la page : ce qui se passe, et quoi faire. Il reste là où il s'applique.",
+  "keywords": ["message d'alerte", "bandeau", "notification", "message d'erreur", "avertissement"],
   "props": [
     {
       "name": "intent",

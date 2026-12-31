@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "navigation",
   "summary": "Le chemin depuis l'accueil jusqu'à la page affichée, pour situer et remonter.",
+  "keywords": ["fil d'Ariane", "chemin"],
   "props": [
     {
       "name": "state",

@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "display",
   "summary": "Un produit dans une liste : sa photo, son nom, sa note, son prix, et le geste d'achat.",
+  "keywords": ["carte produit", "fiche produit", "vignette produit"],
   "props": [
     {
       "name": "variant",

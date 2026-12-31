@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "form",
   "summary": "Une petite quantité, réglée au bouton ou au clavier.",
+  "keywords": ["quantité", "stepper", "plus et moins", "nombre"],
   "props": [
     {
       "name": "size",

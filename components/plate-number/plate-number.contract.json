@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "display",
   "summary": "La plaque d'un véhicule, pour le reconnaître d'un coup d'œil.",
+  "keywords": ["plaque d'immatriculation", "immatriculation", "véhicule"],
   "props": [
     {
       "name": "size",

@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "feedback",
   "summary": "Ce qu'on voit quand il n'y a rien à montrer : pourquoi c'est vide, et quoi faire.",
+  "keywords": ["état vide", "aucun résultat", "liste vide"],
   "props": [
     {
       "name": "size",
