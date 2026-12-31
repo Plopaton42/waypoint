@@ -1,0 +1,302 @@
+{
+  "navbar": {
+    "(item)": {
+      "destructive": {
+        "on-surface": {
+          "$type": "color",
+          "$value": "{color.action.destructive-subtle.on-surface}"
+        }
+      },
+      "on-surface-active": {
+        "$type": "color",
+        "$value": "{color.action.secondary.on-surface}"
+      },
+      "on-surface-extra-subtle": {
+        "$type": "color",
+        "$value": "{color.scene.default.on-surface-extra-subtle}"
+      },
+      "on-surface-subtle": {
+        "$type": "color",
+        "$value": "{color.scene.default.on-surface-subtle}"
+      },
+      "on-surface": {
+        "$type": "color",
+        "$value": "{color.scene.default.on-surface}"
+      },
+      "surface-active": {
+        "$type": "color",
+        "$value": "{color.action.secondary.surface}"
+      },
+      "surface-alt": {
+        "$type": "color",
+        "$value": "{color.scene.default.surface-alt}"
+      },
+      "surface-hover": {
+        "$type": "color",
+        "$value": "{color.scene.default.surface-alt}"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "{color.scene.default.surface}"
+      }
+    },
+    "(toggle)": {
+      "border": {
+        "$type": "color",
+        "$value": "{color.action.neutral-subtle.border}"
+      },
+      "on-surface": {
+        "$type": "color",
+        "$value": "{color.action.neutral-subtle.on-surface}"
+      }
+    },
+    "[control]": {
+      "(bottom)": {
+        "gap": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.gap.8}"
+          }
+        },
+        "px": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.padding-x.12}"
+          },
+          "sm": {
+            "$type": "number",
+            "$value": "{dimension.padding-x.14}"
+          }
+        },
+        "py": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.padding-y.16}"
+          }
+        }
+      },
+      "(item)": {
+        "gap": {
+          "accordion": {
+            "md": {
+              "$type": "number",
+              "$value": "{dimension.gap.4}"
+            }
+          },
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.gap.8}"
+          }
+        },
+        "icon": {
+          "string": {
+            "md": {
+              "$type": "string",
+              "$value": "{dimension.size-control.md}"
+            }
+          }
+        },
+        "px": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.padding-x.12}"
+          },
+          "sm": {
+            "$type": "number",
+            "$value": "{dimension.padding-x.8}"
+          }
+        },
+        "py": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.padding-y.12}"
+          },
+          "sm": {
+            "$type": "number",
+            "$value": "{dimension.padding-y.8}"
+          }
+        },
+        "radius": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.radius.12}"
+          }
+        }
+      },
+      "(list)": {
+        "gap": {
+          "category-items": {
+            "md": {
+              "$type": "number",
+              "$value": "{dimension.gap.8}"
+            }
+          },
+          "category": {
+            "md": {
+              "$type": "number",
+              "$value": "{dimension.gap.16}"
+            }
+          },
+          "flat": {
+            "md": {
+              "$type": "number",
+              "$value": "{dimension.gap.8}"
+            }
+          }
+        }
+      },
+      "(profile)": {
+        "gap": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.gap.12}"
+          },
+          "text": {
+            "md": {
+              "$type": "number",
+              "$value": "{dimension.gap.8}"
+            }
+          }
+        },
+        "px": {
+          "left": {
+            "md": {
+              "$type": "number",
+              "$value": "{dimension.padding-x.12}"
+            }
+          },
+          "right": {
+            "md": {
+              "$type": "number",
+              "$value": "{dimension.padding-x.8}"
+            }
+          }
+        },
+        "px|py": {
+          "sm": {
+            "$type": "number",
+            "$value": "{dimension.padding-x.6}"
+          }
+        },
+        "py": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.padding-y.8}"
+          }
+        },
+        "radius": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.radius.12}"
+          },
+          "sm": {
+            "$type": "number",
+            "$value": "{dimension.radius.full}"
+          }
+        }
+      },
+      "(toggle)": {
+        "border-width": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.stroke.1}"
+          }
+        },
+        "gap": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.gap.4}"
+          }
+        },
+        "px": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.padding-x.10}"
+          }
+        },
+        "py": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.padding-y.8}"
+          }
+        },
+        "radius": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.radius.full}"
+          }
+        }
+      },
+      "border-width": {
+        "md": {
+          "$type": "number",
+          "$value": "{dimension.stroke.1}"
+        }
+      },
+      "content": {
+        "pb": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.padding-y.12}"
+          }
+        },
+        "pt": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.padding-y.16}"
+          }
+        }
+      },
+      "header": {
+        "gap": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.gap.12}"
+          }
+        },
+        "px": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.padding-x.12}"
+          }
+        },
+        "py": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.padding-y.12}"
+          }
+        }
+      },
+      "list": {
+        "px": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.padding-x.12}"
+          }
+        }
+      },
+      "search-list": {
+        "gap": {
+          "md": {
+            "$type": "number",
+            "$value": "{dimension.gap.16}"
+          }
+        }
+      }
+    },
+    "default": {
+      "border-subtle": {
+        "$type": "color",
+        "$value": "{color.scene.ambient.border}"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{color.scene.ambient.border-subtle}"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "{color.scene.default.surface}"
+      }
+    }
+  }
+}

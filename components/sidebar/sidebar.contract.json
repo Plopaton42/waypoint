@@ -1,0 +1,444 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "sidebar",
+  "title": "Sidebar",
+  "status": "draft",
+  "category": "navigation",
+  "summary": "Barre de navigation latérale d'une application : ses pages, ses sections et le compte, dépliée avec les libellés ou repliée sur les icônes.",
+  "keywords": ["barre latérale", "navbar", "menu latéral", "navigation latérale"],
+  "props": [
+    {
+      "name": "state",
+      "category": "state",
+      "type": "enum",
+      "platform": "figma",
+      "description": "Prévisualise les états d'une entrée. En code : `:hover`, le focus natif et l'entrée dont la `value` est celle du `v-model`. L'état `focus` n'est pas encore dessiné dans Figma.",
+      "values": ["default", "hover", "focus", "active"],
+      "default": "default",
+      "figma": {
+        "atom": ".section",
+        "values": ["default", "hover", "active"]
+      }
+    },
+    {
+      "name": "modelValue",
+      "category": "modifier",
+      "type": "string",
+      "platform": "vue",
+      "description": "`value` de la page active, pilotée en `v-model`. La section qui la contient s'ouvre d'elle-même."
+    },
+    {
+      "name": "collapsed",
+      "category": "modifier",
+      "type": "boolean",
+      "platform": "both",
+      "description": "Replie la barre sur ses icônes : 65 px au lieu de 260. Se pilote en `v-model:collapsed`. Figma montre la barre repliée par défaut, le Vue la rend dépliée.",
+      "default": false,
+      "model": true,
+      "figma": {
+        "type": "VARIANT",
+        "default": true
+      }
+    },
+    {
+      "name": "collapsible",
+      "category": "modifier",
+      "type": "boolean",
+      "platform": "vue",
+      "description": "Affiche le bouton rond qui replie et déplie la barre. À `false`, la page décide seule de la largeur.",
+      "default": true
+    },
+    {
+      "name": "showCategories",
+      "category": "modifier",
+      "type": "boolean",
+      "platform": "both",
+      "description": "Regroupe les entrées sous leur `category`.",
+      "default": false,
+      "figma": {
+        "type": "VARIANT"
+      }
+    },
+    {
+      "name": "showChevron",
+      "category": "modifier",
+      "type": "boolean",
+      "platform": "figma",
+      "description": "Chevron d'une section. En code, il apparaît sur toute entrée qui a des `children`.",
+      "default": true,
+      "figma": {
+        "atom": ".section"
+      }
+    },
+    {
+      "name": "expanded",
+      "category": "modifier",
+      "type": "boolean",
+      "platform": "figma",
+      "description": "Section ouverte, dans Figma. En code, l'utilisateur l'ouvre et la ferme.",
+      "default": true,
+      "figma": {
+        "type": "VARIANT",
+        "atom": ".section"
+      }
+    },
+    {
+      "name": "showHelp",
+      "category": "modifier",
+      "type": "boolean",
+      "platform": "figma",
+      "description": "Ligne d'aide en bas de barre, dans Figma. En code, une entrée de `footerItems`.",
+      "default": true,
+      "figma": {
+        "atom": ".bottom"
+      }
+    },
+    {
+      "name": "showTitle",
+      "category": "modifier",
+      "type": "boolean",
+      "platform": "figma",
+      "description": "Titre d'une catégorie, dans Figma. En code, il suit `showCategories`.",
+      "default": true,
+      "figma": {
+        "atom": ".category"
+      }
+    },
+    {
+      "name": "showSearch",
+      "category": "content",
+      "type": "boolean",
+      "platform": "figma",
+      "description": "Affiche la recherche au-dessus des entrées, dans Figma. En code : slot `search`.",
+      "default": false,
+      "figma": {
+        "name": "showSearchBar"
+      }
+    },
+    {
+      "name": "logoSwap",
+      "category": "content",
+      "type": "component",
+      "platform": "figma",
+      "description": "Logo de l'application, dans Figma. En code : slot `logo`."
+    },
+    {
+      "name": "title",
+      "category": "content",
+      "type": "string",
+      "platform": "vue",
+      "description": "Nom de l'application, à côté du logo. Il s'efface quand la barre est repliée.",
+      "example": "Roadtrip Navbar"
+    },
+    {
+      "name": "items",
+      "category": "content",
+      "type": "list",
+      "platform": "vue",
+      "description": "Les entrées de navigation, dans l'ordre d'affichage.",
+      "required": true,
+      "item": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "Identifiant de la page, renvoyé par le `v-model`."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Libellé, un ou deux mots. Il sert de bulle quand la barre est repliée."
+        },
+        {
+          "name": "icon",
+          "type": "component",
+          "description": "Icône de l'entrée. Sans elle, l'entrée est vide une fois la barre repliée. Une sous-page n'en a pas."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "description": "Adresse de la page : l'entrée devient un lien."
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "description": "Titre du groupe, affiché avec `showCategories`."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "description": "Entrée indisponible."
+        },
+        {
+          "name": "children",
+          "type": "list",
+          "description": "Sous-pages : l'entrée devient une section qui s'ouvre. Un seul niveau."
+        }
+      ],
+      "demo": [
+        {
+          "value": "1",
+          "label": "Vue d'ensemble",
+          "icon": true,
+          "category": "Principal"
+        },
+        {
+          "value": "2",
+          "label": "Planning",
+          "icon": true,
+          "category": "Principal"
+        },
+        {
+          "value": "3",
+          "label": "Véhicules",
+          "icon": true,
+          "category": "Principal",
+          "children": [
+            {
+              "value": "3.1",
+              "label": "Au centre"
+            },
+            {
+              "value": "3.2",
+              "label": "À restituer"
+            },
+            {
+              "value": "3.3",
+              "label": "Historique"
+            }
+          ]
+        },
+        {
+          "value": "4",
+          "label": "Clients",
+          "icon": true,
+          "category": "Accès rapide"
+        },
+        {
+          "value": "5",
+          "label": "Pièces",
+          "icon": true,
+          "category": "Accès rapide"
+        }
+      ]
+    },
+    {
+      "name": "footerItems",
+      "category": "content",
+      "type": "list",
+      "platform": "vue",
+      "description": "Les lignes du bas de barre : compte, aide, déconnexion. Le slot `footer` les remplace.",
+      "item": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "Identifiant de la ligne, renvoyé par l'événement `select`."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Libellé, ou nom de la personne connectée."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "Rôle de la personne : la ligne devient une carte de profil."
+        },
+        {
+          "name": "icon",
+          "type": "component",
+          "description": "Icône de la ligne."
+        },
+        {
+          "name": "picture",
+          "type": "string",
+          "description": "Adresse de la photo de la personne, à la place de l'icône."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "description": "Adresse de la page : la ligne devient un lien."
+        },
+        {
+          "name": "destructive",
+          "type": "boolean",
+          "description": "Action qui fait sortir l'utilisateur, en rouge : la déconnexion."
+        }
+      ],
+      "demo": [
+        {
+          "value": "account",
+          "label": "Mon compte",
+          "icon": true
+        },
+        {
+          "value": "help",
+          "label": "Aide et support",
+          "icon": true
+        },
+        {
+          "value": "logout",
+          "label": "Déconnexion",
+          "icon": true,
+          "destructive": true
+        }
+      ]
+    },
+    {
+      "name": "ariaLabel",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Nom accessible de la barre, pour la distinguer d'une autre navigation de l'écran.",
+      "default": "Navigation principale"
+    },
+    {
+      "name": "collapseLabel",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Nom accessible du bouton rond quand la barre est dépliée.",
+      "default": "Replier le menu"
+    },
+    {
+      "name": "expandLabel",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Nom accessible du bouton rond quand la barre est repliée.",
+      "default": "Déplier le menu"
+    }
+  ],
+  "slots": [
+    {
+      "name": "logo",
+      "description": "Logo de l'application, dans un carré de 32 px.",
+      "demo": "logo"
+    },
+    {
+      "name": "search",
+      "description": "Champ de recherche au-dessus des entrées. Il disparaît quand la barre est repliée."
+    },
+    {
+      "name": "footer",
+      "description": "Remplace les lignes du bas, par exemple par un bouton « Se connecter ». Reçoit `collapsed`."
+    }
+  ],
+  "events": [
+    {
+      "name": "update:modelValue",
+      "payload": "string",
+      "description": "Émis au clic sur une page ou une sous-page, avec sa `value`."
+    },
+    {
+      "name": "update:collapsed",
+      "payload": "boolean",
+      "description": "Émis quand la barre se replie ou se déplie."
+    },
+    {
+      "name": "select",
+      "payload": "string",
+      "description": "Émis au clic sur une ligne du bas de barre, avec sa `value`."
+    }
+  ],
+  "a11y": {
+    "element": "nav",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Passe d'une entrée à la suivante. Les sous-pages d'une section fermée sont ignorées."
+      },
+      {
+        "keys": "Entrée, Espace",
+        "action": "Ouvre la page, ouvre ou ferme la section, replie ou déplie la barre."
+      },
+      {
+        "keys": "Échap",
+        "action": "Ferme la bulle d'une icône, barre repliée."
+      }
+    ],
+    "rules": [
+      "La barre est un `nav` nommé, et ses entrées des listes : une catégorie nomme la sienne (WCAG 1.3.1, 2.4.1).",
+      "La page active porte `aria-current=\"page\"`. Dans une section, seule la sous-page le porte ; la section se teinte (WCAG 1.4.1).",
+      "Repliée, chaque entrée garde son libellé comme nom accessible, et une bulle le montre au survol et au focus (WCAG 4.1.2, 1.4.13).",
+      "Une section porte `aria-expanded` ; fermée, ses sous-pages sont inertes.",
+      "Le bouton rond fait 24 px, les entrées repliées 36 px : les cibles tiennent le minimum de 24 px (WCAG 2.5.8).",
+      "Un libellé long passe à la ligne, et toute la barre défile quand la hauteur manque (WCAG 1.4.4, 1.4.10, 1.4.12).",
+      "Les mouvements sont coupés quand l'utilisateur demande moins de mouvement (prefers-reduced-motion)."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "repli, dépli",
+      "property": "width, padding : la barre change de largeur, les icônes glissent vers leur place",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "repli, dépli",
+      "property": "opacity : les libellés s'effacent d'abord, et reviennent une fois la barre ouverte",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "ouverture d'une section",
+      "property": "grid-template-rows : la hauteur suit les sous-pages",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "ouverture d'une section, repli",
+      "property": "rotate du chevron, demi-tour",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-bounce"
+    },
+    {
+      "trigger": "survol, page active",
+      "property": "background-color, color",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "page active",
+      "property": "scale : l'icône reprend sa taille avec un léger rebond",
+      "duration": "--rt-motion-duration-450",
+      "easing": "--rt-motion-easing-bounce"
+    },
+    {
+      "trigger": "pression",
+      "property": "scale : compression à 96 %, retour en rebond",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    }
+  ],
+  "figma": {
+    "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
+    "nodeId": "18106:11912",
+    "variants": 4,
+    "atoms": [
+      {
+        "name": ".section",
+        "nodeId": "18099:11612",
+        "variants": 9
+      },
+      {
+        "name": ".buttonnav",
+        "nodeId": "18099:3966",
+        "variants": 3
+      },
+      {
+        "name": ".category",
+        "nodeId": "18106:11031",
+        "variants": 1
+      },
+      {
+        "name": ".bottom",
+        "nodeId": "18106:11395",
+        "variants": 6
+      }
+    ]
+  }
+}

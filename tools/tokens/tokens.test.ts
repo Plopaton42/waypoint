@@ -4,7 +4,7 @@ import { join, resolve } from "node:path"
 import { beforeAll, describe, expect, it } from "vitest"
 import { buildTokens } from "./build.mjs"
 import { checkTokens } from "./check.mjs"
-import { fnv1a, linesToTree, treeToLines } from "./lines.mjs"
+import { cssVarName, fnv1a, linesToTree, treeToLines } from "./lines.mjs"
 import { checkStyles, effectTokens, stylesCss } from "./styles.mjs"
 
 const tokensDir = resolve(import.meta.dirname, "../../tokens")
@@ -31,6 +31,14 @@ describe("format d'échange Figma", () => {
   it("calcule la même empreinte FNV-1a que le script Figma", () => {
     expect(fnv1a("")).toBe("811c9dc5")
     expect(fnv1a("a")).toBe("e40c292c")
+  })
+
+  it("accepte une barre dans un nom Figma, et la rend en tiret dans la variable CSS", () => {
+    const line = "navbar/[control]/(profile)/px|py/sm|F|@dimension/padding-x/6"
+    expect(treeToLines(linesToTree(line))).toBe(line)
+    expect(cssVarName(["navbar", "[control]", "(profile)", "px|py", "sm"])).toBe(
+      "--rt-navbar-control-profile-px-py-sm",
+    )
   })
 
   it("refuse un token qui serait aussi un groupe", () => {

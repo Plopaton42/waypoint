@@ -1,0 +1,185 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "panel-left",
+  "stage": {
+    "width": 260
+  },
+  "thumbnail": {
+    "width": 260,
+    "props": {
+      "modelValue": "2",
+      "footerItems": []
+    }
+  },
+  "chooser": {
+    "lead": "Trois questions : la largeur de départ, le regroupement, et qui décide du repli.",
+    "steps": [
+      {
+        "title": "Quelle place reste-t-il pour le contenu ?",
+        "options": [
+          {
+            "id": "large",
+            "label": "L'écran est large",
+            "hint": "Poste fixe, 1280 px et plus.",
+            "set": {
+              "collapsed": false
+            },
+            "why": "Dépliée, la barre montre ses libellés : on lit sans deviner."
+          },
+          {
+            "id": "narrow",
+            "label": "Le contenu a besoin de largeur",
+            "hint": "Planning, tableau, tablette.",
+            "set": {
+              "collapsed": true
+            },
+            "why": "Repliée, la barre rend 195 px au contenu. Une bulle donne le nom de chaque icône."
+          }
+        ]
+      },
+      {
+        "title": "Combien d'entrées ?",
+        "options": [
+          {
+            "id": "few",
+            "label": "Sept ou moins",
+            "hint": "Une liste se parcourt d'un regard.",
+            "set": {
+              "showCategories": false
+            },
+            "why": "Une liste plate reste plus rapide à lire qu'un regroupement."
+          },
+          {
+            "id": "many",
+            "label": "Plus de sept",
+            "hint": "Des familles se dessinent.",
+            "set": {
+              "showCategories": true
+            },
+            "why": "Les catégories donnent un repère dans une navigation longue."
+          }
+        ]
+      },
+      {
+        "title": "Qui choisit la largeur ?",
+        "options": [
+          {
+            "id": "user",
+            "label": "L'utilisateur",
+            "hint": "Le cas général.",
+            "set": {
+              "collapsible": true
+            },
+            "why": "Le bouton rond laisse chacun choisir. Gardez son choix d'une visite à l'autre."
+          },
+          {
+            "id": "page",
+            "label": "L'application",
+            "hint": "Un écran qui impose sa mise en page.",
+            "set": {
+              "collapsible": false
+            },
+            "why": "Sans bouton rond, l'application pilote `collapsed` seule."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Une seule page active",
+      "do": {
+        "caption": "La section se teinte, la sous-page dit où l'on est.",
+        "examples": [
+          {
+            "modelValue": "3.2"
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Aucune page active : l'utilisateur ne sait plus où il se trouve.",
+        "examples": [
+          {
+            "modelValue": ""
+          }
+        ]
+      }
+    },
+    {
+      "title": "Des catégories quand la liste s'allonge",
+      "do": {
+        "caption": "Deux familles nommées, un repère par groupe.",
+        "examples": [
+          {
+            "showCategories": true,
+            "modelValue": "1"
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Une barre repliée sans bouton pour la déplier : les icônes restent des devinettes.",
+        "examples": [
+          {
+            "collapsed": true,
+            "collapsible": false,
+            "modelValue": "1"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "bottom-nav",
+          "label": "Un écran de téléphone"
+        },
+        {
+          "component": "tab-bar",
+          "label": "Des vues d'une même page"
+        },
+        {
+          "component": "tree-view",
+          "label": "Une arborescence à parcourir"
+        }
+      ]
+    },
+    {
+      "section": "Repliée ou dépliée",
+      "vary": "collapsed"
+    },
+    {
+      "section": "Les catégories",
+      "vary": "showCategories"
+    },
+    {
+      "section": "Les sections",
+      "examples": [
+        {
+          "label": "Section fermée",
+          "props": {
+            "modelValue": "1"
+          }
+        },
+        {
+          "label": "Sous-page active",
+          "props": {
+            "modelValue": "3.1"
+          }
+        }
+      ]
+    }
+  ],
+  "context": {
+    "props": {
+      "modelValue": "2",
+      "showCategories": true
+    }
+  }
+}
