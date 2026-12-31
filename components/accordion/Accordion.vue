@@ -52,16 +52,18 @@ const emit = defineEmits<{ "update:expanded": [value: boolean] }>()
         <path d="M6 9l6 6 6-6" />
       </svg>
     </CollapsibleTrigger>
-    <!-- Le contenu reste monté : sa hauteur s'anime, et replié il est inerte. -->
-    <CollapsibleContent
-      force-mount
-      class="rt-accordion__panel"
-      :class="{ 'rt-accordion__panel--open': expanded }"
-      :inert="!expanded || undefined"
-    >
-      <div class="rt-accordion__panel-inner">
-        <div v-if="showDivider" class="rt-accordion__divider" />
-        <div class="rt-accordion__body"><slot /></div>
+    <!-- Le contenu reste monté, inerte quand il est replié. Sa hauteur s'anime sur un élément à
+         part : Reka UI coupe les transitions du sien pour le mesurer. -->
+    <CollapsibleContent force-mount>
+      <div
+        class="rt-accordion__panel"
+        :class="{ 'rt-accordion__panel--open': expanded }"
+        :inert="!expanded || undefined"
+      >
+        <div class="rt-accordion__panel-inner">
+          <div v-if="showDivider" class="rt-accordion__divider" />
+          <div class="rt-accordion__body"><slot /></div>
+        </div>
       </div>
     </CollapsibleContent>
   </CollapsibleRoot>
