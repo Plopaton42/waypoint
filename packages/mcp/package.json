@@ -3,5 +3,26 @@
   "version": "0.0.0",
   "description": "Serveur MCP Roadtrip, généré depuis les contrats de composants et les tokens.",
   "type": "module",
-  "private": true
+  "private": true,
+  "bin": {
+    "waypoint-mcp": "./bin/waypoint-mcp.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "dist"
+  ],
+  "exports": {
+    ".": "./src/server.mjs",
+    "./catalog.json": "./dist/catalog.json",
+    "./llms.txt": "./dist/llms.txt"
+  },
+  "scripts": {
+    "build": "node ../../tools/mcp/build.mjs",
+    "start": "node bin/waypoint-mcp.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
 }
