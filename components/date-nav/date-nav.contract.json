@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "navigation",
   "summary": "Fait défiler une date ou une période, d'un pas à la fois.",
+  "keywords": ["date précédente", "date suivante", "navigation par date"],
   "props": [
     {
       "name": "variant",

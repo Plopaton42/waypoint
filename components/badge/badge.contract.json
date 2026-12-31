@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "display",
   "summary": "Affiche un nombre à côté d'un libellé : des éléments à traiter, des résultats, des choix posés.",
+  "keywords": ["compteur", "pastille", "nombre"],
   "figma": {
     "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
     "nodeId": "22290:654"

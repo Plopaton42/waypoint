@@ -2,6 +2,7 @@
 // Le chiffre ne compare que des contrôles comparables ; le reste est listé à part.
 import { parse } from "vue/compiler-sfc"
 import { finder, flat, importsIn } from "./code.mjs"
+import { linkModules } from "./modules.mjs"
 
 /** @typedef {{ [key: string]: any }} Json */
 /** @typedef {{ file: string, line: number, tag: string }} Place */
@@ -34,8 +35,6 @@ const COMPARED = [...new Set([TAGS, INPUTS, ROLES].flatMap((map) => Object.value
 // Composants de Vue, de son routeur et de Nuxt : ils ne dessinent rien.
 const FRAMEWORK =
   /^(?:component|slot|transition|transitiongroup|keepalive|suspense|teleport|router(?:link|view)|nuxt\w*|clientonly)$/
-/** Un module de l'application : chemin relatif ou alias. */
-const LOCAL = /^(?:\.|\/|~|#|@\/)/
 
 const attribute = (/** @type {Json} */ node, /** @type {string} */ name) => {
   const found = node.props.find(
@@ -84,6 +83,7 @@ export function measureUsage(sources, catalog, { global = false } = {}) {
   const known = new Set(catalog.components.map((/** @type {Json} */ c) => c.component))
   const add = (/** @type {Map<string, number>} */ map, /** @type {string} */ name) =>
     map.set(name, (map.get(name) ?? 0) + 1)
+  const link = linkModules(sources, catalog)
   let files = 0
   let filesWithRoadtrip = 0
 
@@ -103,22 +103,24 @@ export function measureUsage(sources, catalog, { global = false } = {}) {
     }
     files++
     const script = `${descriptor.script?.content ?? ""}\n${descriptor.scriptSetup?.content ?? ""}`
-    const imports = importsIn(script)
-    const origin = new Map(imports.map(({ local, from }) => [flat(local), from]))
+    const imports = link(file, importsIn(script))
+    const origin = new Map(imports.map((one) => [flat(one.local), one]))
     const find = finder(imports, catalog, global)
     let used = false
 
     const visit = (/** @type {Json} */ node) => {
       if (node.type === 1 && node.tagType === 1) {
-        const from = origin.get(flat(node.tag.split(".")[0]))
+        const source = origin.get(flat(node.tag.split(".")[0]))
         // Un `Button.vue` de l'application n'est pas celui de Roadtrip, même avec `--global`.
-        const component = from?.endsWith(".vue") ? undefined : find(node.tag)
+        const component = source?.app ? undefined : find(node.tag)
         if (component) {
           used = true
           add(roadtrip, component.component)
-        } else if (from) {
-          if (!LOCAL.test(from) && !FRAMEWORK.test(flat(node.tag))) add(libraries, from)
-        } else if (!FRAMEWORK.test(flat(node.tag))) add(unknown, node.tag)
+        } else if (!source?.app && !FRAMEWORK.test(flat(node.tag))) {
+          // Un import de l'application dont le module n'a pas été lu reste d'origine inconnue.
+          if (source && !source.lost) add(libraries, source.from)
+          else add(unknown, node.tag)
+        }
       } else if (node.type === 1 && node.tagType === 0) {
         const control = handmade(node)
         if (control) {

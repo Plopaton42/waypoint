@@ -7,19 +7,19 @@ npx waypoint-check src
 npx waypoint-check src --url http://localhost:4173/
 ```
 
-| Contrôle                                                                                                                                       | Où                                                             |
-| ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Couleur, dimension, durée ou courbe en dur, avec le token à prendre                                                                            | `.css`, `.scss`, `.less`, `<style>`, `style`, classes Tailwind |
-| Token `--rt-*` inexistant ou primitif                                                                                                          | Les mêmes, `.ts` et `.js`                                      |
-| Prop inconnue, valeur hors contrat, combinaison sans style, prop obligatoire oubliée, événement qui n'existe pas ou qui ne donne pas la valeur | `<template>` des fichiers `.vue`                               |
-| Accessibilité (axe, WCAG 2.2 A et AA), focus invisible, piège au clavier, débordement, erreur JavaScript, tokens ou fonte absents              | Chaque `--url`, à 390 et à 1366 px                             |
+| Contrôle                                                                                                                                                                                                           | Où                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| Couleur, dimension, durée ou courbe en dur, avec le token à prendre                                                                                                                                                | `.css`, `.scss`, `.less`, `<style>`, `style`, classes Tailwind |
+| Token `--rt-*` inexistant ou primitif                                                                                                                                                                              | Les mêmes, `.ts` et `.js`                                      |
+| Prop inconnue, valeur hors contrat, combinaison sans style, prop obligatoire oubliée, champ manquant ou inconnu dans une liste (`items`) écrite en clair, événement qui n'existe pas ou qui ne donne pas la valeur | `<template>` des fichiers `.vue`                               |
+| Accessibilité (axe, WCAG 2.2 A et AA), focus invisible, piège au clavier, débordement, erreur JavaScript, tokens ou fonte absents                                                                                  | Chaque `--url`, à 390 et à 1366 px                             |
 
 Une largeur, une hauteur ou une position en dur donne un avis : la mise en page n'a pas toujours de token. Tout le reste est une erreur.
 
 - **Sortie** : 0 sans erreur, 1 avec au moins une erreur, 2 si le contrôle n'a pas pu tourner.
 - **Formats** : `--format text`, `json` pour un agent, `github` pour annoter une PR (choisi tout seul dans GitHub Actions).
 - **Dispense** : `/* waypoint-ignore: carte Leaflet */` sur la ligne ou juste au-dessus. Sans raison écrite, elle ne compte pas.
-- **`--global`** reconnaît les composants à leur nom, quand ils sont enregistrés pour toute l'application ou réexportés par un fichier à vous.
+- **`--global`** reconnaît les composants à leur nom, quand ils sont enregistrés pour toute l'application. Un composant réexporté par un fichier à vous (`src/ui/index.ts`) est suivi sans cette option, même renommé, si ce fichier est dans les chemins contrôlés.
 - **`--url`** se sert du Playwright de l'application : `npm install -D playwright`.
 
 ## Mesurer l'usage

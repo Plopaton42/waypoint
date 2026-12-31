@@ -33,7 +33,7 @@ export function createServer(catalog, version = "0.0.0") {
           .string()
           .optional()
           .describe(
-            "Mots à trouver dans le nom, le résumé ou les règles d'usage, avec ou sans accents.",
+            "Mots à trouver, en français ou en anglais : `modale`, `case à cocher`, `tabs`. La réponse dit aussi ce qui n'existe pas encore.",
           ),
       },
       annotations: readOnly,
@@ -66,7 +66,7 @@ export function createServer(catalog, version = "0.0.0") {
           .string()
           .optional()
           .describe(
-            "Mots à trouver dans le nom, la variable ou la valeur : `surface primary`, `radius`.",
+            "Mots à trouver dans le nom, la variable ou la valeur, en français ou en anglais : `fond`, `bordure`, `surface primary`, `radius`.",
           ),
         tier: z
           .enum(["primitive", "semantic", "component", "motion", "style"])
