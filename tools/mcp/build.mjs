@@ -342,9 +342,6 @@ export function buildCatalog(root) {
       layout:
         "Mise en page hors composant : couleurs Semantic color/scene/* (fonds, textes, bordures), espacements dimension/gap/* et dimension/padding-x|y/*, rayons dimension/radius/*, ombres effect/elevation/*.",
     },
-    composition: existsSync(join(root, "composition/rules.md"))
-      ? readFileSync(join(root, "composition/rules.md"), "utf8").trim()
-      : "",
     components,
     tokens,
   }

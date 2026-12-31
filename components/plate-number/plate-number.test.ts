@@ -9,7 +9,7 @@ enableAutoUnmount(afterEach)
 describe("PlateNumber", () => {
   it("annonce une immatriculation, pas une suite de lettres", () => {
     const wrapper = mount(PlateNumber, { props: { label: "AB-123-CD" } })
-    expect(wrapper.text()).toBe("Immatriculation AB-123-CD")
+    expect(wrapper.text()).toMatch(/^Immatriculation\sAB-123-CD$/)
     expect(wrapper.classes()).toEqual(["rt-plate-number", "rt-plate-number--sm"])
   })
 

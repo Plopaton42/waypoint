@@ -2,16 +2,23 @@
 import { computed } from "vue"
 
 const props = withDefaults(
-  defineProps<{ size?: "sm" | "md"; value: number; count?: number; ariaLabel?: string }>(),
-  { size: "sm" },
+  defineProps<{
+    size?: "sm" | "md"
+    value: number
+    count?: number
+    ariaLabel?: string
+    reviewsLabel?: string
+    locale?: string
+  }>(),
+  { size: "sm", reviewsLabel: "avis", locale: "fr-FR" },
 )
 const star = "M12 1.8l3.1 6.4 7 1-5 4.9 1.2 7L12 17.8l-6.3 3.3 1.2-7-5-4.9 7-1z"
-const text = computed(() => props.value.toLocaleString("fr-FR", { maximumFractionDigits: 1 }))
-const reviews = computed(() => props.count?.toLocaleString("fr-FR"))
+const text = computed(() => props.value.toLocaleString(props.locale, { maximumFractionDigits: 1 }))
+const reviews = computed(() => props.count?.toLocaleString(props.locale))
 const spoken = computed(
   () =>
     props.ariaLabel ??
-    `Note : ${text.value} sur 5${reviews.value === undefined ? "" : `, ${reviews.value} avis`}`,
+    `Note : ${text.value} sur 5${reviews.value === undefined ? "" : `, ${reviews.value} ${props.reviewsLabel}`}`,
 )
 const fill = computed(() => `${Math.min(Math.max(props.value, 0), 5) * 20}%`)
 </script>
@@ -30,7 +37,7 @@ const fill = computed(() => `${Math.min(Math.max(props.value, 0), 5) * 20}%`)
     </span>
     <span class="rt-rating__value" aria-hidden="true">{{ text }}</span>
     <span v-if="reviews !== undefined" class="rt-rating__count" aria-hidden="true"
-      >{{ reviews }} avis</span
+      >{{ reviews }} {{ reviewsLabel }}</span
     >
   </span>
 </template>

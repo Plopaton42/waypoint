@@ -7,11 +7,13 @@ const props = withDefaults(
     amount: number
     previousAmount?: number
     label?: string
+    previousLabel?: string
+    locale?: string
   }>(),
-  { size: "md" },
+  { size: "md", previousLabel: "Ancien prix :", locale: "fr-FR" },
 )
 const euros = (value: number) =>
-  value.toLocaleString("fr-FR", { style: "currency", currency: "EUR" })
+  value.toLocaleString(props.locale, { style: "currency", currency: "EUR" })
 const text = computed(() => euros(props.amount))
 const lowered = computed(
   () => props.previousAmount !== undefined && props.previousAmount > props.amount,
@@ -30,7 +32,7 @@ const cells = computed(() =>
 <template>
   <span class="rt-price" :class="`rt-price--${size}`">
     <span v-if="lowered && previousAmount !== undefined" class="rt-price__previous">
-      <span class="rt-price__spoken">Ancien prix : </span>
+      <span class="rt-price__spoken">{{ previousLabel }}&nbsp;</span>
       <s class="rt-price__old">{{ euros(previousAmount) }}</s>
       <span class="rt-price__drop">-{{ drop }} %</span>
     </span>

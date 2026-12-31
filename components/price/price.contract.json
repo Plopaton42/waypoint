@@ -38,6 +38,22 @@
       "example": "les 4 pneus",
       "platform": "vue",
       "description": "Ce que le prix couvre, écrit après lui."
+    },
+    {
+      "name": "previousLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "Ancien prix :",
+      "platform": "vue",
+      "description": "Texte lu avant l'ancien prix, que le trait barré ne dit pas à un lecteur d'écran."
+    },
+    {
+      "name": "locale",
+      "category": "behavior",
+      "type": "string",
+      "default": "fr-FR",
+      "platform": "vue",
+      "description": "Langue des nombres (balise BCP 47)."
     }
   ],
   "a11y": {

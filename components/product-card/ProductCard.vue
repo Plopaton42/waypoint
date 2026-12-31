@@ -19,8 +19,18 @@ withDefaults(
     href?: string
     level?: 1 | 2 | 3 | 4 | 5 | 6
     addLabel?: string
+    ratingLabel?: string
+    reviewsLabel?: string
+    previousPriceLabel?: string
+    locale?: string
   }>(),
-  { variant: "vertical", level: 3 },
+  {
+    variant: "vertical",
+    level: 3,
+    reviewsLabel: "avis",
+    previousPriceLabel: "Ancien prix :",
+    locale: "fr-FR",
+  },
 )
 defineEmits<{ add: [] }>()
 </script>
@@ -43,9 +53,18 @@ defineEmits<{ add: [] }>()
         class="rt-product-card__rating"
         :value="rating"
         :count="reviewCount"
+        :aria-label="ratingLabel"
+        :reviews-label="reviewsLabel"
+        :locale="locale"
       />
       <div class="rt-product-card__buy">
-        <Price :amount="amount" :previous-amount="previousAmount" :label="priceLabel" />
+        <Price
+          :amount="amount"
+          :previous-amount="previousAmount"
+          :label="priceLabel"
+          :previous-label="previousPriceLabel"
+          :locale="locale"
+        />
         <Button
           v-if="addLabel"
           class="rt-product-card__add"

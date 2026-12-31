@@ -25,6 +25,15 @@ describe("Breadcrumb", () => {
     expect(wrapper.find("a").exists()).toBe(false)
   })
 
+  it("met chaque page parente dans le parcours au clavier, pas la page affichée", () => {
+    const wrapper = mount(Breadcrumb, { props: { items }, attachTo: document.body })
+    for (const link of wrapper.findAll("a")) {
+      ;(link.element as HTMLElement).focus()
+      expect(document.activeElement).toBe(link.element)
+    }
+    expect(wrapper.get("[aria-current=page]").attributes("tabindex")).toBeUndefined()
+  })
+
   it("n'a aucune violation axe", async () => {
     const wrapper = mount(Breadcrumb, { props: { items }, attachTo: document.body })
     const results = await axe.run(wrapper.element, { rules: { region: { enabled: false } } })

@@ -32,6 +32,31 @@ describe("ProductCard", () => {
     expect(wrapper.find(".rt-tag").exists()).toBe(false)
   })
 
+  it("place le nom avant le bouton dans le parcours au clavier", () => {
+    const wrapper = mount(ProductCard, { props })
+    const order = wrapper.findAll("a, button").map((control) => control.element.tagName)
+    expect(order).toEqual(["A", "BUTTON"])
+  })
+
+  it("se lit en entier dans une autre langue", () => {
+    const text = mount(ProductCard, {
+      props: {
+        ...props,
+        previousAmount: 120,
+        rating: 4.7,
+        reviewCount: 365,
+        ratingLabel: "Rated 4.7 out of 5",
+        reviewsLabel: "reviews",
+        previousPriceLabel: "Was",
+        locale: "en-GB",
+      },
+    })
+    expect(text.get(".rt-rating").attributes("aria-label")).toBe("Rated 4.7 out of 5")
+    expect(text.text()).toContain("365 reviews")
+    expect(text.text()).toContain("Was")
+    expect(text.text()).not.toMatch(/avis|Ancien/)
+  })
+
   it("n'a aucune violation axe", async () => {
     const wrapper = mount(ProductCard, {
       props: { ...props, rating: 4.7, reviewCount: 365 },

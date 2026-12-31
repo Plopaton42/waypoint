@@ -16,6 +16,15 @@
       "description": "`vertical` dans une grille, `horizontal` dans une liste ou sur mobile."
     },
     {
+      "name": "state",
+      "category": "state",
+      "type": "enum",
+      "values": ["default", "hover", "focus"],
+      "default": "default",
+      "platform": "figma",
+      "description": "État à dessiner dans Figma. Dans le code, il vient du navigateur."
+    },
+    {
       "name": "title",
       "category": "content",
       "type": "string",
@@ -105,6 +114,37 @@
       "type": "string",
       "platform": "vue",
       "description": "Texte du bouton d'ajout. Sans lui, la carte n'a pas de bouton."
+    },
+    {
+      "name": "ratingLabel",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Note lue en entier. Sans lui, la carte écrit « Note : 4,7 sur 5, 365 avis »."
+    },
+    {
+      "name": "reviewsLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "avis",
+      "platform": "vue",
+      "description": "Mot écrit après le nombre d'avis."
+    },
+    {
+      "name": "previousPriceLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "Ancien prix :",
+      "platform": "vue",
+      "description": "Texte lu avant l'ancien prix."
+    },
+    {
+      "name": "locale",
+      "category": "behavior",
+      "type": "string",
+      "default": "fr-FR",
+      "platform": "vue",
+      "description": "Langue des nombres (balise BCP 47)."
     }
   ],
   "slots": [

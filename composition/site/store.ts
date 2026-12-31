@@ -1,10 +1,16 @@
 // Panier de démonstration, en mémoire : une ligne par produit. Il s'ouvre avec quatre pneus, pour
-// que la page Panier et le rendez-vous se jugent sans parcours préalable.
+// que la page Panier et le rendez-vous se jugent sans parcours préalable. `?panier=vide` avant le `#`
+// l'ouvre vide, pour filmer ou tester un achat depuis le début.
 import { computed, reactive, ref } from "vue"
 import { find, type Product } from "./products"
 
 export const MAX = 8
-const lines = reactive(new Map([["pneu-1", { quantity: 4, fitted: true }]]))
+const empty = new URLSearchParams(window.location.search).get("panier") === "vide"
+const lines = reactive(
+  new Map<string, { quantity: number; fitted: boolean }>(
+    empty ? [] : [["pneu-1", { quantity: 4, fitted: true }]],
+  ),
+)
 
 export const cart = computed(() =>
   [...lines].flatMap(([id, line]) => {

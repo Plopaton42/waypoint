@@ -14,11 +14,13 @@
     transition: box-shadow var(--rt-motion-duration-300) var(--rt-motion-easing-standard);
   }
 
-  .rt-product-card:hover {
+  .rt-product-card:hover,
+  .rt-product-card[data-rt-state="hover"] {
     box-shadow: var(--rt-effect-elevation-md);
   }
 
-  .rt-product-card:has(.rt-product-card__link:focus-visible) {
+  .rt-product-card:has(.rt-product-card__link:focus-visible),
+  .rt-product-card[data-rt-state="focus"] {
     outline: var(--rt-dimension-stroke-2) solid var(--rt-color-action-primary-surface);
     outline-offset: var(--rt-dimension-stroke-2);
   }

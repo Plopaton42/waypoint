@@ -7,7 +7,7 @@
 
   .rt-breadcrumb__list {
     display: flex;
-    overflow: hidden;
+    flex-wrap: wrap;
     padding: 0;
     margin: 0;
     list-style: none;
@@ -15,15 +15,9 @@
 
   .rt-breadcrumb__item {
     display: flex;
-    flex: none;
+    min-width: 0;
     align-items: center;
     min-height: var(--rt-dimension-height-content-h-28);
-  }
-
-  /* La page affichée se coupe la première : le chemin reste cliquable en entier. */
-  .rt-breadcrumb__item:last-child {
-    flex: 0 1 auto;
-    min-width: 0;
   }
 
   .rt-breadcrumb__item:not(:first-child)::before {
@@ -39,21 +33,20 @@
     text-decoration: none;
   }
 
-  .rt-breadcrumb__link:hover {
+  .rt-breadcrumb__link:hover,
+  .rt-breadcrumb[data-rt-state="hover"] .rt-breadcrumb__item:first-child .rt-breadcrumb__link {
     color: var(--rt-color-action-ghost-on-surface);
     text-decoration: underline;
   }
 
-  .rt-breadcrumb__link:focus-visible {
+  .rt-breadcrumb__link:focus-visible,
+  .rt-breadcrumb[data-rt-state="focus"] .rt-breadcrumb__item:first-child .rt-breadcrumb__link {
     outline: var(--rt-dimension-stroke-2) solid var(--rt-color-action-primary-surface);
     outline-offset: calc(-1 * var(--rt-dimension-stroke-2));
   }
 
   .rt-breadcrumb__current {
-    overflow: hidden;
     color: var(--rt-color-scene-ambient-on-surface);
     font: var(--rt-text-body-700-body-small);
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 }

@@ -1,13 +1,7 @@
-// Le serveur MCP Roadtrip : cinq outils de lecture au-dessus du catalogue généré.
+// Le serveur MCP Roadtrip : quatre outils de lecture au-dessus du catalogue généré.
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 import { z } from "zod"
-import {
-  getComponent,
-  getComposition,
-  getTokens,
-  getUsageRules,
-  listComponents,
-} from "./catalog.mjs"
+import { getComponent, getTokens, getUsageRules, listComponents } from "./catalog.mjs"
 
 /** @typedef {{ [key: string]: any }} Json */
 
@@ -113,18 +107,6 @@ export function createServer(catalog, version = "0.0.0") {
       annotations: readOnly,
     },
     async ({ name }) => answer(getUsageRules(catalog, name)),
-  )
-
-  server.registerTool(
-    "get_composition_rules",
-    {
-      title: "Lire les règles de composition",
-      description:
-        "Donne les règles pour composer un écran entier qui ait un point de vue : question de la personne, point focal, donnée dessinée, écarts, largeur, couleur, mouvement, mots, et contrôle du résultat. À lire avant de coder un écran, puis à relire en regardant le rendu.",
-      inputSchema: {},
-      annotations: readOnly,
-    },
-    async () => answer(getComposition(catalog)),
   )
 
   return server

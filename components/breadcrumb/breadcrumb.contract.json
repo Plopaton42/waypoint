@@ -7,6 +7,15 @@
   "summary": "Le chemin depuis l'accueil jusqu'à la page affichée, pour situer et remonter.",
   "props": [
     {
+      "name": "state",
+      "category": "state",
+      "type": "enum",
+      "values": ["default", "hover", "focus"],
+      "default": "default",
+      "platform": "figma",
+      "description": "État à dessiner dans Figma. Dans le code, il vient du navigateur."
+    },
+    {
       "name": "items",
       "category": "content",
       "type": "list",

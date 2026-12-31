@@ -123,12 +123,3 @@ export function getUsageRules(catalog, name) {
     accessibility: component.a11y?.rules ?? [],
   }
 }
-
-/**
- * Règles de composition d'un écran : `composition/rules.md`, mot pour mot.
- * @param {Json} catalog
- */
-export const getComposition = (catalog) =>
-  catalog.composition
-    ? { rules: catalog.composition }
-    : { error: "Ce catalogue ne contient pas de règles de composition." }

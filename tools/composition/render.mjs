@@ -1,5 +1,5 @@
 // Contrôle de rendu d'un écran : ouvre une page à 1440 et à 390 px et mesure ce qui, dans
-// composition/rules.md, se mesure. Il ne dit pas qu'un écran est beau, il dit qu'il est raté.
+// un écran, se mesure. Il ne dit pas qu'un écran est beau, il dit qu'il est raté.
 //   node tools/composition/render.mjs <url> [sélecteur de l'écran]
 // Playwright n'est pas une dépendance du repo : l'outil se sert de celui de la machine.
 import { createRequire } from "node:module"

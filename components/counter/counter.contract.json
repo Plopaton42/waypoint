@@ -16,6 +16,15 @@
       "description": "`sm` dans une ligne de panier, `lg` à côté d'un bouton d'achat."
     },
     {
+      "name": "state",
+      "category": "state",
+      "type": "enum",
+      "values": ["default", "hover", "focus", "disabled"],
+      "default": "default",
+      "platform": "figma",
+      "description": "État à dessiner dans Figma. Dans le code, il vient du navigateur."
+    },
+    {
       "name": "modelValue",
       "category": "modifier",
       "type": "number",
@@ -53,6 +62,30 @@
       "default": "Quantité",
       "platform": "vue",
       "description": "Ce qu'on compte, lu avant la quantité."
+    },
+    {
+      "name": "decrementLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "Retirer un",
+      "platform": "vue",
+      "description": "Nom lu du bouton qui retire un."
+    },
+    {
+      "name": "incrementLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "Ajouter un",
+      "platform": "vue",
+      "description": "Nom lu du bouton qui ajoute un."
+    },
+    {
+      "name": "locale",
+      "category": "behavior",
+      "type": "string",
+      "default": "fr-FR",
+      "platform": "vue",
+      "description": "Langue des nombres (balise BCP 47)."
     }
   ],
   "events": [
@@ -72,7 +105,7 @@
       },
       {
         "keys": "Début, Fin",
-        "action": "Va à la plus petite ou à la plus grande quantité."
+        "action": "Va à la plus petite quantité, ou à la plus grande si `max` est défini."
       },
       {
         "keys": "Tab",

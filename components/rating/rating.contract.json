@@ -37,6 +37,22 @@
       "type": "string",
       "platform": "vue",
       "description": "Remplace le texte lu, « Note : 4,4 sur 5, 52 avis » par défaut."
+    },
+    {
+      "name": "reviewsLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "avis",
+      "platform": "vue",
+      "description": "Mot écrit après le nombre d'avis."
+    },
+    {
+      "name": "locale",
+      "category": "behavior",
+      "type": "string",
+      "default": "fr-FR",
+      "platform": "vue",
+      "description": "Langue des nombres (balise BCP 47)."
     }
   ],
   "a11y": {
