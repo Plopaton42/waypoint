@@ -4,6 +4,8 @@
 import Before from "../../../../composition/screens/workshop-tracking/Before.vue"
 import DirectionDay from "../../../../composition/screens/workshop-tracking/DirectionDay.vue"
 import DirectionObject from "../../../../composition/screens/workshop-tracking/DirectionObject.vue"
+import TireQuote from "../../../../composition/screens/tire-quote/TireQuote.vue"
+import ShopFloor from "../../../../composition/screens/shop-floor/ShopFloor.vue"
 import WorkshopTracking from "../../../../composition/screens/workshop-tracking/WorkshopTracking.vue"
 
 defineProps<{ only?: string }>()
@@ -14,6 +16,8 @@ defineProps<{ only?: string }>()
   <WorkshopTracking v-else-if="only === 'apres'" class="compare-full" />
   <DirectionObject v-else-if="only === 'piece'" />
   <DirectionDay v-else-if="only === 'journee'" />
+  <TireQuote v-else-if="only === 'devis-pneus'" />
+  <ShopFloor v-else-if="only === 'releve-atelier'" />
   <main v-else class="compare">
     <section aria-label="Avant">
       <h2>Avant</h2>

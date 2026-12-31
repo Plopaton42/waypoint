@@ -216,10 +216,11 @@ describe("serveur MCP", () => {
     return { data: JSON.parse(first!.text), isError: result.isError }
   }
 
-  it("annonce ses quatre outils, en lecture seule", async () => {
+  it("annonce ses cinq outils, en lecture seule", async () => {
     const { tools } = await client.listTools()
     expect(tools.map((tool) => tool.name).sort()).toEqual([
       "get_component",
+      "get_composition_rules",
       "get_tokens",
       "get_usage_rules",
       "list_components",
@@ -232,6 +233,8 @@ describe("serveur MCP", () => {
     expect(list.data.count).toBeGreaterThan(0)
     const component = await call("get_component", { name: "Checkbox" })
     expect(component.data.props.map((prop: { name: string }) => prop.name)).toContain("variant")
+    const composition = await call("get_composition_rules", {})
+    expect(composition.data.rules).toContain("Un seul point focal")
     const tokens = await call("get_tokens", { query: "focus ring" })
     expect(tokens.data.tokens[0].cssVar).toBe("--rt-color-focus-ring")
   })
