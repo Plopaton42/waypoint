@@ -51,17 +51,6 @@ export const capacity = (tech: Tech, date: string) =>
   tech.to - tech.from - breaksOf(tech, date).reduce((sum, b) => sum + b.duration, 0)
 
 type Span = { start: number; duration: number }
-/** Les travaux qui se suivent à moins d'un quart d'heure ne font qu'une plage occupée. */
-export const merge = (list: Span[]): Span[] => {
-  const out: Span[] = []
-  for (const { start, duration } of list) {
-    const last = out[out.length - 1]
-    if (last && start - (last.start + last.duration) < 15)
-      last.duration = start + duration - last.start
-    else out.push({ start, duration })
-  }
-  return out
-}
 /** Ce qui reste à vendre, d'une demi-heure au moins ; aujourd'hui, seulement après l'heure qu'il est. */
 export const gaps = (tech: Tech, date: string, list: Visit[], now: number): Span[] => {
   if (date < TODAY) return []

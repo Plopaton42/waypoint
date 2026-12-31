@@ -4,7 +4,8 @@ import { DAY, jobs as seed, techs, type Job, type Status } from "./data"
 
 export const hm = (minutes: number) => {
   const total = Math.round(minutes)
-  return `${Math.floor(total / 60)} h ${String(total % 60).padStart(2, "0")}`
+  const rest = total % 60
+  return `${Math.floor(total / 60)} h${rest ? ` ${String(rest).padStart(2, "0")}` : ""}`
 }
 export const span = (minutes: number) => {
   const h = Math.floor(minutes / 60)

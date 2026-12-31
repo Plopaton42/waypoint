@@ -20,7 +20,6 @@ import {
   capacity,
   daysOf,
   gaps,
-  merge,
   mondayOf,
   shift,
   skills,
@@ -71,9 +70,13 @@ watch(
 const visits = (tech: Tech, day: Day) => book.value[key(tech, day)] ?? []
 const busy = (tech: Tech, day: Day) => visits(tech, day).reduce((sum, v) => sum + v.duration, 0)
 const open = (tech: Tech, day: Day) => gaps(tech, day.date, visits(tech, day), DAY.now)
+/** Les heures libres : la première, puis la suite quand la case est assez large. */
 const room = (tech: Tech, day: Day) => {
-  const [first] = open(tech, day)
-  return first ? `Libre à ${hm(first.start)}` : "Complet"
+  const [first, ...rest] = open(tech, day).map((s) => hm(s.start))
+  if (!first) return ["Complet", ""]
+  return rest.length > 1
+    ? [`${rest.length + 1} créneaux dès ${first}`, ""]
+    : [`Libre à ${first}`, rest[0] ? ` et ${rest[0]}` : ""]
 }
 /** Les jours passés se replient dès qu'il en reste à venir. */
 const slim = (day: Day) => day.past && days.value.some((other) => !other.past)
@@ -147,7 +150,7 @@ const describe = (tech: Tech, day: Day) => {
   const start = offer(tech, day)
   return start !== undefined
     ? `Placer ${chosen.value?.customer} avec ${tech.first}, ${day.name} à ${hm(start)}`
-    : `${tech.first}, ${day.name} : ${count(tech, day)} véhicules, ${room(tech, day)}`
+    : `${tech.first}, ${day.name} : ${count(tech, day)} véhicules, ${room(tech, day).join("")}`
 }
 </script>
 
@@ -260,9 +263,14 @@ const describe = (tech: Tech, day: Day) => {
                     %</span
                   >
                   <span v-if="!day.closed && !slim(day)" class="pl-hours" aria-hidden="true">
-                    <i v-for="h in HOURS" :key="h" :style="{ left: place(h * 60) }"
+                    <i
+                      v-for="h in day.date === TODAY ? [8, 18] : HOURS"
+                      :key="h"
+                      :style="{ left: place(h * 60) }"
                       >{{ h }}{{ h === 8 ? " h" : "" }}</i
-                    >
+                    ><b v-if="day.date === TODAY" :style="{ left: place(shop.now.value) }">{{
+                      hm(shop.now.value)
+                    }}</b>
                   </span>
                 </th>
               </tr>
@@ -309,10 +317,11 @@ const describe = (tech: Tech, day: Day) => {
                           <template v-else>
                             <span class="pl-strip">
                               <i
-                                v-for="s in merge(visits(tech, day))"
-                                :key="`b${s.start}`"
-                                class="is-busy"
-                                :style="{ left: place(s.start), width: wide(s.duration) }"
+                                class="is-shift"
+                                :style="{
+                                  left: place(tech.from),
+                                  width: wide(tech.to - tech.from),
+                                }"
                               />
                               <template v-for="visit in visits(tech, day)" :key="visit.id">
                                 <i
@@ -339,13 +348,21 @@ const describe = (tech: Tech, day: Day) => {
                                   width: wide(chosen.duration),
                                 }"
                               />
+                              <i
+                                v-if="day.date === TODAY"
+                                class="is-now"
+                                :style="{ left: place(shop.now.value) }"
+                              />
                             </span>
                             <span v-if="offer(tech, day) !== undefined" class="pl-sum">
                               <b>{{ hm(offer(tech, day)!) }}</b>
                               <span v-if="soonest === key(tech, day)">Le plus tôt</span>
                             </span>
                             <span v-else class="pl-sum">
-                              <b v-if="open(tech, day).length">{{ room(tech, day) }}</b>
+                              <b v-if="open(tech, day).length"
+                                >{{ room(tech, day)[0]
+                                }}<span class="pl-more">{{ room(tech, day)[1] }}</span></b
+                              >
                               <span v-else>Complet</span>
                               <span class="pl-count"
                                 >{{ count(tech, day) }}

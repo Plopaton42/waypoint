@@ -166,16 +166,26 @@
   box-sizing: border-box;
   border-radius: 6px;
 }
-/* Un seul rail, de 8 h à 19 h. Le pris s'efface, le libre se remarque. */
-.pl-strip {
+/* Un seul rail, le temps de service : tout ce qui n'est pas libre y est fondu. */
+.pl-strip .is-shift {
+  background: var(--rt-color-scene-ambient-surface-inverse);
+}
+/* L'heure qu'il est, comme sur la frise de la vue d'ensemble. */
+.pl-strip .is-now {
+  inset-block: -6px;
+  border-left: 1px solid var(--run);
+  border-radius: 0;
+}
+.pl-hours b {
+  position: absolute;
+  top: -1px;
+  padding: 1px 6px;
   border-radius: 6px;
-  background: var(--calm);
-}
-.is-today .pl-strip {
-  background: var(--rt-color-scene-ambient-surface-alt);
-}
-.pl-strip .is-busy {
-  background: var(--rt-color-scene-ambient-surface-strong);
+  background: var(--rt-color-action-secondary-surface);
+  color: var(--rt-color-action-secondary-on-surface);
+  font-weight: 500;
+  white-space: nowrap;
+  transform: translateX(-50%);
 }
 .pl-strip .is-found {
   background: var(--rt-color-scene-ambient-border-strong);
@@ -209,8 +219,13 @@
 .pl-cell {
   container-type: inline-size;
 }
-@container (width < 200px) {
+@container (width < 260px) {
   .pl-count {
+    display: none;
+  }
+}
+@container (width < 180px) {
+  .pl-more {
     display: none;
   }
 }
