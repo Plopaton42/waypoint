@@ -157,7 +157,7 @@
       }
     ],
     "rules": [
-      "Le tiroir est modal : le focus y entre à l'ouverture, y reste, et revient au déclencheur à la fermeture (WCAG 2.4.3).",
+      "Le tiroir est modal : le focus y entre à l'ouverture, y reste, et revient à la fermeture au déclencheur, ou à l'élément qui a ouvert le tiroir par `v-model:open` (WCAG 2.4.3).",
       "Le titre nomme le tiroir, la description le décrit : les deux sont annoncés à l'ouverture.",
       "Le glissement n'est jamais le seul moyen de fermer : Échap, le voile et le bouton de fermeture font la même chose (WCAG 2.5.1).",
       "Sans bouton de fermeture, une action du pied de tiroir permet d'en sortir.",

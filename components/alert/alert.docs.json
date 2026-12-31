@@ -1,0 +1,139 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "message-square-text",
+  "stage": {
+    "width": 560
+  },
+  "thumbnail": {
+    "width": 300,
+    "props": {
+      "intent": "warning",
+      "title": "10 min de retard",
+      "description": "Le pont 3 est libre."
+    }
+  },
+  "chooser": {
+    "lead": "Deux questions : le sens du message, et ce que la personne peut en faire.",
+    "steps": [
+      {
+        "title": "Que dit le message ?",
+        "options": [
+          {
+            "id": "info",
+            "label": "Une information",
+            "hint": "Utile, sans conséquence.",
+            "set": {
+              "intent": "info"
+            },
+            "why": "« info » informe sans presser."
+          },
+          {
+            "id": "success",
+            "label": "Une réussite",
+            "hint": "À garder sous les yeux.",
+            "set": {
+              "intent": "success"
+            },
+            "why": "« success » confirme un résultat qui compte."
+          },
+          {
+            "id": "warning",
+            "label": "Un risque",
+            "hint": "Encore évitable.",
+            "set": {
+              "intent": "warning"
+            },
+            "why": "« warning » demande un choix avant qu'il soit trop tard."
+          },
+          {
+            "id": "danger",
+            "label": "Un blocage",
+            "hint": "Il faut agir.",
+            "set": {
+              "intent": "danger"
+            },
+            "why": "« danger » est annoncé tout de suite par un lecteur d'écran."
+          }
+        ]
+      },
+      {
+        "title": "Peut-on l'ignorer ?",
+        "options": [
+          {
+            "id": "no",
+            "label": "Non",
+            "hint": "Il reste tant que la cause est là.",
+            "set": {
+              "showClose": false
+            },
+            "why": "Sans croix, l'alerte part quand le problème est réglé."
+          },
+          {
+            "id": "yes",
+            "label": "Oui",
+            "hint": "Une fois lu, il gêne.",
+            "set": {
+              "showClose": true
+            },
+            "why": "La croix laisse la personne le ranger."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Le problème, puis la solution",
+      "do": {
+        "caption": "Le titre dit le fait, la phrase dit quoi faire.",
+        "examples": [
+          {
+            "intent": "danger",
+            "title": "Paiement refusé",
+            "description": "Votre banque a refusé la carte. Essayez une autre carte ou réglez au centre."
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Un titre qui n'apprend rien.",
+        "examples": [
+          {
+            "intent": "danger",
+            "title": "Erreur",
+            "description": "Une erreur est survenue."
+          }
+        ]
+      }
+    }
+  ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "tag",
+          "props": {
+            "label": "En retard",
+            "intent": "warning"
+          },
+          "label": "Un statut en un mot sur un élément"
+        }
+      ]
+    },
+    {
+      "section": "Le sens",
+      "vary": "intent"
+    }
+  ],
+  "context": {
+    "props": {
+      "intent": "warning",
+      "title": "La Clio a 10 min de retard",
+      "description": "La Sandero de 14 h 15 attend le pont 2."
+    }
+  }
+}

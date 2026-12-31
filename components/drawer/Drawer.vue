@@ -10,7 +10,17 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "reka-ui"
-import { computed, h, onBeforeUnmount, onMounted, ref, watch, type FunctionalComponent } from "vue"
+import {
+  computed,
+  h,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  useSlots,
+  watch,
+  type FunctionalComponent,
+} from "vue"
 
 // Largeur à partir de laquelle un tiroir `auto` quitte le bas de l'écran pour le bord droit.
 const WIDE = 768
@@ -76,6 +86,16 @@ const setOpen = (value: boolean) => {
   emit("update:open", value)
 }
 
+// Ouvert sans déclencheur (`v-model:open`), le tiroir rend le focus à l'élément qui l'avait au moment
+// de l'ouverture : Reka ne connaît que son déclencheur. Ce suivi passe avant le rendu du tiroir.
+const slots = useSlots()
+const asker = shallowRef<HTMLElement>()
+watch(shown, (value) => {
+  if (!value || slots.trigger) return
+  const active = document.activeElement
+  asker.value = active instanceof HTMLElement && active !== document.body ? active : undefined
+})
+
 // Le tiroir occupe la fenêtre, ou la zone qu'un parent borne avec `data-rt-boundary` (un cadre
 // d'aperçu, une colonne) : il s'y attache et s'y mesure. Dans la fenêtre, il est modal : le reste
 // de la page est inerte. Dans une zone bornée, seul le voile de la zone se pose, et la page autour
@@ -138,6 +158,7 @@ const placed = computed(() =>
       <DrawerContent
         class="rt-drawer"
         :initial-focus="quiet ? false : undefined"
+        :final-focus="asker"
         @interact-outside="outside"
         :class="[`rt-drawer--${placed}`, { 'rt-drawer--contained': boundary }]"
         v-bind="{ ...(description ? {} : { 'aria-describedby': undefined }), ...$attrs }"

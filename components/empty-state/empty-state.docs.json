@@ -1,0 +1,99 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "app-window",
+  "stage": {
+    "width": 420
+  },
+  "thumbnail": {
+    "width": 300,
+    "props": {
+      "size": "md",
+      "title": "Aucun rendez-vous",
+      "description": "Le prochain est demain."
+    },
+    "slots": {
+      "actions": "empty"
+    }
+  },
+  "chooser": {
+    "lead": "Une question : la place que prend le vide.",
+    "steps": [
+      {
+        "title": "Quelle zone est vide ?",
+        "options": [
+          {
+            "id": "screen",
+            "label": "Tout l'écran",
+            "hint": "Un agenda, une recherche.",
+            "set": {
+              "size": "lg"
+            },
+            "why": "« lg » a un vrai titre et de l'air."
+          },
+          {
+            "id": "part",
+            "label": "Une partie de l'écran",
+            "hint": "Une carte, un onglet, une liste.",
+            "set": {
+              "size": "md"
+            },
+            "why": "« md » reste discret à côté du reste."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Dire quoi faire",
+      "do": {
+        "caption": "La raison, et la suite.",
+        "examples": [
+          {
+            "title": "Aucun pneu en 205/45 R17",
+            "description": "Retirez le filtre « 4 saisons » pour voir six modèles."
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Un constat sans issue.",
+        "examples": [
+          {
+            "title": "Aucun résultat",
+            "description": "Aucune donnée disponible."
+          }
+        ]
+      }
+    }
+  ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "alert",
+          "props": {
+            "intent": "danger",
+            "title": "Agenda indisponible",
+            "description": "Vérifiez la connexion, puis réessayez."
+          },
+          "label": "Le chargement a échoué : c'est un problème, pas un vide"
+        }
+      ]
+    },
+    {
+      "section": "La taille",
+      "vary": "size"
+    }
+  ],
+  "context": {
+    "props": {
+      "title": "Rien de prévu aujourd'hui",
+      "description": "Le prochain est demain à 9 h 30, une vidange sur une Peugeot 208."
+    }
+  }
+}
