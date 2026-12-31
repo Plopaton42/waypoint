@@ -2,6 +2,7 @@
 // icône, slots, éléments d'une liste, et props d'une miniature.
 import { h, type Component, type FunctionalComponent } from "vue"
 import { entries, type Entry, type Prop } from "./registry"
+import logo from "./ui/demo/roadtrip.svg"
 import SlotMenu from "./ui/demo/SlotMenu.vue"
 import SlotSettings from "./ui/demo/SlotSettings.vue"
 
@@ -25,6 +26,7 @@ export const SLOT_LABEL: Record<string, string> = {
   empty: "Vide",
   trigger: "Déclencheur",
   actions: "Actions",
+  logo: "Logo",
 }
 const DEMO_SLOT: Record<string, () => unknown> = {
   trigger: () => {
@@ -46,6 +48,7 @@ const DEMO_SLOT: Record<string, () => unknown> = {
   text: () => h("p", { class: "demo-slot-text" }, "Contenu libre du composant."),
   settings: () => h(SlotSettings),
   menu: () => h(SlotMenu),
+  logo: () => h("img", { src: logo, alt: "" }),
 }
 /** Choix par défaut de chaque slot : la première valeur d'une liste. */
 export const slotDefaults = (entry: Entry) =>

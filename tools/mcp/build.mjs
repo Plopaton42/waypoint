@@ -13,10 +13,11 @@ const pascal = (/** @type {string} */ name) =>
     .split("-")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join("")
-/** Même règle que le build des tokens : `[control]` et `(atome)` perdent crochets et parenthèses. */
+/** Même règle que le build des tokens : `[control]` et `(atome)` perdent crochets et parenthèses, la barre devient un tiret. */
 export const cssVarOf = (/** @type {string} */ id) =>
   `--rt-${id
     .replace(/[[\]()]/g, "")
+    .replaceAll("|", "-")
     .split("/")
     .join("-")}`
 const readJson = (/** @type {string} */ file) => JSON.parse(readFileSync(file, "utf8"))

@@ -10,11 +10,13 @@ const LETTERS = /** @type {Record<string, string>} */ ({ color: "C", number: "F"
 
 /**
  * Nom de la variable CSS d'un token. Les marqueurs Figma `[control]` et `(atome)`
- * perdent leurs crochets et parenthèses, interdits dans un identifiant CSS.
+ * perdent leurs crochets et parenthèses, interdits dans un identifiant CSS ; la barre d'un
+ * `px|py` y devient un tiret.
  * @param {string[]} path
  */
 export const cssVarName = (path) =>
-  "--" + ["rt", ...path.map((segment) => segment.replace(/[[\]()]/g, ""))].join("-")
+  "--" +
+  ["rt", ...path.map((segment) => segment.replace(/[[\]()]/g, "").replaceAll("|", "-"))].join("-")
 
 /** @param {string} text */
 export function fnv1a(text) {
@@ -40,10 +42,10 @@ export function linesToTree(text) {
   /** @type {Tree} */
   const tree = {}
   for (const line of text.split("\n")) {
-    const [name, letter, ...rest] = line.split("|")
-    const raw = rest.join("|")
+    // Un nom peut contenir une barre (`px|py`) : le type, une lettre seule entre deux barres, sépare.
+    const [, name, letter, raw] = /^(.+?)\|([A-Z])\|(.*)$/.exec(line) ?? []
     const type = TYPES[/** @type {keyof typeof TYPES} */ (letter)]
-    if (!name || !type || raw === "") throw new Error(`Ligne invalide : ${line}`)
+    if (!name || !type || !raw) throw new Error(`Ligne invalide : ${line}`)
     const path = name.split("/")
     if (path.some((segment) => segment === "" || segment.includes(".") || segment.startsWith("$")))
       throw new Error(`Nom de variable non pris en charge : ${name}`)

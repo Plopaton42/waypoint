@@ -106,5 +106,11 @@
     "mode": "Value, filtre checkbox/",
     "count": 48,
     "fnv1a": "6b6bc835"
+  },
+  "../components/sidebar/sidebar.tokens.json": {
+    "collection": "Components",
+    "mode": "Value, filtre navbar/",
+    "count": 50,
+    "fnv1a": "e3a547bf"
   }
 }
