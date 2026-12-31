@@ -112,6 +112,25 @@
   background: var(--blue);
   translate: -50% -50%;
 }
+/* Chaque tracé porte son nom, au bout de sa ligne. */
+.ac-name {
+  position: absolute;
+  right: 0;
+  padding: 6px 0;
+  color: var(--ink-2);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.ac-name.is-now,
+.ac-name.is-real {
+  color: var(--blue);
+  translate: 0 -100%;
+}
+.ac-name.is-now {
+  right: auto;
+  padding: 8px 4px;
+  translate: -100% -100%;
+}
 .ac-cursor {
   position: absolute;
   top: 0;
@@ -141,8 +160,7 @@
 .ac-tip b {
   font-weight: 500;
 }
-.ac-tip span,
-.ac-chart figcaption span {
+.ac-tip span {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -153,18 +171,14 @@
   color: var(--ink);
   font-style: normal;
 }
-.ac-tip i,
-.ac-chart figcaption i {
+.ac-tip i {
   width: 12px;
   height: 2px;
   border-radius: 1px;
   background: var(--line-2);
 }
-.ac-chart :is(.ac-tip, figcaption) .is-real {
+.ac-tip .is-real {
   background: var(--blue);
-}
-.ac-chart figcaption .is-next {
-  background: repeating-linear-gradient(to right, var(--blue) 0 2px, transparent 2px 5px);
 }
 .ac-axis {
   position: relative;
@@ -182,13 +196,6 @@
 }
 .ac-axis .is-last {
   translate: -100%;
-}
-.ac-chart figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  margin-top: 12px;
-  font-size: 12px;
 }
 
 .ac .ac-team {
@@ -241,6 +248,14 @@
 @media (max-width: 900px) {
   .qu.ac {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* Tracé étroit et pentu : les noms passent dessous. */
+  .ac-name.is-now {
+    padding: 4px 10px;
+    translate: 0 0;
+  }
+  .ac-name.is-usual {
+    padding-top: 62px;
   }
   .ac-main {
     padding: 20px 16px 32px;

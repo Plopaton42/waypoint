@@ -252,13 +252,31 @@ const team = computed(() =>
             >
               <b>{{ series.points[read]?.label || "Ouverture" }}</b>
               <span
-                ><i class="is-real" />{{ read > series.at ? "Prévu" : "Facturé"
+                ><i class="is-real" />{{ read > series.at ? "Attendu" : "Facturé"
                 }}<em>{{ euros(series.real[read] ?? 0) }}</em></span
               >
               <span
                 ><i />Ordinaire<em>{{ euros(series.usual[read] ?? 0) }}</em></span
               >
             </div>
+          </template>
+          <template v-else>
+            <span
+              class="ac-name is-now"
+              :style="{
+                left: `${(px(series.at) / W) * 100}%`,
+                top: `${(py(between(series.real, series.at)) / H) * 100}%`,
+              }"
+              >Facturé</span
+            >
+            <span class="ac-name is-real" :style="{ top: `${(py(goal) / H) * 100}%` }"
+              >Attendu</span
+            >
+            <span
+              class="ac-name is-usual"
+              :style="{ top: `${(py(series.usual[last] ?? 0) / H) * 100}%` }"
+              >{{ series.versus }}</span
+            >
           </template>
         </div>
         <div class="ac-axis" aria-hidden="true">
@@ -271,11 +289,6 @@ const team = computed(() =>
             >{{ point.axis }}</span
           >
         </div>
-        <figcaption>
-          <span><i class="is-real" />{{ series.title }}</span>
-          <span><i class="is-next" />Prévu</span>
-          <span><i />{{ series.versus }}</span>
-        </figcaption>
       </figure>
 
       <table class="ac-team">

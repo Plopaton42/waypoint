@@ -122,6 +122,7 @@
   display: flex;
   flex-direction: column;
   min-width: 1330px;
+  min-height: 100%;
 }
 .bo-label {
   position: sticky;
@@ -187,7 +188,8 @@
   font-size: 12px;
 }
 .bo-row {
-  height: 73px;
+  flex: 1 0 73px;
+  max-height: 112px;
   border-bottom: 1px solid var(--line);
 }
 .bo-row .bo-label {
@@ -197,10 +199,6 @@
 }
 .bo-row .bo-label > div {
   display: grid;
-}
-.bo-row.is-tray {
-  margin-top: 28px;
-  border-top: 1px solid var(--line);
 }
 .bo-lane {
   position: relative;
@@ -231,12 +229,13 @@
   display: flex;
   flex-direction: column;
   margin: 0 1px;
-  padding: 8px 8px 0;
+  padding: 8px 4px 0 8px;
   overflow: hidden;
   border: 1px solid var(--line-2);
   border-radius: 6px;
   background: var(--sheet);
   text-align: left;
+  container-type: size;
   touch-action: pan-x pan-y;
   user-select: none;
   transition:
@@ -257,6 +256,17 @@
 .bo-job > span:not(.bo-job__done) {
   color: var(--ink-2);
   font-size: 12px;
+}
+/* La plaque n'apparaît que dans un créneau assez haut et assez large pour la lire en entier. */
+.bo-job > .bo-job__plate:not(.bo-job__done) {
+  display: none;
+  margin-top: auto;
+  padding-bottom: 9px;
+}
+@container (min-height: 66px) and (min-width: 64px) {
+  .bo-job > .bo-job__plate:not(.bo-job__done) {
+    display: block;
+  }
 }
 .bo-job > .is-late:not(.bo-job__done) {
   color: var(--orange-ink);
@@ -368,6 +378,93 @@
   font-style: normal;
   font-weight: 500;
   white-space: nowrap;
+}
+/* À placer : même rang que le planning, on y prend un véhicule pour le poser au-dessus. */
+.bo-tray {
+  flex: none;
+  padding: 16px 20px 18px;
+  border-top: 1px solid var(--line-2);
+  background: var(--rt-color-scene-default-surface-alt);
+}
+.bo-tray h2 {
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.bo-tray h2 span,
+.bo-tray p {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+.bo-tray ul {
+  display: grid;
+  grid-auto-columns: minmax(232px, 1fr);
+  grid-auto-flow: column;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.bo-tray button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  background: var(--sheet);
+  text-align: left;
+  user-select: none;
+  transition: border-color var(--fast);
+}
+.bo-tray button:hover {
+  border-color: var(--rt-color-scene-default-border-strong);
+}
+.bo-tray [aria-pressed="true"] {
+  border-color: var(--blue) !important;
+}
+.bo-tray button b {
+  font-weight: 500;
+}
+.bo-tray button svg {
+  justify-self: end;
+  grid-column: 2;
+  grid-row: 1;
+  width: 16px;
+  color: var(--rt-color-scene-default-on-surface-extra-subtle);
+}
+.bo-tray button :is(b, span) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bo-tray button b {
+  grid-column: 1;
+  grid-row: 1;
+}
+.bo-tray button span {
+  color: var(--ink-2);
+}
+.bo-tray button span:first-of-type {
+  grid-column: 1 / -1;
+  margin-bottom: 8px;
+}
+.bo-tray button span:not(:first-of-type) {
+  font-size: 12px;
+}
+.bo-tray .is-held {
+  opacity: 0.4;
+}
+.bo-tray-move,
+.bo-tray-leave-active {
+  transition:
+    transform var(--open),
+    opacity var(--open);
+}
+.bo-tray-leave-active {
+  position: absolute;
+  opacity: 0;
 }
 .bo-panel {
   overflow-y: auto;

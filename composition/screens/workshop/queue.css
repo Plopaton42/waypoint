@@ -1,6 +1,6 @@
 .qu {
   display: grid;
-  grid-template-columns: 204px minmax(0, 1fr) 324px;
+  grid-template-columns: 196px minmax(0, 1fr) 316px;
 }
 .qu-side {
   overflow-y: auto;
@@ -125,17 +125,17 @@
   font-size: 12px;
 }
 .qu thead th:nth-child(1) {
-  width: 184px;
+  width: 180px;
   padding-left: 20px;
 }
 .qu thead th:nth-child(2) {
   width: 98px;
 }
 .qu thead th:nth-child(4) {
-  width: 98px;
+  width: 96px;
 }
 .qu thead th:nth-child(5) {
-  width: 26.5%;
+  width: 28.5%;
 }
 .qu thead th:nth-child(6) {
   width: 78px;
@@ -316,7 +316,7 @@
 
 @media (max-width: 1320px) {
   .qu {
-    grid-template-columns: 200px minmax(0, 1fr);
+    grid-template-columns: 196px minmax(0, 1fr);
   }
   .qu-panel {
     position: fixed;

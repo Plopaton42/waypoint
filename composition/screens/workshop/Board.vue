@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Le poste de pilotage : le temps va de gauche à droite, un pont par ligne, les véhicules à placer
-// sur la dernière. La charge de l'atelier court au-dessus, sur la même échelle.
+// en bas. La charge de l'atelier court au-dessus, sur la même échelle.
 import { computed, nextTick, onMounted, ref } from "vue"
 import Button from "../../../components/button/Button.vue"
 import { icon } from "../../icons"
@@ -31,6 +31,7 @@ const rail = [
 ]
 const Search = icon("search")
 const Garage = icon("garage")
+const Grip = icon("grip-vertical")
 const Left = icon("chevron-left")
 const Right = icon("chevron-right")
 const Plus = icon("navigation-add-more")
@@ -77,8 +78,8 @@ const line = computed(() =>
     .replace(/^/, "M0 24")
     .concat(`L${total} 24`),
 )
-const rows = computed(() => [
-  ...techs.map((tech) => ({
+const rows = computed(() =>
+  techs.map((tech) => ({
     id: tech.id,
     name: tech.bay,
     note: tech.name,
@@ -89,14 +90,7 @@ const rows = computed(() => [
       ...tech.breaks,
     ].filter((off) => off.duration > 0),
   })),
-  {
-    id: undefined,
-    name: "À placer",
-    note: `${waiting.value.length} véhicules`,
-    jobs: waiting.value,
-    off: [],
-  },
-])
+)
 const scroller = ref<HTMLElement>()
 onMounted(async () => {
   await nextTick()
@@ -126,7 +120,7 @@ const { dragging, press } = useDrag({
       .find(Boolean)
     const box = lanes.value?.getBoundingClientRect()
     if (!row?.dataset.tech || !box) return undefined
-    const raw = DAY.open + ((px - Math.min(grab.x, 40) - box.left) / box.width) * total
+    const raw = DAY.open + ((px - grab.x - box.left) / box.width) * total
     return { tech: row.dataset.tech, start: Math.round(raw / 15) * 15 }
   },
   drop: (job, spot) => shop.move(job, spot.tech, spot.start),
@@ -224,7 +218,7 @@ const covered = (tech: string, pause: { start: number; duration: number }) =>
             <div>
               <span
                 v-for="hour in hours.slice(0, -1)"
-                v-show="Math.abs(hour - now) > 25"
+                v-show="Math.abs(hour - now) > 15"
                 :key="hour"
                 :style="{ left: x(hour) }"
                 >{{ hour / 60 }} h</span
@@ -232,9 +226,9 @@ const covered = (tech: string, pause: { start: number; duration: number }) =>
             </div>
           </div>
 
-          <div v-for="row in rows" :key="row.name" class="bo-row" :class="{ 'is-tray': !row.id }">
+          <div v-for="row in rows" :key="row.name" class="bo-row">
             <div class="bo-label">
-              <Face v-if="row.id" :id="row.id" />
+              <Face :id="row.id" />
               <div>
                 <b>{{ row.name }}</b><span>{{ row.note }}</span>
               </div>
@@ -246,7 +240,7 @@ const covered = (tech: string, pause: { start: number; duration: number }) =>
                 class="bo-off"
                 :class="{ 'is-pause': off.label }"
                 :style="{ left: x(off.start), width: pc(off.duration) }"
-                >{{ row.id && covered(row.id, off) ? "" : off.label }}</span
+                >{{ covered(row.id, off) ? "" : off.label }}</span
               >
               <button
                 v-for="job in row.jobs"
@@ -278,9 +272,10 @@ const covered = (tech: string, pause: { start: number; duration: number }) =>
                   >+{{ span(job.late || shop.pushed(job)) }}</span
                 >
                 <span v-else>{{ job.duration > 75 ? job.service : short(job.service) }}</span>
+                <span class="bo-job__plate">{{ job.plate }}</span>
               </button>
               <span
-                v-if="row.id && dragging?.spot?.tech === row.id"
+                v-if="dragging?.spot?.tech === row.id"
                 class="ws-target bo-target"
                 :class="{ 'is-refused': refused, 'is-end': dragging.spot.start > 14 * 60 }"
                 :style="{ left: x(dragging.spot.start), width: pc(dragging.job.duration) }"
@@ -299,6 +294,32 @@ const covered = (tech: string, pause: { start: number; duration: number }) =>
           </div>
         </div>
       </div>
+
+      <section class="bo-tray" aria-labelledby="bo-tray">
+        <h2 id="bo-tray">
+          À placer <span><RollingText :text="String(waiting.length)" /></span>
+        </h2>
+        <TransitionGroup v-if="waiting.length" name="bo-tray" tag="ul">
+          <li
+            v-for="job in waiting"
+            :key="job.id"
+            :class="{ 'is-held': dragging?.job.id === job.id }"
+          >
+            <button
+              type="button"
+              :aria-pressed="job.id === selectedId"
+              @pointerdown="press($event, job)"
+              @click="selectedId = job.id"
+            >
+              <Grip /><b>{{ job.car }}</b
+              ><span>{{ job.service }}, {{ span(job.duration) }}</span>
+              <span>{{ job.plate }}</span>
+              <span>{{ job.onSite ? "Client sur place" : `Souhaité à ${hm(job.start)}` }}</span>
+            </button>
+          </li>
+        </TransitionGroup>
+        <p v-else>Tous les véhicules du jour ont un pont.</p>
+      </section>
     </main>
 
     <aside v-if="selected" class="bo-panel" aria-label="Fiche">
@@ -309,12 +330,13 @@ const covered = (tech: string, pause: { start: number; duration: number }) =>
       v-if="dragging"
       class="ws-ghost bo-job"
       :style="{
-        width: `${Math.min(dragging.w, 170)}px`,
+        width: `${((lanes?.clientWidth ?? 0) * dragging.job.duration) / total}px`,
         height: `${dragging.h}px`,
         transform: `translate(${dragging.x}px, ${dragging.y}px)`,
       }"
     >
       <b>{{ model(dragging.job.car) }}</b><span>{{ short(dragging.job.service) }}</span>
+      <span class="bo-job__plate">{{ dragging.job.plate }}</span>
     </div>
     <Toast :shop="shop" />
   </div>

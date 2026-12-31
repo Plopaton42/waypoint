@@ -8,7 +8,7 @@ export function useDrag(options: {
   drop: (job: Job, spot: Spot) => void
   click: (job: Job) => void
 }) {
-  const dragging = ref<{ job: Job; x: number; y: number; w: number; h: number; spot?: Spot }>()
+  const dragging = ref<{ job: Job; x: number; y: number; h: number; spot?: Spot }>()
   let stop: (() => void) | undefined
 
   const press = (event: PointerEvent, job: Job) => {
@@ -16,6 +16,8 @@ export function useDrag(options: {
     const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
     const from = { x: event.clientX, y: event.clientY }
     const grab = { x: from.x - box.left, y: from.y - box.top }
+    // Une carte à placer est plus large que son créneau : on la tient par le début.
+    if (!job.tech) grab.x = Math.min(grab.x, 30)
     const locked = job.status === "termine" || job.status === "en-cours"
     // Au doigt, le geste fait défiler la grille : le rendez-vous s'ouvre et se déplace au clavier ou par sa fiche.
     const touch = event.pointerType === "touch"
@@ -26,7 +28,6 @@ export function useDrag(options: {
         job,
         x: e.clientX - grab.x,
         y: e.clientY - grab.y,
-        w: box.width,
         h: box.height,
         spot: options.spot(e.clientX, e.clientY, job, grab),
       }
