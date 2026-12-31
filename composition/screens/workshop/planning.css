@@ -32,25 +32,11 @@
   width: 120px;
 }
 .pl-week thead th {
-  height: 84px;
+  height: 76px;
   padding: 0 12px;
 }
 .pl-week thead th.is-closed {
-  width: 128px;
-}
-.pl-week thead th.is-slim {
-  width: 76px;
-  padding: 0 4px;
-  text-align: center;
-}
-.is-slim .pl-load {
-  justify-content: center;
-}
-.pl-day {
-  display: block;
-  overflow: hidden;
-  white-space: nowrap;
-  color: var(--mute);
+  width: 96px;
 }
 .pl-day b {
   margin-right: 2px;
@@ -71,15 +57,29 @@
 .pl-week thead .is-today {
   background: var(--rt-color-scene-default-surface-alt);
 }
-.pl-load {
+.pl-day {
   display: flex;
-  align-items: center;
+  justify-content: space-between;
   gap: 8px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  color: var(--mute);
+  white-space: nowrap;
+}
+.pl-load {
   color: var(--number);
   font-weight: 500;
 }
-.is-slim .pl-load {
-  color: var(--mute);
+/* Six jours à la fois : la date et le taux passent l'un sous l'autre. */
+.is-week .pl-day {
+  display: block;
+  margin-bottom: 4px;
+}
+.is-week .pl-load {
+  display: block;
+}
+.is-week .is-spare {
+  display: none;
 }
 /* Les repères partagent l'origine des cases en dessous. */
 .pl-hours {
@@ -159,10 +159,6 @@
 }
 .pl-hours b {
   position: absolute;
-  top: -1px;
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: var(--rt-color-action-secondary-surface);
   color: var(--rt-color-action-secondary-on-surface);
   font-weight: 500;
   white-space: nowrap;
@@ -188,25 +184,22 @@
     transform: scaleX(0);
   }
 }
+/* Chaque heure s'écrit sous son bloc, sans dépasser le bord de la case. */
 .pl-sum {
-  display: flex;
-  justify-content: space-between;
+  position: relative;
+  height: 20px;
+  text-align: left;
   white-space: nowrap;
 }
 .pl-sum b {
+  position: absolute;
+  left: min(var(--at), 100% - 42px);
   color: var(--number);
   font-weight: 500;
 }
-.pl-cell {
-  container-type: inline-size;
-}
-@container (width < 180px) {
-  .pl-more {
-    display: none;
-  }
-}
-.pl-cell.is-slim {
-  align-items: center;
+.pl-sum b.is-end {
+  right: calc(100% - var(--to));
+  left: auto;
 }
 .pl-done {
   display: flex;
@@ -219,6 +212,13 @@
   background: var(--calm);
   color: var(--mute);
   text-align: center !important;
+}
+.is-closed .pl-day {
+  display: block;
+  margin: 0;
+}
+.is-closed .pl-day b {
+  display: block;
 }
 .pl-closed b {
   display: block;
@@ -238,7 +238,7 @@
   background: var(--rt-color-action-secondary-surface-hover);
 }
 .pl-cell.is-offer .is-open {
-  background: var(--rt-color-action-secondary-surface-active);
+  display: none;
 }
 .pl-cell.is-offer b {
   color: inherit;
@@ -322,8 +322,7 @@
     gap: 12px;
     padding: 12px 16px 24px;
   }
-  /* Sur téléphone, la semaine commence aujourd'hui. */
-  .pl-week :is(th, td).is-slim,
+  .is-spare + .is-spare,
   .pl-asks .ce-note {
     display: none;
   }
@@ -335,7 +334,7 @@
     background: var(--rt-color-scene-default-surface);
   }
   .pl-week table {
-    min-width: 700px;
+    min-width: 860px;
   }
   .pl-tech {
     padding-left: 12px;

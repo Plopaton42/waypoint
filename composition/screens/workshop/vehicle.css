@@ -6,22 +6,33 @@
   color: var(--mute);
   font: var(--rt-text-body-400-body-small);
 }
-.ve .ce-head .rt-page-header {
-  padding-top: 4px;
+.ve-title {
+  display: flex;
+  align-items: center;
+  padding-right: 24px;
 }
-/* L'en-tête garde sa hauteur quand il n'y a plus d'action. */
-.ve .rt-page-header {
-  min-height: 60px;
+.ve-title .rt-page-header {
+  width: auto;
+  max-width: 100%;
+  padding: 6px 16px 6px 24px;
 }
 .ve .ce-sub {
-  gap: 16px;
+  align-items: center;
+  padding-bottom: 10px;
 }
-.ve .ce-sub .rt-tab-bar {
-  min-width: 0;
+.ve-facts {
+  display: flex;
+  gap: 20px;
+  color: var(--number);
+  font-weight: 500;
 }
-.ve .ce-sub .rt-tag {
-  flex: none;
-  align-self: center;
+.ve-step {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: -8px;
+  color: var(--mute);
+  white-space: nowrap;
 }
 .ve-page {
   grid-template-rows: none;
@@ -32,18 +43,25 @@
 }
 .ve-trip .rt-card__body {
   display: grid;
-  padding-block: 8px;
-  grid-template-columns: 220px minmax(0, 1fr);
-  align-items: center;
-  gap: 32px;
+  gap: 28px;
+  padding-block: 4px;
 }
-.ve-ready strong {
-  display: block;
+.ve-lead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.ve-lead h2 {
+  margin: 0;
   color: var(--number);
-  font-size: 44px;
+  font-size: 32px;
   font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 52px;
+  letter-spacing: -0.02em;
+  line-height: 40px;
+}
+.ve-lead .ce-note {
+  margin-top: 4px;
 }
 .ve-track {
   --tone: var(--run);
@@ -122,17 +140,16 @@
 }
 
 .ve-work {
-  grid-column: span 5;
+  grid-row: span 2;
+  grid-column: span 7;
 }
 .ve-work .rt-card__body {
   display: flex;
   flex-direction: column;
 }
-.ve-tyres {
-  grid-column: span 4;
-}
+.ve-tyres,
 .ve-who {
-  grid-column: span 3;
+  grid-column: span 5;
 }
 .ve-past {
   grid-column: 1 / -1;
@@ -176,9 +193,6 @@
 .ve-list li > :last-child {
   white-space: nowrap;
 }
-.ve-list .is-asked {
-  background: var(--rt-color-feedback-orange-surface);
-}
 .ve-list .is-asked > :last-child {
   color: var(--rt-color-feedback-orange-on-surface);
   font-weight: 500;
@@ -192,109 +206,82 @@
   color: var(--mute);
 }
 
-/* La voiture vue du dessus : chaque mesure est à côté de sa roue. */
-.ve-tyres .rt-card__body {
+/* Quatre mesures, chacune à la place de sa roue ; la plus usée ressort. */
+.ve-wheels {
   display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
-.ve-car {
+.ve-wheels li {
   position: relative;
-  display: grid;
-  min-height: 212px;
-  align-items: center;
-  justify-items: center;
-}
-.ve-car svg {
-  height: 264px;
-  fill: var(--rt-color-scene-ambient-on-surface-subtle);
-}
-.ve-car svg .is-worn {
-  fill: var(--warm);
-}
-.ve-body {
-  fill: var(--rt-color-scene-ambient-surface-inverse);
-}
-.ve-glass {
-  fill: var(--rt-color-scene-default-surface);
-}
-.ve-car ul {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template: 1fr 1fr / 1fr 1fr;
-  align-items: center;
-}
-.ve-car li {
+  padding: 10px 12px;
+  border-radius: 12px;
   color: var(--mute);
 }
-.ve-car li:nth-child(even) {
-  text-align: right;
-}
-.ve-car strong {
+.ve-wheels strong {
   display: block;
   color: var(--number);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
+  line-height: 28px;
 }
-.ve-car li.is-worn {
+.ve-wheels li > span {
+  position: absolute;
+  right: 12px;
+  bottom: 14px;
+  color: var(--rt-color-action-secondary-on-surface);
+  font-weight: 500;
+}
+.ve-wheels .is-thinnest {
+  background: var(--calm);
+}
+.ve-wheels .is-thinnest.is-worn {
+  background: var(--rt-color-feedback-orange-surface);
+}
+.ve-wheels .is-worn > span {
   color: var(--rt-color-feedback-orange-on-surface);
 }
-
-.ve-who .rt-card__body > strong {
-  display: block;
-  font: var(--rt-text-body-500-body-medium);
-}
-.ve-who dl {
-  display: grid;
-  gap: 10px;
-  margin: 20px 0 0;
-}
-.ve-who dl div {
+.ve-who .rt-card__body {
   display: flex;
   justify-content: space-between;
 }
-.ve-who dt {
-  color: var(--mute);
-}
-.ve-who dd {
-  margin: 0;
-  color: var(--number);
+.ve-who .rt-card__body > strong {
+  color: var(--rt-color-scene-default-on-surface);
   font-weight: 500;
 }
 
-@media (width < 1200px) {
-  .ve-work,
-  .ve-tyres {
-    grid-column: span 6;
-  }
-  .ve-who {
-    grid-column: 1 / -1;
-  }
-  .ve-who dl {
-    grid-template-columns: repeat(4, 1fr);
-  }
-  .ve-who dl div {
-    display: block;
-  }
-}
 @media (width < 760px) {
   .ve-path {
     padding-inline: 16px;
   }
-  .ve .ce-head .rt-page-header {
-    flex-direction: row;
+  .ve-title {
+    justify-content: space-between;
+    padding-right: 16px;
   }
-  .ve .ce-head .rt-page-header__actions {
-    width: auto;
+  .ve-title .rt-page-header {
+    flex: 0 1 auto;
+    padding-inline: 16px 8px;
   }
   .ve .ce-sub {
     flex-direction: row;
   }
   .ve-work,
-  .ve-tyres {
+  .ve-tyres,
+  .ve-who {
+    grid-row: auto;
     grid-column: 1 / -1;
   }
-  .ve-who dl {
-    grid-template-columns: repeat(2, 1fr);
+  .ve-lead {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  .ve-wheels li > span {
+    position: static;
+  }
+  .ve-lead h2 {
+    font-size: 26px;
+    line-height: 32px;
   }
   .ve-past ol {
     grid-template-columns: minmax(0, 1fr);
@@ -302,9 +289,5 @@
   }
   .ve .ws-toast-zone {
     bottom: 88px;
-  }
-  .ve-trip .rt-card__body {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
   }
 }

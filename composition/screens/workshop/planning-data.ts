@@ -17,19 +17,33 @@ const utc = (iso: string) => new Date(`${iso}T00:00:00Z`)
 export const shift = (iso: string, days: number) =>
   new Date(utc(iso).getTime() + days * 86_400_000).toISOString().slice(0, 10)
 export const mondayOf = (iso: string) => shift(iso, -((utc(iso).getUTCDay() + 6) % 7))
-export const daysOf = (monday: string): Day[] =>
-  Array.from({ length: 6 }, (_, i) => {
-    const date = shift(monday, i)
-    const text = (options: Intl.DateTimeFormatOptions) =>
-      utc(date).toLocaleDateString("fr-FR", { ...options, timeZone: "UTC" })
-    return {
-      date,
-      name: text({ weekday: "long" }),
-      number: text({ day: "numeric", month: "short" }),
-      closed: HOLIDAYS[date],
-      past: date < TODAY,
-    }
-  })
+/** Les arrêts des flèches : chaque lundi, et aujourd'hui, d'où l'on ne regarde que devant soi. */
+export const stopFrom = (from: string, way: 1 | -1) => {
+  const monday = shift(mondayOf(from), way > 0 ? 7 : from === mondayOf(from) ? -7 : 0)
+  const between = way > 0 ? from < TODAY && TODAY < monday : monday < TODAY && TODAY < from
+  return between ? TODAY : monday
+}
+/** Six jours depuis un lundi ; depuis aujourd'hui, de quoi montrer trois jours ouverts. */
+export const daysOf = (from: string): Day[] => {
+  const week = Array.from({ length: 7 }, (_, i) => shift(from, i)).filter((date) =>
+    utc(date).getUTCDay(),
+  )
+  const opened = week.filter((date) => !HOLIDAYS[date])
+  const last = from === TODAY ? opened[2]! : week[5]!
+  return week
+    .filter((date) => date <= last)
+    .map((date) => {
+      const text = (options: Intl.DateTimeFormatOptions) =>
+        utc(date).toLocaleDateString("fr-FR", { ...options, timeZone: "UTC" })
+      return {
+        date,
+        name: text({ weekday: "long" }),
+        number: text({ day: "numeric", month: "short" }),
+        closed: HOLIDAYS[date],
+        past: date < TODAY,
+      }
+    })
+}
 
 /** La formation n'a lieu qu'aujourd'hui, la pause tous les jours. */
 export const breaksOf = (tech: Tech, date: string) =>

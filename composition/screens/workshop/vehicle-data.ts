@@ -2,7 +2,7 @@
 // Tout est inventé, mais toujours pareil pour une même plaque.
 import type { Job } from "./data"
 
-export type Wheel = { id: string; label: string; depth: number; worn: boolean }
+export type Wheel = { id: string; depth: number; worn: boolean }
 const seedOf = (job: Job) => [...job.plate].reduce((sum, char) => sum + char.charCodeAt(0), 0)
 
 /** La loi impose 1,6 mm ; un centre conseille le changement à partir de 3 mm. */
@@ -10,7 +10,7 @@ export const wheelsOf = (job: Job): Wheel[] => {
   const seed = seedOf(job)
   return ["Avant gauche", "Avant droit", "Arrière gauche", "Arrière droit"].map((label, i) => {
     const depth = (i < 2 ? 2.7 : 4.8) + ((seed * (i + 3)) % 9) / 10
-    return { id: label, label: i < 2 ? "Avant" : "Arrière", depth, worn: depth < 3 }
+    return { id: label, depth, worn: depth < 3 }
   })
 }
 

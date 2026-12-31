@@ -411,16 +411,16 @@ const hotkey = (event: KeyboardEvent) => {
 
         <Card size="md" class="ce-money" title="Chiffre d'affaires">
           <template #actions>
-            <ul class="ce-legend">
-              <li><i class="is-hatch" />Sur rendez-vous</li>
-              <li><i class="is-run" />Sans rendez-vous</li>
-            </ul>
             <FilterSelect v-model="span" size="sm" label="Période" :items="spans" />
           </template>
           <div class="ce-sum">
             <strong class="ce-number"><RollingText :text="average" /></strong>
             <Tag :label="`+${period.growth} %`.replace('.', ',')" variant="ghost" intent="info" />
-            <span class="ce-note">par {{ period.unit }} en moyenne</span>
+            <span class="ce-note">par {{ period.unit }}</span>
+            <ul class="ce-legend">
+              <li><i class="is-hatch" />Sur rendez-vous</li>
+              <li><i class="is-run" />Sans rendez-vous</li>
+            </ul>
           </div>
           <div class="ce-plot">
             <div v-for="n in 4" :key="n" class="ce-rule" :style="{ bottom: `${n * 25}%` }" />
