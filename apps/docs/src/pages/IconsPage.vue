@@ -419,7 +419,7 @@ import StateIcon from "./components/StateIcon.vue"
       lead="Deux composants : Icon pour le catalogue, StateIcon pour les états. Un label rend l’icône accessible quand elle porte du sens."
     >
       <div class="ic-int">
-        <pre><code>{{ usage }}</code></pre>
+        <pre tabindex="0"><code>{{ usage }}</code></pre>
         <ul>
           <li>
             <DocTag tone="violet" mono>name</DocTag

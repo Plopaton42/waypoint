@@ -364,7 +364,12 @@ const docItems = [
           </fieldset>
           <fieldset v-for="prop in texts" :key="prop.name" class="control">
             <legend>{{ prop.name }}</legend>
-            <input v-model="values[prop.name]" class="text-field" type="text" />
+            <input
+              v-model="values[prop.name]"
+              class="text-field"
+              type="text"
+              :aria-label="prop.name"
+            />
           </fieldset>
           <div class="toggle-group">
             <label v-for="prop in toggles" :key="prop.name" class="toggle-row">
