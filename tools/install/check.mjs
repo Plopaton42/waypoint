@@ -73,6 +73,11 @@ try {
   step("Types et construction", () => void run("npm", ["run", "build"]))
   step("Contrôle du code : ", () => run("npx", ["waypoint-check", "src"]).trim())
 
+  step("Mesure de l'usage", () => {
+    const usage = JSON.parse(run("npx", ["waypoint-check", "src", "--usage", "--format", "json"]))
+    expect(usage.share === 100 && usage.roadtrip.Button === 1, `Usage : ${JSON.stringify(usage)}`)
+  })
+
   step("Un code hors contrat est refusé par les types et par le contrôle", () => {
     const file = join(app, "src/App.vue")
     const source = readFileSync(file, "utf8")

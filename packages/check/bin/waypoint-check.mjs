@@ -5,6 +5,7 @@ import { join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
 import { checkSource } from "../src/code.mjs"
+import { formatUsage, measureUsage } from "../src/usage.mjs"
 
 const HELP = `waypoint-check [chemins] [options]
 
@@ -13,9 +14,11 @@ Contrôle les fichiers .vue, .css, .scss, .less, .ts et .js des chemins donnés 
   --url <adresse>    contrôle aussi une page ouverte (répétable), avec Playwright
   --format <format>  text (par défaut), json ou github
   --global           reconnaît les composants à leur nom, sans import du package
+  --usage            compte les composants Roadtrip et les contrôles refaits à la main
   --help
 
 Sortie : 0 sans problème, 1 avec au moins une erreur, 2 si le contrôle n'a pas pu tourner.
+Avec --usage : 0, ou 2 si rien n'a pu être compté.
 Dispense : un commentaire « waypoint-ignore: raison » sur la ligne, ou juste au-dessus.`
 
 const fail = (/** @type {string} */ message) => {
@@ -48,6 +51,7 @@ const options = () => {
         url: { type: "string", multiple: true, default: [] },
         format: { type: "string", default: process.env.GITHUB_ACTIONS ? "github" : "text" },
         global: { type: "boolean", default: false },
+        usage: { type: "boolean", default: false },
         help: { type: "boolean", default: false },
       },
     })
@@ -83,6 +87,20 @@ const files = [
 if (!files.length && !values.url.length) fail(`Aucun fichier à contrôler dans ${paths.join(", ")}.`)
 // GitHub attend des chemins depuis la racine du repo, où que la commande soit lancée.
 const base = (values.format === "github" && process.env.GITHUB_WORKSPACE) || process.cwd()
+const nameOf = (/** @type {string} */ file) => relative(base, file).replaceAll("\\", "/")
+
+if (values.usage) {
+  if (values.url.length) fail("--usage lit le code, pas une page : retirez --url.")
+  const usage = measureUsage(
+    files.map((file) => ({ file: nameOf(file), source: readFileSync(file, "utf8") })),
+    catalog,
+    { global: values.global },
+  )
+  if (!usage.files) fail(`Aucun template Vue lisible dans ${paths.join(", ")}.`)
+  console.log(values.format === "json" ? JSON.stringify(usage, null, 2) : formatUsage(usage))
+  process.exit(0)
+}
+
 /** @type {{ [key: string]: any }[]} */
 const problems = []
 let ignored = 0
@@ -90,7 +108,7 @@ for (const file of files) {
   const result = checkSource(readFileSync(file, "utf8"), file, catalog, {
     global: values.global,
   })
-  const name = relative(base, file).replaceAll("\\", "/")
+  const name = nameOf(file)
   problems.push(...result.problems.map((problem) => ({ file: name, ...problem })))
   ignored += result.ignored
 }
