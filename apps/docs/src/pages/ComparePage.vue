@@ -2,6 +2,8 @@
 // Avant / après : le même contenu sans et avec le design system. `#/avant-apres/avant` et
 // `#/avant-apres/apres` montrent un seul des deux, sans l'habillage de la vitrine.
 import Before from "../../../../composition/screens/workshop-tracking/Before.vue"
+import DirectionDay from "../../../../composition/screens/workshop-tracking/DirectionDay.vue"
+import DirectionObject from "../../../../composition/screens/workshop-tracking/DirectionObject.vue"
 import WorkshopTracking from "../../../../composition/screens/workshop-tracking/WorkshopTracking.vue"
 
 defineProps<{ only?: string }>()
@@ -10,6 +12,8 @@ defineProps<{ only?: string }>()
 <template>
   <Before v-if="only === 'avant'" class="compare-full" />
   <WorkshopTracking v-else-if="only === 'apres'" class="compare-full" />
+  <DirectionObject v-else-if="only === 'piece'" />
+  <DirectionDay v-else-if="only === 'journee'" />
   <main v-else class="compare">
     <section aria-label="Avant">
       <h2>Avant</h2>

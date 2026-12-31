@@ -20,7 +20,7 @@ onMounted(() => window.addEventListener("hashchange", sync))
 onBeforeUnmount(() => window.removeEventListener("hashchange", sync))
 const current = computed(() => entries.find((entry) => entry.contract.name === route.value))
 // Un écran modèle seul, sans l'habillage de la vitrine.
-const screen = computed(() => /^avant-apres\/(avant|apres)$/.exec(route.value)?.[1])
+const screen = computed(() => /^avant-apres\/(avant|apres|piece|journee)$/.exec(route.value)?.[1])
 const go = (id: string) => {
   query.value = ""
   window.location.hash = `#/${id}`

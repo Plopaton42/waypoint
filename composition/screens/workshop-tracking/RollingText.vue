@@ -55,13 +55,16 @@ const cells = computed(() =>
   position: relative;
   display: inline-block;
   height: 1lh;
-  overflow: hidden;
+  /* Jamais de coupe sur les côtés : une approche serrée fait déborder le dessin du chiffre. */
+  overflow: visible clip;
 }
 .rolling__column {
   position: absolute;
   inset: 0 auto auto 0;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
   transform: translateY(calc(var(--digit) * -1lh));
   transition: transform var(--rt-motion-duration-450) var(--rt-motion-easing-standard);
 }
