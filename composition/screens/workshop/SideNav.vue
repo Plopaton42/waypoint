@@ -5,9 +5,11 @@
 import { ref, type Component } from "vue"
 import Badge from "../../../components/badge/Badge.vue"
 import { icon } from "../../icons"
+import { fileOf } from "./nav"
 import "./sidenav.css"
 
-withDefaults(defineProps<{ current?: "centre" | "planning" }>(), { current: "centre" })
+withDefaults(defineProps<{ current?: "centre" | "planning" | "vehicule" }>(), { current: "centre" })
+const hrefOf = (page: string) => (page === "vehicule" ? fileOf() : `#/atelier/${page}`)
 const collapsed = ref(false)
 const Chevron = icon("chevron-left")
 const Help = icon("alert-question")
@@ -21,7 +23,7 @@ const groups: {
     items: [
       { label: "Vue d'ensemble", icon: icon("navigation-dashboard"), page: "centre" },
       { label: "Planning", icon: icon("calendar-week"), page: "planning" },
-      { label: "Véhicules", icon: icon("vehicule-car") },
+      { label: "Véhicules", icon: icon("vehicule-car"), page: "vehicule" },
       { label: "Devis", icon: icon("file-edit"), count: 5 },
     ],
   },
@@ -60,7 +62,7 @@ const groups: {
         <a
           v-for="item in group.items"
           :key="item.label"
-          :href="`#/atelier/${item.page ?? current}`"
+          :href="hrefOf(item.page ?? current)"
           class="sn__item"
           :aria-current="item.page === current ? 'page' : undefined"
           :title="collapsed ? item.label : undefined"
@@ -75,7 +77,7 @@ const groups: {
         <span class="ce-who">MD</span>
         <span class="sn__who"><strong>Mélanie Dupuis</strong>Cheffe de centre</span>
       </div>
-      <a :href="`#/atelier/${current}`" class="sn__item"><Help /><span>Aide et support</span></a>
+      <a :href="hrefOf(current)" class="sn__item"><Help /><span>Aide et support</span></a>
       <button type="button" class="sn__item sn__item--out"><Out /><span>Déconnexion</span></button>
     </div>
   </aside>

@@ -45,8 +45,10 @@ export const nextStep: Record<Status, { label: string; to: Status } | undefined>
   termine: undefined,
 }
 
+// La journée est la même d'un écran à l'autre : ce qu'on fait sur l'un se retrouve sur les autres.
+const jobs = reactive(seed.map((job) => ({ ...job, lines: job.lines.map((l) => ({ ...l })) })))
+
 export function useWorkshop() {
-  const jobs = reactive(seed.map((job) => ({ ...job, lines: job.lines.map((l) => ({ ...l })) })))
   const selectedId = ref<string>()
   const query = ref("")
   const now = ref(DAY.now)

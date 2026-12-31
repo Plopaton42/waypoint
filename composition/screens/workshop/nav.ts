@@ -17,7 +17,10 @@ export const bottom = [
   { value: "vehicules", label: "Véhicules", icon: icon("vehicule-car") },
   { value: "devis", label: "Devis", icon: icon("file-edit"), badge: 5 },
 ]
-/** Seuls la vue d'ensemble et le planning sont dessinés. */
+/** La fiche d'un véhicule. Sans numéro, celle du véhicule bloqué. */
+export const fileOf = (id = "OR-4130") => `#/atelier/vehicule/${id}`
+/** Les devis ne sont pas dessinés. */
 export const go = (page: string) => {
+  if (page === "vehicules") window.location.hash = fileOf()
   if (page === "centre" || page === "planning") window.location.hash = `#/atelier/${page}`
 }

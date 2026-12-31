@@ -1,0 +1,310 @@
+/* Fiche d'un véhicule. L'heure à laquelle il sera prêt est ce qu'on lit en premier. */
+.ve-path {
+  display: flex;
+  gap: 8px;
+  padding: 14px 24px 0;
+  color: var(--mute);
+  font: var(--rt-text-body-400-body-small);
+}
+.ve .ce-head .rt-page-header {
+  padding-top: 4px;
+}
+/* L'en-tête garde sa hauteur quand il n'y a plus d'action. */
+.ve .rt-page-header {
+  min-height: 60px;
+}
+.ve .ce-sub {
+  gap: 16px;
+}
+.ve .ce-sub .rt-tab-bar {
+  min-width: 0;
+}
+.ve .ce-sub .rt-tag {
+  flex: none;
+  align-self: center;
+}
+.ve-page {
+  grid-template-rows: none;
+  grid-auto-rows: max-content;
+}
+.ve-trip {
+  grid-column: 1 / -1;
+}
+.ve-trip .rt-card__body {
+  display: grid;
+  padding-block: 8px;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+}
+.ve-ready strong {
+  display: block;
+  color: var(--number);
+  font-size: 44px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 52px;
+}
+.ve-track {
+  --tone: var(--run);
+
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ve-track.is-warm {
+  --tone: var(--warm);
+}
+.ve-track::before,
+.ve-track::after {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--rt-color-scene-ambient-surface-inverse);
+  content: "";
+}
+.ve-track::after {
+  width: calc(var(--at) * 100%);
+  background: var(--tone);
+  transition:
+    width var(--rt-motion-duration-450) var(--rt-motion-easing-standard),
+    background-color var(--fast);
+}
+.ve-track li {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  padding-top: 26px;
+  color: var(--mute);
+  text-align: center;
+}
+.ve-track li:first-child {
+  flex: 0.5;
+  text-align: left;
+}
+.ve-track li:last-child {
+  flex: 0.5;
+  text-align: right;
+}
+.ve-track li::before {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 3px solid var(--rt-color-scene-ambient-border);
+  border-radius: 50%;
+  background: var(--rt-color-scene-default-surface);
+  content: "";
+  transition: border-color var(--open);
+}
+.ve-track li:first-child::before {
+  left: 0;
+}
+.ve-track li:last-child::before {
+  right: 0;
+  left: auto;
+}
+.ve-track li.is-done::before {
+  border-color: var(--tone);
+}
+.ve-track b {
+  display: block;
+  color: var(--rt-color-scene-default-on-surface);
+  font-weight: 500;
+}
+
+.ve-work {
+  grid-column: span 5;
+}
+.ve-work .rt-card__body {
+  display: flex;
+  flex-direction: column;
+}
+.ve-tyres {
+  grid-column: span 4;
+}
+.ve-who {
+  grid-column: span 3;
+}
+.ve-past {
+  grid-column: 1 / -1;
+}
+.ve-past ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  color: var(--mute);
+  list-style: none;
+}
+.ve-past strong {
+  display: block;
+  color: var(--rt-color-scene-default-on-surface);
+  font-weight: 500;
+}
+.ve .ws-toast-zone {
+  inset-block: auto 24px;
+}
+.ve-list {
+  display: grid;
+  gap: 4px;
+}
+.ve-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-inline: -12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  color: var(--mute);
+}
+.ve-list strong {
+  display: block;
+  color: var(--rt-color-scene-default-on-surface);
+  font-weight: 500;
+}
+.ve-list li > :last-child {
+  white-space: nowrap;
+}
+.ve-list .is-asked {
+  background: var(--rt-color-feedback-orange-surface);
+}
+.ve-list .is-asked > :last-child {
+  color: var(--rt-color-feedback-orange-on-surface);
+  font-weight: 500;
+}
+.ve-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto !important;
+  padding-top: 16px;
+  color: var(--mute);
+}
+
+/* La voiture vue du dessus : chaque mesure est à côté de sa roue. */
+.ve-tyres .rt-card__body {
+  display: grid;
+}
+.ve-car {
+  position: relative;
+  display: grid;
+  min-height: 212px;
+  align-items: center;
+  justify-items: center;
+}
+.ve-car svg {
+  height: 264px;
+  fill: var(--rt-color-scene-ambient-on-surface-subtle);
+}
+.ve-car svg .is-worn {
+  fill: var(--warm);
+}
+.ve-body {
+  fill: var(--rt-color-scene-ambient-surface-inverse);
+}
+.ve-glass {
+  fill: var(--rt-color-scene-default-surface);
+}
+.ve-car ul {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: 1fr 1fr / 1fr 1fr;
+  align-items: center;
+}
+.ve-car li {
+  color: var(--mute);
+}
+.ve-car li:nth-child(even) {
+  text-align: right;
+}
+.ve-car strong {
+  display: block;
+  color: var(--number);
+  font-size: 18px;
+  font-weight: 600;
+}
+.ve-car li.is-worn {
+  color: var(--rt-color-feedback-orange-on-surface);
+}
+
+.ve-who .rt-card__body > strong {
+  display: block;
+  font: var(--rt-text-body-500-body-medium);
+}
+.ve-who dl {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0 0;
+}
+.ve-who dl div {
+  display: flex;
+  justify-content: space-between;
+}
+.ve-who dt {
+  color: var(--mute);
+}
+.ve-who dd {
+  margin: 0;
+  color: var(--number);
+  font-weight: 500;
+}
+
+@media (width < 1200px) {
+  .ve-work,
+  .ve-tyres {
+    grid-column: span 6;
+  }
+  .ve-who {
+    grid-column: 1 / -1;
+  }
+  .ve-who dl {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .ve-who dl div {
+    display: block;
+  }
+}
+@media (width < 760px) {
+  .ve-path {
+    padding-inline: 16px;
+  }
+  .ve .ce-head .rt-page-header {
+    flex-direction: row;
+  }
+  .ve .ce-head .rt-page-header__actions {
+    width: auto;
+  }
+  .ve .ce-sub {
+    flex-direction: row;
+  }
+  .ve-work,
+  .ve-tyres {
+    grid-column: 1 / -1;
+  }
+  .ve-who dl {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ve-past ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .ve .ws-toast-zone {
+    bottom: 88px;
+  }
+  .ve-trip .rt-card__body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}

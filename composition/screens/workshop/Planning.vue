@@ -14,7 +14,7 @@ import Tag from "../../../components/tag/Tag.vue"
 import TextField from "../../../components/text-field/TextField.vue"
 import { icon } from "../../icons"
 import { DAY, type Kind, type Tech } from "./data"
-import { bottom, go, tabs } from "./nav"
+import { bottom, fileOf, go, tabs } from "./nav"
 import {
   TODAY,
   capacity,
@@ -25,7 +25,8 @@ import {
   skills,
   slot,
   visitsOf,
-  wishes,
+  book,
+  pending,
   type Day,
   type Visit,
   type Wish,
@@ -56,8 +57,6 @@ const travel = (date: string) => {
       : target
 }
 
-// Le carnet garde ce qui a été posé, même en changeant de semaine.
-const book = ref<Record<string, Visit[]>>({})
 const key = (tech: Tech, day: Day) => `${day.date}/${tech.id}`
 watch(
   days,
@@ -67,7 +66,9 @@ watch(
   },
   { immediate: true },
 )
-const visits = (tech: Tech, day: Day) => book.value[key(tech, day)] ?? []
+/** Aujourd'hui vient de l'atelier lui-même : la vue d'ensemble et la fiche voient la même chose. */
+const visits = (tech: Tech, day: Day): Visit[] =>
+  day.date === TODAY ? shop.of(tech.id) : (book.value[key(tech, day)] ?? [])
 const busy = (tech: Tech, day: Day) => visits(tech, day).reduce((sum, v) => sum + v.duration, 0)
 const open = (tech: Tech, day: Day) => gaps(tech, day.date, visits(tech, day), DAY.now)
 /** Les heures libres : la première, puis la suite quand la case est assez large. */
@@ -98,7 +99,9 @@ const place = (t: number) => `${((t - DAY.open) / (DAY.close - DAY.open)) * 100}
 const wide = (d: number) => `${(d / (DAY.close - DAY.open)) * 100}%`
 
 // Les demandes à placer
-const asks = ref<Wish[]>(wishes.map((wish) => ({ ...wish })))
+const jobOf = (wish: Wish) =>
+  shop.jobs.find((job) => job.car === wish.car && job.customer === wish.customer)
+const asks = computed(() => pending.value.filter((wish) => !jobOf(wish)?.tech))
 const chosen = ref<Wish>()
 const choose = (wish: Wish) => {
   chosen.value = chosen.value?.id === wish.id ? undefined : wish
@@ -127,15 +130,28 @@ const fresh = ref<string>()
 const settle = (tech: Tech, day: Day, start: number) => {
   const wish = chosen.value
   if (!wish) return
-  const list = visits(tech, day)
-  const order = asks.value.indexOf(wish)
-  book.value[key(tech, day)] = [...list, { ...wish, start }].sort((a, b) => a.start - b.start)
-  asks.value = asks.value.filter((other) => other !== wish)
+  const text = `${wish.car} : ${tech.first}, ${day.name} à ${hm(start)}`
+  const job = jobOf(wish)
   chosen.value = undefined
+  if (day.date === TODAY && job) {
+    const { tech: before, start: at, promised } = job
+    Object.assign(job, { tech: tech.id, start, promised: start + job.duration + 15 })
+    fresh.value = job.id
+    shop.say(text, "ok", () => Object.assign(job, { tech: before, start: at, promised }))
+    return
+  }
+  const list = visits(tech, day)
+  const waiting = pending.value
+  // Un rendez-vous un autre jour : le client ne patiente plus au centre.
+  const here = job?.onSite
+  if (job) job.onSite = false
+  book.value[key(tech, day)] = [...list, { ...wish, start }].sort((a, b) => a.start - b.start)
+  pending.value = waiting.filter((other) => other.id !== wish.id)
   fresh.value = wish.id
-  shop.say(`${wish.car} : ${tech.first}, ${day.name} à ${hm(start)}`, "ok", () => {
+  shop.say(text, "ok", () => {
     book.value[key(tech, day)] = list
-    asks.value.splice(order, 0, wish)
+    pending.value = waiting
+    if (job) job.onSite = here
   })
 }
 const opened = ref<string>()
@@ -195,13 +211,7 @@ const describe = (tech: Tech, day: Day) => {
       </header>
 
       <div class="pl-page">
-        <Card
-          v-if="asks.length || shop.toast.value"
-          size="md"
-          bordered
-          class="pl-asks"
-          title="À placer"
-        >
+        <Card v-if="asks.length || shop.toast.value" size="md" class="pl-asks" title="À placer">
           <template #actions>
             <span v-if="shop.toast.value && !chosen" class="pl-done" role="status">
               {{ shop.toast.value.text }}
@@ -237,7 +247,7 @@ const describe = (tech: Tech, day: Day) => {
           </TransitionGroup>
         </Card>
 
-        <Card size="md" bordered class="pl-week">
+        <Card size="md" class="pl-week">
           <table>
             <thead>
               <tr>
@@ -257,10 +267,7 @@ const describe = (tech: Tech, day: Day) => {
                     {{ slim(day) ? day.number.split(" ")[0] : day.number }}</span
                   >
                   <span v-if="!day.closed" class="pl-load"
-                    ><i v-if="!slim(day)" :style="{ '--v': load(day) / 100 }" />{{
-                      load(day)
-                    }}
-                    %</span
+                    >{{ load(day) }} %{{ slim(day) ? "" : " pris" }}</span
                   >
                   <span v-if="!day.closed && !slim(day)" class="pl-hours" aria-hidden="true">
                     <i
@@ -279,7 +286,6 @@ const describe = (tech: Tech, day: Day) => {
               <tr v-for="(tech, row) in techs" :key="tech.id">
                 <th scope="row">
                   <span class="pl-tech">
-                    <span class="ce-who">{{ tech.initials }}</span>
                     <span
                       ><strong>{{ tech.first }}</strong
                       >{{ tech.skill }}</span
@@ -364,10 +370,6 @@ const describe = (tech: Tech, day: Day) => {
                                 }}<span class="pl-more">{{ room(tech, day)[1] }}</span></b
                               >
                               <span v-else>Complet</span>
-                              <span class="pl-count"
-                                >{{ count(tech, day) }}
-                                {{ count(tech, day) > 1 ? "véhicules" : "véhicule" }}</span
-                              >
                             </span>
                           </template>
                         </button>
@@ -378,7 +380,12 @@ const describe = (tech: Tech, day: Day) => {
                           <li v-for="visit in visits(tech, day)" :key="visit.id">
                             <time>{{ hm(visit.start) }}</time>
                             <span
-                              ><b>{{ visit.car }}</b
+                              ><a
+                                v-if="day.date === TODAY"
+                                class="ce-link"
+                                :href="fileOf(visit.id)"
+                                >{{ visit.car }}</a
+                              ><b v-else>{{ visit.car }}</b
                               >{{ visit.service }}</span
                             >
                             <span>{{ span(visit.duration) }}</span>

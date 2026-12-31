@@ -4,10 +4,10 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
   min-height: 0;
   overflow: auto;
-  padding: 16px 24px 24px;
+  padding: 20px 24px 32px;
 }
 .pl-week {
   flex: 1 0 auto;
@@ -25,20 +25,11 @@
 }
 .pl-week :is(th, td) {
   padding: 0;
-  border-bottom: 1px solid var(--hair);
   font-weight: 400;
   text-align: left;
 }
-.pl-week tbody tr:last-child :is(th, td),
-.pl-closed {
-  border-bottom: 0 !important;
-}
-.pl-week td,
-.pl-week thead th + th {
-  border-left: 1px solid var(--hair);
-}
 .pl-week tr > :first-child {
-  width: 140px;
+  width: 120px;
 }
 .pl-week thead th {
   height: 84px;
@@ -86,16 +77,6 @@
   gap: 8px;
   color: var(--number);
   font-weight: 500;
-}
-.pl-load i {
-  flex: 1;
-  height: 4px;
-  border-radius: 4px;
-  background: linear-gradient(
-    90deg,
-    var(--run) calc(var(--v) * 100%),
-    var(--rt-color-scene-ambient-surface-inverse) 0
-  );
 }
 .is-slim .pl-load {
   color: var(--mute);
@@ -219,11 +200,6 @@
 .pl-cell {
   container-type: inline-size;
 }
-@container (width < 260px) {
-  .pl-count {
-    display: none;
-  }
-}
 @container (width < 180px) {
   .pl-more {
     display: none;
@@ -279,7 +255,7 @@
   gap: 8px;
   color: var(--mute);
 }
-.pl-sheet li b {
+.pl-sheet li :is(a, b) {
   display: block;
   color: var(--rt-color-scene-default-on-surface);
   font-weight: 500;
@@ -309,16 +285,16 @@
   gap: 2px 8px;
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid var(--hair);
+  border: 1px solid transparent;
   border-radius: 12px;
-  background: none;
+  background: var(--calm);
   color: var(--mute);
   font: var(--rt-text-body-400-body-small);
   text-align: left;
   transition: background-color var(--fast);
 }
 .pl-ask:hover {
-  background: var(--rt-color-scene-default-surface-alt);
+  background: var(--rt-color-scene-ambient-surface-inverse);
 }
 .pl-ask[aria-pressed="true"] {
   border-color: var(--run);
@@ -355,7 +331,7 @@
     position: sticky;
     z-index: 3;
     left: 0;
-    width: 56px;
+    width: 92px;
     background: var(--rt-color-scene-default-surface);
   }
   .pl-week table {
@@ -363,8 +339,5 @@
   }
   .pl-tech {
     padding-left: 12px;
-  }
-  .pl-tech > :last-child {
-    display: none;
   }
 }

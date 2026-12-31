@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // La vue d'ensemble d'un centre, montée avec les composants du design system. Tout est à plat : les
 // cartes blanches se détachent seules du fond `ambient/surface-alt`, les chiffres portent le bleu dédié.
-import { computed, nextTick, ref, watch } from "vue"
+import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue"
 import Badge from "../../../components/badge/Badge.vue"
 import Button from "../../../components/button/Button.vue"
 import BottomNav from "../../../components/bottom-nav/BottomNav.vue"
@@ -17,7 +17,7 @@ import { icon } from "../../icons"
 import RollingText from "../../RollingText.vue"
 import { booked, periods, revenue, thursdays, type Measure } from "./centre-data"
 import { DAY, statuses, type Job, type Kind } from "./data"
-import { bottom, go as goTo, kinds, tabs } from "./nav"
+import { bottom, fileOf, go as goTo, kinds, tabs } from "./nav"
 import SideNav from "./SideNav.vue"
 import Toast from "./Toast.vue"
 import { euros, hm, model, nextStep, short, useWorkshop } from "./useWorkshop"
@@ -167,6 +167,10 @@ watch(date, (next, before) => {
   )
 })
 
+onBeforeUnmount(() => {
+  if (!isToday.value) jobs.forEach((job, i) => Object.assign(job, live[i]))
+})
+
 // La frise : toute la journée d'un coup, en pourcentage de la largeur.
 const LENGTH = DAY.close - DAY.open
 const hours = Array.from({ length: LENGTH / 60 }, (_, i) => DAY.open + i * 60)
@@ -271,12 +275,13 @@ const hotkey = (event: KeyboardEvent) => {
 
       <div class="ce-page">
         <section class="ce-figures" aria-label="Repères du jour">
-          <Card v-for="f in figures" :key="f.label" size="md" bordered>
+          <Card v-for="f in figures" :key="f.label" size="md">
             <h2 class="ce-label">{{ f.label }}</h2>
             <div class="ce-figure">
               <strong class="ce-number"><RollingText :text="f.value" /></strong>
               <Tag
                 :label="f.move"
+                variant="ghost"
                 :intent="
                   f.move === 'Stable'
                     ? 'default'
@@ -293,18 +298,15 @@ const hotkey = (event: KeyboardEvent) => {
           </Card>
         </section>
 
-        <Card size="md" bordered class="ce-day" title="Les ponts">
+        <Card size="md" class="ce-day" title="Les ponts">
           <template #actions>
             <ul class="ce-legend">
-              <li><i class="is-run" />En cours</li>
-              <li><i class="is-next" />Prévu</li>
               <li><i class="is-late" />En retard ou bloqué</li>
             </ul>
           </template>
           <div class="ce-board">
             <ul class="ce-techs">
               <li v-for="{ tech } in rows" :key="tech.id">
-                <span class="ce-who">{{ tech.initials }}</span>
                 <span
                   ><strong>{{ tech.first }}</strong
                   >{{ tech.bay }}</span
@@ -389,6 +391,7 @@ const hotkey = (event: KeyboardEvent) => {
                         </div>
                       </dl>
                       <p v-if="job.reason && isToday">{{ job.reason }}</p>
+                      <a class="ce-link" :href="fileOf(job.id)">Ouvrir la fiche</a>
                       <Button
                         v-if="isToday && nextStep[job.status]"
                         variant="secondary"
@@ -406,7 +409,7 @@ const hotkey = (event: KeyboardEvent) => {
           </div>
         </Card>
 
-        <Card size="md" bordered class="ce-money" title="Chiffre d'affaires">
+        <Card size="md" class="ce-money" title="Chiffre d'affaires">
           <template #actions>
             <ul class="ce-legend">
               <li><i class="is-hatch" />Sur rendez-vous</li>
@@ -416,13 +419,11 @@ const hotkey = (event: KeyboardEvent) => {
           </template>
           <div class="ce-sum">
             <strong class="ce-number"><RollingText :text="average" /></strong>
-            <Tag :label="`+${period.growth} %`.replace('.', ',')" intent="info" />
+            <Tag :label="`+${period.growth} %`.replace('.', ',')" variant="ghost" intent="info" />
             <span class="ce-note">par {{ period.unit }} en moyenne</span>
           </div>
           <div class="ce-plot">
-            <div v-for="n in 4" :key="n" class="ce-rule" :style="{ bottom: `${n * 25}%` }">
-              <span>{{ `${bars.step * n}`.replace(".", ",") }} k€</span>
-            </div>
+            <div v-for="n in 4" :key="n" class="ce-rule" :style="{ bottom: `${n * 25}%` }" />
             <div class="ce-bars">
               <button
                 v-for="(bar, i) in bars.list"
@@ -453,7 +454,7 @@ const hotkey = (event: KeyboardEvent) => {
           </div>
         </Card>
 
-        <Card size="md" bordered class="ce-mix" title="Métiers">
+        <Card size="md" class="ce-mix" title="Métiers">
           <div class="ce-ring">
             <svg viewBox="0 0 120 120" aria-hidden="true">
               <circle
@@ -483,7 +484,7 @@ const hotkey = (event: KeyboardEvent) => {
           </ul>
         </Card>
 
-        <Card size="md" bordered class="ce-guests" title="Clients sur place">
+        <Card size="md" class="ce-guests" title="Clients sur place">
           <template #actions><Badge :count="guests.length" intent="info" size="md" /></template>
           <TransitionGroup name="ce-guest" tag="ul">
             <li v-for="job in guests" :key="job.id">
@@ -497,6 +498,7 @@ const hotkey = (event: KeyboardEvent) => {
                   v-if="job.tech"
                   :label="hm(ready(job))"
                   size="sm"
+                  variant="ghost"
                   :intent="ready(job) > job.promised ? 'warning' : 'default'"
                   :title="ready(job) > job.promised ? 'Repoussé' : 'Prêt à'"
                 />

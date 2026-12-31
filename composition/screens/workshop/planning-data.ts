@@ -1,5 +1,6 @@
 // La semaine d'un atelier, inventée à partir de la journée de `data.ts`. Le jeudi est cette journée
 // même ; les autres jours piochent dans les mêmes travaux, toujours dans le même ordre.
+import { ref } from "vue"
 import { jobs, techs, type Job, type Tech } from "./data"
 
 export const TODAY = "2026-12-31"
@@ -91,7 +92,7 @@ export const visitsOf = (tech: Tech, date: string): Visit[] => {
   return list.sort((a, b) => a.start - b.start)
 }
 
-export const wishes: Wish[] = [
+const wishes: Wish[] = [
   {
     id: "d1",
     car: "Renault Twingo",
@@ -133,6 +134,10 @@ export const wishes: Wish[] = [
     note: "Dès le 4 janv.",
   },
 ]
+/** Le carnet et les demandes gardent ce qui a été posé quand on change d'écran. */
+export const book = ref<Record<string, Visit[]>>({})
+export const pending = ref<Wish[]>(wishes)
+
 /** Qui sait faire quoi. */
 export const skills: Record<string, Visit["kind"][]> = {
   karim: ["pneus", "mecanique"],
