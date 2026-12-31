@@ -9,7 +9,6 @@ import Counter from "../../components/counter/Counter.vue"
 import Price from "../../components/price/Price.vue"
 import Radio from "../../components/radio/Radio.vue"
 import Rating from "../../components/rating/Rating.vue"
-import TabBar from "../../components/tab-bar/TabBar.vue"
 import Tag from "../../components/tag/Tag.vue"
 import { closeUp } from "../screens/tire-shop/photos"
 import Grid from "./Grid.vue"
@@ -25,6 +24,10 @@ const tire = computed(() => props.product.kind === "pneus")
 const quantity = ref(tire.value ? 2 : 1)
 const fitted = ref(false)
 const view = ref("night")
+const views = computed(() => [
+  { value: "night", label: "De près" },
+  { value: "sun", label: tire.value ? "Qui roule" : "En entier" },
+])
 const delivery = ref("center")
 // Changer la quantité montre autant de pneus dans la galerie.
 watch(quantity, () => {
@@ -63,16 +66,17 @@ const near = computed(() =>
         />
         <Lineup v-else class="product__sun" :product="product" :quantity="quantity" />
       </Transition>
-      <TabBar
-        v-model="view"
-        class="product__views"
-        variant="secondary"
-        aria-label="Vue"
-        :items="[
-          { value: 'night', label: 'De près' },
-          { value: 'sun', label: tire ? 'Qui roule' : 'En entier' },
-        ]"
-      />
+      <div class="product__views" role="group" aria-label="Vue">
+        <Button
+          v-for="option in views"
+          :key="option.value"
+          size="sm"
+          :variant="view === option.value ? 'primary' : 'secondary'"
+          :label="option.label"
+          :aria-pressed="view === option.value"
+          @click="view = option.value"
+        />
+      </div>
     </div>
 
     <Card size="lg" class="product__buy">
@@ -95,7 +99,7 @@ const near = computed(() =>
         variant="card"
         size="md"
         fill
-        :label="tire ? 'Montage compris' : 'Pose comprise'"
+        :label="tire ? 'Ajouter le montage' : 'Ajouter la pose'"
         :description="`${euros(product.fitting)} par ${shelves[product.kind].unit}`"
       />
       <Radio

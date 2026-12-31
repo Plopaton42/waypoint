@@ -4,6 +4,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue"
 import Badge from "../../components/badge/Badge.vue"
 import Button from "../../components/button/Button.vue"
+import Checkbox from "../../components/checkbox/Checkbox.vue"
 import Drawer from "../../components/drawer/Drawer.vue"
 import EmptyState from "../../components/empty-state/EmptyState.vue"
 import Price from "../../components/price/Price.vue"
@@ -19,7 +20,7 @@ import { euros, find } from "./products"
 import ProductPage from "./ProductPage.vue"
 import { query } from "./search"
 import "./site.css"
-import { added, cart, count, total } from "./store"
+import { added, cart, change, count, total } from "./store"
 
 const read = () => window.location.hash.replace(/^#\/boutique\/?/, "")
 const route = ref(read())
@@ -173,6 +174,15 @@ const trust = [
           </div>
           <Price :amount="line.quantity * line.product.price" />
         </div>
+        <Checkbox
+          variant="card"
+          size="md"
+          fill
+          :model-value="line.fitted"
+          :label="line.product.kind === 'pneus' ? 'Ajouter le montage' : 'Ajouter la pose'"
+          :description="`${euros(line.product.fitting)} pièce, à Norauto Lomme`"
+          @update:model-value="change(line.product.id, { fitted: $event })"
+        />
       </div>
       <template #footer>
         <div class="added__actions">

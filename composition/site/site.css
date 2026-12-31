@@ -473,12 +473,11 @@
   gap: 10px;
 }
 .product__views {
-  padding: 4px 10px 8px;
   position: absolute;
   bottom: 16px;
   left: 50%;
-  border-radius: 12px;
-  background: var(--rt-color-scene-default-surface);
+  display: flex;
+  gap: 8px;
   translate: -50%;
 }
 .product__buy {
@@ -716,6 +715,10 @@
   }
   .banner__line {
     margin-top: 6px !important;
+  }
+  .door {
+    align-items: flex-start;
+    padding-top: 14px;
   }
 }
 @media (width < 1000px) {
