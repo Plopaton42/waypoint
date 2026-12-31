@@ -168,4 +168,35 @@
       transform: none;
     }
   }
+
+  /* Contraste élevé : le système repeint les fonds et les ombres. L'état passe par ses couleurs. */
+  @media (forced-colors: active) {
+    .rt-calendar__cell--in-range,
+    .rt-calendar__cell[data-highlighted]:not(.rt-calendar__cell--selected) {
+      border: var(--rt-dimension-stroke-1) solid Highlight;
+    }
+
+    .rt-calendar .rt-calendar__cell--selected:not(:disabled, [data-disabled]) {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
+    .rt-calendar__cell--selected:focus-visible {
+      outline-color: CanvasText;
+    }
+
+    .rt-calendar__today {
+      background-color: Highlight;
+    }
+
+    .rt-calendar__cell--selected .rt-calendar__today {
+      background-color: HighlightText;
+    }
+
+    .rt-calendar__cell:disabled,
+    .rt-calendar__cell[data-disabled] {
+      color: GrayText;
+    }
+  }
 }

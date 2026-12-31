@@ -197,4 +197,24 @@
       transition: none;
     }
   }
+
+  /* Contraste élevé : le système repeint les fonds et les ombres. L'état passe par ses couleurs. */
+  @media (forced-colors: active) {
+    .rt-tree-view__node .rt-tree-view__row.rt-tree-view__row--selected {
+      --_surface: Highlight;
+      --_on-surface: HighlightText;
+      --_description: HighlightText;
+
+      forced-color-adjust: none;
+    }
+
+    .rt-tree-view__node:focus-visible .rt-tree-view__row {
+      outline-color: CanvasText;
+    }
+
+    .rt-tree-view__node[data-disabled] .rt-tree-view__row,
+    .rt-tree-view__node[data-disabled] .rt-tree-view__description {
+      color: GrayText;
+    }
+  }
 }

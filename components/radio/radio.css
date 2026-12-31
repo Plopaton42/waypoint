@@ -344,4 +344,27 @@
       animation: none;
     }
   }
+
+  /* Contraste élevé : le système repeint les fonds et les ombres. L'état passe par ses couleurs. */
+  @media (forced-colors: active) {
+    .rt-radio__item .rt-radio__control[data-state="checked"]:not([data-disabled]) {
+      border-color: Highlight;
+    }
+
+    .rt-radio__item .rt-radio__dot {
+      background-color: Highlight;
+    }
+
+    .rt-radio--row .rt-radio__item:has(.rt-radio__control[data-disabled]),
+    .rt-radio__item:has(.rt-radio__control[data-disabled]),
+    .rt-radio__item:has(.rt-radio__control[data-disabled]) .rt-radio__description,
+    .rt-radio__item .rt-radio__control[data-disabled] {
+      border-color: GrayText;
+      color: GrayText;
+    }
+
+    .rt-radio__control[data-disabled] .rt-radio__dot {
+      background-color: GrayText;
+    }
+  }
 }

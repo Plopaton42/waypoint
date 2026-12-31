@@ -327,4 +327,19 @@
       animation: none;
     }
   }
+
+  /* Contraste élevé : le système repeint les fonds et les ombres. L'état passe par ses couleurs. */
+  @media (forced-colors: active) {
+    .rt-checkbox__control[data-state="checked"]:not([data-disabled]),
+    .rt-checkbox__control[data-state="indeterminate"]:not([data-disabled]) {
+      border-color: Highlight;
+    }
+
+    .rt-checkbox--row:has(.rt-checkbox__control[data-disabled]),
+    .rt-checkbox:has(.rt-checkbox__control[data-disabled]),
+    .rt-checkbox:has(.rt-checkbox__control[data-disabled]) .rt-checkbox__description {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
 }
