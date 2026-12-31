@@ -1,50 +1,82 @@
 <script setup lang="ts">
-import { Check, Minus, TriangleAlert, X } from "lucide-vue-next"
-import { computed } from "vue"
+import { ChevronDown } from "lucide-vue-next"
+import { computed, ref } from "vue"
 import report from "virtual:status"
-import DocSection from "../ui/DocSection.vue"
-import DocTag from "../ui/DocTag.vue"
+import { demoOf, demoProps } from "../demo"
+import { catalog } from "../registry"
+import FitPreview from "../ui/FitPreview.vue"
 import LibraryHero from "../ui/LibraryHero.vue"
 
-// Avancement des composants : chaque case vient de tools/report/status.mjs, calculé au build
-// depuis les dossiers de components/. Rien n'est saisi ici.
-type State = "ok" | "ko" | "warn" | "na"
-const STATE: Record<State, { label: string; icon: typeof Check }> = {
-  ok: { label: "Fait", icon: Check },
-  ko: { label: "Manque", icon: X },
-  warn: { label: "À vérifier", icon: TriangleAlert },
-  na: { label: "Non mesuré", icon: Minus },
-}
+// Où en est chaque composant, calculé au build par tools/report/status.mjs. Un composant est rangé
+// une seule fois, selon sa prochaine étape : la page dit quoi faire, le détail s'ouvre au clic.
+type Component = (typeof report.components)[number]
 
-const components = report.components
-const done = components.filter((c) => c.done).length
-const stats = [
-  { value: `${done}/${components.length}`, label: "composants terminés" },
-  { value: String(report.criteria.length), label: "critères calculés" },
-  { value: `${report.modes.found.length}/${report.modes.target}`, label: "modes de tokens" },
-]
-// Par critère : combien de composants le remplissent.
-const totals = computed(() =>
-  report.criteria.map((criterion) => {
-    const states = components.map((c) => c.checks[criterion.id]?.state)
-    return states.every((s) => s === "na")
-      ? "–"
-      : `${states.filter((s) => s === "ok").length}/${components.length}`
-  }),
-)
-const gaps = computed(() =>
-  components
-    .filter((c) => !c.done)
-    .map((c) => ({
-      component: c,
-      items: report.criteria
-        .map((criterion) => ({ criterion, check: c.checks[criterion.id] }))
-        // Les modes sont communs à tous et le statut est affiché à côté du nom : pas de doublon.
-        .filter(({ criterion }) => criterion.id !== "modes" && criterion.id !== "status")
-        .filter(({ check }) => check && (check.state === "ko" || check.state === "warn")),
-    })),
-)
-const stateOf = (value: string | undefined) => STATE[(value ?? "na") as State]
+/** Ce qui manque, dit en une ligne sur la vignette. */
+const TODO: Record<string, string> = {
+  contract: "Contrat à corriger",
+  code: "Code à corriger",
+  tests: "Test clavier à ajouter",
+  doc: "Doc à compléter",
+  contrast: "Contraste à vérifier",
+  figma: "À créer dans Figma",
+  merged: "Branche Figma à fusionner",
+  status: "À passer en « stable »",
+}
+const GROUPS = [
+  {
+    id: "fix",
+    title: "À corriger",
+    lead: "Un point précis manque. Un agent peut le faire.",
+  },
+  {
+    id: "merge",
+    title: "En attente de validation",
+    lead: "Tout est vert côté code. Il reste à relire la branche Figma et à la fusionner.",
+  },
+  {
+    id: "done",
+    title: "Terminés",
+    lead: "Code, tests, doc et Figma disent la même chose.",
+  },
+] as const
+
+// Les modes de tokens (marques, sombre, contraste) concernent tout le système, pas un composant.
+const missing = (component: Component) =>
+  report.criteria
+    .filter(({ id }) => id !== "modes")
+    .flatMap((criterion) => {
+      const check = component.checks[criterion.id]
+      return check && (check.state === "ko" || check.state === "warn") ? [{ criterion, check }] : []
+    })
+const LAST = ["merged", "status"]
+const tiles = report.components.map((component) => {
+  const gaps = missing(component)
+  const urgent = gaps.filter(({ criterion }) => !LAST.includes(criterion.id))
+  const item = catalog.find((entry) => entry.id === component.name)
+  return {
+    component,
+    gaps,
+    group: urgent.length ? "fix" : gaps.length ? "merge" : "done",
+    notes: urgent.map(({ criterion }) => TODO[criterion.id] ?? criterion.label),
+    preview: item && {
+      is: demoOf(item.entry, item.entry.docs.thumbnail?.slots),
+      props: demoProps(item.entry, item.entry.docs.thumbnail?.props),
+      width: item.entry.docs.thumbnail?.width,
+    },
+  }
+})
+const groups = GROUPS.map((group) => ({
+  ...group,
+  tiles: tiles.filter((tile) => tile.group === group.id),
+}))
+const total = tiles.length
+const count = (id: string) => tiles.filter((tile) => tile.group === id).length
+
+const opened = ref<string>()
+const current = computed(() => tiles.find((tile) => tile.component.name === opened.value))
+const reach = (id: string) =>
+  document.getElementById(`pg-${id}`)?.scrollIntoView({ block: "start" })
+const toggle = (name: string) => (opened.value = opened.value === name ? undefined : name)
 </script>
 
 <template>
@@ -53,123 +85,98 @@ const stateOf = (value: string | undefined) => STATE[(value ?? "na") as State]
       active="progress"
       eyebrow="SUIVI"
       title="Avancement"
-      lead="Chaque composant face à la définition de « terminé ». Les cases sont calculées depuis les fichiers du dossier de chaque composant à chaque publication de la vitrine : rien n’est déclaré à la main."
-      :stats="stats"
+      lead="Où en est chaque composant, et ce qu’il lui faut pour être terminé."
+      :stats="[
+        { value: String(total), label: 'composants construits' },
+        { value: String(count('done')), label: count('done') > 1 ? 'terminés' : 'terminé' },
+      ]"
     />
 
     <div class="pg">
-      <DocSection
-        id="matrice"
-        kicker="TABLEAU DE BORD"
-        title="Composants et critères"
-        lead="Un composant est terminé quand toutes ses cases mesurées sont faites. Survolez une case pour son résumé ; le détail de ce qui manque suit le tableau."
-      >
-        <div class="pg-legend" aria-hidden="true">
-          <span v-for="(meta, key) in STATE" :key="key" class="pg-legend__item">
-            <span class="pg-cell" :class="`is-${key}`"><component :is="meta.icon" /></span>
-            {{ meta.label }}
-          </span>
-        </div>
-        <div class="pg-table">
-          <table>
-            <caption class="pg-sr">
-              Avancement de chaque composant, critère par critère
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Composant</th>
-                <th v-for="criterion in report.criteria" :key="criterion.id" scope="col">
-                  <span :title="criterion.description">{{ criterion.label }}</span>
-                </th>
-                <th scope="col">Terminé</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="c in components" :key="c.name">
-                <th scope="row">
-                  <a :href="`#/${c.name}`">{{ c.title }}</a>
-                  <small>{{ c.category }}</small>
-                </th>
-                <td v-for="criterion in report.criteria" :key="criterion.id">
-                  <span
-                    class="pg-cell"
-                    :class="`is-${c.checks[criterion.id]?.state ?? 'na'}`"
-                    :title="c.checks[criterion.id]?.summary"
-                  >
-                    <component
-                      :is="stateOf(c.checks[criterion.id]?.state).icon"
-                      aria-hidden="true"
-                    />
-                    <span class="pg-sr"
-                      >{{ stateOf(c.checks[criterion.id]?.state).label }} :
-                      {{ c.checks[criterion.id]?.summary }}</span
-                    >
-                  </span>
-                </td>
-                <td>
-                  <DocTag :tone="c.done ? 'green' : 'neutral'">{{
-                    c.done ? "Terminé" : "En cours"
-                  }}</DocTag>
-                </td>
-              </tr>
-            </tbody>
-            <tfoot>
-              <tr>
-                <th scope="row">Remplis</th>
-                <td v-for="(total, i) in totals" :key="i">{{ total }}</td>
-                <td>{{ done }}/{{ components.length }}</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      </DocSection>
+      <div class="pg-bar">
+        <button
+          v-for="group in groups"
+          :key="group.id"
+          type="button"
+          class="pg-bar__part"
+          :class="`is-${group.id}`"
+          :style="{ flexGrow: Math.max(group.tiles.length, 2.4) }"
+          :disabled="!group.tiles.length"
+          @click="reach(group.id)"
+        >
+          <strong>{{ group.tiles.length }}</strong>
+          <span>{{ group.title }}</span>
+        </button>
+      </div>
 
-      <DocSection
-        id="manques"
-        kicker="À FAIRE"
-        title="Ce qui manque, composant par composant"
-        lead="Les cases rouges et orange du tableau, avec leur détail. Les modes de tokens, communs à tous les composants, et le statut du contrat, affiché à côté du nom, ne sont pas répétés."
+      <section
+        v-for="group in groups.filter((g) => g.tiles.length)"
+        :id="`pg-${group.id}`"
+        :key="group.id"
+        class="pg-group"
+        :aria-labelledby="`pg-${group.id}-title`"
       >
-        <div class="pg-gaps">
-          <article v-for="gap in gaps" :key="gap.component.name" class="pg-gap">
-            <header>
-              <a :href="`#/${gap.component.name}`">{{ gap.component.title }}</a>
-              <DocTag mono>{{ gap.component.status }}</DocTag>
-            </header>
-            <p v-if="!gap.items.length" class="pg-gap__empty">
-              Il ne reste que le statut du contrat et les modes de tokens.
-            </p>
-            <ul v-else>
-              <li v-for="item in gap.items" :key="item.criterion.id">
-                <span class="pg-cell" :class="`is-${item.check?.state}`"
-                  ><component :is="stateOf(item.check?.state).icon" aria-hidden="true"
-                /></span>
-                <div>
-                  <strong>{{ item.criterion.label }}</strong>
-                  <span>{{ item.check?.summary }}</span>
-                  <ul v-if="item.check?.details.length" class="pg-gap__details">
-                    <li v-for="detail in item.check?.details" :key="detail">{{ detail }}</li>
-                  </ul>
+        <h2 :id="`pg-${group.id}-title`">{{ group.title }}</h2>
+        <p>{{ group.lead }}</p>
+        <div class="pg-tiles">
+          <button
+            v-for="tile in group.tiles"
+            :key="tile.component.name"
+            type="button"
+            class="pg-tile"
+            :aria-expanded="opened === tile.component.name"
+            @click="toggle(tile.component.name)"
+          >
+            <span class="pg-tile__preview" aria-hidden="true" inert>
+              <FitPreview v-if="tile.preview" :max-height="64">
+                <div
+                  class="demo-inline"
+                  :style="tile.preview.width ? { width: `${tile.preview.width}px` } : undefined"
+                >
+                  <component :is="tile.preview.is" v-bind="tile.preview.props" />
                 </div>
+              </FitPreview>
+            </span>
+            <span class="pg-tile__text">
+              <strong>{{ tile.component.title }}</strong>
+              <span v-for="note in tile.notes" :key="note">{{ note }}</span>
+            </span>
+          </button>
+          <div v-if="current && current.group === group.id" class="pg-detail" role="status">
+            <header>
+              <h3>{{ current.component.title }}</h3>
+              <a :href="`#/${current.component.name}`">Voir la page du composant</a>
+            </header>
+            <ul>
+              <li v-for="{ criterion, check } in current.gaps" :key="criterion.id">
+                <strong>{{ TODO[criterion.id] ?? criterion.label }}</strong>
+                <span v-for="detail in check.details" :key="detail">{{ detail }}</span>
               </li>
             </ul>
-          </article>
+          </div>
         </div>
-      </DocSection>
+      </section>
 
-      <DocSection
-        id="definition"
-        kicker="DÉFINITION"
-        title="Ce que « terminé » veut dire"
-        lead="Chaque critère est calculé par tools/report/status.mjs. Pour le relancer en local : pnpm report:status."
-      >
-        <dl class="pg-defs">
+      <details class="pg-more">
+        <summary>
+          Comment c’est calculé
+          <ChevronDown aria-hidden="true" />
+        </summary>
+        <p>
+          Rien n’est saisi à la main : chaque point est relu dans les fichiers du composant à chaque
+          publication. Pour le tableau complet : <code>pnpm report:status</code>.
+        </p>
+        <dl>
           <div v-for="criterion in report.criteria" :key="criterion.id">
             <dt>{{ criterion.label }}</dt>
             <dd>{{ criterion.description }}</dd>
           </div>
         </dl>
-      </DocSection>
+        <p>
+          Modes de tokens importés : {{ report.modes.found.length }} sur {{ report.modes.target }}.
+          Ils concernent tout le système et ne comptent pas dans l’état d’un composant.
+        </p>
+      </details>
     </div>
   </main>
 </template>
@@ -177,197 +184,208 @@ const stateOf = (value: string | undefined) => STATE[(value ?? "na") as State]
 <style>
 .pg {
   display: grid;
-  gap: 24px;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 32px 24px 64px;
+  gap: 48px;
+  padding: 32px 0 80px;
 }
-.pg-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.pg-legend {
+.pg-bar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 16px;
-  font-size: 13px;
-  color: var(--ink-muted);
+  gap: 6px;
 }
-.pg-legend__item {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.pg-cell {
-  display: inline-grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-}
-.pg-cell svg {
-  width: 14px;
-  height: 14px;
-  stroke-width: 2.5;
-}
-.pg-cell.is-ok {
-  background: #e9f7ef;
-  color: #17703d;
-}
-.pg-cell.is-ko {
-  background: #fdecea;
-  color: #b2392b;
-}
-.pg-cell.is-warn {
-  background: #fff4e0;
-  color: #9a5b00;
-}
-.pg-cell.is-na {
-  background: #f2f4f9;
-  color: #8a95a8;
-}
-.pg-table {
-  overflow-x: auto;
-}
-.pg-table table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-.pg-table thead th {
-  padding: 6px 8px 10px;
-  text-align: center;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #8a95a8;
-  white-space: nowrap;
-}
-.pg-table thead th:first-child {
-  text-align: left;
-  padding-left: 0;
-}
-.pg-table thead th span {
-  cursor: help;
-}
-.pg-table tbody th,
-.pg-table tfoot th {
-  padding: 8px 12px 8px 0;
-  text-align: left;
-  font-weight: 500;
-  white-space: nowrap;
-}
-.pg-table tbody th a {
-  color: var(--ink);
-  text-decoration: none;
-}
-.pg-table tbody th a:hover {
-  color: var(--blue);
-  text-decoration: underline;
-}
-.pg-table tbody th small {
-  display: block;
-  font-size: 11.5px;
-  font-weight: 400;
-  color: var(--ink-muted);
-}
-.pg-table td {
-  padding: 8px;
-  text-align: center;
-}
-.pg-table tbody tr {
-  border-top: 1px solid #eef1f7;
-}
-.pg-table tfoot tr {
-  border-top: 1px solid var(--line);
-  color: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
-}
-.pg-gaps {
+.pg-bar__part {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 16px;
+  flex-basis: 0;
+  align-content: space-between;
+  min-width: 0;
+  height: 132px;
+  padding: 16px 20px;
+  border-radius: var(--radius-lg);
+  border: 0;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
 }
-.pg-gap {
-  padding: 16px;
+.pg-bar__part:enabled {
+  cursor: pointer;
+}
+.pg-bar__part strong {
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.pg-bar__part span {
+  font-size: 15px;
+  font-weight: 500;
+}
+.pg-bar__part.is-fix {
+  background: #ffe3b8;
+}
+.pg-bar__part.is-merge {
+  background: #cfe0ff;
+}
+.pg-bar__part.is-done {
+  background: #c9f0d8;
+}
+.pg-group {
+  scroll-margin-top: 140px;
+}
+.pg-group h2 {
+  margin: 0;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+.pg-group > p {
+  margin: 4px 0 20px;
+  font-size: 15px;
+  color: var(--ink-muted);
+}
+.pg-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(208px, 1fr));
+  gap: 12px;
+}
+.pg-tile {
+  display: grid;
+  grid-template-rows: 112px 1fr;
+  padding: 0;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
-.pg-gap header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
+.pg-tile:hover,
+.pg-tile[aria-expanded="true"] {
+  border-color: var(--blue);
 }
-.pg-gap header a {
+.pg-bar__part:focus-visible,
+.pg-tile:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.pg-tile__preview {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0 16px;
+  overflow: hidden;
+  background: var(--canvas);
+}
+.pg-tile__text {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 12px 16px 14px;
+}
+.pg-tile__text strong {
   font-size: 15px;
   font-weight: 600;
-  color: var(--ink);
-  text-decoration: none;
 }
-.pg-gap header a:hover {
-  color: var(--blue);
-  text-decoration: underline;
+.pg-tile__text span {
+  font-size: 14px;
+  color: var(--ink-muted);
 }
-.pg-gap > ul {
-  display: grid;
-  gap: 10px;
+.pg-detail {
+  grid-column: 1 / -1;
+  padding: 20px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+.pg-detail header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pg-detail h3 {
   margin: 0;
+  font-size: 18px;
+}
+.pg-detail a {
+  font-size: 14px;
+  color: var(--blue);
+}
+.pg-detail ul {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
 }
-.pg-gap > ul > li {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  font-size: 13px;
-  line-height: 1.5;
-}
-.pg-gap > ul > li strong {
-  margin-right: 6px;
-  font-weight: 600;
-  color: var(--ink);
-}
-.pg-gap > ul > li span {
-  color: var(--ink-muted);
-}
-.pg-gap__details {
-  margin: 4px 0 0;
-  padding-left: 16px;
-  font-size: 12px;
-  color: var(--ink-muted);
+.pg-detail li {
+  display: grid;
+  gap: 2px;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
-.pg-gap__empty {
-  margin: 0;
-  font-size: 13px;
-  color: var(--ink-muted);
-}
-.pg-defs {
-  display: grid;
-  gap: 12px;
-  margin: 0;
-}
-.pg-defs div {
-  display: grid;
-  grid-template-columns: 180px 1fr;
-  gap: 16px;
-  font-size: 13.5px;
-  line-height: 1.5;
-}
-.pg-defs dt {
+.pg-detail li strong {
   font-weight: 600;
-  color: var(--ink);
 }
-.pg-defs dd {
-  margin: 0;
+.pg-detail li span {
   color: var(--ink-muted);
+}
+.pg-more {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.pg-more summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-weight: 500;
+  cursor: pointer;
+}
+.pg-more summary svg {
+  width: 16px;
+  transition: rotate 150ms;
+}
+.pg-more[open] summary svg {
+  rotate: 180deg;
+}
+.pg-more dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px 32px;
+}
+.pg-more dt {
+  color: var(--ink);
+  font-weight: 600;
+}
+.pg-more dd {
+  margin: 0;
+}
+@media (width <= 640px) {
+  .pg-bar {
+    flex-direction: column;
+  }
+  .pg-bar__part {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    height: auto;
+    padding: 12px 16px;
+  }
+  .pg-bar__part strong {
+    min-width: 40px;
+    font-size: 28px;
+  }
+  .pg-tiles {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-more summary svg {
+    transition: none;
+  }
 }
 </style>
