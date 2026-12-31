@@ -12,7 +12,7 @@ import Plate from "./Plate.vue"
 import StatusMark from "./StatusMark.vue"
 import Toast from "./Toast.vue"
 import { useDrag } from "./useDrag"
-import { hm, span, useWorkshop } from "./useWorkshop"
+import { carName, endOf, hm, short, span, useWorkshop } from "./useWorkshop"
 import "./common.css"
 import "./agenda.css"
 
@@ -119,7 +119,7 @@ const hotkey = (event: KeyboardEvent) => {
         </a>
       </nav>
       <div class="ag-month">
-        <Calendar v-model="month" />
+        <Calendar v-model="month" :today="DAY.date" />
       </div>
       <fieldset class="ag-kinds">
         <legend>Métiers</legend>
@@ -134,19 +134,21 @@ const hotkey = (event: KeyboardEvent) => {
 
     <main class="ag-main">
       <header class="ag-head">
-        <h1>Jeudi 14 <span>janvier</span></h1>
-        <p class="ag-sum">
-          <span
-            ><b><RollingText :text="String(stats.done)" /></b> terminés sur
-            <RollingText :text="String(stats.total)"
-          /></span>
-          <span v-if="stats.late" class="is-late"
-            ><b><RollingText :text="String(stats.late)" /></b> en retard</span
-          >
-          <span
-            ><b>{{ span(stats.free) }}</b> encore libres</span
-          >
-        </p>
+        <div>
+          <h1>Jeudi 14 <span>janvier</span></h1>
+          <p class="ag-sum">
+            <span
+              ><b><RollingText :text="String(stats.done)" /></b> terminés sur
+              <RollingText :text="String(stats.total)"
+            /></span>
+            <span v-if="stats.late" class="is-late"
+              ><b><RollingText :text="String(stats.late)" /></b> en retard</span
+            >
+            <span
+              ><b>{{ span(stats.free) }}</b> encore libres</span
+            >
+          </p>
+        </div>
         <div class="ag-tools">
           <div class="ag-step">
             <button type="button" aria-label="Jour précédent"><Left /></button>
@@ -184,7 +186,8 @@ const hotkey = (event: KeyboardEvent) => {
             ><b>{{ tech.first }}</b
             ><small
               :title="`${span(shop.load(tech.id).booked)} prises sur ${span(shop.load(tech.id).capacity)}`"
-              >{{ tech.bay }}, {{ Math.round(shop.load(tech.id).ratio * 100) }} %</small
+              >{{ tech.bay.replace("Zone rapide", "Rapide") }},
+              {{ Math.round(shop.load(tech.id).ratio * 100) }} %</small
             ></span
           >
         </button>
@@ -239,9 +242,10 @@ const hotkey = (event: KeyboardEvent) => {
                   'is-dim': !visible(job),
                   'is-held': dragging?.job.id === job.id,
                   'is-short': job.duration <= 30,
+                  'is-long': job.duration >= 75,
                 },
               ]"
-              :style="{ top: top(job.start), height: tall(job.duration) }"
+              :style="{ top: top(shop.startOf(job)), height: tall(job.duration + (job.late ?? 0)) }"
               :aria-label="`${hm(job.start)}, ${job.car}, ${job.plate}, ${job.service}, ${statuses[job.status]}`"
               @pointerdown="press($event, job)"
               @click="selectedId = job.id"
@@ -252,14 +256,21 @@ const hotkey = (event: KeyboardEvent) => {
                   v-if="job.status === 'termine' || job.status === 'bloque'"
                   :status="job.status"
                 />
-                <b>{{ job.car }}</b>
+                <b>{{ carName(job.car) }}</b>
               </span>
-              <span class="ag-job__line">{{ job.service }}</span>
+              <span class="ag-job__line">{{
+                job.duration >= 75 ? job.service : short(job.service)
+              }}</span>
+              <span
+                v-if="job.duration >= 75"
+                class="ag-job__time"
+                :class="{ 'is-late': job.late || shop.pushed(job) }"
+                >{{ hm(shop.startOf(job)) }} à {{ hm(endOf(job) + shop.pushed(job)) }}</span
+              >
               <span class="ag-job__foot"
                 ><Plate :value="job.plate" /><em
-                  v-if="job.late || shop.pushed(job)"
-                  :title="`${job.late || shop.pushed(job)} min de retard`"
-                  >+{{ job.late || shop.pushed(job) }}</em
+                  v-if="job.duration < 75 && (job.late || shop.pushed(job))"
+                  >+{{ job.late || shop.pushed(job) }} min</em
                 ></span
               >
               <span
@@ -311,7 +322,7 @@ const hotkey = (event: KeyboardEvent) => {
                 @pointerdown="press($event, job)"
                 @click="selectedId = job.id"
               >
-                <Grip class="ag-card__grip" />
+                <i aria-hidden="true" /><Grip class="ag-card__grip" />
                 <b>{{ job.car }}</b>
                 <span>{{ job.service }}, {{ span(job.duration) }}</span>
                 <span class="ag-card__foot"

@@ -1,6 +1,6 @@
 .qu {
   display: grid;
-  grid-template-columns: 224px minmax(0, 1fr) 372px;
+  grid-template-columns: 212px minmax(0, 1fr) 344px;
 }
 .qu-side {
   overflow-y: auto;
@@ -14,7 +14,7 @@
   gap: 8px;
   width: 100%;
   height: 36px;
-  padding: 0 8px;
+  padding: 0 4px 0 8px;
   border-radius: 7px;
   text-align: left;
 }
@@ -35,6 +35,7 @@
 .qu-site b {
   overflow: hidden;
   flex: 1;
+  letter-spacing: -0.02em;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -147,64 +148,69 @@
   color: var(--ink-2);
 }
 
-.qu-stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+/* Un trait par véhicule : la journée se remplit de gauche à droite. */
+.qu-day {
   flex: none;
-  border-block: 1px solid var(--line);
+  padding: 2px 20px 14px;
+  border-bottom: 1px solid var(--line);
 }
-.qu-stats > div {
-  padding: 12px 20px 14px;
+.qu-ticks {
+  display: flex;
+  gap: 2px;
+  height: 10px;
 }
-.qu-stats > div + div {
-  border-left: 1px solid var(--line);
+.qu-ticks i {
+  flex: 1;
+  border-radius: 2px;
+  transition:
+    background-color var(--open),
+    opacity var(--fast);
 }
-.qu-stats dt,
-.qu-stats p {
-  overflow: hidden;
+.qu-ticks .is-off {
+  opacity: 0.25;
+}
+.qu-day .is-termine {
+  --c: var(--rt-color-scene-default-border-strong);
+}
+.qu-day .is-en-cours {
+  --c: var(--blue);
+}
+.qu-day .is-bloque {
+  --c: var(--red-ink);
+}
+.qu-day .is-arrive {
+  --c: var(--ink);
+}
+.qu-day .is-prevu {
+  --c: var(--rt-color-scene-ambient-border);
+}
+.qu-day i {
+  background: var(--c);
+}
+.qu-day p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 9px;
   color: var(--ink-2);
   font-size: 13px;
-  text-overflow: ellipsis;
+}
+.qu-day p > span {
   white-space: nowrap;
 }
-.qu-stats dd {
-  margin: 2px 0 6px;
-  font-size: 26px;
+.qu-day p i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  border-radius: 2px;
+}
+.qu-day b {
+  color: var(--ink);
   font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
 }
-.qu-stats small {
-  margin-left: 6px;
-  color: var(--ink-2);
-  font-size: 14px;
-  font-weight: 400;
-  letter-spacing: 0;
-}
-.qu-meter {
-  display: flex;
-  gap: 3px;
-  height: 5px;
-  margin-top: 12px;
-  overflow: hidden;
-  border-radius: 3px;
-  background: var(--line);
-}
-.qu-meter b {
-  border-radius: 3px;
-  background: var(--ink);
-  transition: width var(--open);
-}
-.qu-meter.is-cut {
-  background: none;
-}
-.qu-meter.is-cut b {
-  flex: 1;
-  background: var(--line);
-}
-.qu-meter.is-cut b.is-on {
-  background: var(--blue);
+.qu-free {
+  margin-left: auto;
 }
 
 .qu-scroll {
@@ -233,27 +239,35 @@
   font-size: 12px;
 }
 .qu thead th:nth-child(1) {
-  width: 262px;
+  width: 250px;
   padding-left: 20px;
 }
 .qu thead th:nth-child(3) {
   width: 100px;
 }
 .qu thead th:nth-child(4) {
-  width: 27%;
+  width: 232px;
 }
 .qu thead th:nth-child(5) {
-  width: 88px;
+  width: 78px;
   padding-right: 20px;
 }
 .qu .is-end {
   text-align: right;
 }
-.qu-track-head span:not(.ws-sr) {
+.qu-track-head div {
+  position: relative;
+  height: 32px;
+}
+.qu-track-head div span {
+  translate: -50%;
   position: absolute;
   top: 8px;
   font-weight: 400;
   white-space: nowrap;
+}
+.qu-track-head div span:first-child {
+  translate: 0;
 }
 .qu-group th {
   position: sticky;
@@ -309,7 +323,7 @@
   border-radius: 4px;
 }
 .qu-row .ws-plate {
-  min-width: 100px;
+  min-width: 96px;
 }
 .qu-row b {
   overflow: hidden;
@@ -374,7 +388,7 @@
   background: var(--rt-color-action-secondary-surface-hover);
 }
 .is-arrive .qu-bar {
-  background: var(--violet-ink);
+  background: var(--ink);
 }
 .is-bloque .qu-bar {
   background: var(--red-ink);
@@ -391,8 +405,8 @@
 .qu-now {
   top: 0;
   bottom: 0;
-  width: 1.5px;
-  background: var(--amber);
+  width: 1px;
+  background: var(--rt-color-scene-default-border-strong);
 }
 .qu-none {
   padding: 48px 24px;
@@ -440,12 +454,14 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .qu-side,
-  .qu-stats > div:nth-child(n + 3),
   .qu thead {
     display: none;
   }
-  .qu-stats {
-    grid-template-columns: 1fr 1fr;
+  .qu-ticks {
+    gap: 2px;
+  }
+  .qu-free {
+    margin: 0;
   }
   .qu-head {
     flex-wrap: wrap;

@@ -10,7 +10,7 @@ import JobRecord from "./JobRecord.vue"
 import Plate from "./Plate.vue"
 import StatusMark from "./StatusMark.vue"
 import Toast from "./Toast.vue"
-import { endOf, euros, hm, span, useWorkshop } from "./useWorkshop"
+import { carName, endOf, hm, span, useWorkshop } from "./useWorkshop"
 import "./common.css"
 import "./queue.css"
 
@@ -75,6 +75,25 @@ const groups = computed(() =>
         .sort((a, b) => a.start - b.start),
     }))
     .filter((group) => group.jobs.length),
+)
+// La journée d'un coup d'œil : un trait par véhicule, rangé par état.
+const flow: Status[] = ["termine", "en-cours", "bloque", "arrive", "prevu"]
+const words = {
+  termine: "terminés",
+  "en-cours": "en cours",
+  bloque: "bloqué",
+  arrive: "arrivés",
+  prevu: "prévus",
+}
+const ticks = computed(() =>
+  [...jobs].sort((a, b) => flow.indexOf(a.status) - flow.indexOf(b.status) || a.start - b.start),
+)
+const legend = computed(() =>
+  flow.map((status) => ({
+    status,
+    label: words[status],
+    count: jobs.filter((job) => job.status === status).length,
+  })),
 )
 const flat = computed(() => groups.value.flatMap((g) => (closed.value[g.status] ? [] : g.jobs)))
 if (window.innerWidth > 1320) selectedId.value = jobs.find((job) => job.late)?.id
@@ -148,39 +167,24 @@ const techOf = (job: Job) => techs.find((t) => t.id === job.tech)
         />
       </header>
 
-      <dl class="qu-stats">
-        <div>
-          <dt>Véhicules terminés</dt>
-          <dd>
-            <RollingText :text="String(stats.done)" /><small>sur {{ stats.total }}</small>
-          </dd>
-          <i class="qu-meter"><b :style="{ width: `${(stats.done / stats.total) * 100}%` }" /></i>
+      <div class="qu-day">
+        <div class="qu-ticks" aria-hidden="true">
+          <i
+            v-for="job in ticks"
+            :key="job.id"
+            :class="[`is-${job.status}`, { 'is-off': !inView(job) }]"
+          />
         </div>
-        <div>
-          <dt>Ponts occupés</dt>
-          <dd>
-            <RollingText :text="String(stats.running + stats.blocked)" /><small
-              >sur {{ techs.length }}</small
-            >
-          </dd>
-          <i class="qu-meter is-cut"
-            ><b
-              v-for="n in techs.length"
-              :key="n"
-              :class="{ 'is-on': n <= stats.running + stats.blocked }"
-          /></i>
-        </div>
-        <div>
-          <dt>Temps encore libre</dt>
-          <dd><RollingText :text="span(stats.free)" /></dd>
-          <p>{{ stats.load }} % de la journée est prise</p>
-        </div>
-        <div>
-          <dt>Montant du jour</dt>
-          <dd><RollingText :text="euros(stats.revenue)" /></dd>
-          <p>{{ stats.waiting }} véhicules sans technicien</p>
-        </div>
-      </dl>
+        <p>
+          <span v-for="item in legend" :key="item.status" :class="`is-${item.status}`"
+            ><i aria-hidden="true" /><b><RollingText :text="String(item.count)" /></b>
+            {{ item.label }}</span
+          >
+          <span class="qu-free"
+            ><b><RollingText :text="span(stats.free)" /></b> encore libres</span
+          >
+        </p>
+      </div>
 
       <div ref="table" class="qu-scroll" @keydown="walk">
         <table>
@@ -191,13 +195,15 @@ const techOf = (job: Job) => techs.find((t) => t.id === job.tech)
               <th scope="col">Technicien</th>
               <th scope="col" class="qu-track-head">
                 <span class="ws-sr">Place dans la journée</span>
-                <span
-                  v-for="hour in [8, 10, 12, 14, 16, 18]"
-                  :key="hour"
-                  aria-hidden="true"
-                  :style="{ left: x(hour * 60) }"
-                  >{{ hour }} h</span
-                >
+                <div>
+                  <span
+                    v-for="hour in [8, 10, 12, 14, 16, 18]"
+                    :key="hour"
+                    aria-hidden="true"
+                    :style="{ left: x(hour * 60) }"
+                    >{{ hour }} h</span
+                  >
+                </div>
               </th>
               <th scope="col" class="is-end">Promis</th>
             </tr>
@@ -231,7 +237,7 @@ const techOf = (job: Job) => techs.find((t) => t.id === job.tech)
                     :aria-pressed="job.id === selectedId"
                     :aria-label="`Ouvrir la fiche de la ${job.car}, ${job.plate}`"
                   >
-                    <Plate :value="job.plate" size="md" /><b>{{ job.car }}</b>
+                    <Plate :value="job.plate" size="md" /><b>{{ carName(job.car) }}</b>
                   </button>
                 </td>
                 <td>{{ job.service }}</td>
@@ -258,17 +264,20 @@ const techOf = (job: Job) => techs.find((t) => t.id === job.tech)
                   <div>
                     <span
                       class="qu-bar"
-                      :style="{ left: x(job.start), width: `${(job.duration / total) * 100}%` }"
+                      :style="{
+                        left: x(shop.startOf(job)),
+                        width: `${(job.duration / total) * 100}%`,
+                      }"
                       ><b
                         v-if="job.status === 'en-cours'"
                         :style="{ width: `${shop.progress(job) * 100}%` }"
                     /></span>
                     <span
-                      v-if="late(job)"
+                      v-if="job.late"
                       class="qu-late"
                       :style="{
                         left: x(job.start + job.duration),
-                        width: `${((job.late || shop.pushed(job)) / total) * 100}%`,
+                        width: `${(job.late / total) * 100}%`,
                       }"
                     />
                     <span class="qu-now" :style="{ left: x(now) }" />

@@ -10,7 +10,7 @@ import Plate from "./Plate.vue"
 import StatusMark from "./StatusMark.vue"
 import Toast from "./Toast.vue"
 import { useDrag } from "./useDrag"
-import { endOf, euros, hm, nextStep, span, useWorkshop } from "./useWorkshop"
+import { endOf, euros, hm, model, nextStep, short, span, useWorkshop } from "./useWorkshop"
 import "./common.css"
 import "./board.css"
 
@@ -62,7 +62,9 @@ const curve = computed(() =>
         t < tech.to &&
         !tech.breaks.some((b) => t >= b.start && t < b.start + b.duration),
     ).length
-    const busy = jobs.filter((job) => job.tech && t >= job.start && t < endOf(job)).length
+    const busy = jobs.filter(
+      (job) => job.tech && t >= shop.startOf(job) && t < endOf(job) + shop.pushed(job),
+    ).length
     return { t, open, busy: Math.min(busy, techs.length) }
   }),
 )
@@ -112,6 +114,15 @@ const slot = computed(() =>
   selected.value && !selected.value.tech ? shop.firstSlot(selected.value) : undefined,
 )
 const selectedTech = computed(() => techs.find((t) => t.id === selected.value?.tech))
+// Un véhicule qui déborde sur la pause en cache le mot : on le retire plutôt que de le couper.
+const covered = (tech: string, pause: { start: number; duration: number }) =>
+  shop
+    .of(tech)
+    .some(
+      (job) =>
+        shop.startOf(job) < pause.start + pause.duration &&
+        shop.startOf(job) + job.duration + (job.late ?? 0) > pause.start,
+    )
 </script>
 
 <template>
@@ -173,10 +184,11 @@ const selectedTech = computed(() => techs.find((t) => t.id === selected.value?.t
             <span>Charge du jour</span>
             <strong><RollingText :text="String(stats.load)" /><small>%</small></strong>
             <span v-if="reading"
-              >{{ hm(hover ?? now) }} : {{ reading.busy }} sur {{ reading.open }} ponts</span
+              >{{ hm(hover ?? now) }} : {{ reading.busy }} sur {{ reading.open }}</span
             >
           </div>
           <div class="bo-curve" aria-hidden="true">
+            <em>{{ techs.length }}</em>
             <span
               v-for="point in curve"
               :key="point.t"
@@ -187,7 +199,10 @@ const selectedTech = computed(() => techs.find((t) => t.id === selected.value?.t
               }"
             >
               <i :style="{ height: `${(point.open / techs.length) * 100}%` }" /><b
-                :style="{ height: `${(point.busy / techs.length) * 100}%` }"
+                :style="{
+                  height: `${(point.busy / techs.length) * 100}%`,
+                  '--fit': `${(point.open / point.busy) * 100}%`,
+                }"
               />
             </span>
           </div>
@@ -196,7 +211,7 @@ const selectedTech = computed(() => techs.find((t) => t.id === selected.value?.t
           <span class="bo-axis__gap" />
           <div>
             <span
-              v-for="hour in hours.filter((h) => Math.abs(h - now) > 24)"
+              v-for="hour in hours.filter((h) => h !== now)"
               :key="hour"
               :class="{ 'is-first': hour === DAY.open, 'is-last': hour === DAY.close }"
               :style="{ left: x(hour) }"
@@ -230,7 +245,7 @@ const selectedTech = computed(() => techs.find((t) => t.id === selected.value?.t
                 :key="pause.start"
                 class="bo-off is-pause"
                 :style="{ left: x(pause.start), width: pc(pause.duration) }"
-                >{{ pause.label }}</span
+                >{{ covered(tech.id, pause) ? "" : pause.label }}</span
               >
               <button
                 v-for="job in shop.of(tech.id)"
@@ -246,7 +261,7 @@ const selectedTech = computed(() => techs.find((t) => t.id === selected.value?.t
                     'is-pushed': shop.pushed(job),
                   },
                 ]"
-                :style="{ left: x(job.start), width: pc(job.duration) }"
+                :style="{ left: x(shop.startOf(job)), width: pc(job.duration + (job.late ?? 0)) }"
                 :title="`${job.car}, ${job.service}`"
                 :aria-label="`${hm(job.start)}, ${job.car}, ${job.plate}, ${job.service}, ${statuses[job.status]}`"
                 @pointerdown="press($event, job)"
@@ -254,26 +269,26 @@ const selectedTech = computed(() => techs.find((t) => t.id === selected.value?.t
                 @keydown="nudge($event, job)"
               >
                 <span
+                  v-if="job.late"
+                  class="bo-job__late"
+                  :style="{ width: `${(job.late / (job.duration + job.late)) * 100}%` }"
+                />
+                <span
                   v-if="job.status === 'en-cours'"
                   class="bo-job__done"
                   :style="{ width: `${shop.progress(job) * 100}%` }"
                 />
-                <b>{{ job.car }}</b>
-                <span class="bo-job__line">{{ job.service }}</span>
+                <b>{{ job.duration > 75 ? job.car : model(job.car) }}</b>
+                <span class="bo-job__line">{{
+                  job.duration > 60 && !job.late ? job.service : short(job.service)
+                }}</span>
                 <span v-if="job.duration >= 45" class="bo-job__foot"
                   ><Plate :value="job.plate" /><em
-                    v-if="job.duration > 60 && (job.late || shop.pushed(job))"
+                    v-if="(job.late || shop.pushed(job)) && job.duration + (job.late ?? 0) > 75"
                     >+{{ job.late || shop.pushed(job) }} min</em
                   ></span
                 >
               </button>
-              <span
-                v-for="job in shop.of(tech.id).filter((j) => j.late)"
-                :key="`late-${job.id}`"
-                class="bo-late"
-                :style="{ left: x(job.start + job.duration), width: pc(job.late ?? 0) }"
-                :title="`${job.late} min de retard`"
-              />
               <span
                 v-if="dragging?.spot?.tech === tech.id"
                 class="ws-target bo-target"
@@ -287,7 +302,7 @@ const selectedTech = computed(() => techs.find((t) => t.id === selected.value?.t
         <div class="bo-over">
           <div ref="lanes">
             <span class="bo-now" :style="{ left: x(now) }"
-              ><em>{{ hm(now) }}</em></span
+              ><em :class="{ 'is-left': now % 60 > 30 }">{{ hm(now) }}</em></span
             >
             <span v-if="hover" class="bo-hover" :style="{ left: x(hover) }" />
           </div>
@@ -309,7 +324,7 @@ const selectedTech = computed(() => techs.find((t) => t.id === selected.value?.t
               >
                 <Plate :value="job.plate" /><span
                   ><b>{{ job.car }}</b
-                  >{{ job.service }}</span
+                  >{{ short(job.service) }}</span
                 ><em>{{ span(job.duration) }}</em>
               </button>
             </li>
@@ -330,11 +345,19 @@ const selectedTech = computed(() => techs.find((t) => t.id === selected.value?.t
             </h3>
             <ul>
               <li v-for="line in selected.lines" :key="line.label">
-                <span>{{ line.label }}</span
-                ><small>{{ line.detail }}</small>
+                <span>{{ line.label }}</span><small>{{ line.detail }}</small>
               </li>
             </ul>
           </div>
+          <ol class="ws-events">
+            <li
+              v-for="event in shop.history(selected)"
+              :key="event.text"
+              :class="{ 'is-alert': event.tone }"
+            >
+              <time>{{ event.time }}</time><span>{{ event.text }}</span>
+            </li>
+          </ol>
           <div class="bo-inspect__go">
             <span class="ws-state"
               ><StatusMark :status="selected.status" :progress="shop.progress(selected)" />{{
@@ -361,12 +384,21 @@ const selectedTech = computed(() => techs.find((t) => t.id === selected.value?.t
                 @click="shop.move(selected, slot.tech.id, slot.start)"
               />
               <Button
-                v-else-if="step && selected.tech"
+                v-else-if="selected.status === 'bloque'"
+                size="sm"
+                label="Appeler le client"
+                :leading-icon="Phone"
+                :href="`tel:${selected.phone.replace(/ /g, '')}`"
+              />
+              <Button
+                v-if="step && selected.tech"
+                :variant="selected.status === 'bloque' ? 'outlined' : 'primary'"
                 size="sm"
                 :label="step.label"
                 @click="shop.advance(selected)"
               />
               <Button
+                v-if="selected.status !== 'bloque'"
                 size="sm"
                 variant="outlined"
                 label="Appeler"

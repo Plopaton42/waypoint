@@ -12,6 +12,26 @@ export const span = (minutes: number) => {
   return h === 0 ? `${m} min` : m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, "0")}`
 }
 export const euros = (value: number) => `${value.toLocaleString("fr-FR")} €`
+/** Le modèle sans la marque, quand la place manque. */
+export const model = (car: string) => car.replace(/^\S+ /, "")
+const brief: Record<string, string> = {
+  "Disques et plaquettes arrière": "Freins arrière",
+  "4 pneus hiver": "4 pneus",
+  "4 pneus toutes saisons": "4 pneus",
+  "4 pneus et géométrie": "4 pneus, géo",
+  "2 pneus avant": "2 pneus",
+  "2 pneus arrière": "2 pneus",
+  "Réparation d'une crevaison": "Crevaison",
+  "Réparation et équilibrage": "Réparation",
+  "Permutation et équilibrage": "Permut.",
+  "Recharge de climatisation": "Clim",
+  "Balais et ampoules": "Balais",
+  "Diagnostic voyant moteur": "Diagnostic",
+  "Vidange et filtres": "Vidange",
+}
+/** Le nom complet s'il tient, sinon le modèle seul : jamais un nom coupé. */
+export const carName = (car: string, room = 15) => (car.length > room ? model(car) : car)
+export const short = (service: string) => brief[service] ?? service
 export const endOf = (job: Job) => job.start + job.duration + (job.late ?? 0)
 
 /** L'étape suivante, dite comme le chef d'atelier la dirait. */
@@ -64,6 +84,41 @@ export function useWorkshop() {
     if (!last || last.status === "termine") return 0
     return Math.max(0, endOf(last) - job.start)
   }
+  /** L'heure à laquelle le véhicule montera vraiment, retard du précédent compris. */
+  const startOf = (job: Job) => job.start + pushed(job)
+  /** Le temps encore vendable aujourd'hui : ce qui est passé ne compte plus. */
+  const freeAhead = () => {
+    let free = 0
+    for (const tech of techs)
+      for (let t = Math.ceil(now.value / 15) * 15; t < tech.to; t += 15)
+        if (
+          t >= tech.from &&
+          !tech.breaks.some((b) => t >= b.start && t < b.start + b.duration) &&
+          !of(tech.id).some(
+            (job) => t >= startOf(job) && t < startOf(job) + job.duration + (job.late ?? 0),
+          )
+        )
+          free += 15
+    return free
+  }
+  const history = (job: Job) => {
+    const tech = techs.find((t) => t.id === job.tech)
+    const list: { time: string; text: string; tone?: "alert" }[] = []
+    if (job.status === "bloque")
+      list.push({ time: hm(job.start + 24), text: "Devis envoyé, sans réponse", tone: "alert" })
+    if (job.status === "termine")
+      list.push({ time: hm(job.start + job.duration), text: "Travail terminé et contrôlé" })
+    if (["en-cours", "termine", "bloque"].includes(job.status) && tech)
+      list.push({ time: hm(job.start), text: `${tech.bay}, avec ${tech.first}` })
+    if (job.status !== "prevu")
+      list.push({
+        time: hm(Math.min(job.start - 10, DAY.now - 6)),
+        text: "Clés déposées à l'accueil",
+      })
+    list.push({ time: "Hier", text: "Rappel envoyé par SMS" })
+    list.push({ time: "8 janv.", text: "Rendez-vous pris en ligne" })
+    return list
+  }
   const progress = (job: Job) =>
     job.status === "termine"
       ? 1
@@ -91,7 +146,7 @@ export function useWorkshop() {
       onSite: jobs.filter((job) => job.onSite && job.status !== "termine").length,
       waiting: waiting.value.length,
       load: Math.round((booked / capacity) * 100),
-      free: capacity - booked,
+      free: freeAhead(),
       revenue: jobs.reduce((sum, job) => sum + (job.tech ? job.price : 0), 0),
     }
   })
@@ -168,6 +223,8 @@ export function useWorkshop() {
     matches,
     of,
     pushed,
+    startOf,
+    history,
     progress,
     load,
     refusal,

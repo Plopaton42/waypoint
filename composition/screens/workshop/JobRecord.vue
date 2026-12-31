@@ -21,24 +21,13 @@ const step = computed(() => nextStep[props.job.status])
 const slot = computed(() => (props.job.tech ? undefined : props.shop.firstSlot(props.job)))
 const delay = computed(() => props.job.late || props.shop.pushed(props.job))
 const lineState = { stock: "En stock", monte: "Posé", attente: "En attente" } as const
-const events = computed(() => {
-  const j = props.job
-  const list: { time: string; text: string; tone?: "alert" }[] = []
-  if (j.status === "bloque")
-    list.push({ time: hm(j.start + 24), text: j.reason ?? "Bloqué", tone: "alert" })
-  if (j.status === "termine")
-    list.push({ time: hm(j.start + j.duration), text: "Travail terminé et contrôlé" })
-  if (j.status === "en-cours" || j.status === "termine" || j.status === "bloque")
-    list.push({
-      time: hm(j.start),
-      text: `Sur le ${tech.value?.bay.toLowerCase() ?? "pont"}, ${tech.value?.first}`,
-    })
-  if (j.status !== "prevu")
-    list.push({ time: hm(Math.min(j.start - 10, 640)), text: "Clés déposées à l'accueil" })
-  list.push({ time: "Hier", text: "Rappel envoyé par SMS" })
-  list.push({ time: "8 janv.", text: "Rendez-vous pris sur norauto.fr" })
-  return list
-})
+const events = computed(() => props.shop.history(props.job))
+// Un forfait est un geste, pas une pièce : il se fait, il ne se stocke pas.
+const stateOf = (line: Job["lines"][number]) => {
+  const state = props.job.status === "termine" ? "monte" : line.state
+  if (line.detail !== "Forfait") return { state, text: lineState[state] }
+  return { state, text: state === "monte" ? "Fait" : "À faire" }
+}
 </script>
 
 <template>
@@ -78,8 +67,20 @@ const events = computed(() => {
         :leading-icon="Place"
         @click="shop.move(job, slot.tech.id, slot.start)"
       />
-      <Button v-else-if="step && job.tech" :label="step.label" @click="shop.advance(job)" />
       <Button
+        v-else-if="job.status === 'bloque'"
+        label="Appeler le client"
+        :leading-icon="Phone"
+        :href="`tel:${job.phone.replace(/ /g, '')}`"
+      />
+      <Button
+        v-if="step && job.tech"
+        :variant="job.status === 'bloque' ? 'outlined' : 'primary'"
+        :label="step.label"
+        @click="shop.advance(job)"
+      />
+      <Button
+        v-if="job.status !== 'bloque'"
         variant="outlined"
         icon-only
         label="Appeler le client"
@@ -98,7 +99,7 @@ const events = computed(() => {
     <dl class="ws-record__facts">
       <div>
         <dt>Créneau</dt>
-        <dd>{{ hm(job.start) }} à {{ hm(endOf(job)) }}</dd>
+        <dd>{{ hm(shop.startOf(job)) }} à {{ hm(endOf(job) + shop.pushed(job)) }}</dd>
       </div>
       <div>
         <dt>Promis au client</dt>
@@ -131,9 +132,7 @@ const events = computed(() => {
           <span
             >{{ line.label }}<small>{{ line.detail }}</small></span
           >
-          <em :class="`is-${job.status === 'termine' ? 'monte' : line.state}`">{{
-            lineState[job.status === "termine" ? "monte" : line.state]
-          }}</em>
+          <em :class="`is-${stateOf(line).state}`">{{ stateOf(line).text }}</em>
         </li>
       </ul>
     </section>

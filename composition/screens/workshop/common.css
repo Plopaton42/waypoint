@@ -63,7 +63,7 @@
   align-items: center;
   flex: none;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--rt-color-scene-default-on-surface) 38%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rt-color-scene-default-on-surface) 26%, transparent);
   border-radius: 3px;
   background: #fff;
   color: var(--rt-color-scene-default-on-surface);
@@ -85,7 +85,8 @@
   width: 4px;
 }
 .ws-plate--md {
-  height: 22px;
+  width: 98px;
+  height: 20px;
   gap: 6px;
   padding-right: 6px;
   font-size: 13px;
@@ -117,7 +118,7 @@
   color: var(--rt-color-scene-default-on-surface-extra-subtle);
 }
 .ws-mark--arrive {
-  color: var(--violet-ink);
+  color: var(--ink);
 }
 .ws-mark--en-cours {
   color: var(--blue);
@@ -196,7 +197,7 @@
   font-weight: 500;
 }
 .ws-record__facts .is-late {
-  color: var(--red-ink);
+  color: var(--orange-ink);
 }
 .ws-record__section {
   padding-top: 16px;
