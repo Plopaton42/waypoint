@@ -1,0 +1,37 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "plate-number",
+  "title": "PlateNumber",
+  "status": "draft",
+  "category": "display",
+  "summary": "La plaque d'un véhicule, pour le reconnaître d'un coup d'œil.",
+  "props": [
+    {
+      "name": "size",
+      "category": "size",
+      "type": "enum",
+      "values": ["sm", "md"],
+      "default": "sm",
+      "platform": "vue",
+      "description": "`sm` dans une ligne, `md` à côté d'un titre."
+    },
+    {
+      "name": "label",
+      "category": "content",
+      "type": "string",
+      "required": true,
+      "example": "AB-123-CD",
+      "platform": "vue",
+      "description": "L'immatriculation, tirets compris."
+    }
+  ],
+  "a11y": {
+    "element": "span",
+    "keyboard": [],
+    "rules": [
+      "La plaque est lue « Immatriculation AB-123-CD ».",
+      "Les bandes bleues sont décoratives : elles ne portent aucun sens.",
+      "La plaque ne se clique pas : l'action « Changer de véhicule » se pose à côté."
+    ]
+  }
+}

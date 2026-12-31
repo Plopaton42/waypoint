@@ -1,0 +1,59 @@
+@layer rt.components {
+  .rt-breadcrumb {
+    min-width: 0;
+    color: var(--rt-color-scene-default-on-surface-subtle);
+    font: var(--rt-text-body-400-body-small);
+  }
+
+  .rt-breadcrumb__list {
+    display: flex;
+    overflow: hidden;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .rt-breadcrumb__item {
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-height: var(--rt-dimension-height-content-h-28);
+  }
+
+  /* La page affichée se coupe la première : le chemin reste cliquable en entier. */
+  .rt-breadcrumb__item:last-child {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .rt-breadcrumb__item:not(:first-child)::before {
+    margin-inline: var(--rt-dimension-gap-8);
+    color: var(--rt-color-scene-default-on-surface-extra-subtle);
+    content: "/" / "";
+  }
+
+  .rt-breadcrumb__link {
+    padding-block: var(--rt-dimension-padding-y-4);
+    border-radius: var(--rt-dimension-radius-4);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .rt-breadcrumb__link:hover {
+    color: var(--rt-color-action-ghost-on-surface);
+    text-decoration: underline;
+  }
+
+  .rt-breadcrumb__link:focus-visible {
+    outline: var(--rt-dimension-stroke-2) solid var(--rt-color-action-primary-surface);
+    outline-offset: calc(-1 * var(--rt-dimension-stroke-2));
+  }
+
+  .rt-breadcrumb__current {
+    overflow: hidden;
+    color: var(--rt-color-scene-default-on-surface);
+    font: var(--rt-text-body-700-body-small);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

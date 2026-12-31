@@ -1,0 +1,118 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "app-window",
+  "stage": {
+    "width": 300
+  },
+  "thumbnail": {
+    "width": 240,
+    "props": {
+      "title": "CrossClimate 3",
+      "overline": "Michelin",
+      "amount": 96.9,
+      "rating": 4.7
+    },
+    "slots": {
+      "media": "empty"
+    }
+  },
+  "chooser": {
+    "lead": "Une question : le nombre de colonnes.",
+    "steps": [
+      {
+        "title": "Combien de cartes par ligne ?",
+        "options": [
+          {
+            "id": "grille",
+            "label": "Deux ou plus",
+            "hint": "Une grille de rayon.",
+            "set": {
+              "variant": "vertical"
+            },
+            "why": "« vertical » laisse comparer les photos côte à côte."
+          },
+          {
+            "id": "liste",
+            "label": "Une seule",
+            "hint": "Un téléphone.",
+            "set": {
+              "variant": "horizontal"
+            },
+            "why": "« horizontal » garde plusieurs produits à l'écran."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Quatre lignes au plus",
+      "do": {
+        "caption": "Ce qui départage, rien d'autre.",
+        "examples": [
+          {
+            "title": "CrossClimate 3",
+            "overline": "Michelin",
+            "description": "4 saisons, 91V",
+            "amount": 96.9
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Une description que personne ne lit dans une liste.",
+        "examples": [
+          {
+            "title": "CrossClimate 3",
+            "overline": "Michelin",
+            "description": "Pneu 4 saisons 205/55 R16 91V, consommation C, adhérence B, 72 dB, livré en deux jours, montage dès 13,95 €",
+            "amount": 96.9
+          }
+        ]
+      }
+    }
+  ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "card",
+          "props": {
+            "title": "Rendez-vous atelier"
+          },
+          "label": "Un contenu sans prix"
+        }
+      ]
+    },
+    {
+      "section": "La disposition",
+      "vary": "variant"
+    },
+    {
+      "section": "Le contenu",
+      "examples": [
+        {
+          "label": "avec une note et un ajout",
+          "props": {
+            "title": "CrossClimate 3",
+            "overline": "Michelin",
+            "rating": 4.7,
+            "reviewCount": 365,
+            "amount": 96.9,
+            "addLabel": "Ajouter"
+          }
+        }
+      ]
+    }
+  ],
+  "context": {
+    "props": {
+      "title": "CrossClimate 3",
+      "amount": 96.9
+    }
+  }
+}

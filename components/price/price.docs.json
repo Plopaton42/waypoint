@@ -1,0 +1,128 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "tag",
+  "thumbnail": {
+    "props": {
+      "amount": 20.99,
+      "previousAmount": 34.99
+    }
+  },
+  "chooser": {
+    "lead": "Une question : l'endroit où le prix se lit.",
+    "steps": [
+      {
+        "title": "Où est le prix ?",
+        "options": [
+          {
+            "id": "ligne",
+            "label": "Dans une ligne",
+            "hint": "Un article du panier.",
+            "set": {
+              "size": "sm",
+              "amount": 96.9
+            },
+            "why": "« sm » suit la hauteur du texte."
+          },
+          {
+            "id": "carte",
+            "label": "Sur une carte",
+            "hint": "Une liste de produits.",
+            "set": {
+              "size": "md",
+              "amount": 96.9
+            },
+            "why": "« md » se compare d'une carte à l'autre."
+          },
+          {
+            "id": "total",
+            "label": "Un total",
+            "hint": "Le panier.",
+            "set": {
+              "size": "lg",
+              "amount": 387.6
+            },
+            "why": "« lg » conclut la page."
+          },
+          {
+            "id": "fiche",
+            "label": "Sur une fiche",
+            "hint": "Le produit affiché.",
+            "set": {
+              "size": "xl",
+              "amount": 96.9
+            },
+            "why": "« xl » est le plus gros texte de l'écran."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Dire ce qu'on paie",
+      "do": {
+        "caption": "Le prix dit qu'il vaut pour quatre.",
+        "examples": [
+          {
+            "amount": 239.4,
+            "label": "les 4 pneus"
+          }
+        ]
+      },
+      "dont": {
+        "caption": "On croit au prix d'un pneu.",
+        "examples": [
+          {
+            "amount": 239.4
+          }
+        ]
+      }
+    }
+  ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "badge",
+          "label": "Un compteur"
+        }
+      ]
+    },
+    {
+      "section": "La taille",
+      "vary": "size",
+      "base": {
+        "amount": 96.9
+      }
+    },
+    {
+      "section": "Ce que le prix couvre",
+      "examples": [
+        {
+          "label": "quatre pneus",
+          "props": {
+            "amount": 239.4,
+            "label": "les 4 pneus"
+          }
+        },
+        {
+          "label": "un prix baissé",
+          "props": {
+            "amount": 20.99,
+            "previousAmount": 34.99
+          }
+        }
+      ]
+    }
+  ],
+  "context": {
+    "props": {
+      "amount": 96.9
+    }
+  }
+}

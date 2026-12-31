@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-vue-next"
 import { computed, onBeforeUnmount, onMounted, ref, type Component } from "vue"
 import ComponentPage from "./ComponentPage.vue"
 import NightShop from "../../../composition/screens/tire-shop/NightShop.vue"
+import Site from "../../../composition/site/Site.vue"
 import YellowShop from "../../../composition/screens/tire-shop/YellowShop.vue"
 import IndexPage from "./IndexPage.vue"
 import IconsPage from "./pages/IconsPage.vue"
@@ -24,7 +25,7 @@ const shops: Record<string, Component> = {
   "pneus/jaune": YellowShop,
   "pneus/nuit": NightShop,
 }
-const shop = computed(() => shops[route.value])
+const shop = computed(() => (/^boutique(\/|$)/.test(route.value) ? Site : shops[route.value]))
 const go = (id: string) => {
   query.value = ""
   window.location.hash = `#/${id}`

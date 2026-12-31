@@ -1,0 +1,156 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "product-card",
+  "title": "ProductCard",
+  "status": "draft",
+  "category": "display",
+  "summary": "Un produit dans une liste : sa photo, son nom, sa note, son prix, et le geste d'achat.",
+  "props": [
+    {
+      "name": "variant",
+      "category": "variant",
+      "type": "enum",
+      "values": ["vertical", "horizontal"],
+      "default": "vertical",
+      "platform": "vue",
+      "description": "`vertical` dans une grille, `horizontal` dans une liste ou sur mobile."
+    },
+    {
+      "name": "title",
+      "category": "content",
+      "type": "string",
+      "required": true,
+      "example": "CrossClimate 3",
+      "platform": "vue",
+      "description": "Nom du produit."
+    },
+    {
+      "name": "overline",
+      "category": "content",
+      "type": "string",
+      "example": "Michelin",
+      "platform": "vue",
+      "description": "Marque, au-dessus du nom."
+    },
+    {
+      "name": "description",
+      "category": "content",
+      "type": "string",
+      "example": "4 saisons, 91V",
+      "platform": "vue",
+      "description": "Une ligne pour départager deux produits."
+    },
+    {
+      "name": "tag",
+      "category": "content",
+      "type": "string",
+      "platform": "vue",
+      "description": "Une étiquette sur la photo, deux mots au plus."
+    },
+    {
+      "name": "rating",
+      "category": "content",
+      "type": "number",
+      "platform": "vue",
+      "description": "Note moyenne, de 0 à 5."
+    },
+    {
+      "name": "reviewCount",
+      "category": "content",
+      "type": "number",
+      "platform": "vue",
+      "description": "Nombre d'avis."
+    },
+    {
+      "name": "amount",
+      "category": "content",
+      "type": "number",
+      "required": true,
+      "example": 96.9,
+      "platform": "vue",
+      "description": "Prix affiché."
+    },
+    {
+      "name": "previousAmount",
+      "category": "content",
+      "type": "number",
+      "platform": "vue",
+      "description": "Ancien prix, barré."
+    },
+    {
+      "name": "priceLabel",
+      "category": "content",
+      "type": "string",
+      "platform": "vue",
+      "description": "Ce que le prix couvre."
+    },
+    {
+      "name": "href",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Adresse de la fiche : toute la carte y mène."
+    },
+    {
+      "name": "level",
+      "category": "behavior",
+      "type": "number",
+      "default": 3,
+      "platform": "vue",
+      "description": "Niveau du titre dans la page."
+    },
+    {
+      "name": "addLabel",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Texte du bouton d'ajout. Sans lui, la carte n'a pas de bouton."
+    }
+  ],
+  "slots": [
+    {
+      "name": "media",
+      "description": "Photo du produit, cadrée en 2:1.",
+      "demo": "empty"
+    }
+  ],
+  "events": [
+    {
+      "name": "add",
+      "description": "Émis par le bouton d'ajout."
+    }
+  ],
+  "a11y": {
+    "element": "article",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Va au nom du produit, puis au bouton d'ajout."
+      },
+      {
+        "keys": "Entrée",
+        "action": "Ouvre la fiche, ou ajoute au panier."
+      }
+    ],
+    "rules": [
+      "Le nom porte le seul lien de la carte ; sa zone cliquable couvre toute la carte.",
+      "Le bouton d'ajout est lu avec le nom du produit : « Ajouter, CrossClimate 3 ».",
+      "La photo est décorative quand le nom dit tout : alt vide.",
+      "Le focus du lien entoure la carte entière (WCAG 2.4.7)."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "hover",
+      "property": "box-shadow",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "hover",
+      "property": "transform : la photo s'approche",
+      "duration": "--rt-motion-duration-450",
+      "easing": "--rt-motion-easing-standard"
+    }
+  ]
+}

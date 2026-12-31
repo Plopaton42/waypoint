@@ -1,0 +1,165 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "list-tree",
+  "thumbnail": {
+    "props": {
+      "items": [
+        {
+          "label": "Accueil",
+          "href": "#"
+        },
+        {
+          "label": "Pneus",
+          "href": "#"
+        },
+        {
+          "label": "205/55 R16 91V"
+        }
+      ]
+    }
+  },
+  "chooser": {
+    "lead": "Une question : à quelle profondeur est la page ?",
+    "steps": [
+      {
+        "title": "Où est la page ?",
+        "options": [
+          {
+            "id": "rayon",
+            "label": "Un rayon",
+            "hint": "Deux niveaux.",
+            "set": {
+              "items": [
+                {
+                  "label": "Accueil",
+                  "href": "#"
+                },
+                {
+                  "label": "Pneus"
+                }
+              ]
+            },
+            "why": "Deux niveaux suffisent : l'accueil et le rayon."
+          },
+          {
+            "id": "fiche",
+            "label": "Une fiche produit",
+            "hint": "Trois niveaux.",
+            "set": {
+              "items": [
+                {
+                  "label": "Accueil",
+                  "href": "#"
+                },
+                {
+                  "label": "Pneus",
+                  "href": "#"
+                },
+                {
+                  "label": "205/55 R16 91V"
+                }
+              ]
+            },
+            "why": "Le rayon reste cliquable : c'est là qu'on remonte le plus."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Reprendre les titres",
+      "do": {
+        "caption": "Chaque lien porte le nom de sa page.",
+        "examples": [
+          {
+            "items": [
+              {
+                "label": "Accueil",
+                "href": "#"
+              },
+              {
+                "label": "Pneus",
+                "href": "#"
+              },
+              {
+                "label": "205/55 R16 91V"
+              }
+            ]
+          }
+        ]
+      },
+      "dont": {
+        "caption": "« Retour » ne dit pas où l'on va.",
+        "examples": [
+          {
+            "items": [
+              {
+                "label": "Retour",
+                "href": "#"
+              },
+              {
+                "label": "Produit"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "tab-bar",
+          "label": "Des vues de même niveau"
+        }
+      ]
+    },
+    {
+      "section": "Le texte",
+      "examples": [
+        {
+          "label": "une fiche",
+          "props": {
+            "items": [
+              {
+                "label": "Accueil",
+                "href": "#"
+              },
+              {
+                "label": "Pneus",
+                "href": "#"
+              },
+              {
+                "label": "205/55 R16 91V"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "context": {
+    "props": {
+      "items": [
+        {
+          "label": "Accueil",
+          "href": "#"
+        },
+        {
+          "label": "Pneus",
+          "href": "#"
+        },
+        {
+          "label": "205/55 R16 91V"
+        }
+      ]
+    }
+  }
+}
