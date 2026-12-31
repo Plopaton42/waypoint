@@ -69,6 +69,7 @@
 }
 .site-top {
   background: var(--offer);
+  color: var(--ink);
 }
 .site-top ul {
   display: flex;
@@ -1001,6 +1002,9 @@
   .site-top ul {
     justify-content: center;
   }
+  .site-header {
+    box-shadow: none;
+  }
   .site-main {
     height: auto;
     flex-wrap: wrap;
@@ -1029,7 +1033,7 @@
   .site-search--mobile {
     display: block;
     max-width: none;
-    padding: 0 16px 12px;
+    padding: 10px 16px 14px;
     background: var(--card);
   }
   .crumbs {
@@ -1050,13 +1054,13 @@
     background: #e9eef6;
   }
   .hero__photo {
-    height: 190px;
+    height: 176px;
     inset: auto 0 0;
     object-position: 82% 50%;
     mask: linear-gradient(transparent, #000 40%);
   }
   .hero__row {
-    padding-block: 8px 158px;
+    padding-block: 8px 170px;
   }
   .hero h1 + p {
     margin-block: 6px 12px;

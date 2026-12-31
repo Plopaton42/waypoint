@@ -118,7 +118,7 @@ const quick = ["season:4 saisons", "season:Été", "more:Premier prix", "more:Re
   },
 )
 /** Le premier prix de la liste affichée, pour la quantité et le montage choisis. */
-const offerAt = look === "bleu" ? 8 : look === "lignes" ? 3 : 6
+const offerAt = look === "bleu" ? 4 : look === "lignes" ? 3 : 6
 const cheapest = computed(
   () =>
     Math.min(...shown.value.map((tire) => tire.price + (fitted.value ? tire.fitting : 0))) *
@@ -208,17 +208,29 @@ const size = [
             <h2>Filtrer</h2>
             <FilterPanel :picked="picked" :counts="counts" @toggle="toggle" />
           </aside>
-          <aside v-else-if="look === 'lignes'" class="shop-setup" aria-label="Mon besoin">
-            <VehicleCard />
-            <PriceMode v-model:pack="pack" v-model:fitted="fitted" />
-            <p class="shop-setup__from">
-              <span>À partir de</span>
-              <strong><RollingText :text="euros(cheapest)" /></strong>
-              <span
-                >{{ pack === "1" ? "le pneu" : `les ${pack} pneus`
-                }}{{ fitted ? ", montage compris" : "" }}</span
-              >
-            </p>
+          <aside
+            v-else-if="look === 'lignes'"
+            class="shop-need"
+            aria-label="Mon besoin et mes filtres"
+          >
+            <div class="shop-setup">
+              <VehicleCard />
+              <PriceMode v-model:pack="pack" v-model:fitted="fitted" />
+              <p class="shop-setup__from">
+                <span>À partir de</span>
+                <strong><RollingText :text="euros(cheapest)" /></strong>
+                <span
+                  >{{ pack === "1" ? "le pneu" : `les ${pack} pneus`
+                  }}{{ fitted ? ", montage compris" : "" }}</span
+                >
+              </p>
+            </div>
+            <FilterPanel
+              class="shop-need__filters"
+              :picked="picked"
+              :counts="counts"
+              @toggle="toggle"
+            />
           </aside>
 
           <section ref="list" class="shop-list" aria-label="Résultats" tabindex="-1">
@@ -229,6 +241,7 @@ const size = [
                 <template #trigger>
                   <Button
                     class="toolbar__filter"
+                    size="sm"
                     variant="outlined"
                     :label="picked.length ? `Filtrer (${picked.length})` : 'Filtrer'"
                     :leading-icon="Filter"
