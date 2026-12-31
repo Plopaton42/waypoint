@@ -51,11 +51,6 @@ export const statuses: Record<Status, string> = {
   bloque: "Bloqué",
   termine: "Terminé",
 }
-export const kinds: Record<Kind, string> = {
-  pneus: "Pneus et géométrie",
-  mecanique: "Mécanique",
-  entretien: "Entretien rapide",
-}
 
 export const techs: Tech[] = [
   {
