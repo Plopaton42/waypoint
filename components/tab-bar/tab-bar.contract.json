@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "navigation",
   "summary": "Bascule entre des vues de même niveau, une seule visible à la fois.",
+  "keywords": ["onglet", "tabs", "vues"],
   "props": [
     {
       "name": "variant",

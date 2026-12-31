@@ -13,6 +13,8 @@ Le catalogue (`dist/catalog.json`) est généré par `tools/mcp/build.mjs` depui
 | `get_tokens`      | Les tokens trouvés : variable CSS `--rt-*`, valeur résolue, alias. Filtres `query`, `tier`, `type`, `component`, `limit`                                                                     |
 | `get_usage_rules` | Le texte d'usage d'un composant, ses paires à faire / à éviter, ses règles d'accessibilité                                                                                                   |
 
+Les recherches se font en français ou en anglais : `modale` trouve Drawer, `bordure` trouve les tokens `border`. Une recherche sans réponse le dit, avec ce qui existe et ce que Roadtrip ne livre pas encore (`tools/mcp/missing.json`, dont une entrée s'efface quand son composant arrive). Les autres noms d'un composant s'écrivent dans son contrat, `keywords`.
+
 Les quatre outils sont en lecture seule. Un nom de composant s'écrit `tab-bar`, `TabBar` ou `tabbar`.
 
 ## Lancer

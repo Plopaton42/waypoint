@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "form",
   "summary": "Filtre une liste sur un critère : une puce qui ouvre un panneau de choix, unique ou multiple, ou qui s'allume seule quand il n'y a qu'un choix.",
+  "keywords": ["filtre", "puce", "chip", "critère"],
   "figma": {
     "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
     "nodeId": "22292:1381",

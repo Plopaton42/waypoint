@@ -259,6 +259,7 @@ export function buildCatalog(root) {
       category: contract.category,
       status: contract.status,
       summary: contract.summary,
+      keywords: contract.keywords ?? [],
       import: `import { ${pascal(name)} } from "@plopaton42/waypoint-vue"`,
       example: exampleOf(pascal(name), contract, docs),
       css: [name, ...requiresOf(name)].map((n) => `@plopaton42/waypoint-css/${n}.css`),
@@ -309,6 +310,15 @@ export function buildCatalog(root) {
     }
   })
 
+  // Ce qu'on cherche et qui n'existe pas encore. Une entrée s'efface dès que son composant arrive.
+  const missing = readJson(join(root, "tools/mcp/missing.json"))
+    .filter((/** @type {Json} */ gap) => !names.includes(gap.id))
+    .map((/** @type {Json} */ { need, keywords, near }) => ({
+      need,
+      keywords,
+      ...(near ? { near } : {}),
+    }))
+
   return {
     name: "Roadtrip (Waypoint)",
     description:
@@ -339,10 +349,13 @@ export function buildCatalog(root) {
         'Poser data-brand sur <html> : data-brand="norauto". Norauto est la seule marque livrée, et la valeur par défaut sans attribut.',
       font: "Les styles de texte appellent la fonte \"DM Sans\" (400, 500, 600, 700). Elle n'est pas livrée par les packages : l'application la charge elle-même.",
       text: "Tout texte hors composant prend un style de texte : la classe .rt-text-<style> ou font: var(--rt-text-<style>). get_tokens avec type `typography` les liste.",
+      check:
+        "Avant de rendre un écran : `npx waypoint-check src` (package @plopaton42/waypoint-check) relève les valeurs en dur avec le token à prendre, les props hors contrat et les tokens inconnus. Avec `--url`, il contrôle aussi la page ouverte.",
       layout:
         "Mise en page hors composant : couleurs Semantic color/scene/* (fonds, textes, bordures), espacements dimension/gap/* et dimension/padding-x|y/*, rayons dimension/radius/*, ombres effect/elevation/*.",
     },
     components,
+    missing,
     tokens,
   }
 }
@@ -362,7 +375,9 @@ export const llmsTxt = (catalog) =>
     ...catalog.setup.imports,
     "```",
     "",
-    ...["availability", "brand", "font", "text", "layout"].map((key) => `- ${catalog.setup[key]}`),
+    ...["availability", "brand", "font", "text", "layout", "check"].map(
+      (key) => `- ${catalog.setup[key]}`,
+    ),
     "",
     "## Règles",
     "",
@@ -374,6 +389,10 @@ export const llmsTxt = (catalog) =>
       (/** @type {Json} */ c) =>
         `- ${c.component} (\`${c.name}\`, ${c.category}) : ${c.summary} Props : ${c.props.map((/** @type {Json} */ p) => p.name).join(", ")}.`,
     ),
+    "",
+    "## Pas encore dans Roadtrip",
+    "",
+    ...catalog.missing.map((/** @type {Json} */ gap) => `- ${gap.need}`),
     "",
   ].join("\n")
 

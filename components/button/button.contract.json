@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "action",
   "summary": "Déclenche une action ou navigue vers une page.",
+  "keywords": ["bouton", "action", "cta", "lien"],
   "props": [
     {
       "name": "intent",

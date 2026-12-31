@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "navigation",
   "summary": "Choisit une date parmi quelques dates voisines, visibles ensemble.",
+  "keywords": ["jours", "semaine", "créneau"],
   "tokens": [
     "--rt-tab-bar-control-border-width-item-md",
     "--rt-tab-bar-control-gap-icon-md",

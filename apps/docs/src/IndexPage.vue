@@ -73,7 +73,8 @@ const previews = new Map(
       <div class="catalog-grid">
         <a v-for="item in list" :key="item.id" :href="`#/${item.id}`" class="catalog-card">
           <div class="catalog-card__preview">
-            <div class="catalog-card__inert">
+            <!-- Une miniature se regarde : `inert` la sort de la tabulation et du nom du lien. -->
+            <div class="catalog-card__inert" inert>
               <FitPreview :max-height="80">
                 <div
                   class="demo-inline"

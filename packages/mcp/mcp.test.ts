@@ -174,6 +174,31 @@ describe("lectures du catalogue", () => {
     expect(found("bouton")).toContain("button")
   })
 
+  it("comprend les mots de l'équipe", () => {
+    const first = (query: string) => listComponents(catalog, { query }).components[0]?.name
+    expect(first("modale")).toBe("drawer")
+    expect(first("boîte de dialogue")).toBe("drawer")
+    expect(first("les onglets")).toBe("tab-bar")
+    expect(first("cases à cocher")).toBe("checkbox")
+    expect(first("infobulle")).toBe("tooltip")
+    for (const query of ["texte", "bordures", "fond", "ombre", "espacement", "marge", "arrondi"])
+      expect(getTokens(catalog, { query }).count, query).toBeGreaterThan(0)
+    const names = (query: string) =>
+      getTokens(catalog, { query, limit: 400 }).tokens.map((t: { name: string }) => t.name)
+    expect(names("fond").some((name: string) => /on-surface/.test(name))).toBe(false)
+    expect(names("couleur du texte").every((name: string) => /on-surface/.test(name))).toBe(true)
+    expect(getTokens(catalog, { query: "fond" }).tokens[0].tier).toBe("semantic")
+  })
+
+  it("dit ce qui n'existe pas encore au lieu de rendre un composant sans rapport", () => {
+    const field = listComponents(catalog, { query: "champ texte" })
+    expect(field.components).toEqual([])
+    expect(field.missing?.[0].need).toBe("champ de saisie")
+    expect(field.available).toContain("button")
+    expect(listComponents(catalog, { query: "zzz" }).note).toContain("zzz")
+    expect(getTokens(catalog, { query: "zzz" }).note).toContain("Ne pas inventer")
+  })
+
   it("get_component accepte toutes les formes du nom", () => {
     for (const name of ["tab-bar", "TabBar", "tabbar"])
       expect(getComponent(catalog, name).name).toBe("tab-bar")

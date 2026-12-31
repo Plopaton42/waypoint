@@ -26,6 +26,10 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
+      # Les packages en archives, installés dans un projet vide, puis la page ouverte dans Chromium :
+      # accessibilité, focus et clavier.
+      - run: npm install --global playwright@1.63.0 && playwright install --with-deps chromium
+      - run: NODE_PATH="$(npm root --global)" pnpm check:install --page
 
   # Publie la vitrine sur GitHub Pages : à la racine pour main, sous /pr-<numéro>/ pour une PR.
   docs:
