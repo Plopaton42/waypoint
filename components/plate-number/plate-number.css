@@ -1,0 +1,58 @@
+@layer rt.components {
+  .rt-plate-number {
+    --_height: var(--rt-dimension-height-content-h-28);
+
+    display: inline-flex;
+    overflow: hidden;
+    flex: none;
+    box-sizing: border-box;
+    height: var(--_height);
+    align-items: center;
+    border: var(--rt-dimension-stroke-1) solid var(--rt-color-scene-default-border-strong);
+    border-radius: var(--rt-dimension-radius-6);
+    background-color: var(--rt-color-scene-default-surface);
+    color: var(--rt-color-scene-default-on-surface);
+    font: var(--rt-text-body-700-body-small);
+    white-space: nowrap;
+  }
+
+  .rt-plate-number--md {
+    --_height: var(--rt-dimension-height-content-h-36);
+
+    font: var(--rt-text-body-700-body-large);
+  }
+
+  /* La bande européenne à gauche, le liseré à droite. */
+  .rt-plate-number::before,
+  .rt-plate-number::after {
+    align-self: stretch;
+    background-color: var(--rt-color-action-primary-surface);
+    content: "";
+  }
+
+  .rt-plate-number::before {
+    display: grid;
+    width: var(--rt-dimension-padding-x-16);
+    color: var(--rt-color-action-primary-on-surface);
+    content: "F" / "";
+    font: var(--rt-text-caption-700-caption-medium);
+    place-items: center;
+  }
+
+  .rt-plate-number::after {
+    width: var(--rt-dimension-padding-x-8);
+  }
+
+  .rt-plate-number__value {
+    padding-inline: var(--rt-dimension-padding-x-8);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rt-plate-number__spoken {
+    position: absolute;
+    overflow: hidden;
+    width: var(--rt-dimension-stroke-1);
+    height: var(--rt-dimension-stroke-1);
+    clip-path: inset(50%);
+  }
+}

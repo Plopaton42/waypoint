@@ -1,0 +1,95 @@
+@layer rt.components {
+  .rt-counter {
+    --_size: var(--rt-dimension-height-content-h-40);
+
+    display: inline-grid;
+    box-sizing: border-box;
+    width: max-content;
+    border: var(--rt-dimension-stroke-1) solid var(--rt-color-action-outlined-border);
+    border-radius: var(--rt-dimension-radius-12);
+    background-color: var(--rt-color-scene-default-surface-alt);
+    color: var(--rt-color-scene-default-on-surface);
+    grid-template-columns: var(--_size) var(--_size) var(--_size);
+  }
+
+  .rt-counter--sm {
+    --_size: var(--rt-dimension-height-content-h-32);
+  }
+
+  .rt-counter--lg {
+    --_size: var(--rt-dimension-height-content-h-48);
+  }
+
+  .rt-counter:focus-within,
+  .rt-counter[data-rt-state="focus"] {
+    /* L'ombre disparaît en couleurs forcées : ce contour y prend le relais. */
+    outline: var(--rt-dimension-stroke-2) solid transparent;
+    box-shadow: var(--rt-effect-focus-md);
+  }
+
+  .rt-counter__button {
+    display: inline-flex;
+    height: var(--_size);
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--rt-dimension-radius-10);
+    background: none;
+    color: var(--rt-color-action-ghost-on-surface);
+    cursor: pointer;
+    transition:
+      background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      transform var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
+  }
+
+  .rt-counter__button:hover,
+  .rt-counter[data-rt-state="hover"] .rt-counter__button:last-child {
+    background-color: var(--rt-color-action-ghost-surface-hover);
+  }
+
+  .rt-counter__button:active {
+    transform: scale(var(--rt-motion-scale-press));
+    transition-duration: var(--rt-motion-duration-150);
+  }
+
+  .rt-counter__button:disabled {
+    background: none;
+    color: var(--rt-color-scene-default-on-surface-disabled);
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .rt-counter__icon {
+    width: var(--rt-dimension-icon-size-16);
+    height: var(--rt-dimension-icon-size-16);
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-width: 2;
+  }
+
+  .rt-counter__input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: var(--_size);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: var(--rt-text-body-700-body-medium);
+    outline: none;
+    text-align: center;
+  }
+
+  .rt-counter__input:disabled {
+    color: var(--rt-color-scene-default-on-surface-disabled);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rt-counter__button {
+      transition: none;
+    }
+  }
+}

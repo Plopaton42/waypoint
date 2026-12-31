@@ -1,7 +1,15 @@
 <script setup lang="ts">
 import { ChevronRight } from "lucide-vue-next"
-import { computed, onBeforeUnmount, onMounted, ref } from "vue"
+import {
+  computed,
+  defineAsyncComponent,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  type Component,
+} from "vue"
 import ComponentPage from "./ComponentPage.vue"
+import Site from "../../../composition/site/Site.vue"
 import IndexPage from "./IndexPage.vue"
 import IconsPage from "./pages/IconsPage.vue"
 import TokensPage from "./pages/TokensPage.vue"
@@ -18,6 +26,14 @@ const sync = () => {
 onMounted(() => window.addEventListener("hashchange", sync))
 onBeforeUnmount(() => window.removeEventListener("hashchange", sync))
 const current = computed(() => entries.find((entry) => entry.contract.name === route.value))
+// Chargé à part : ses styles ne doivent pas atteindre le site.
+const YellowShop = defineAsyncComponent(
+  () => import("../../../composition/screens/tire-shop/YellowShop.vue"),
+)
+const shops: Record<string, Component> = {
+  "pneus/jaune": YellowShop,
+}
+const shop = computed(() => (/^boutique(\/|$)/.test(route.value) ? Site : shops[route.value]))
 const go = (id: string) => {
   query.value = ""
   window.location.hash = `#/${id}`
@@ -25,7 +41,9 @@ const go = (id: string) => {
 </script>
 
 <template>
-  <div class="dev-shell">
+  <!-- #/boutique : le site en six pages. #/pneus/jaune : l'essai précédent. -->
+  <component :is="shop" v-if="shop" />
+  <div v-else class="dev-shell">
     <header class="dev-header">
       <div class="dev-header__inner">
         <a href="#/" class="dev-brand" aria-label="Roadtrip, bibliothèque de composants">

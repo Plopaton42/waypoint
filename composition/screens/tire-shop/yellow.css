@@ -1,0 +1,231 @@
+/* « Jaune » : l'aplat Norauto porte l'accroche et la roue, le reste de la page se tait. */
+.yellow__hero {
+  overflow: hidden;
+  background: var(--sun);
+}
+.yellow__hero > div {
+  position: relative;
+  height: 440px;
+}
+.yellow__hero h1 {
+  margin-top: 40px;
+  font-size: clamp(52px, 6.2vw, 88px);
+  letter-spacing: -0.055em;
+  line-height: 1.06;
+}
+.yellow__hero h1 + p {
+  margin: 20px 0 18px;
+  font-size: 18px;
+}
+.yellow__hero img {
+  position: absolute;
+  top: -70px;
+  right: -230px;
+  width: 940px;
+  mask:
+    linear-gradient(90deg, transparent, #000 12% 86%, transparent),
+    linear-gradient(#000 84%, transparent 94%);
+  mask-composite: intersect;
+  height: auto;
+  pointer-events: none;
+}
+.yellow__list {
+  padding-top: 56px;
+}
+.yellow__bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.yellow__bar h2 {
+  margin-right: auto;
+  font-size: 32px;
+  letter-spacing: -0.035em;
+}
+.yellow__grid {
+  display: grid;
+  padding-block: 28px 96px !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px 16px;
+}
+.ware {
+  position: relative;
+}
+.ware__tile {
+  position: relative;
+  display: grid;
+  height: 440px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: var(--tile);
+  place-items: center;
+}
+.ware__tile > * {
+  grid-area: 1 / 1;
+}
+.ware__tile img {
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+  transition: opacity var(--rt-motion-duration-300);
+}
+.ware__tile img.mirrored {
+  scale: -1 1;
+}
+/* Au survol, le pneu se tourne de face et roule : on voit sa sculpture. */
+.ware__tile .tread {
+  height: 336px;
+  opacity: 0;
+  transition: opacity var(--rt-motion-duration-300);
+}
+.ware:hover .ware__tile img {
+  opacity: 0;
+}
+.ware:hover .ware__tile .tread {
+  opacity: 1;
+}
+.yellow__white {
+  --_surface: var(--card);
+  --_surface-hover: var(--card);
+  --_on-surface: var(--ink);
+}
+.ware__tag {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.ware__tile .rt-button {
+  position: absolute;
+  z-index: 1;
+  right: 12px;
+  bottom: 12px;
+}
+.ware h3 {
+  font-size: 17px;
+  font-weight: 500 !important;
+  letter-spacing: -0.015em;
+}
+.ware h3 a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+.ware__facts svg {
+  margin-right: 3px;
+}
+.ware__facts {
+  margin-top: 4px !important;
+  color: var(--muted);
+}
+.ware__price {
+  display: block;
+  margin-top: 10px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.yellow__four {
+  position: relative;
+  overflow: hidden;
+  padding: 36px;
+  border-radius: 12px;
+  background: var(--sun);
+  grid-area: 2 / 2 / auto / span 2;
+}
+.yellow__four h3 {
+  max-width: 330px;
+  font-size: 40px;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+.yellow__four p {
+  max-width: 260px;
+  margin: 16px 0 24px;
+}
+.yellow__four img {
+  position: absolute;
+  top: 20px;
+  right: -90px;
+  width: 640px;
+  height: auto;
+}
+@media (width < 1240px) {
+  .yellow__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .yellow__four {
+    grid-area: 3 / 1 / auto / span 2;
+    min-height: 260px;
+  }
+  .yellow__hero img {
+    width: 48vw;
+  }
+}
+@media (width < 800px) {
+  .yellow__hero > div {
+    height: 540px;
+  }
+  .yellow__hero h1 {
+    margin-top: 20px;
+    font-size: 56px;
+  }
+  .yellow__hero h1 + p {
+    margin: 16px 0;
+    font-size: 16px;
+  }
+  .yellow__hero img {
+    top: auto;
+    right: -70px;
+    bottom: -56px;
+    width: 350px;
+  }
+  .yellow__list {
+    padding-top: 64px;
+  }
+  .yellow__bar {
+    flex-wrap: wrap;
+  }
+  .yellow__bar h2 {
+    font-size: 26px;
+  }
+  .yellow__bar .price-mode {
+    order: 1;
+    flex: 1 1 100%;
+  }
+  .yellow__grid {
+    gap: 28px 10px;
+  }
+  .ware__tile {
+    height: 230px;
+    border-radius: 16px;
+  }
+  .ware__tile .tread {
+    height: 164px;
+  }
+  .ware__tag {
+    top: 10px;
+    left: 12px;
+  }
+  .ware__tile .rt-button {
+    right: 8px;
+    bottom: 8px;
+  }
+  .yellow__four {
+    padding: 24px;
+  }
+  .yellow__four h3 {
+    max-width: 210px;
+    font-size: 30px;
+  }
+  .yellow__four p {
+    max-width: 190px;
+  }
+  .yellow__four img {
+    top: auto;
+    right: -110px;
+    bottom: -70px;
+    width: 330px;
+  }
+}

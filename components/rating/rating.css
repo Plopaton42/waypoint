@@ -1,0 +1,59 @@
+@layer rt.components {
+  .rt-rating {
+    --_star: var(--rt-dimension-icon-size-14);
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--rt-dimension-gap-6);
+    color: var(--rt-color-scene-default-on-surface);
+    font: var(--rt-text-body-700-body-small);
+    white-space: nowrap;
+  }
+
+  .rt-rating--md {
+    --_star: var(--rt-dimension-icon-size-20);
+
+    font: var(--rt-text-body-700-body-medium);
+  }
+
+  .rt-rating__stars {
+    position: relative;
+    display: inline-flex;
+    color: var(--rt-color-scene-default-border);
+  }
+
+  /* La rangée jaune se pose sur la grise et se coupe au dixième. */
+  .rt-rating__fill {
+    position: absolute;
+    display: flex;
+    overflow: hidden;
+    width: var(--_fill);
+    color: var(--rt-color-action-brand-alt-surface);
+    inset: 0 auto 0 0;
+  }
+
+  .rt-rating__star {
+    flex: none;
+    width: var(--_star);
+    height: var(--_star);
+    fill: currentcolor;
+  }
+
+  .rt-rating__count {
+    color: var(--rt-color-scene-default-on-surface-subtle);
+    font-weight: var(--rt-typography-font-weight-regular);
+  }
+
+  /* Les deux rangées prennent la même couleur : la grise garde son contour seul. */
+  @media (forced-colors: active) {
+    .rt-rating__star {
+      fill: none;
+      stroke: canvastext;
+      stroke-width: 2;
+    }
+
+    .rt-rating__fill .rt-rating__star {
+      fill: canvastext;
+    }
+  }
+}

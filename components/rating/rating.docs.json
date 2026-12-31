@@ -1,0 +1,97 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "tag",
+  "thumbnail": {
+    "props": {
+      "value": 4.4,
+      "count": 52
+    }
+  },
+  "chooser": {
+    "lead": "Une question : l'endroit où la note se lit.",
+    "steps": [
+      {
+        "title": "Où est la note ?",
+        "options": [
+          {
+            "id": "liste",
+            "label": "Dans une liste",
+            "hint": "Une carte produit.",
+            "set": {
+              "size": "sm",
+              "value": 4.4,
+              "count": 52
+            },
+            "why": "« sm » se lit sans passer devant le prix."
+          },
+          {
+            "id": "fiche",
+            "label": "Sur une fiche",
+            "hint": "Sous le titre.",
+            "set": {
+              "size": "md",
+              "value": 4.4,
+              "count": 52
+            },
+            "why": "« md » s'accorde avec le titre."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Dire combien d'avis",
+      "do": {
+        "caption": "Le nombre d'avis donne son poids à la note.",
+        "examples": [
+          {
+            "value": 4.4,
+            "count": 52
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Une note seule : un avis, ou mille ?",
+        "examples": [
+          {
+            "value": 4.4
+          }
+        ]
+      }
+    }
+  ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "tag",
+          "props": {
+            "label": "Sol mouillé A",
+            "intent": "success"
+          },
+          "label": "Un classement officiel"
+        }
+      ]
+    },
+    {
+      "section": "La taille",
+      "vary": "size",
+      "base": {
+        "value": 4.4,
+        "count": 52
+      }
+    }
+  ],
+  "context": {
+    "props": {
+      "value": 4.4,
+      "count": 52
+    }
+  }
+}

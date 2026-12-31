@@ -226,7 +226,7 @@
       "description": "Props du composant. Une prop d'icône vaut true pour afficher une icône de démonstration.",
       "type": "object",
       "additionalProperties": {
-        "type": ["string", "boolean", "number"]
+        "type": ["string", "boolean", "number", "array"]
       }
     },
     "case": {

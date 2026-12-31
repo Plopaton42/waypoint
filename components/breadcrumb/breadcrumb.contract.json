@@ -1,0 +1,76 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "breadcrumb",
+  "title": "Breadcrumb",
+  "status": "draft",
+  "category": "navigation",
+  "summary": "Le chemin depuis l'accueil jusqu'à la page affichée, pour situer et remonter.",
+  "keywords": ["fil d'Ariane", "chemin"],
+  "props": [
+    {
+      "name": "state",
+      "category": "state",
+      "type": "enum",
+      "values": ["default", "hover", "focus"],
+      "default": "default",
+      "platform": "figma",
+      "description": "État à dessiner dans Figma. Dans le code, il vient du navigateur."
+    },
+    {
+      "name": "items",
+      "category": "content",
+      "type": "list",
+      "required": true,
+      "item": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Nom de la page, tel qu'il est écrit dans son titre."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "description": "Adresse de la page. Absente sur la page affichée."
+        }
+      ],
+      "demo": [
+        {
+          "label": "Accueil",
+          "href": "#"
+        },
+        {
+          "label": "Pneus",
+          "href": "#"
+        },
+        {
+          "label": "205/55 R16 91V"
+        }
+      ],
+      "platform": "vue",
+      "description": "Les pages, de l'accueil à la page affichée. La dernière n'a pas de lien."
+    },
+    {
+      "name": "ariaLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "Fil d'Ariane",
+      "platform": "vue",
+      "description": "Nom accessible de la navigation."
+    }
+  ],
+  "a11y": {
+    "element": "nav",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Passe d'une page à la suivante."
+      }
+    ],
+    "rules": [
+      "La liste est ordonnée, la page affichée porte aria-current=page.",
+      "Les séparateurs sont décoratifs : ils ne sont pas lus.",
+      "Chaque lien a une hauteur de cible d'au moins 24 px (WCAG 2.5.8)."
+    ]
+  }
+}

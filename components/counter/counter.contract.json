@@ -1,0 +1,136 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "counter",
+  "title": "Counter",
+  "status": "draft",
+  "category": "form",
+  "summary": "Une petite quantité, réglée au bouton ou au clavier.",
+  "keywords": ["quantité", "stepper", "plus et moins", "nombre"],
+  "props": [
+    {
+      "name": "size",
+      "category": "size",
+      "type": "enum",
+      "values": ["sm", "md", "lg"],
+      "default": "md",
+      "platform": "vue",
+      "description": "`sm` dans une ligne de panier, `lg` à côté d'un bouton d'achat."
+    },
+    {
+      "name": "state",
+      "category": "state",
+      "type": "enum",
+      "values": ["default", "hover", "focus", "disabled"],
+      "default": "default",
+      "platform": "figma",
+      "description": "État à dessiner dans Figma. Dans le code, il vient du navigateur."
+    },
+    {
+      "name": "modelValue",
+      "category": "modifier",
+      "type": "number",
+      "default": 1,
+      "platform": "vue",
+      "description": "Quantité, pilotée en `v-model`."
+    },
+    {
+      "name": "disabled",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Bloque la quantité."
+    },
+    {
+      "name": "min",
+      "category": "behavior",
+      "type": "number",
+      "default": 1,
+      "platform": "vue",
+      "description": "Quantité la plus basse."
+    },
+    {
+      "name": "max",
+      "category": "behavior",
+      "type": "number",
+      "platform": "vue",
+      "description": "Quantité la plus haute."
+    },
+    {
+      "name": "ariaLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "Quantité",
+      "platform": "vue",
+      "description": "Ce qu'on compte, lu avant la quantité."
+    },
+    {
+      "name": "decrementLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "Retirer un",
+      "platform": "vue",
+      "description": "Nom lu du bouton qui retire un."
+    },
+    {
+      "name": "incrementLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "Ajouter un",
+      "platform": "vue",
+      "description": "Nom lu du bouton qui ajoute un."
+    },
+    {
+      "name": "locale",
+      "category": "behavior",
+      "type": "string",
+      "default": "fr-FR",
+      "platform": "vue",
+      "description": "Langue des nombres (balise BCP 47)."
+    }
+  ],
+  "events": [
+    {
+      "name": "update:modelValue",
+      "payload": "number",
+      "description": "Émis quand la quantité change."
+    }
+  ],
+  "a11y": {
+    "element": "div",
+    "role": "group, le champ en role=spinbutton",
+    "keyboard": [
+      {
+        "keys": "Flèche haut, Flèche bas",
+        "action": "Ajoute ou retire un, dans le champ."
+      },
+      {
+        "keys": "Début, Fin",
+        "action": "Va à la plus petite quantité, ou à la plus grande si `max` est défini."
+      },
+      {
+        "keys": "Tab",
+        "action": "Entre dans le champ. Les boutons font la même chose que les flèches et restent hors du parcours."
+      }
+    ],
+    "rules": [
+      "Le champ porte la quantité, ses bornes et le nom de ce qu'on compte.",
+      "À la borne, le bouton concerné est désactivé.",
+      "Chaque bouton fait au moins 24 px de côté (WCAG 2.5.8)."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "hover",
+      "property": "background-color",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "active",
+      "property": "transform",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-bounce"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+@layer rt.components {
+  /* Ce qu'on voit quand il n'y a rien à montrer : ce qui se passe, et quoi faire. */
+  .rt-empty-state {
+    --_title: var(--rt-text-fluid-heading-sm-700-heading-03);
+    --_description: var(--rt-text-body-400-body-medium);
+    --_icon: var(--rt-dimension-height-content-h-40);
+    --_pad: var(--rt-dimension-padding-y-32);
+
+    display: flex;
+    box-sizing: border-box;
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--_pad) 0;
+    color: var(--rt-color-scene-default-on-surface);
+  }
+
+  .rt-empty-state--md {
+    --_title: var(--rt-text-body-700-body-large);
+    --_description: var(--rt-text-body-400-body-small);
+    --_icon: var(--rt-dimension-height-content-h-28);
+    --_pad: var(--rt-dimension-padding-y-16);
+  }
+
+  .rt-empty-state__media {
+    max-width: 100%;
+    margin-bottom: var(--rt-dimension-gap-24);
+    animation: rt-empty-state-enter var(--rt-motion-duration-450) var(--rt-motion-easing-bounce);
+  }
+
+  .rt-empty-state__icon {
+    display: block;
+    width: var(--_icon);
+    height: var(--_icon);
+    color: var(--rt-color-action-secondary-on-surface);
+  }
+
+  .rt-empty-state__text {
+    display: grid;
+    gap: var(--rt-dimension-gap-8);
+  }
+
+  .rt-empty-state__title {
+    margin: 0;
+    font: var(--_title);
+    text-wrap: balance;
+  }
+
+  .rt-empty-state__description {
+    max-width: 48ch;
+    margin: 0;
+    color: var(--rt-color-scene-default-on-surface-subtle);
+    font: var(--_description);
+    text-wrap: pretty;
+  }
+
+  .rt-empty-state__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--rt-dimension-gap-8);
+    margin-top: var(--rt-dimension-gap-20);
+  }
+
+  @keyframes rt-empty-state-enter {
+    from {
+      transform: translateY(var(--rt-dimension-gap-16));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rt-empty-state__media {
+      animation: none;
+    }
+  }
+}

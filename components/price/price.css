@@ -1,0 +1,89 @@
+@layer rt.components {
+  .rt-price {
+    --_font: var(--rt-text-fluid-sub-heading-sm-700-sub-heading-large);
+
+    display: inline-grid;
+    align-items: baseline;
+    color: var(--rt-color-scene-ambient-on-surface);
+    font: var(--rt-text-body-400-body-small);
+    gap: 0 var(--rt-dimension-gap-8);
+    grid-template-columns: auto 1fr;
+  }
+
+  .rt-price--sm {
+    --_font: var(--rt-text-body-700-body-medium);
+  }
+
+  .rt-price--lg {
+    --_font: var(--rt-text-fluid-heading-sm-700-heading-02);
+  }
+
+  .rt-price--xl {
+    --_font: var(--rt-text-fluid-heading-xl-700-heading-02);
+  }
+
+  .rt-price__previous {
+    display: inline-flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: var(--rt-dimension-gap-8);
+  }
+
+  .rt-price__old {
+    color: var(--rt-color-scene-default-on-surface-subtle);
+    text-decoration: line-through;
+  }
+
+  .rt-price__drop {
+    padding: 0 var(--rt-dimension-padding-x-6);
+    border-radius: var(--rt-dimension-radius-6);
+    background-color: var(--rt-color-feedback-red-surface-alt);
+    color: var(--rt-color-feedback-red-on-surface-alt);
+    font: var(--rt-text-caption-700-caption-medium);
+  }
+
+  .rt-price__amount {
+    display: inline-flex;
+    font: var(--_font);
+    white-space: pre;
+  }
+
+  .rt-price__label {
+    color: var(--rt-color-scene-ambient-on-surface-subtle);
+  }
+
+  .rt-price__spoken {
+    position: absolute;
+    overflow: hidden;
+    width: var(--rt-dimension-stroke-1);
+    height: var(--rt-dimension-stroke-1);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* La largeur d'une colonne est celle du chiffre affiché : pas de blanc autour d'un 1. */
+  .rt-price__digit {
+    position: relative;
+    display: inline-block;
+    overflow: visible clip;
+  }
+
+  .rt-price__width {
+    visibility: hidden;
+  }
+
+  .rt-price__column {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    inset: 0 auto auto 0;
+    transform: translateY(calc(var(--_digit) * -10%));
+    transition: transform var(--rt-motion-duration-450) var(--rt-motion-easing-standard);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rt-price__column {
+      transition: none;
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "rating",
+  "title": "Rating",
+  "status": "draft",
+  "category": "display",
+  "summary": "La note moyenne d'un produit et le nombre d'avis qui la portent.",
+  "keywords": ["note", "avis", "étoiles"],
+  "props": [
+    {
+      "name": "size",
+      "category": "size",
+      "type": "enum",
+      "values": ["sm", "md"],
+      "default": "sm",
+      "platform": "vue",
+      "description": "`sm` dans une liste, `md` sous un titre de fiche."
+    },
+    {
+      "name": "value",
+      "category": "content",
+      "type": "number",
+      "required": true,
+      "example": 4.4,
+      "platform": "vue",
+      "description": "Note moyenne, de 0 à 5. Les étoiles se remplissent au dixième."
+    },
+    {
+      "name": "count",
+      "category": "content",
+      "type": "number",
+      "platform": "vue",
+      "description": "Nombre d'avis, écrit après la note."
+    },
+    {
+      "name": "ariaLabel",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Remplace le texte lu, « Note : 4,4 sur 5, 52 avis » par défaut."
+    },
+    {
+      "name": "reviewsLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "avis",
+      "platform": "vue",
+      "description": "Mot écrit après le nombre d'avis."
+    },
+    {
+      "name": "locale",
+      "category": "behavior",
+      "type": "string",
+      "default": "fr-FR",
+      "platform": "vue",
+      "description": "Langue des nombres (balise BCP 47)."
+    }
+  ],
+  "a11y": {
+    "element": "span",
+    "role": "img",
+    "keyboard": [],
+    "rules": [
+      "La note est lue en une phrase : « Note : 4,4 sur 5, 52 avis ».",
+      "La valeur est toujours écrite : les étoiles seules n'atteignent pas 3:1 (WCAG 1.4.11).",
+      "Le composant ne se clique pas : un lien vers les avis se pose à côté."
+    ]
+  }
+}

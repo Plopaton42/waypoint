@@ -1,0 +1,96 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "chevrons-up-down",
+  "thumbnail": {
+    "props": {
+      "modelValue": 2
+    }
+  },
+  "chooser": {
+    "lead": "Une question : ce qui l'entoure.",
+    "steps": [
+      {
+        "title": "Où est le compteur ?",
+        "options": [
+          {
+            "id": "panier",
+            "label": "Dans une ligne",
+            "hint": "Un article du panier.",
+            "set": {
+              "size": "sm"
+            },
+            "why": "« sm » garde la ligne compacte."
+          },
+          {
+            "id": "carte",
+            "label": "Dans une carte",
+            "hint": "Un choix parmi d'autres.",
+            "set": {
+              "size": "md"
+            },
+            "why": "« md » est la taille courante."
+          },
+          {
+            "id": "achat",
+            "label": "Près du bouton d'achat",
+            "hint": "Une fiche produit.",
+            "set": {
+              "size": "lg"
+            },
+            "why": "« lg » a la hauteur du bouton."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Nommer ce qu'on compte",
+      "do": {
+        "caption": "Le nom dit de quoi il s'agit.",
+        "examples": [
+          {
+            "ariaLabel": "Nombre de pneus",
+            "modelValue": 4
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Sans borne haute, rien n'arrête à mille.",
+        "examples": [
+          {
+            "modelValue": 1000
+          }
+        ]
+      }
+    }
+  ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "text-field",
+          "props": {
+            "label": "Kilométrage",
+            "suffix": "km"
+          },
+          "label": "Un nombre qu'on tape"
+        }
+      ]
+    },
+    {
+      "section": "La taille",
+      "vary": "size"
+    }
+  ],
+  "context": {
+    "props": {
+      "modelValue": 2
+    }
+  }
+}
