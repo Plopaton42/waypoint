@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ChevronRight } from "lucide-vue-next"
-import { computed, onBeforeUnmount, onMounted, ref } from "vue"
+import { computed, onBeforeUnmount, onMounted, ref, type Component } from "vue"
 import ComponentPage from "./ComponentPage.vue"
-import TireList from "../../../composition/screens/tire-list/TireList.vue"
+import NightShop from "../../../composition/screens/tire-shop/NightShop.vue"
+import YellowShop from "../../../composition/screens/tire-shop/YellowShop.vue"
 import IndexPage from "./IndexPage.vue"
 import IconsPage from "./pages/IconsPage.vue"
 import TokensPage from "./pages/TokensPage.vue"
@@ -19,12 +20,11 @@ const sync = () => {
 onMounted(() => window.addEventListener("hashchange", sync))
 onBeforeUnmount(() => window.removeEventListener("hashchange", sync))
 const current = computed(() => entries.find((entry) => entry.contract.name === route.value))
-const looks: Record<string, "photo" | "bleu" | "lignes"> = {
-  pneus: "photo",
-  "pneus/bleu": "bleu",
-  "pneus/lignes": "lignes",
+const shops: Record<string, Component> = {
+  "pneus/jaune": YellowShop,
+  "pneus/nuit": NightShop,
 }
-const look = computed(() => looks[route.value])
+const shop = computed(() => shops[route.value])
 const go = (id: string) => {
   query.value = ""
   window.location.hash = `#/${id}`
@@ -32,8 +32,8 @@ const go = (id: string) => {
 </script>
 
 <template>
-  <!-- Trois directions à comparer : #/pneus, #/pneus/bleu, #/pneus/lignes. -->
-  <TireList v-if="look" :key="look" :look="look" />
+  <!-- Essais à comparer : #/pneus/nuit et #/pneus/jaune. -->
+  <component :is="shop" v-if="shop" />
   <div v-else class="dev-shell">
     <header class="dev-header">
       <div class="dev-header__inner">

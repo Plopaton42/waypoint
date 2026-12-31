@@ -1,0 +1,139 @@
+/* Socle commun aux nouveaux essais : bleu foncé sur la seule barre du logo, page blanche, graisses
+   moyennes et approche serrée. */
+.next {
+  --navy: var(--rt-color-norauto-primary-700);
+  --sun: var(--rt-color-norauto-secondary-300);
+  --tile: #f4f4f3;
+
+  /* Les réglages de la liste en gris et bleu nuit : le bleu d'action reste au bouton d'achat. */
+  --rt-toggle-default-surface: var(--rt-color-neutral-200);
+  --rt-toggle-default-surface-hover: var(--rt-color-neutral-300);
+  --rt-toggle-default-border: transparent;
+  --rt-toggle-default-on-surface: transparent;
+  --rt-toggle-active-surface: var(--ink);
+  --rt-toggle-active-surface-hover: var(--navy);
+  --rt-toggle-active-border: transparent;
+  --rt-toggle-active-on-surface: transparent;
+  --rt-filter-select-trigger-default-surface: transparent;
+  --rt-filter-select-trigger-hover-surface: var(--tile);
+  --rt-filter-select-trigger-default-border: var(--line);
+  --rt-filter-select-trigger-hover-border: var(--ink);
+  --rt-filter-select-trigger-default-on-surface: var(--ink);
+  --rt-filter-select-chevron-active-surface: transparent;
+  --rt-tab-bar-control-border-width-item-md: 2px;
+  --rt-button-outlined-border: var(--line);
+  --rt-button-outlined-on-surface: var(--ink);
+
+  background: var(--card);
+  font-size: 15px;
+}
+.next :is(h1, h2, h3, .toolbar__count) {
+  font-weight: 600 !important;
+  text-wrap: balance;
+}
+.next .page-width {
+  max-width: 1360px;
+}
+.next .site-header {
+  top: 0;
+  background: var(--navy);
+  box-shadow: none;
+}
+.next .site-main {
+  height: 72px;
+  color: var(--card);
+}
+.next .site-logo {
+  color: inherit;
+}
+.next .site-search {
+  max-width: 620px;
+}
+.next .site-search .rt-text-field__control {
+  background: var(--card);
+}
+.next .site-tool > span > strong {
+  font-weight: 500;
+}
+.next .site-tool:hover {
+  background: rgb(255 255 255 / 12%);
+}
+.next .site-nav {
+  background: var(--card);
+  box-shadow: 0 1px 0 var(--line);
+}
+.next .site-nav button:not([class]) {
+  color: var(--ink);
+  font-weight: 500;
+}
+.next .site-nav button[aria-current]::after {
+  background: var(--navy);
+}
+.next .crumbs {
+  padding-top: 20px;
+  color: inherit;
+  font-size: 14px;
+}
+/* Une étoile pleine, calée sur la ligne du texte. */
+.next .ware p svg {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  color: var(--ink);
+  vertical-align: -2px;
+}
+.next .ware p svg * {
+  fill: currentcolor;
+}
+.next .price-mode :is(button, button *, label, .rt-switch__label) {
+  font-size: 15px;
+  font-weight: 500;
+}
+.next .rt-filter-select {
+  --_surface: transparent;
+  --_surface-hover: var(--tile);
+  --_border: var(--line);
+  --_border-hover: var(--ink);
+  --_on-surface: var(--ink);
+}
+.next :is(.yellow__bar .rt-button, .rt-filter-select *) {
+  font-weight: 500;
+}
+/* La plaque du véhicule, repère commun avec l'application pro. */
+.plate {
+  display: inline-flex;
+  padding: 4px 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  background: var(--card);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.yellow__car {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.yellow__car a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.next .price-mode {
+  position: static;
+  height: auto;
+  padding: 0;
+  background: none;
+}
+.next .price-mode > span {
+  display: none;
+}
+@media (width < 800px) {
+  .next .site-search--mobile {
+    background: var(--navy);
+  }
+}
+.next button:focus-visible {
+  outline: 3px solid var(--rt-color-action-primary-surface);
+  outline-offset: 2px;
+}

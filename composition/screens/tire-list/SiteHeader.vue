@@ -19,7 +19,6 @@ const Pin = icon("location-pin-garage-norauto")
 const User = icon("people")
 const Cart = icon("shopping-cart")
 const Menu = icon("navigation-menu")
-const Down = icon("chevron-down")
 const Right = icon("chevron-right")
 
 const bar = ref<HTMLElement>()
@@ -51,14 +50,6 @@ const leave = (event: FocusEvent) => {
 
 <template>
   <header class="site-header">
-    <div class="site-top">
-      <ul class="page-width">
-        <li><strong>Montage dès 10,95&nbsp;€ sur les pneus premier prix</strong></li>
-        <li>Livraison et retours gratuits</li>
-        <li>Paiement au retrait</li>
-        <li><a href="#" @click.prevent>Besoin d'aide ?</a></li>
-      </ul>
-    </div>
     <div class="site-main page-width">
       <Drawer v-model:open="burger" title="Menu" side="auto">
         <template #trigger>
@@ -116,7 +107,7 @@ const leave = (event: FocusEvent) => {
             :aria-current="entry.label === 'Pneus' ? 'true' : undefined"
             @click="opened = opened === entry.label ? undefined : entry.label"
           >
-            {{ entry.label }}<Down />
+            {{ entry.label }}
           </button>
           <Transition name="site-mega">
             <div v-if="opened === entry.label" class="site-mega">

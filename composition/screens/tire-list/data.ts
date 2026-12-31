@@ -27,10 +27,12 @@ export type Tire = {
   ev?: boolean
   refurbished?: boolean
   photo: string
+  /** La sculpture, pour la vue de face. */
+  tread: string
 }
 
 const VALUE = "Meilleur rapport qualité / prix"
-const rows: (Omit<Tire, "id" | "index"> & { index?: string })[] = [
+const rows: (Omit<Tire, "id" | "index" | "tread"> & { index?: string })[] = [
   {
     brand: "Norauto",
     model: "4 Seasons 2",
@@ -217,6 +219,7 @@ export const tires: Tire[] = rows.map((row, index) => ({
   index: "91V",
   ...row,
   id: String(index),
+  tread: row.photo,
   photo: photos[`./img/${row.photo}.webp`] ?? "",
 }))
 
