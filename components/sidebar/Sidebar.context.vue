@@ -66,7 +66,7 @@ const day: Row[] = [
   ["10:00", "Quatre pneus hiver", "Kangoo", "JK-789-LM", "Attend une pièce", "warning"],
   ["11:15", "Batterie", "C3", "NP-012-QR", "En cours", "info"],
   ["13:30", "Géométrie", "Golf 7", "ST-345-UV", "À venir", "default"],
-  ["14:15", "Révision complète", "Duster", "WX-678-YZ", "À venir", "default"],
+  ["14:15", "Révision", "Duster", "WX-678-YZ", "À venir", "default"],
   ["15:30", "Climatisation", "Yaris", "BC-901-DE", "À venir", "default"],
 ]
 // Chaque page a son contenu : la navigation se juge en changeant de page.
@@ -101,7 +101,7 @@ const pages: Record<string, { action: string; rows: Row[] }> = {
       ["320 €", "Quatre pneus hiver", "Kangoo", "JK-789-LM", "Accepté", "success"],
       ["185 €", "Plaquettes et disques", "Peugeot 308", "EF-456-GH", "Accepté", "success"],
       ["96 €", "Batterie", "C3", "NP-012-QR", "Envoyé", "info"],
-      ["240 €", "Révision complète", "Duster", "WX-678-YZ", "Envoyé", "info"],
+      ["240 €", "Révision", "Duster", "WX-678-YZ", "Envoyé", "info"],
       ["78 €", "Climatisation", "Yaris", "BC-901-DE", "À relancer", "warning"],
     ],
   },
@@ -143,7 +143,7 @@ const current = computed(() => pages[page.value] ?? pages["2"]!)
           <div>
             <strong>{{ title }}</strong><small>{{ detail }}</small>
           </div>
-          <Tag variant="outlined" size="sm" :label="plate" />
+          <span class="sidebar-scene__plate">{{ plate }}</span>
           <span class="sidebar-scene__status"
             ><Tag :intent="intent" size="sm" :label="status"
           /></span>
@@ -192,8 +192,15 @@ const current = computed(() => pages[page.value] ?? pages["2"]!)
 .sidebar-scene__lead {
   width: 44px;
 }
+.sidebar-scene__plate {
+  padding: 2px 8px;
+  border: 1px solid var(--rt-color-scene-ambient-border-subtle);
+  border-radius: 6px;
+  font: var(--rt-text-body-400-body-small);
+}
 .sidebar-scene__status {
   display: flex;
+  justify-content: flex-end;
   width: 120px;
 }
 .sidebar-scene__page ul {
