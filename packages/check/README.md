@@ -27,5 +27,6 @@ Une largeur, une hauteur ou une position en dur donne un avis : la mise en page 
 - Un rendu écrit en JSX ou avec `h()`, un nom de composant calculé, une valeur de prop connue seulement à l'exécution.
 - Un template Pug, un style Sass indenté ou Stylus : la commande donne un avis « non contrôlé ».
 - Une page qui demande une connexion, le contenu d'une iframe, et ce qui suit le 150e élément au clavier.
+- Un focus invisible sur une page qui bouge seule (vidéo, lecteur audio, carrousel) : l'écran change, donc le focus paraît visible.
 
 Un contrôle automatique d'accessibilité ne remplace pas un essai au clavier et au lecteur d'écran.

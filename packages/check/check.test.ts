@@ -66,6 +66,9 @@ describe("contrôle du style", () => {
     ],
     ["a.css", ".sr-only { margin: -1px }"],
     ["a.css", ".a { color: rgb(from var(--rt-color-scene-default-on-surface) r g b / 50%) }"],
+    ["a.scss", "$c: (white: var(--rt-color-scene-default-surface), red: $r);"],
+    ["a.scss", ".a { color: map.get($couleurs, red) }"],
+    ["a.css", ":root { --police: Snow; --theme: linen }"],
     ["a.scss", ".a { gap: var(--rt-dimension-gap-#{$i}); &:hover { opacity: 0.5 } }"],
     ["a.ts", "const c = (i: string) => `var(--rt-color-action-${i}-surface)`"],
     ["a.ts", "// Ancien nom : var(--rt-ancien-token)"],
@@ -93,6 +96,10 @@ describe("contrôle du style", () => {
     expect(
       levels("duration-[200ms] bg-[rgb(5,86,208)] text-[red] bg-red-500 bg-[var(--rt-color-nope)]"),
     ).toEqual(Array(5).fill("error"))
+    expect(levels("bg-(--rt-color-nope)")).toEqual(["error"])
+    expect(
+      run(`<template><p class="w-[calc(100%-1rem)]" /></template>`).problems[0]?.message,
+    ).not.toContain("-1 *")
     expect(levels("p-4 flex bg-[var(--rt-color-scene-default-surface)] [&>p]:block")).toEqual([])
   })
 

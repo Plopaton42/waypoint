@@ -14,7 +14,8 @@ const COLOR_FUNCTION = /^(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch|color)$/i
 const DIMENSION = /(?<![\w.#$@-])-?\d*\.?\d+(?:px|rem|em)\b/g
 const DURATION = /(?<![\w.#$@-])\d*\.?\d+m?s\b/g
 /** Propriétés, et variables, où un mot seul peut être une couleur : `color: white`. */
-const COLORED = /color|background|border|outline|shadow|^fill$|^stroke$|^text-decoration$|^[-$@]/
+const COLORED =
+  /colou?r|couleur|background|border|outline|shadow|surface|^fill$|^stroke$|^text-decoration$|^[-$@].*(?:bg|fond|text)/
 const NAMED = new Set(
   (
     "aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet " +
@@ -188,10 +189,12 @@ export function checkDeclaration(property, value, line, catalog) {
         .filter(Boolean)
         .join(" "),
     })
-  valueParser(value).walk((node) => {
+  valueParser(value).walk((node, index, siblings) => {
     if (node.type === "function") {
       const name = node.value.toLowerCase()
       if (name === "url") return false
+      // Les arguments de `map.get($couleurs, red)` sont des clés, pas des valeurs.
+      if (/^(?:map-\w+|\w+\.[\w-]+)$/.test(name)) return false
       const text = valueParser.stringify(node)
       // `rgb(from var(--rt-x) r g b / 50%)` dérive d'un token : ce n'est pas une valeur en dur.
       if (COLOR_FUNCTION.test(name)) {
@@ -205,9 +208,13 @@ export function checkDeclaration(property, value, line, catalog) {
       return
     }
     if (node.type !== "word" || node.value.startsWith("--")) return
+    const next = siblings[index + 1]
+    if (next?.type === "div" && next.value === ":") return
     if (HEX.test(node.value) || (COLORED.test(property) && NAMED.has(node.value.toLowerCase())))
       add(node.value, "couleur")
-    for (const [found] of node.value.matchAll(DIMENSION)) {
+    for (const { 0: match, index: at } of node.value.matchAll(DIMENSION)) {
+      // Dans `calc(100%-1rem)`, le tiret retire : ce n'est pas le signe de la valeur.
+      const found = at > 0 ? match.replace(/^-/, "") : match
       // `margin: -1px` est l'écriture consacrée d'un texte réservé aux lecteurs d'écran.
       if (parseFloat(found) !== 0 && !(property === "margin" && found === "-1px"))
         add(found, "dimension")
@@ -307,6 +314,9 @@ export function checkTailwind(classes, line, catalog) {
         message: `Classe ${prefix}-[${raw}], ${problem.message}`,
       })
   }
+  // `bg-(--rt-x)` est l'écriture courte de `bg-[var(--rt-x)]`.
+  for (const [, name = ""] of classes.matchAll(/-\((--rt-[\w-]+)\)/g))
+    problems.push(...checkTokens(`var(${name})`, catalog, line))
   for (const [found] of classes.matchAll(
     /(?<![\w-])(?:bg|text|border|ring|outline|fill|stroke|from|via|to|divide|shadow)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|[1-9]00|950)\b/g,
   ))

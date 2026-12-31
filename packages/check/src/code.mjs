@@ -221,7 +221,12 @@ function walk(node, find, catalog, problems) {
       if (name === "class") add(checkTailwind(text, line, catalog))
       if (name !== "style") continue
       if (attribute.type === 6) {
-        add(checkStyle(text, catalog, line))
+        // Un style en ligne inachevé ne s'applique pas : il ne mérite qu'un avis.
+        add(
+          checkStyle(text, catalog, line).map((problem) =>
+            problem.rule === "lecture" ? { ...problem, level: "warning" } : problem,
+          ),
+        )
         continue
       }
       add(checkTokens(text, catalog, line))

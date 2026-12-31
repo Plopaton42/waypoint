@@ -13,6 +13,7 @@ const SIZES = [
   { width: 1366, height: 768 },
 ]
 const TABS = 150
+const INNER_STOPS = 20
 
 /** @param {string} cwd */
 async function launch(cwd) {
@@ -37,6 +38,8 @@ async function launch(cwd) {
  * @param {(rule: string, message: string, level?: "error" | "warning") => void} report
  */
 async function checkFocus(page, report) {
+  // Pendant un défilement fluide, deux photos diffèrent toujours : le focus paraîtrait visible.
+  await page.addStyleTag({ content: "*{scroll-behavior:auto!important}" })
   await page.evaluate(() => {
     const own = /** @type {any} */ (window)
     // Repart du début du document : un champ autofocus décalerait le parcours.
@@ -54,9 +57,9 @@ async function checkFocus(page, report) {
     }
   })
   const photo = () => page.screenshot({ animations: "disabled", caret: "hide" })
-  for (let i = 0; i < TABS; i++) {
+  const next = async () => {
     await page.keyboard.press("Tab")
-    const step = await page.evaluate(() => {
+    return page.evaluate(() => {
       const own = /** @type {any} */ (window)
       const el = own.waypointFocused()
       if (!el || el === document.body) return { end: true }
@@ -70,6 +73,11 @@ async function checkFocus(page, report) {
       own.waypointSeen.add(el)
       return { name }
     })
+  }
+  for (let i = 0; i < TABS; i++) {
+    let step = await next()
+    // Un champ date ou un lecteur audio a plusieurs arrêts : Tab y passe avant d'en sortir.
+    for (let stop = 0; step.stuck && stop < INNER_STOPS; stop++) step = await next()
     if (step.stuck)
       report(
         "piege-clavier",
