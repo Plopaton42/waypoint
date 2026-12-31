@@ -1,0 +1,172 @@
+@layer rt.components {
+  /* Un message dans la page. La racine est la zone d'annonce, `__reveal` déplie la hauteur, `__box`
+     porte la couleur. */
+  .rt-alert {
+    width: 100%;
+  }
+
+  .rt-alert__reveal {
+    display: grid;
+    grid-template-rows: 1fr;
+  }
+
+  .rt-alert__box {
+    --_accent: var(--rt-color-scene-default-on-surface-subtle);
+    --_surface: var(--rt-color-scene-default-surface-inverse);
+
+    display: flex;
+    box-sizing: border-box;
+    min-height: 0;
+    align-items: flex-start;
+    gap: var(--rt-dimension-gap-12);
+    overflow: hidden;
+    padding: var(--rt-dimension-padding-y-12) var(--rt-dimension-padding-x-12);
+    border: var(--rt-dimension-stroke-1) solid transparent;
+    border-radius: var(--rt-dimension-radius-16);
+    background-color: var(--_surface);
+    color: var(--rt-color-scene-default-on-surface);
+  }
+
+  .rt-alert__box--info {
+    --_accent: var(--rt-color-feedback-blue-on-surface);
+    --_surface: var(--rt-color-feedback-blue-surface);
+  }
+
+  .rt-alert__box--success {
+    --_accent: var(--rt-color-feedback-green-on-surface);
+    --_surface: var(--rt-color-feedback-green-surface);
+  }
+
+  .rt-alert__box--warning {
+    --_accent: var(--rt-color-feedback-orange-on-surface);
+    --_surface: var(--rt-color-feedback-orange-surface);
+  }
+
+  .rt-alert__box--danger {
+    --_accent: var(--rt-color-feedback-red-on-surface);
+    --_surface: var(--rt-color-feedback-red-surface);
+  }
+
+  .rt-alert__box--bordered {
+    border-color: color-mix(in srgb, var(--_accent) 32%, var(--_surface));
+  }
+
+  .rt-alert__icon {
+    flex: none;
+    width: var(--rt-dimension-height-content-h-24);
+    height: var(--rt-dimension-height-content-h-24);
+    color: var(--_accent);
+    stroke-width: var(--rt-dimension-stroke-2);
+  }
+
+  .rt-alert__content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--rt-dimension-gap-12);
+    min-width: 0;
+  }
+
+  /* Sur une ligne assez large, l'action se place en regard du texte ; sinon elle passe dessous. */
+  .rt-alert__text {
+    display: grid;
+    flex: 1 1 36ch;
+    gap: var(--rt-dimension-gap-2);
+    min-width: 0;
+  }
+
+  .rt-alert__title,
+  .rt-alert__description {
+    margin: 0;
+    font: var(--rt-text-body-400-body-medium);
+    overflow-wrap: anywhere;
+  }
+
+  .rt-alert__description {
+    text-wrap: pretty;
+  }
+
+  .rt-alert__title {
+    font: var(--rt-text-body-700-body-medium);
+  }
+
+  .rt-alert__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--rt-dimension-gap-8);
+  }
+
+  .rt-alert__close {
+    display: inline-flex;
+    flex: none;
+    width: var(--rt-dimension-height-content-h-24);
+    height: var(--rt-dimension-height-content-h-24);
+    padding: var(--rt-dimension-padding-x-2);
+    border: 0;
+    border-radius: var(--rt-dimension-radius-8);
+    outline: none;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    transition:
+      background-color var(--rt-motion-duration-150) var(--rt-motion-easing-standard),
+      transform var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
+  }
+
+  .rt-alert__close svg {
+    width: 100%;
+    height: 100%;
+    stroke-width: var(--rt-dimension-stroke-2);
+  }
+
+  .rt-alert__close:hover {
+    background-color: color-mix(in srgb, var(--_accent) 16%, transparent);
+  }
+
+  .rt-alert__close:active {
+    transform: scale(var(--rt-motion-scale-press));
+  }
+
+  .rt-alert__close:focus-visible {
+    box-shadow: var(--rt-effect-focus-md);
+  }
+
+  /* L'alerte prend sa place en se dépliant, puis son pictogramme se trace. */
+  .rt-alert__motion-enter-active,
+  .rt-alert__motion-leave-active {
+    transition:
+      grid-template-rows var(--rt-motion-duration-300) var(--rt-motion-easing-standard),
+      opacity var(--rt-motion-duration-300) var(--rt-motion-easing-standard);
+  }
+
+  .rt-alert__motion-enter-from,
+  .rt-alert__motion-leave-to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  .rt-alert__motion-enter-active .rt-alert__icon path {
+    stroke-dasharray: 1;
+    animation: rt-alert-draw var(--rt-motion-duration-450) var(--rt-motion-easing-standard);
+  }
+
+  @keyframes rt-alert-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rt-alert__motion-enter-active,
+    .rt-alert__motion-leave-active,
+    .rt-alert__close {
+      transition: none;
+    }
+
+    .rt-alert__motion-enter-active .rt-alert__icon path {
+      animation: none;
+    }
+  }
+}

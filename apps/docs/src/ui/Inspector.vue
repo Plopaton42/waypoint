@@ -47,7 +47,13 @@ const collect = () => {
     for (const child of el.children) walk(child, next)
   }
   walk(root, 0)
-  parts.value = found
+  // Rien n'a bougé : on garde la liste. Un rendu réécrit l'attribut `value` d'un champ, ce qui
+  // relancerait la mesure sans fin.
+  const known = parts.value
+  const same =
+    found.length === known.length &&
+    found.every((part, i) => part.el === known[i]?.el && part.id === known[i]?.id)
+  if (!same) parts.value = found
 }
 let previous = 0
 const measure = async () => {
@@ -78,7 +84,13 @@ const measure = async () => {
       h: rect.height,
     })
   }
-  boxes.value = next
+  const same =
+    next.size === boxes.value.size &&
+    [...next].every(([id, box]) => {
+      const old = boxes.value.get(id)
+      return old && old.x === box.x && old.y === box.y && old.w === box.w && old.h === box.h
+    })
+  if (!same) boxes.value = next
 }
 
 // --- Tokens : la règle du CSS du composant qui pose la valeur, variables privées déroulées ----

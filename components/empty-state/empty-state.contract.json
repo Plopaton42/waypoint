@@ -1,0 +1,80 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "empty-state",
+  "title": "EmptyState",
+  "status": "draft",
+  "category": "feedback",
+  "summary": "Ce qu'on voit quand il n'y a rien à montrer : pourquoi c'est vide, et quoi faire.",
+  "props": [
+    {
+      "name": "size",
+      "category": "size",
+      "type": "enum",
+      "values": ["md", "lg"],
+      "default": "lg",
+      "platform": "both",
+      "description": "`lg` occupe un écran ou une grande zone, `md` se glisse dans une carte ou une liste."
+    },
+    {
+      "name": "title",
+      "category": "content",
+      "type": "string",
+      "required": true,
+      "platform": "both",
+      "description": "Le fait, dit simplement.",
+      "example": "Rien de prévu aujourd'hui"
+    },
+    {
+      "name": "description",
+      "category": "content",
+      "type": "string",
+      "platform": "both",
+      "description": "Pourquoi c'est vide, ou ce qui va remplir cette zone.",
+      "example": "Le prochain est demain à 9 h 30, une vidange sur une Peugeot 208."
+    },
+    {
+      "name": "leadingIcon",
+      "category": "content",
+      "type": "component",
+      "platform": "both",
+      "description": "Icône au-dessus du titre. Le slot `media` la remplace."
+    },
+    {
+      "name": "level",
+      "category": "behavior",
+      "type": "number",
+      "default": 2,
+      "platform": "vue",
+      "description": "Niveau du titre, de 1 à 6."
+    }
+  ],
+  "slots": [
+    {
+      "name": "media",
+      "description": "Un dessin utile à la place de l'icône : le contenu attendu, en exemple."
+    },
+    {
+      "name": "actions",
+      "description": "L'action qui remplit la zone, et au besoin une seconde.",
+      "demo": ["trigger", "empty"]
+    }
+  ],
+  "a11y": {
+    "element": "div",
+    "keyboard": [],
+    "rules": [
+      "Le titre est un vrai titre, au niveau que la page demande (WCAG 1.3.1).",
+      "L'icône est décorative et masquée aux lecteurs d'écran.",
+      "Quand une recherche ou un filtre vide la liste, l'application l'annonce dans sa propre zone status : le composant ne sait pas ce qui a changé (WCAG 4.1.3).",
+      "L'animation est coupée quand la personne demande moins de mouvement (prefers-reduced-motion)."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "arrivée",
+      "property": "le dessin monte de 16 px",
+      "duration": "--rt-motion-duration-450",
+      "easing": "--rt-motion-easing-bounce"
+    }
+  ]
+}

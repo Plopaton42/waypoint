@@ -1,0 +1,176 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "text-field",
+  "title": "TextField",
+  "status": "draft",
+  "category": "form",
+  "summary": "Champ de saisie d'une ligne : un libellé, une aide, une valeur, et une erreur qui dit comment la corriger.",
+  "props": [
+    {
+      "name": "size",
+      "category": "size",
+      "type": "enum",
+      "values": ["md", "lg"],
+      "default": "lg",
+      "platform": "both",
+      "description": "Hauteur du champ : 44 px pour un outil dense, 56 px, la taille de base."
+    },
+    {
+      "name": "modelValue",
+      "category": "modifier",
+      "type": "string",
+      "default": "",
+      "platform": "vue",
+      "description": "Valeur du champ, avec `v-model`."
+    },
+    {
+      "name": "disabled",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Désactive le champ : sa valeur ne part pas avec le formulaire."
+    },
+    {
+      "name": "readonly",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "description": "Valeur qui se lit et se copie, sans se modifier."
+    },
+    {
+      "name": "invalid",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "description": "Valeur refusée. À poser avec `errorMessage`."
+    },
+    {
+      "name": "required",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "vue",
+      "description": "Champ obligatoire, pour le navigateur et les lecteurs d'écran."
+    },
+    {
+      "name": "label",
+      "category": "content",
+      "type": "string",
+      "platform": "both",
+      "description": "Nom du champ, toujours visible.",
+      "example": "Immatriculation"
+    },
+    {
+      "name": "description",
+      "category": "content",
+      "type": "string",
+      "platform": "both",
+      "description": "Aide sous le libellé : le format attendu, où trouver l'information.",
+      "example": "Sur la carte grise, case A."
+    },
+    {
+      "name": "errorMessage",
+      "category": "content",
+      "type": "string",
+      "platform": "both",
+      "description": "Ce qui ne va pas et comment le corriger. Visible avec `invalid`.",
+      "example": "Il manque deux lettres, par exemple AB-123-CD."
+    },
+    {
+      "name": "placeholder",
+      "category": "content",
+      "type": "string",
+      "platform": "both",
+      "description": "Exemple de valeur. Ne remplace jamais le libellé."
+    },
+    {
+      "name": "leadingIcon",
+      "category": "content",
+      "type": "component",
+      "platform": "both",
+      "description": "Icône décorative dans le champ, avant la valeur."
+    },
+    {
+      "name": "suffix",
+      "category": "content",
+      "type": "string",
+      "platform": "both",
+      "description": "Unité après la valeur : « km », « € »."
+    },
+    {
+      "name": "type",
+      "category": "behavior",
+      "type": "enum",
+      "values": ["text", "email", "tel", "password", "search", "url"],
+      "default": "text",
+      "platform": "vue",
+      "description": "Type de l'`input`. `password` ajoute le bouton qui affiche la valeur."
+    },
+    {
+      "name": "ariaLabel",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Nom du champ quand le libellé n'est pas affiché."
+    },
+    {
+      "name": "revealLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "Afficher le mot de passe",
+      "platform": "vue",
+      "description": "Nom du bouton qui affiche le mot de passe."
+    }
+  ],
+  "events": [
+    {
+      "name": "update:modelValue",
+      "payload": "string",
+      "description": "Émis à chaque frappe."
+    }
+  ],
+  "a11y": {
+    "element": "input dans un div",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Donne le focus au champ, puis au bouton qui affiche le mot de passe."
+      },
+      {
+        "keys": "Entrée, Espace",
+        "action": "Affiche ou masque le mot de passe quand son bouton a le focus."
+      }
+    ],
+    "rules": [
+      "Le libellé est un vrai label relié au champ, visible en permanence (WCAG 1.3.1, 3.3.2).",
+      "L'aide et l'erreur sont reliées au champ (aria-describedby) et l'erreur s'annonce quand elle arrive (WCAG 3.3.1, 4.1.3).",
+      "Les attributs HTML posés sur le composant vont à l'input : autocomplete, inputmode, name, maxlength (WCAG 1.3.5).",
+      "L'erreur se lit dans son texte, pas dans la seule couleur du contour (WCAG 1.4.1).",
+      "Le contour au repos reste sous 3:1, comme les autres contrôles : à régler avec le token de contour (WCAG 1.4.11).",
+      "L'animation est coupée quand la personne demande moins de mouvement (prefers-reduced-motion)."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "focus",
+      "property": "contour, fond et anneau",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "arrivée de l'erreur",
+      "property": "hauteur et opacité : le message se déplie",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "affichage du mot de passe",
+      "property": "le trait de l'œil s'efface",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-standard"
+    }
+  ]
+}

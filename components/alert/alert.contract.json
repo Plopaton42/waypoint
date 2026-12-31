@@ -1,0 +1,121 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "alert",
+  "title": "Alert",
+  "status": "draft",
+  "category": "feedback",
+  "summary": "Message dans la page : ce qui se passe, et quoi faire. Il reste là où il s'applique.",
+  "props": [
+    {
+      "name": "intent",
+      "category": "intent",
+      "type": "enum",
+      "values": ["default", "info", "success", "warning", "danger"],
+      "default": "default",
+      "platform": "both",
+      "description": "Sens du message : neutre, information, succès, avertissement, danger. Il choisit la couleur et le pictogramme."
+    },
+    {
+      "name": "bordered",
+      "category": "modifier",
+      "type": "boolean",
+      "default": true,
+      "platform": "both",
+      "description": "Contour dans la teinte du message."
+    },
+    {
+      "name": "showClose",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "description": "Bouton de fermeture. Réservé à un message qu'on peut ignorer."
+    },
+    {
+      "name": "title",
+      "category": "content",
+      "type": "string",
+      "platform": "both",
+      "description": "Le fait, en quelques mots.",
+      "example": "La Clio a 10 min de retard"
+    },
+    {
+      "name": "description",
+      "category": "content",
+      "type": "string",
+      "platform": "both",
+      "description": "Une phrase qui explique ou dit quoi faire.",
+      "example": "La Sandero de 14 h 15 attend le pont 2. Le pont 3 est libre."
+    },
+    {
+      "name": "leadingIcon",
+      "category": "content",
+      "type": "component",
+      "platform": "both",
+      "description": "Remplace le pictogramme choisi par `intent`."
+    },
+    {
+      "name": "open",
+      "category": "behavior",
+      "type": "boolean",
+      "platform": "vue",
+      "description": "Alerte visible, pilotable avec `v-model:open`. Sans elle, l'alerte est visible et gère sa fermeture seule."
+    },
+    {
+      "name": "closeLabel",
+      "category": "behavior",
+      "type": "string",
+      "default": "Fermer",
+      "platform": "vue",
+      "description": "Nom du bouton de fermeture pour un lecteur d'écran."
+    }
+  ],
+  "slots": [
+    {
+      "name": "actions",
+      "description": "Une action qui règle le problème, au plus deux. En regard du texte quand la place le permet, dessous sinon.",
+      "demo": ["empty", "trigger"]
+    }
+  ],
+  "events": [
+    {
+      "name": "update:open",
+      "payload": "boolean",
+      "description": "Émis quand la personne ferme l'alerte."
+    }
+  ],
+  "a11y": {
+    "element": "div",
+    "role": "status, ou alert pour danger",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Va à l'action, puis au bouton de fermeture."
+      },
+      {
+        "keys": "Entrée, Espace",
+        "action": "Ferme l'alerte quand le bouton de fermeture a le focus."
+      }
+    ],
+    "rules": [
+      "Un message qui arrive est annoncé sans prendre le focus : poliment, ou tout de suite pour danger (WCAG 4.1.3). La zone d'annonce reste dans la page, d'où l'intérêt de v-model:open plutôt que d'un v-if.",
+      "Le sens ne repose pas sur la couleur seule : le texte dit le problème (WCAG 1.4.1).",
+      "Le texte a un contraste d'au moins 4,5:1 sur chaque teinte (WCAG 1.4.3).",
+      "L'animation est coupée quand la personne demande moins de mouvement (prefers-reduced-motion)."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "arrivée ou départ",
+      "property": "hauteur et opacité : l'alerte prend ou rend sa place",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-standard"
+    },
+    {
+      "trigger": "arrivée",
+      "property": "le pictogramme se trace d'un trait",
+      "duration": "--rt-motion-duration-450",
+      "easing": "--rt-motion-easing-standard"
+    }
+  ]
+}

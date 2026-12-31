@@ -1,0 +1,165 @@
+{
+  "$schema": "../../tools/contract/docs.schema.json",
+  "icon": "rectangle-horizontal",
+  "stage": {
+    "width": 420
+  },
+  "thumbnail": {
+    "width": 260,
+    "props": {
+      "description": "",
+      "errorMessage": "",
+      "label": "Immatriculation",
+      "modelValue": "AB-123-CD"
+    }
+  },
+  "chooser": {
+    "lead": "Deux questions : la place disponible et ce qu'on saisit.",
+    "steps": [
+      {
+        "title": "Dans quel écran ?",
+        "options": [
+          {
+            "id": "customer",
+            "label": "Un parcours client",
+            "hint": "Au doigt, un champ par ligne.",
+            "set": {
+              "size": "lg"
+            },
+            "why": "« lg » fait 56 px de haut."
+          },
+          {
+            "id": "tool",
+            "label": "Un outil dense",
+            "hint": "Au clavier, plusieurs champs côte à côte.",
+            "set": {
+              "size": "md"
+            },
+            "why": "« md » fait 44 px, la cible minimale au doigt."
+          }
+        ]
+      },
+      {
+        "title": "Que saisit-on ?",
+        "options": [
+          {
+            "id": "free",
+            "label": "Un texte",
+            "hint": "Une plaque, un nom.",
+            "set": {
+              "suffix": "",
+              "type": "text",
+              "label": "Immatriculation",
+              "description": "Sur la carte grise, case A."
+            },
+            "why": "Un libellé et une aide suffisent."
+          },
+          {
+            "id": "number",
+            "label": "Une mesure",
+            "hint": "Un kilométrage, un prix.",
+            "set": {
+              "suffix": "km",
+              "type": "text",
+              "label": "Kilométrage",
+              "description": "Au compteur, à 1 000 km près."
+            },
+            "why": "L'unité reste visible après la valeur. Poser aussi `inputmode=\"numeric\"`."
+          },
+          {
+            "id": "secret",
+            "label": "Un mot de passe",
+            "hint": "La valeur se masque.",
+            "set": {
+              "suffix": "",
+              "type": "password",
+              "label": "Mot de passe",
+              "description": "Huit caractères au moins."
+            },
+            "why": "Un bouton permet de relire ce qu'on a tapé."
+          }
+        ]
+      }
+    ]
+  },
+  "doDont": [
+    {
+      "title": "Une erreur qui aide",
+      "do": {
+        "caption": "Elle dit ce qui manque, avec un exemple.",
+        "examples": [
+          {
+            "label": "Immatriculation",
+            "modelValue": "AB-123",
+            "invalid": true,
+            "errorMessage": "Il manque deux lettres, par exemple AB-123-CD.",
+            "description": ""
+          }
+        ]
+      },
+      "dont": {
+        "caption": "Elle constate, sans aider.",
+        "examples": [
+          {
+            "label": "Immatriculation",
+            "modelValue": "AB-123",
+            "invalid": true,
+            "errorMessage": "Champ invalide.",
+            "description": ""
+          }
+        ]
+      }
+    },
+    {
+      "title": "Le libellé reste visible",
+      "do": {
+        "caption": "Le libellé au-dessus, l'exemple dans le champ.",
+        "examples": [
+          {
+            "label": "Kilométrage",
+            "placeholder": "48 200",
+            "suffix": "km",
+            "description": ""
+          }
+        ]
+      },
+      "dont": {
+        "caption": "L'exemple sert de libellé : il disparaît à la première frappe.",
+        "examples": [
+          {
+            "ariaLabel": "Kilométrage",
+            "placeholder": "Kilométrage",
+            "description": "",
+            "label": ""
+          }
+        ]
+      }
+    }
+  ],
+  "usage": [
+    {
+      "section": "Quand l'utiliser",
+      "scene": true
+    },
+    {
+      "section": "Quand ne pas l'utiliser",
+      "instead": [
+        {
+          "component": "radio",
+          "props": {},
+          "label": "Moins de six réponses connues d'avance"
+        }
+      ]
+    },
+    {
+      "section": "La taille",
+      "vary": "size"
+    }
+  ],
+  "context": {
+    "props": {
+      "label": "Immatriculation",
+      "description": "Sur la carte grise, case A."
+    }
+  }
+}

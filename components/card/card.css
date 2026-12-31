@@ -1,0 +1,144 @@
+@layer rt.components {
+  /* Une surface qui regroupe ce qui se choisit, s'ouvre ou se déplace d'un bloc. */
+  .rt-card {
+    --_pad: var(--rt-dimension-padding-x-16);
+    --_gap: var(--rt-dimension-gap-16);
+    --_radius: var(--rt-dimension-radius-24);
+    --_icon: var(--rt-dimension-height-content-h-32);
+    --_title: var(--rt-text-fluid-sub-heading-sm-700-sub-heading-large);
+    --_subtitle: var(--rt-text-body-250-body-medium);
+
+    position: relative;
+    display: flex;
+    box-sizing: border-box;
+    width: 100%;
+    flex-direction: column;
+    gap: var(--_gap);
+    padding: var(--_pad);
+    border: var(--rt-dimension-stroke-1) solid transparent;
+    border-radius: var(--_radius);
+    background-color: var(--rt-color-scene-default-surface);
+    color: var(--rt-color-scene-default-on-surface);
+  }
+
+  .rt-card--md {
+    --_pad: var(--rt-dimension-padding-x-12);
+    --_gap: var(--rt-dimension-gap-12);
+    --_radius: var(--rt-dimension-radius-16);
+    --_icon: var(--rt-dimension-height-content-h-28);
+    --_title: var(--rt-text-body-700-body-large);
+    --_subtitle: var(--rt-text-body-250-body-small);
+  }
+
+  .rt-card--xl {
+    --_pad: var(--rt-dimension-padding-x-24);
+  }
+
+  .rt-card--bordered {
+    border-color: var(--rt-color-scene-ambient-border);
+  }
+
+  .rt-card__header {
+    display: flex;
+    align-items: center;
+    gap: var(--rt-dimension-gap-12);
+  }
+
+  .rt-card--divided .rt-card__header {
+    padding-bottom: var(--_gap);
+    border-bottom: var(--rt-dimension-stroke-1) solid var(--rt-color-scene-ambient-border-subtle);
+  }
+
+  .rt-card__icon {
+    display: inline-flex;
+    box-sizing: border-box;
+    flex: none;
+    width: var(--_icon);
+    height: var(--_icon);
+    padding: var(--rt-dimension-padding-x-6);
+    border-radius: var(--rt-dimension-radius-8);
+    background-color: var(--rt-color-scene-default-surface-alt);
+    color: var(--rt-color-action-secondary-on-surface);
+  }
+
+  .rt-card__icon > * {
+    width: 100%;
+    height: 100%;
+  }
+
+  .rt-card__text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .rt-card__title {
+    margin: 0;
+    font: var(--_title);
+    overflow-wrap: anywhere;
+  }
+
+  .rt-card__subtitle {
+    margin: 0;
+    color: var(--rt-color-scene-default-on-surface-subtle);
+    font: var(--_subtitle);
+  }
+
+  /* Au-dessus du lien qui couvre la carte : une action reste cliquable à part. */
+  .rt-card__actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: none;
+    gap: var(--rt-dimension-gap-8);
+    margin-inline-start: auto;
+  }
+
+  .rt-card__footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--rt-dimension-gap-8);
+  }
+
+  .rt-card__link {
+    color: inherit;
+    outline: none;
+    text-decoration: none;
+  }
+
+  .rt-card__link::after {
+    position: absolute;
+    border-radius: var(--_radius);
+    content: "";
+    inset: 0;
+  }
+
+  .rt-card--link {
+    transition:
+      box-shadow var(--rt-motion-duration-300) var(--rt-motion-easing-standard),
+      transform var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
+  }
+
+  .rt-card--link:hover {
+    box-shadow: var(--rt-effect-elevation-md);
+    transform: translateY(calc(var(--rt-dimension-gap-4) * -1));
+  }
+
+  .rt-card--link:has(.rt-card__link:active) {
+    box-shadow: var(--rt-effect-elevation-sm);
+    transform: scale(var(--rt-motion-scale-press));
+    transition-duration: var(--rt-motion-duration-150);
+  }
+
+  .rt-card--link:has(.rt-card__link:focus-visible) {
+    box-shadow: var(--rt-effect-focus-lg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rt-card--link,
+    .rt-card--link:hover,
+    .rt-card--link:has(.rt-card__link:active) {
+      transform: none;
+      transition: none;
+    }
+  }
+}
