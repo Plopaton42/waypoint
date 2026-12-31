@@ -1,16 +1,29 @@
-﻿# Banc complet sans surveillance, pour une tâche planifiée Windows.
-# Reprend la branche, construit, lance les répétitions, le test d'évolution et le rapport.
-# Journal : bench/results/<nom>.log
-#   powershell -ExecutionPolicy Bypass -File bench\nuit.ps1 -Name 7-janvier-complet -Runs 5
+﻿# Lancement du banc sans surveillance (tâche planifiée Windows ou commande directe).
+# Reprend la branche, construit, puis lance l'ampleur choisie. Les exécutions déjà mesurées
+# dans bench/results/<nom> sont sautées : chaque ampleur complète les précédentes.
+# Journal : bench/results/<nom>-<ampleur>.log
+#
+#   powershell -ExecutionPolicy Bypass -File bench\nuit.ps1 -Ampleur retours
+#   powershell -ExecutionPolicy Bypass -File bench\nuit.ps1 -Ampleur 3-essais
+#   powershell -ExecutionPolicy Bypass -File bench\nuit.ps1 -Ampleur 5-essais
+#   powershell -ExecutionPolicy Bypass -File bench\nuit.ps1 -Ampleur a-blanc   (aucun token)
+#
+# retours  : fin du test des retours, bras B et C (environ 4 $ d'équivalent API)
+# 3-essais : retours, puis 3 essais par écran pour les 4 bras, test d'évolution (environ 32 $)
+# 5-essais : retours, puis 5 essais par écran pour les 4 bras, test d'évolution (environ 62 $)
+# a-blanc  : toute la chaîne avec l'agent d'essai, dans bench/results/a-blanc
 param(
-  [string]$Name = "7-janvier-complet",
-  [int]$Runs = 5
+  [ValidateSet("retours", "3-essais", "5-essais", "a-blanc")]
+  [string]$Ampleur = "retours",
+  [string]$Name = "7-janvier",
+  [switch]$SansMiseAJour
 )
 $ErrorActionPreference = "Stop"
 Set-Location (Split-Path $PSScriptRoot -Parent)
 $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+if ($Ampleur -eq "a-blanc") { $Name = "a-blanc" }
 New-Item -ItemType Directory -Force "bench\results" | Out-Null
-Start-Transcript -Path "bench\results\$Name.log" -Append
+Start-Transcript -Path "bench\results\$Name-$Ampleur.log" -Append
 
 function Step([string]$Label, [scriptblock]$Block) {
   Write-Host "`n=== $Label ($(Get-Date -Format 'HH:mm:ss')) ==="
@@ -19,15 +32,29 @@ function Step([string]$Label, [scriptblock]$Block) {
 }
 
 try {
-  # Les retouches locales éventuelles sont mises de côté, pas effacées (git stash list).
-  Step "Mise de côté des retouches locales" { git stash push -m "avant banc $Name" }
-  Step "Reprise de la branche" { git pull --ff-only }
-  Step "Dépendances" { pnpm install --frozen-lockfile }
-  Step "Packages" { pnpm build }
-  Step "Connexion de Claude Code" { claude.exe -p "Réponds ok" --output-format json }
-  Step "Banc ($Runs répétitions)" { pnpm bench:run --name=$Name --runs=$Runs }
-  Step "Test d'évolution" { pnpm bench:evolve --name=$Name }
-  Step "Rapport" { pnpm bench:report --name=$Name }
+  if (-not $SansMiseAJour) {
+    # Les retouches locales éventuelles sont mises de côté, pas effacées (git stash list).
+    Step "Mise de côté des retouches locales" { git stash push -m "avant banc $Name $Ampleur" }
+    Step "Reprise de la branche" { git pull --ff-only }
+    Step "Dépendances" { pnpm install --frozen-lockfile }
+    Step "Packages" { pnpm build }
+  }
+  if ($Ampleur -eq "a-blanc") {
+    Step "Banc à blanc" { pnpm bench:run --name=$Name --agent=fixture --runs=1 }
+    Step "Retours à blanc" { pnpm bench:retours --name=$Name --agent=fixture --arms=0,B }
+    Step "Évolution à blanc" { pnpm bench:evolve --name=$Name --agent=fixture }
+    Step "Rapport" { pnpm bench:report --name=$Name }
+  } else {
+    Step "Connexion de Claude Code" { claude.exe -p "Réponds ok" --output-format json }
+    $arms = if ($Ampleur -eq "retours") { "B,C" } else { "0,A,B,C" }
+    Step "Test des retours ($arms)" { pnpm bench:retours --name=$Name --arms=$arms }
+    if ($Ampleur -ne "retours") {
+      $runs = if ($Ampleur -eq "3-essais") { 3 } else { 5 }
+      Step "Banc ($runs essais par écran)" { pnpm bench:run --name=$Name --runs=$runs }
+      Step "Test d'évolution" { pnpm bench:evolve --name=$Name }
+    }
+    Step "Rapport" { pnpm bench:report --name=$Name }
+  }
   Write-Host "`nTerminé : bench\results\$Name\summary.md"
 } finally {
   Stop-Transcript

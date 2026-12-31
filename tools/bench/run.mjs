@@ -96,6 +96,8 @@ try {
           screen,
           n,
           agent,
+          // Coût des tours repris compté en différence (voir resumedCost).
+          costCounting: "incremental",
           usage,
           rounds,
           fixRounds: fixes,

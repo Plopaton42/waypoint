@@ -24,6 +24,14 @@ const config = readJson(join(out, "config.json"))
 const runs = readdirSync(join(out, "runs"))
   .filter((id) => existsSync(join(out, "runs", id, "result.json")))
   .map((id) => readJson(join(out, "runs", id, "result.json")))
+  .map(fixResumedCost)
+
+// Avant le 31 décembre, le coût d'un tour de correction (conversation reprise, qui rend son coût
+// cumulé) était ajouté au précédent. Pour ces exécutions, le vrai coût est celui du dernier tour.
+function fixResumedCost(r) {
+  if (r.costCounting === "incremental" || !r.rounds?.length || r.rounds.length < 2) return r
+  return { ...r, usage: { ...r.usage, costUsd: r.rounds.at(-1).costUsd ?? r.usage.costUsd } }
+}
 
 // Écart visuel moyen (en % de pixels) entre toutes les paires de répétitions d'un même bras et écran.
 function visualSpread(arm, screen) {

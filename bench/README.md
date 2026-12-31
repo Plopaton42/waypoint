@@ -73,7 +73,16 @@ Chaque exécution tourne dans un dossier temporaire hors du repo, avec ses seule
 
 ## Lancer le banc la nuit (Windows)
 
-`bench/nuit.ps1` enchaîne tout sans surveillance : mise de côté des retouches locales (`git stash`), reprise de la branche, build, contrôle de la connexion de Claude Code, répétitions, test d'évolution et rapport. Le journal est dans `bench/results/<nom>.log`. Pour le planifier, créer une tâche Windows qui lance `powershell -ExecutionPolicy Bypass -File bench\nuit.ps1 -Name <nom> -Runs 5`, avec « Réveiller l'ordinateur pour exécuter cette tâche » coché, le PC branché sur secteur et la session Windows ouverte.
+`bench/nuit.ps1 -Ampleur <ampleur>` enchaîne tout sans surveillance : mise de côté des retouches locales (`git stash`), reprise de la branche, build, contrôle de la connexion de Claude Code, puis l'ampleur choisie. Les exécutions déjà mesurées sont sautées, donc chaque ampleur complète les précédentes. Le journal est dans `bench/results/<nom>-<ampleur>.log`.
+
+| Ampleur    | Ce qui tourne                                                      | Équivalent API |
+| ---------- | ------------------------------------------------------------------ | -------------- |
+| `a-blanc`  | Toute la chaîne avec l'agent d'essai, dans `bench/results/a-blanc` | 0              |
+| `retours`  | Fin du test des retours, bras B et C                               | environ 4 $    |
+| `3-essais` | Retours, 3 essais par écran pour les 4 bras, test d'évolution      | environ 32 $   |
+| `5-essais` | Retours, 5 essais par écran pour les 4 bras, test d'évolution      | environ 62 $   |
+
+Pour le planifier : une tâche Windows qui lance `powershell -ExecutionPolicy Bypass -File bench\\nuit.ps1 -Ampleur <ampleur>`, avec « Réveiller l'ordinateur pour exécuter cette tâche » coché, le PC branché sur secteur et la session Windows ouverte.
 
 ## Le test des retours
 
