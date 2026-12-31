@@ -176,7 +176,7 @@ async function main() {
   const budget = Number(args.budget ?? 5)
   const fixture = args.agent === "fixture"
   const out = join(RESULTS, args.name, "retours")
-  const mcpPath = mcpConfig(join(RESULTS, args.name, "mcp.json"))
+  const mcpPath = mcpConfig(join(RESULTS, args.name, "mcp.json"), campaignRules(args.name))
   const browser = await launchBrowser()
   const steps = [
     { id: "relecture", kind: "relecture", ...relecture },

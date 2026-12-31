@@ -131,7 +131,7 @@ describe("juge visuel", () => {
   it("lit les notes du juge et refuse une réponse incomplète", async () => {
     const { parseNotes } = await import("./juge.mjs")
     const ok = parseNotes(
-      'Voici : {"action":4,"hierarchie":3,"espacement":4,"typo":3,"etats":5,"finition":2,"globale":6,"defaut":"x"}',
+      'Voici : {"page":2,"action":4,"hierarchie":3,"espacement":4,"typo":3,"etats":5,"finition":2,"globale":6,"defaut":"x"}',
     )
     expect(ok?.globale).toBe(6)
     expect(parseNotes('{"action":9}')).toBeNull()

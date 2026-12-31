@@ -72,7 +72,7 @@ const out = join(RESULTS, args.name)
 const runsDir = join(out, "runs")
 const evoDir = join(out, "evolution")
 const vendor = buildVendorV2(join(evoDir, "packages-v2"))
-const mcpPath = mcpConfig(join(out, "mcp.json"))
+const mcpPath = mcpConfig(join(out, "mcp.json"), campaignRules(args.name))
 const model = args.model && args.model !== true ? args.model : undefined
 
 const browser = await launchBrowser()

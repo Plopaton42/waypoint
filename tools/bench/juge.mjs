@@ -12,12 +12,12 @@ import { runClaude } from "./agent.mjs"
 import { campaignSpent } from "./budget.mjs"
 import { BENCH, RESULTS, copyDir, parseArgs, readJson, writeJson } from "./lib.mjs"
 
-export const CRITERES = ["action", "hierarchie", "espacement", "typo", "etats", "finition"]
+export const CRITERES = ["page", "action", "hierarchie", "espacement", "typo", "etats", "finition"]
 
-const PROMPT = `Tu es directeur artistique, exigeant, spécialiste des interfaces mobiles. Lis \`GRILLE.md\`, puis regarde l'image \`capture.png\` : un écran d'application mobile. Note-la sur la grille, sans complaisance. Tu ne sais pas comment l'écran a été produit et tu n'as pas à le deviner.
+const PROMPT = `Tu es directeur artistique, exigeant, spécialiste des interfaces mobiles. Lis \`GRILLE.md\`, puis regarde l'image \`capture.png\` : un écran mobile de site ou d'application. Note-la sur la grille, sans complaisance. Tu ne sais pas comment l'écran a été produit et tu n'as pas à le deviner.
 
 Réponds seulement par un objet JSON, sans texte autour :
-{"action": n, "hierarchie": n, "espacement": n, "typo": n, "etats": n, "finition": n, "globale": n, "defaut": "le défaut le plus visible, en une phrase"}`
+{"page": n, "action": n, "hierarchie": n, "espacement": n, "typo": n, "etats": n, "finition": n, "globale": n, "defaut": "le défaut le plus visible, en une phrase"}`
 
 // Lit la dernière accolade JSON de la réponse et vérifie les notes.
 export function parseNotes(text) {
@@ -77,7 +77,7 @@ if (isMain) {
           costUsd: 0,
           durationMs: 0,
           outputTokens: 0,
-          text: '{"action":3,"hierarchie":3,"espacement":3,"typo":3,"etats":3,"finition":3,"globale":5,"defaut":"essai"}',
+          text: '{"page":3,"action":3,"hierarchie":3,"espacement":3,"typo":3,"etats":3,"finition":3,"globale":5,"defaut":"essai"}',
         }
       : await runClaude({ cwd: ws, prompt: PROMPT, allowedTools: "Read" })
     rmSync(ws, { recursive: true, force: true })

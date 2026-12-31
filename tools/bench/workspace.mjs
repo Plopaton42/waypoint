@@ -137,15 +137,10 @@ export function prepareWorkspace({ dir, arm, screen, vendorOverride, rules = "be
 }
 
 // Configuration MCP du bras C, écrite hors de l'espace de travail.
-export function mcpConfig(path) {
-  writeJson(path, {
-    mcpServers: {
-      roadtrip: {
-        command: process.execPath,
-        args: [join(ROOT, "packages/mcp/bin/waypoint-mcp.mjs")],
-      },
-    },
-  })
+export function mcpConfig(path, rules = "bench") {
+  const args = [join(ROOT, "tools/bench/mcp-server.mjs")]
+  if (rules !== "composition") args.push("--sans-composition")
+  writeJson(path, { mcpServers: { roadtrip: { command: process.execPath, args } } })
   return path
 }
 

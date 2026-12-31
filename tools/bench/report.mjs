@@ -179,7 +179,7 @@ const totalsTable = [
 // Juge visuel en aveugle (tools/bench/juge.mjs), compté à part.
 const jugePath = join(out, "juge.json")
 const juge = existsSync(jugePath) ? readJson(jugePath) : null
-const CRIT = ["action", "hierarchie", "espacement", "typo", "etats", "finition", "globale"]
+const CRIT = ["page", "action", "hierarchie", "espacement", "typo", "etats", "finition", "globale"]
 const jugeTable = juge
   ? [
       `| Bras | Captures notées | ${CRIT.join(" | ")} |`,

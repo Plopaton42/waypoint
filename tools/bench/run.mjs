@@ -43,7 +43,7 @@ writeJson(join(out, "config.json"), {
   startedAt: previous?.startedAt ?? new Date().toISOString(),
   lastRunAt: new Date().toISOString(),
 })
-const mcpPath = mcpConfig(join(out, "mcp.json"))
+const mcpPath = mcpConfig(join(out, "mcp.json"), rules)
 
 const browser = await launchBrowser()
 let done = 0
