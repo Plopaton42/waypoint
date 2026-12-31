@@ -26,6 +26,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
+      # Les packages en archives, installés dans un projet vide.
+      - run: pnpm check:install
 
   # Publie la vitrine sur GitHub Pages : à la racine pour main, sous /pr-<numéro>/ pour une PR.
   docs:

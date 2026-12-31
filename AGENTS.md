@@ -15,14 +15,17 @@ packages/tokens/      livrable : variables CSS par marque, thème Tailwind v4
 packages/css/         livrable : classes .rt-*, construit depuis components/
 packages/vue/         livrable : composants Vue (bibliothèque ES et types), construit par tools/vue/build.mjs
 packages/mcp/         livrable : serveur MCP généré depuis les contrats
+packages/check/       livrable : commande `waypoint-check`, le contrôle d'une application qui consomme Roadtrip
 apps/docs/            vitrine générée depuis les contrats
+examples/demarrer/    application minimale, celle de docs/installer.md
 tools/                scripts de contrôle et de build (tokens/, contract/, css/, check-structure)
 ```
 
 ## Commandes
 
 - `pnpm install`
-- `pnpm verify` : format, lint, types, structure, tokens, contrats, CSS, tests, build. C'est exactement ce que lance la CI.
+- `pnpm verify` : format, lint, types, structure, tokens, contrats, CSS, tests, build.
+- `pnpm check:install` : installe les packages en archives dans une copie de `examples/demarrer`, puis construit, contrôle et interroge le MCP. La CI lance `verify`, puis cette commande.
 - `pnpm format` : corrige le formatage.
 - `pnpm --filter @plopaton42/waypoint-docs dev` : la vitrine en local.
 - `pnpm changeset` : déclare un changement de version.
