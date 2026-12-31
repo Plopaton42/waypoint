@@ -1,6 +1,6 @@
 {
   "name": "@plopaton42/waypoint-check",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Contrôle Roadtrip pour une application : valeurs en dur, tokens inconnus, props hors contrat, accessibilité des pages.",
   "type": "module",
   "private": true,

@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "overlay",
   "summary": "Bulle courte qui nomme ou précise un élément, au survol et au focus.",
+  "keywords": ["infobulle", "bulle", "aide"],
   "props": [
     {
       "name": "side",

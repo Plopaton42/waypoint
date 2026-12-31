@@ -25,10 +25,10 @@ tools/                scripts de contrôle et de build (tokens/, contract/, css/
 
 - `pnpm install`
 - `pnpm verify` : format, lint, types, structure, tokens, contrats, CSS, tests, build.
-- `pnpm check:install` : installe les packages en archives dans une copie de `examples/demarrer`, puis construit, contrôle et interroge le MCP. La CI lance `verify`, puis cette commande.
+- `pnpm check:install` : installe les packages en archives dans une copie de `examples/demarrer`, puis construit, contrôle, interroge le MCP et essaie la version suivante. `--page` ouvre aussi la page dans Chromium. La CI lance `verify`, puis cette commande avec `--page`.
 - `pnpm format` : corrige le formatage.
 - `pnpm --filter @plopaton42/waypoint-docs dev` : la vitrine en local.
-- `pnpm changeset` : déclare un changement de version.
+- `pnpm changeset` : déclare un changement de version. `pnpm changeset version` prépare la suivante, la même pour les cinq packages, avec leur CHANGELOG ; rien n'est publié.
 
 ## Tokens
 

@@ -5,6 +5,16 @@
   "status": "draft",
   "category": "overlay",
   "summary": "Tiroir qui glisse depuis un bord de l'écran pour porter un contenu ou un parcours : en bas sur mobile, à droite sur grand écran.",
+  "keywords": [
+    "tiroir",
+    "modale",
+    "modal",
+    "fenêtre",
+    "boîte de dialogue",
+    "dialog",
+    "panneau latéral",
+    "bottom sheet"
+  ],
   "figma": {
     "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
     "nodeId": "22296:565"
