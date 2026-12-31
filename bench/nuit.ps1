@@ -21,6 +21,7 @@ param(
 $ErrorActionPreference = "Stop"
 Set-Location (Split-Path $PSScriptRoot -Parent)
 $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+# Le nom de la campagne peut être fixé dans le repo (bench/campagne.txt), relu après la mise à jour.
 if ($Ampleur -eq "a-blanc") { $Name = "a-blanc" }
 New-Item -ItemType Directory -Force "bench\results" | Out-Null
 Start-Transcript -Path "bench\results\$Name-$Ampleur.log" -Append
@@ -39,10 +40,15 @@ try {
     Step "Dépendances" { pnpm install --frozen-lockfile }
     Step "Packages" { pnpm build }
   }
+  if ($Ampleur -ne "a-blanc" -and -not $PSBoundParameters.ContainsKey("Name") -and (Test-Path "bench\campagne.txt")) {
+    $Name = (Get-Content "bench\campagne.txt" -TotalCount 1).Trim()
+    Write-Host "Campagne : $Name"
+  }
   if ($Ampleur -eq "a-blanc") {
     Step "Banc à blanc" { pnpm bench:run --name=$Name --agent=fixture --runs=1 }
     Step "Retours à blanc" { pnpm bench:retours --name=$Name --agent=fixture --arms=0,B }
     Step "Évolution à blanc" { pnpm bench:evolve --name=$Name --agent=fixture }
+    Step "Juge à blanc" { pnpm bench:juge --name=$Name --agent=fixture }
     Step "Rapport" { pnpm bench:report --name=$Name }
   } else {
     Step "Connexion de Claude Code" { claude.exe -p "Réponds ok" --output-format json }
@@ -53,6 +59,7 @@ try {
       Step "Banc ($runs essais par écran)" { pnpm bench:run --name=$Name --runs=$runs }
       Step "Test d'évolution" { pnpm bench:evolve --name=$Name }
     }
+    Step "Juge visuel en aveugle" { pnpm bench:juge --name=$Name --budget=10 }
     Step "Rapport" { pnpm bench:report --name=$Name }
   }
   Write-Host "`nTerminé : bench\results\$Name\summary.md"

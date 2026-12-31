@@ -155,6 +155,54 @@ const evoTable = evolution
     ]
   : ["Test d'évolution pas encore lancé : `node tools/bench/evolve.mjs --name=" + args.name + "`."]
 
+// Totaux et moyennes : la médiane seule peut masquer un écart (B et C au premier tour).
+const sumMean = arms.map((a) => {
+  const rs = runs.filter((r) => r.arm === a)
+  const tot = (fn) => rs.reduce((s, r) => s + (fn(r) ?? 0), 0)
+  const perRun = (fn) => tot(fn) / Math.max(1, rs.length)
+  return {
+    arm: a,
+    runs: rs.length,
+    durationS: tot((r) => r.usage.durationMs / 1000),
+    outputTokens: tot((r) => r.usage.outputTokens),
+    costUsd: tot((r) => r.usage.costUsd),
+    loc: tot((r) => r.final.static.loc),
+    hardcoded: tot((r) => r.final.static.hardcoded),
+    meanDurationS: perRun((r) => r.usage.durationMs / 1000),
+    meanCostUsd: perRun((r) => r.usage.costUsd),
+    meanLoc: perRun((r) => r.final.static.loc),
+  }
+})
+const totalsTable = [
+  "| Bras | Exécutions | Temps total (s) | Tokens produits | Coût total ($) | Lignes | Valeurs en dur | Temps moyen (s) | Coût moyen ($) | Lignes en moyenne |",
+  "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+  ...sumMean.map(
+    (r) =>
+      `| ${armName(r.arm)} | ${r.runs} | ${fmt(r.durationS)} | ${fmt(r.outputTokens)} | ${fmt(r.costUsd, 2)} | ${fmt(r.loc)} | ${fmt(r.hardcoded)} | ${fmt(r.meanDurationS)} | ${fmt(r.meanCostUsd, 2)} | ${fmt(r.meanLoc)} |`,
+  ),
+]
+
+// Juge visuel en aveugle (tools/bench/juge.mjs), compté à part.
+const jugePath = join(out, "juge.json")
+const juge = existsSync(jugePath) ? readJson(jugePath) : null
+const CRIT = ["action", "hierarchie", "espacement", "typo", "etats", "finition", "globale"]
+const jugeTable = juge
+  ? [
+      `| Bras | Captures notées | ${CRIT.join(" | ")} |`,
+      `| --- | --- | ${CRIT.map(() => "---").join(" | ")} |`,
+      ...arms.map((a) => {
+        const ns = juge.notes.filter((n) => n.arm === a && n.notes).map((n) => n.notes)
+        const mean = (c) => (ns.length ? ns.reduce((s, n) => s + n[c], 0) / ns.length : null)
+        return `| ${armName(a)} | ${ns.length} | ${CRIT.map((c) => fmt(mean(c), 1)).join(" | ")} |`
+      }),
+      "",
+      `Coût du juge, à part : ${fmt(
+        juge.notes.reduce((s, n) => s + (n.costUsd ?? 0), 0),
+        2,
+      )} $ d'équivalent API pour ${juge.notes.length} capture(s). Notes de 1 à 5, globale de 1 à 10, grille : \`bench/rules/grille-visuelle.md\`.`,
+    ]
+  : ["Juge visuel pas encore lancé : `node tools/bench/juge.mjs --name=" + args.name + "`."]
+
 const md = [
   `# Banc A/B/C : ${args.name}`,
   "",
@@ -163,6 +211,16 @@ const md = [
   "## Vue d'ensemble",
   "",
   ...mainTable,
+  "",
+  "## Totaux et moyennes",
+  "",
+  ...totalsTable,
+  "",
+  "À lire avec : le bras 0 ne reçoit ni tokens ni couleurs Norauto, ses valeurs en dur sont donc attendues ; le bras A a la consigne de construire lui-même ses composants, d'où ses lignes ; le coût d'un tour de correction repris n'est compté qu'une fois.",
+  "",
+  "## Qualité visuelle (juge en aveugle)",
+  "",
+  ...jugeTable,
   "",
   "## Par écran",
   "",

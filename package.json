@@ -23,6 +23,7 @@
     "bench:run": "node tools/bench/run.mjs",
     "bench:evolve": "node tools/bench/evolve.mjs",
     "bench:retours": "node tools/bench/retours.mjs",
+    "bench:juge": "node tools/bench/juge.mjs",
     "bench:report": "node tools/bench/report.mjs",
     "bench:blind": "node tools/bench/blind.mjs"
   },

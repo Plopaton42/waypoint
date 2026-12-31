@@ -115,6 +115,7 @@ export function runClaude({
   model,
   resume,
   mcpConfigPath,
+  allowedTools,
   timeoutMs = 30 * 60 * 1000,
 }) {
   const args = [
@@ -126,13 +127,14 @@ export function runClaude({
     "--setting-sources",
     "project,local",
     "--allowedTools",
-    "Read,Write,Edit,Glob,Grep,Bash(npm run build),Bash(npm run check)" +
-      (ARMS[arm].mcp ? ",mcp__roadtrip" : ""),
+    allowedTools ??
+      "Read,Write,Edit,Glob,Grep,Bash(npm run build),Bash(npm run check)" +
+        (ARMS[arm].mcp ? ",mcp__roadtrip" : ""),
     "--disallowedTools",
     "WebFetch,WebSearch,Task",
     "--strict-mcp-config",
   ]
-  if (ARMS[arm].mcp && mcpConfigPath) args.push("--mcp-config", mcpConfigPath)
+  if (ARMS[arm]?.mcp && mcpConfigPath) args.push("--mcp-config", mcpConfigPath)
   if (model) args.push("--model", model)
   if (resume) args.push("--resume", resume)
 
