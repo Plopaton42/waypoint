@@ -199,10 +199,10 @@ const copy = async () => {
         <button type="button" class="dev__copy" @click="copy">
           {{ copied ? "Copié" : "Copier" }}
         </button>
-        <pre><code>{{ vue }}</code></pre>
+        <pre tabindex="0"><code>{{ vue }}</code></pre>
       </div>
       <div class="dev__code dev__code--quiet">
-        <pre><code>{{ setup }}</code></pre>
+        <pre tabindex="0"><code>{{ setup }}</code></pre>
       </div>
       <p class="dev__note">
         Les paquets <code>@plopaton42/waypoint-*</code> ne sont pas encore publiés : ces imports
@@ -218,7 +218,7 @@ const copy = async () => {
         <button type="button" class="dev__copy" @click="copy">
           {{ copied ? "Copié" : "Copier" }}
         </button>
-        <pre><code>{{ types }}</code></pre>
+        <pre tabindex="0"><code>{{ types }}</code></pre>
       </div>
     </template>
 
@@ -289,7 +289,7 @@ const copy = async () => {
         <button type="button" class="dev__copy" @click="copy">
           {{ copied ? "Copié" : "Copier" }}
         </button>
-        <pre><code>{{ html }}</code></pre>
+        <pre tabindex="0"><code>{{ html }}</code></pre>
       </div>
     </template>
 
