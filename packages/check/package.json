@@ -1,0 +1,33 @@
+{
+  "name": "@plopaton42/waypoint-check",
+  "version": "0.0.0",
+  "description": "Contrôle Roadtrip pour une application : valeurs en dur, tokens inconnus, props hors contrat, accessibilité des pages.",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "waypoint-check": "./bin/waypoint-check.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "dist"
+  ],
+  "exports": {
+    ".": "./src/code.mjs"
+  },
+  "scripts": {
+    "build": "node ../../tools/check/build.mjs"
+  },
+  "dependencies": {
+    "axe-core": "^4.14.1"
+  },
+  "peerDependencies": {
+    "playwright": "*",
+    "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "playwright": {
+      "optional": true
+    }
+  }
+}

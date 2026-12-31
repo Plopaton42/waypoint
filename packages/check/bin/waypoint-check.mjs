@@ -1,0 +1,114 @@
+#!/usr/bin/env node
+// waypoint-check : contrôle le code d'une application Roadtrip, et ses pages si on lui en donne.
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs"
+import { join, relative, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
+import { parseArgs } from "node:util"
+import { checkSource } from "../src/code.mjs"
+
+const HELP = `waypoint-check [chemins] [options]
+
+Contrôle les fichiers .vue, .css, .scss, .less, .ts et .js des chemins donnés (src par défaut).
+
+  --url <adresse>    contrôle aussi une page ouverte (répétable), avec Playwright
+  --format <format>  text (par défaut), json ou github
+  --help
+
+Sortie : 0 sans problème, 1 avec au moins une erreur, 2 si le contrôle n'a pas pu tourner.
+Dispense : un commentaire « waypoint-ignore: raison » sur la ligne, ou juste au-dessus.`
+
+const fail = (/** @type {string} */ message) => {
+  console.error(message)
+  process.exit(2)
+}
+
+/** @param {string} path @returns {string[]} */
+const filesIn = (path) => {
+  if (!statSync(path).isDirectory()) return [path]
+  return readdirSync(path)
+    .filter((name) => !name.startsWith(".") && !["node_modules", "dist", "coverage"].includes(name))
+    .flatMap((name) => filesIn(join(path, name)))
+}
+
+/** @returns {any} */
+const options = () => {
+  try {
+    return parseArgs({
+      allowPositionals: true,
+      options: {
+        url: { type: "string", multiple: true, default: [] },
+        format: { type: "string", default: process.env.GITHUB_ACTIONS ? "github" : "text" },
+        help: { type: "boolean", default: false },
+      },
+    })
+  } catch (error) {
+    return fail(`${/** @type {Error} */ (error).message}\n\n${HELP}`)
+  }
+}
+
+const { values, positionals } = options()
+if (values.help) {
+  console.log(HELP)
+  process.exit(0)
+}
+if (!["text", "json", "github"].includes(values.format)) fail(`Format inconnu : ${values.format}`)
+
+const catalogFile = resolve(fileURLToPath(import.meta.url), "../../dist/catalog.json")
+const catalog = JSON.parse(readFileSync(catalogFile, "utf8"))
+const paths = positionals.length ? positionals : ["src"]
+for (const path of paths) if (!existsSync(path)) fail(`Chemin introuvable : ${path}`)
+
+const files = [
+  ...new Set(paths.flatMap((/** @type {string} */ path) => filesIn(resolve(path)))),
+].filter(
+  (file) => /\.(?:vue|css|scss|less|ts|js|mjs|tsx|jsx)$/.test(file) && !/\.d\.ts$/.test(file),
+)
+/** @type {{ [key: string]: any }[]} */
+const problems = []
+let ignored = 0
+for (const file of files) {
+  const result = checkSource(readFileSync(file, "utf8"), file, catalog)
+  const name = relative(process.cwd(), file).replaceAll("\\", "/")
+  problems.push(...result.problems.map((problem) => ({ file: name, ...problem })))
+  ignored += result.ignored
+}
+if (values.url.length) {
+  try {
+    const { checkPages } = await import("../src/page.mjs")
+    problems.push(...(await checkPages(values.url)))
+  } catch (error) {
+    fail(`Contrôle des pages impossible. ${/** @type {Error} */ (error).message}`)
+  }
+}
+
+const errors = problems.filter((p) => p.level === "error").length
+const warnings = problems.length - errors
+if (values.format === "json")
+  console.log(JSON.stringify({ files: files.length, errors, warnings, ignored, problems }, null, 2))
+else {
+  const escape = (/** @type {string} */ text) =>
+    text.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A")
+  let current = ""
+  for (const p of problems) {
+    if (values.format === "github") {
+      const place = p.file ? ` file=${p.file},line=${p.line},title=${p.rule}` : ` title=${p.rule}`
+      console.log(`::${p.level}${place}::${escape(p.url ? `${p.url} : ${p.message}` : p.message)}`)
+      continue
+    }
+    const where = p.file ?? p.url
+    if (where !== current) console.log(`\n${where}`)
+    current = where
+    const mark = p.level === "error" ? "erreur" : "avis  "
+    console.log(
+      `  ${p.line ? `${p.line}`.padStart(4) : "    "}  ${mark}  ${p.message}  [${p.rule}]`,
+    )
+  }
+  const plural = (/** @type {number} */ n, /** @type {string} */ word) =>
+    `${n} ${word}${n > 1 ? "s" : ""}`
+  console.log(
+    `\nContrôle Roadtrip : ${plural(errors, "erreur")}, ${warnings} avis, ${plural(files.length, "fichier")}` +
+      `${values.url.length ? `, ${plural(values.url.length, "page")}` : ""}` +
+      `${ignored ? `, ${plural(ignored, "dispense")}` : ""}.`,
+  )
+}
+process.exitCode = errors ? 1 : 0
