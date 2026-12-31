@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "layout",
   "summary": "Bloc de titre d'un écran : un surtitre éventuel, le titre, un sous-titre, et les actions de l'écran en regard.",
+  "keywords": ["titre de page", "en-tête de page"],
   "props": [
     {
       "name": "size",

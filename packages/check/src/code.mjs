@@ -1,6 +1,7 @@
 // Contrôle d'un fichier source : son style et son usage des composants Roadtrip. Fonctions pures,
 // sans disque ni navigateur, pour servir aussi bien la commande que l'outil d'un agent.
 import { parse } from "vue/compiler-sfc"
+import { checkList, listsIn } from "./lists.mjs"
 import {
   checkDeclaration,
   checkStyle,
@@ -15,7 +16,7 @@ import {
 const PACKAGE = "@plopaton42/waypoint-vue"
 const camel = (/** @type {string} */ name) =>
   name.replace(/-(\w)/g, (_, /** @type {string} */ letter) => letter.toUpperCase())
-const flat = (/** @type {string} */ name) => name.replace(/-/g, "").toLowerCase()
+export const flat = (/** @type {string} */ name) => name.replace(/-/g, "").toLowerCase()
 
 // Attributs que Vue et HTML acceptent partout : ils vont à l'élément racine du composant.
 const NATIVE =
@@ -26,24 +27,48 @@ const DOM_EVENT =
 const VALUE_CONTROLS = ["Checkbox", "Radio", "Switch"]
 
 /**
- * Les noms donnés aux composants Roadtrip dans ce fichier, `Rt.*` pour un import global du package.
+ * Les imports d'un script : le nom local, le nom d'origine (`default`, ou `*` pour tout le module)
+ * et le module.
  * @param {string} script
  */
-function importsOf(script) {
-  /** @type {Map<string, string>} */
-  const names = new Map()
-  for (const [, clause = "", from] of script.matchAll(
+export function importsIn(script) {
+  /** @type {{ local: string, name: string, from: string }[]} */
+  const imports = []
+  for (const [, clause = "", from = ""] of script.matchAll(
     /import\s+(?!type\b)([^;"']*?)\s+from\s*["']([^"']+)["']/g,
   )) {
-    if (from !== PACKAGE) continue
     const space = clause.match(/\*\s*as\s+(\w+)/)?.[1]
-    if (space) names.set(`${space}.*`, "*")
+    if (space) imports.push({ local: space, name: "*", from })
+    const single = clause.match(/^\s*(\w+)\s*(?:,|$)/)?.[1]
+    if (single) imports.push({ local: single, name: "default", from })
     for (const part of (clause.match(/\{([^}]*)\}/)?.[1] ?? "").split(",")) {
       const [name = "", alias] = part.trim().split(/\s+as\s+/)
-      if (name && !name.startsWith("type ")) names.set(alias ?? name, name)
+      if (name && !name.startsWith("type ")) imports.push({ local: alias ?? name, name, from })
     }
   }
-  return names
+  return imports
+}
+
+/**
+ * Rend la fonction qui dit quel composant Roadtrip se cache derrière une balise du fichier.
+ * @param {ReturnType<typeof importsIn>} imports
+ * @param {Json} catalog
+ * @param {boolean} global
+ * @returns {(tag: string) => Json | undefined}
+ */
+export function finder(imports, catalog, global) {
+  const named = (/** @type {string | undefined} */ name) =>
+    catalog.components.find((/** @type {Json} */ c) => flat(c.component) === flat(name ?? ""))
+  const ours = imports.filter(({ from }) => from === PACKAGE)
+  const aliases = new Map(ours.map(({ local, name }) => [flat(local), name]))
+  return (tag) => {
+    const [space, member] = tag.split(".")
+    if (member)
+      return ours.some(({ local, name }) => name === "*" && local === space)
+        ? named(member)
+        : undefined
+    return named(aliases.get(flat(tag)) ?? (global ? tag : undefined))
+  }
 }
 
 /** Une valeur écrite en clair : `'sm'`, `3`, `true`. */
@@ -82,9 +107,10 @@ const fits = (contract, value) => {
 /**
  * @param {Json} element
  * @param {Json} component
+ * @param {ReturnType<typeof listsIn>} lists
  * @returns {Problem[]}
  */
-function checkUse(element, component) {
+function checkUse(element, component, lists) {
   /** @type {Problem[]} */
   const problems = []
   const title = component.component
@@ -166,6 +192,7 @@ function checkUse(element, component) {
         )
       continue
     }
+    if (contract.item && type === 7) problems.push(...checkList(attribute, contract, title, lists))
     for (const value of values)
       if (!fits(contract, value))
         report(
@@ -204,15 +231,16 @@ function checkUse(element, component) {
  * @param {(tag: string) => Json | undefined} find
  * @param {Json} catalog
  * @param {(Problem & { tag: number })[]} problems
+ * @param {ReturnType<typeof listsIn>} lists
  */
-function walk(node, find, catalog, problems) {
+function walk(node, find, catalog, problems, lists) {
   if (node.type === 1) {
     const tag = node.loc.start.line
     const add = (/** @type {Problem[]} */ list) =>
       problems.push(...list.map((problem) => ({ ...problem, tag })))
     // `<button>` reste du HTML, même dans un fichier qui importe Button.
     const component = node.tagType === 1 ? find(node.tag) : undefined
-    if (component) add(checkUse(node, component))
+    if (component) add(checkUse(node, component, lists))
     for (const attribute of node.props) {
       const line = attribute.loc.start.line
       const name = attribute.type === 6 ? attribute.name : attribute.arg?.content
@@ -243,7 +271,7 @@ function walk(node, find, catalog, problems) {
         )
     }
   }
-  for (const child of node.children ?? []) walk(child, find, catalog, problems)
+  for (const child of node.children ?? []) walk(child, find, catalog, problems, lists)
 }
 
 /** Une dispense vaut sur sa ligne, sur la suivante et, dans un template, sur toute la balise. */
@@ -254,11 +282,12 @@ const COMMENT_LINE = /^\s*(?:\/\*|\/\/|<!--)/
  * @param {string} source
  * @param {string} file nom du fichier, pour son extension
  * @param {Json} catalog
- * @param {{ global?: boolean }} [options] `global` : les composants sont enregistrés pour toute
- *   l'application ou réexportés, donc reconnus à leur nom sans import du package.
+ * @param {{ global?: boolean, link?: (file: string, imports: ReturnType<typeof importsIn>) => ReturnType<typeof importsIn> }} [options]
+ *   `global` : les composants sont enregistrés pour toute l'application, donc reconnus à leur nom
+ *   sans import. `link` suit les réexports (voir modules.mjs).
  * @returns {{ problems: Problem[], ignored: number }}
  */
-export function checkSource(source, file, catalog, { global = false } = {}) {
+export function checkSource(source, file, catalog, { global = false, link } = {}) {
   /** @type {(Problem & { tag?: number })[]} */
   const problems = []
   const style = file.match(/\.(css|scss|less)$/)?.[1]
@@ -283,19 +312,19 @@ export function checkSource(source, file, catalog, { global = false } = {}) {
           message: `Fichier illisible : ${error.message}`,
         })
     const scripts = [descriptor.script, descriptor.scriptSetup].flatMap((block) => block ?? [])
-    const imports = importsOf(scripts.map((block) => block.content).join("\n"))
-    const named = (/** @type {string | undefined} */ name) =>
-      catalog.components.find((/** @type {Json} */ c) => flat(c.component) === flat(name ?? ""))
-    const aliases = new Map([...imports].map(([alias, name]) => [flat(alias), name]))
-    const find = (/** @type {string} */ tag) => {
-      const [space, member] = tag.split(".")
-      if (member) return imports.has(`${space}.*`) ? named(member) : undefined
-      return named(aliases.get(flat(tag)) ?? (global ? tag : undefined))
-    }
+    const written = importsIn(scripts.map((block) => block.content).join("\n"))
+    const imports = link ? link(file, written) : written
+    const find = finder(imports, catalog, global)
     if (template?.lang && template.lang !== "html")
       skipped(template.loc.start.line, `Template ${template.lang}`)
     else if (template?.ast)
-      walk(template.ast, find, catalog, /** @type {(Problem & { tag: number })[]} */ (problems))
+      walk(
+        template.ast,
+        find,
+        catalog,
+        /** @type {(Problem & { tag: number })[]} */ (problems),
+        listsIn(scripts),
+      )
     for (const block of scripts)
       problems.push(...checkTokens(withoutComments(block.content), catalog, block.loc.start.line))
     for (const { content, loc, lang = "css" } of descriptor.styles)

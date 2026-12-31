@@ -1,0 +1,61 @@
+[
+  {
+    "id": "text-field",
+    "need": "champ de saisie",
+    "keywords": [
+      "champ texte",
+      "input",
+      "text field",
+      "saisie",
+      "recherche",
+      "mot de passe",
+      "email",
+      "formulaire"
+    ]
+  },
+  {
+    "id": "textarea",
+    "need": "zone de texte sur plusieurs lignes",
+    "keywords": ["textarea", "commentaire", "champ texte long"]
+  },
+  {
+    "id": "select",
+    "need": "liste déroulante de formulaire",
+    "keywords": ["select", "menu déroulant", "dropdown", "combobox"],
+    "near": "filter-select"
+  },
+  {
+    "id": "alert",
+    "need": "message d'alerte dans la page",
+    "keywords": ["alert", "bandeau", "notification", "message d'erreur"]
+  },
+  {
+    "id": "toast",
+    "need": "message temporaire",
+    "keywords": ["toast", "snackbar", "notification"]
+  },
+  { "id": "card", "need": "carte de contenu", "keywords": ["card", "vignette", "tuile"] },
+  { "id": "empty-state", "need": "état vide", "keywords": ["empty state", "aucun résultat"] },
+  { "id": "breadcrumb", "need": "fil d'Ariane", "keywords": ["breadcrumb"] },
+  { "id": "pagination", "need": "pagination", "keywords": ["pages d'une liste"] },
+  {
+    "id": "table",
+    "need": "tableau de données",
+    "keywords": ["table", "datagrid", "grille de données"]
+  },
+  { "id": "stepper", "need": "étapes d'un parcours", "keywords": ["stepper", "progression"] },
+  {
+    "id": "progress",
+    "need": "barre de progression",
+    "keywords": ["progress", "chargement", "loader", "spinner", "skeleton"]
+  },
+  { "id": "slider", "need": "curseur de valeur", "keywords": ["slider", "range"] },
+  { "id": "file-upload", "need": "envoi de fichier", "keywords": ["upload", "pièce jointe"] },
+  { "id": "avatar", "need": "avatar", "keywords": ["photo de profil"] },
+  {
+    "id": "sidebar",
+    "need": "barre de navigation latérale",
+    "keywords": ["sidebar", "navbar", "menu latéral"]
+  },
+  { "id": "carousel", "need": "carrousel", "keywords": ["carousel", "diaporama"] }
+]

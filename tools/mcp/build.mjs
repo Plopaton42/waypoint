@@ -260,6 +260,7 @@ export function buildCatalog(root) {
       category: contract.category,
       status: contract.status,
       summary: contract.summary,
+      keywords: contract.keywords ?? [],
       import: `import { ${pascal(name)} } from "@plopaton42/waypoint-vue"`,
       example: exampleOf(pascal(name), contract, docs),
       css: [name, ...requiresOf(name)].map((n) => `@plopaton42/waypoint-css/${n}.css`),
@@ -310,6 +311,15 @@ export function buildCatalog(root) {
     }
   })
 
+  // Ce qu'on cherche et qui n'existe pas encore. Une entrée s'efface dès que son composant arrive.
+  const missing = readJson(join(root, "tools/mcp/missing.json"))
+    .filter((/** @type {Json} */ gap) => !names.includes(gap.id))
+    .map((/** @type {Json} */ { need, keywords, near }) => ({
+      need,
+      keywords,
+      ...(near ? { near } : {}),
+    }))
+
   return {
     name: "Roadtrip (Waypoint)",
     description:
@@ -346,6 +356,7 @@ export function buildCatalog(root) {
         "Mise en page hors composant : couleurs Semantic color/scene/* (fonds, textes, bordures), espacements dimension/gap/* et dimension/padding-x|y/*, rayons dimension/radius/*, ombres effect/elevation/*.",
     },
     components,
+    missing,
     tokens,
   }
 }
@@ -379,6 +390,10 @@ export const llmsTxt = (catalog) =>
       (/** @type {Json} */ c) =>
         `- ${c.component} (\`${c.name}\`, ${c.category}) : ${c.summary} Props : ${c.props.map((/** @type {Json} */ p) => p.name).join(", ")}.`,
     ),
+    "",
+    "## Pas encore dans Roadtrip",
+    "",
+    ...catalog.missing.map((/** @type {Json} */ gap) => `- ${gap.need}`),
     "",
   ].join("\n")
 
