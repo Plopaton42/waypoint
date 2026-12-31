@@ -1,0 +1,132 @@
+{
+  "$schema": "../../tools/contract/contract.schema.json",
+  "name": "card",
+  "title": "Card",
+  "status": "draft",
+  "category": "layout",
+  "summary": "Surface qui regroupe ce qui se choisit, s'ouvre ou se déplace d'un bloc : un titre, un contenu libre, des actions.",
+  "props": [
+    {
+      "name": "size",
+      "category": "size",
+      "type": "enum",
+      "values": ["md", "lg", "xl"],
+      "default": "lg",
+      "platform": "both",
+      "description": "Marge intérieure de 12, 16 ou 24 px. `md` a aussi un titre de 18 px et un rayon de 16 px, contre 24 et 24."
+    },
+    {
+      "name": "state",
+      "category": "state",
+      "type": "enum",
+      "values": ["default", "hover", "focus", "active"],
+      "default": "default",
+      "platform": "figma",
+      "description": "État à dessiner dans Figma. Dans le code, il vient du navigateur."
+    },
+    {
+      "name": "bordered",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "description": "Contour, quand la carte est posée sur un fond blanc."
+    },
+    {
+      "name": "showDivider",
+      "category": "modifier",
+      "type": "boolean",
+      "default": false,
+      "platform": "both",
+      "description": "Filet entre l'en-tête et le contenu."
+    },
+    {
+      "name": "title",
+      "category": "content",
+      "type": "string",
+      "platform": "both",
+      "description": "Titre de la carte.",
+      "example": "Vidange et filtre à huile"
+    },
+    {
+      "name": "subtitle",
+      "category": "content",
+      "type": "string",
+      "platform": "both",
+      "description": "Une ligne de contexte sous le titre.",
+      "example": "Peugeot 208, demain à 9 h 30"
+    },
+    {
+      "name": "leadingIcon",
+      "category": "content",
+      "type": "component",
+      "platform": "both",
+      "description": "Icône dans une pastille, avant le titre."
+    },
+    {
+      "name": "href",
+      "category": "behavior",
+      "type": "string",
+      "platform": "vue",
+      "description": "Rend toute la carte cliquable. Le lien porte le titre, qui devient obligatoire."
+    },
+    {
+      "name": "level",
+      "category": "behavior",
+      "type": "number",
+      "default": 2,
+      "platform": "vue",
+      "description": "Niveau du titre, de 1 à 6."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "description": "Contenu libre de la carte.",
+      "demo": ["text", "settings", "empty"]
+    },
+    {
+      "name": "actions",
+      "description": "Une action en regard du titre.",
+      "demo": ["empty", "trigger"]
+    },
+    {
+      "name": "footer",
+      "description": "Actions en bas de la carte.",
+      "demo": ["empty", "actions"]
+    }
+  ],
+  "a11y": {
+    "element": "div",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Avec href, donne le focus à la carte en un seul arrêt."
+      },
+      {
+        "keys": "Entrée",
+        "action": "Ouvre le lien."
+      }
+    ],
+    "rules": [
+      "Le titre est un vrai titre, au niveau que la page demande (WCAG 1.3.1).",
+      "Une carte cliquable n'a qu'un lien, nommé par son titre : un lecteur d'écran n'entend pas toute la carte (WCAG 2.4.4). Un bouton de actions ou de footer reste à part ; un contrôle dans le contenu libre serait couvert par le lien.",
+      "L'anneau de focus entoure la carte entière (WCAG 2.4.7).",
+      "L'animation est coupée quand la personne demande moins de mouvement (prefers-reduced-motion)."
+    ]
+  },
+  "motion": [
+    {
+      "trigger": "survol d'une carte cliquable",
+      "property": "la carte se soulève de 4 px, son ombre grandit",
+      "duration": "--rt-motion-duration-300",
+      "easing": "--rt-motion-easing-bounce"
+    },
+    {
+      "trigger": "pression",
+      "property": "transform : scale(--rt-motion-scale-press)",
+      "duration": "--rt-motion-duration-150",
+      "easing": "--rt-motion-easing-standard"
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+@layer rt.components {
+  /* Une surface qui regroupe ce qui se choisit, s'ouvre ou se déplace d'un bloc. */
+  .rt-card {
+    --_pad: var(--rt-dimension-padding-x-16);
+    --_gap: var(--rt-dimension-gap-16);
+    --_radius: var(--rt-dimension-radius-24);
+    --_icon: var(--rt-dimension-height-content-h-32);
+    --_title: var(--rt-text-fluid-sub-heading-sm-700-sub-heading-large);
+    --_subtitle: var(--rt-text-body-250-body-medium);
+    --_body: var(--rt-text-body-400-body-medium);
+
+    position: relative;
+    display: flex;
+    box-sizing: border-box;
+    width: 100%;
+    flex-direction: column;
+    gap: var(--_gap);
+    padding: var(--_pad);
+    border: var(--rt-dimension-stroke-1) solid transparent;
+    border-radius: var(--_radius);
+    background-color: var(--rt-color-scene-default-surface);
+    color: var(--rt-color-scene-default-on-surface);
+  }
+
+  .rt-card--md {
+    --_pad: var(--rt-dimension-padding-x-12);
+    --_gap: var(--rt-dimension-gap-12);
+    --_radius: var(--rt-dimension-radius-16);
+    --_icon: var(--rt-dimension-height-content-h-28);
+    --_title: var(--rt-text-body-700-body-large);
+    --_subtitle: var(--rt-text-body-250-body-small);
+    --_body: var(--rt-text-body-400-body-small);
+  }
+
+  .rt-card--xl {
+    --_pad: var(--rt-dimension-padding-x-24);
+  }
+
+  .rt-card--bordered {
+    border-color: var(--rt-color-scene-ambient-border);
+  }
+
+  .rt-card__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--rt-dimension-gap-12);
+  }
+
+  .rt-card--divided .rt-card__header {
+    padding-bottom: var(--_gap);
+    border-bottom: var(--rt-dimension-stroke-1) solid var(--rt-color-scene-ambient-border-subtle);
+  }
+
+  .rt-card__icon {
+    display: inline-flex;
+    box-sizing: border-box;
+    flex: none;
+    width: var(--_icon);
+    height: var(--_icon);
+    padding: var(--rt-dimension-padding-x-6);
+    border-radius: var(--rt-dimension-radius-8);
+    background-color: var(--rt-color-scene-default-surface-alt);
+    color: var(--rt-color-action-secondary-on-surface);
+  }
+
+  .rt-card__icon > * {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Trop étroit pour le titre et l'action côte à côte : l'action passe dessous. */
+  .rt-card__text {
+    display: grid;
+    flex: 1 1 16ch;
+    gap: var(--rt-dimension-gap-4);
+    min-width: 0;
+  }
+
+  .rt-card__title {
+    margin: 0;
+    font: var(--_title);
+    overflow-wrap: break-word;
+  }
+
+  .rt-card__subtitle {
+    margin: 0;
+    color: var(--rt-color-scene-default-on-surface-subtle);
+    font: var(--_subtitle);
+  }
+
+  .rt-card__body {
+    font: var(--_body);
+  }
+
+  /* Au-dessus du lien qui couvre la carte : une action reste cliquable à part. */
+  .rt-card__actions,
+  .rt-card__footer {
+    position: relative;
+    z-index: 1;
+  }
+
+  .rt-card__actions {
+    display: flex;
+    flex: none;
+    gap: var(--rt-dimension-gap-8);
+  }
+
+  .rt-card__actions:first-child {
+    margin-inline-start: auto;
+  }
+
+  .rt-card__footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--rt-dimension-gap-8);
+  }
+
+  .rt-card__link {
+    color: inherit;
+    outline: none;
+    text-decoration: none;
+  }
+
+  .rt-card__link::after {
+    position: absolute;
+    border-radius: var(--_radius);
+    content: "";
+    inset: 0;
+  }
+
+  .rt-card--link {
+    transition:
+      box-shadow var(--rt-motion-duration-300) var(--rt-motion-easing-standard),
+      transform var(--rt-motion-duration-300) var(--rt-motion-easing-bounce);
+  }
+
+  .rt-card--link:hover,
+  .rt-card[data-rt-state="hover"] {
+    box-shadow: var(--rt-effect-elevation-md);
+    transform: translateY(calc(var(--rt-dimension-gap-4) * -1));
+  }
+
+  .rt-card--link:has(.rt-card__link:active),
+  .rt-card[data-rt-state="active"] {
+    box-shadow: var(--rt-effect-elevation-sm);
+    transform: scale(var(--rt-motion-scale-press));
+    transition-duration: var(--rt-motion-duration-150);
+  }
+
+  .rt-card--link:has(.rt-card__link:focus-visible),
+  .rt-card[data-rt-state="focus"] {
+    /* L'ombre disparaît en couleurs forcées : ce contour y prend le relais. */
+    outline: var(--rt-dimension-stroke-2) solid transparent;
+    box-shadow: var(--rt-effect-focus-lg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rt-card--link,
+    .rt-card--link:hover,
+    .rt-card--link:has(.rt-card__link:active) {
+      transform: none;
+      transition: none;
+    }
+  }
+}
