@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "form",
   "summary": "Case à cocher : un choix qui s'active ou non, seul ou parmi d'autres qui se cumulent.",
+  "keywords": ["case à cocher", "cocher", "choix multiple"],
   "figma": {
     "fileKey": "zTOrsaTZ0I7JHoBg7bC46z",
     "nodeId": "22303:978",

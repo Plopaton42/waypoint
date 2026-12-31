@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "overlay",
   "summary": "Panneau flottant de contenu libre, avec un pointeur vers son déclencheur.",
+  "keywords": ["panneau flottant", "menu contextuel"],
   "props": [
     {
       "name": "side",

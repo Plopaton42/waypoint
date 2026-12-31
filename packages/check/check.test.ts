@@ -1,7 +1,9 @@
 import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 import { checkCatalog } from "../../tools/check/build.mjs"
+import { buildCatalog } from "../../tools/mcp/build.mjs"
 import { checkSource } from "./src/code.mjs"
+import { linkModules } from "./src/modules.mjs"
 import { formatUsage, measureUsage } from "./src/usage.mjs"
 
 const catalog = checkCatalog(resolve(__dirname, "../.."))
@@ -177,6 +179,42 @@ describe("contrôle des composants", () => {
     expect(checkSource(alone, "App.vue", catalog, { global: true }).problems).toHaveLength(1)
   })
 
+  it.each([
+    [`<TreeView :items="[{ value: '1', label: 'a' }]" />`, ["champ-manquant", "champ-inconnu"]],
+    [`<TreeView :items="nodes" />`, ["champ-manquant"]],
+    [`<TreeView :items="[{ id: '1', label: 'a', icon: Home }]" />`, []],
+    [`<TreeView :items="[{ ...a }, { [k]: 1 }, b, ...c]" />`, []],
+    [`<TreeView :items="other" />`, []],
+  ])("lit les champs d'une liste : %s", (template, expected) => {
+    const source = `<script setup lang="ts">
+import { TreeView } from "@plopaton42/waypoint-vue"
+const nodes = ref<Node[]>([
+  { id: "1", label: "a", children: [{ label: "b" }] },
+])
+</script>
+<template>${template}</template>`
+    const { problems } = run(source)
+    expect(problems.map((p) => p.rule)).toEqual(expected)
+    if (template.includes("nodes")) expect(problems[0]?.line).toBe(4)
+  })
+
+  it("n'a rien à redire aux exemples que le MCP donne aux agents", () => {
+    for (const { name, example } of buildCatalog(resolve(__dirname, "../..")).components)
+      expect(run(example).problems, name).toEqual([])
+  })
+
+  it("contrôle un composant réexporté par l'application, même renommé", () => {
+    const index = {
+      file: "src/ui/index.ts",
+      source: `export { Button as AppButton } from "@plopaton42/waypoint-vue"`,
+    }
+    const source = `<script setup>\nimport { AppButton } from "@/ui"\n</script>\n<template><AppButton variant="solid" label="a" /></template>`
+    const link = linkModules([index], catalog)
+    expect(
+      checkSource(source, "src/App.vue", catalog, { link }).problems.map((p) => p.rule),
+    ).toEqual(["valeur-de-prop"])
+  })
+
   it("dispense toute une balise par un commentaire au-dessus d'elle", () => {
     const tag = `<div\n  class="a"\n  style="gap: 7px"\n/>`
     expect(rules(`<template>\n<!-- waypoint-ignore: carte -->\n${tag}\n</template>`)).toEqual([])
@@ -240,7 +278,40 @@ import { Field } from "@/ui"
       share: null,
       filesWithRoadtrip: 0,
       libraries: { "autre-lib": 1 },
-      unknown: { VBtn: 1 },
+      unknown: { Field: 1, VBtn: 1 },
+    })
+  })
+
+  it("suit les réexports de l'application", () => {
+    const page = (names: string, from: string, template: string) => ({
+      file: "src/pages/Home.vue",
+      source: `<script setup>\nimport { ${names} } from "${from}"\n</script>\n<template>${template}</template>`,
+    })
+    const ui = {
+      file: "src/ui/index.ts",
+      source: `// export { Tag } from "ailleurs"
+import { Switch } from "@plopaton42/waypoint-vue"
+export { Button as AppButton, type ButtonProps } from "@plopaton42/waypoint-vue"
+export * from "./more"
+export { default as Card } from "./Card.vue"
+export { Switch }`,
+    }
+    const more = {
+      file: "src/ui/more.ts",
+      source: `export * from "@plopaton42/waypoint-vue"\nexport * from "./index"`,
+    }
+    const names = "AppButton, Switch, Checkbox, Card, Rien"
+    const template = "<AppButton /><Switch /><Checkbox /><Card /><Rien /><button />"
+    for (const from of ["@/ui", "../ui", "../ui/index.ts", "~/ui"])
+      expect(measureUsage([page(names, from, template), ui, more], catalog)).toMatchObject({
+        share: 75,
+        roadtrip: { Button: 1, Checkbox: 1, Switch: 1 },
+        unknown: { Rien: 1 },
+        libraries: {},
+      })
+    // Hors des fichiers lus, un composant importé de l'application est au moins signalé.
+    expect(measureUsage([page("AppButton", "@/ui", "<AppButton />")], catalog).unknown).toEqual({
+      AppButton: 1,
     })
   })
 

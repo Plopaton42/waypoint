@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "navigation",
   "summary": "Barre d'application en haut d'un écran : le retour ou le logo, le titre de la rubrique, et un emplacement pour les actions secondaires.",
+  "keywords": ["en-tête", "header", "barre du haut", "topbar"],
   "props": [
     {
       "name": "bordered",

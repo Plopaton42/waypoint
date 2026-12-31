@@ -18,6 +18,15 @@ export function checkCatalog(root) {
         type: p.type,
         ...(p.values ? { values: p.values } : {}),
         ...(p.required ? { required: true } : {}),
+        ...(p.item
+          ? {
+              item: p.item.map((/** @type {Json} */ { name, type, required }) => ({
+                name,
+                type,
+                ...(required ? { required: true } : {}),
+              })),
+            }
+          : {}),
       })),
       figmaOnly: c.figmaOnlyProps ?? [],
       events: c.events.map((/** @type {Json} */ e) => e.name),

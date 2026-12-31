@@ -5,6 +5,7 @@
   "status": "draft",
   "category": "layout",
   "summary": "Replie un contenu secondaire sous un titre cliquable.",
+  "keywords": ["accordéon", "replier", "déplier", "faq", "collapse"],
   "props": [
     {
       "name": "variant",

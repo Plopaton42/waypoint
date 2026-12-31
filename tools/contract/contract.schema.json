@@ -31,6 +31,15 @@
       "type": "string",
       "minLength": 10
     },
+    "keywords": {
+      "description": "Les autres noms du composant, en français et en anglais, sous lesquels une équipe le cherche. Le MCP s'en sert.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 3
+      }
+    },
     "props": {
       "description": "Dans l'ordre canonique : intent, variant, size, state, modifier, content, behavior.",
       "type": "array",
