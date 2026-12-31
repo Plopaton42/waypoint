@@ -3,6 +3,16 @@
 
 /** @typedef {{ [key: string]: any }} Json */
 
+/** Minuscules et sans accents : « declenche » trouve « Déclenche ». */
+const fold = (/** @type {string} */ text) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+const wordsOf = (/** @type {string | undefined} */ query) =>
+  fold(query ?? "")
+    .split(/\s+/)
+    .filter(Boolean)
 const flat = (/** @type {string} */ text) => text.toLowerCase().replace(/[^a-z0-9]/g, "")
 
 /**
@@ -26,19 +36,26 @@ const unknown = (/** @type {Json} */ catalog, /** @type {string} */ name) => ({
  * @param {{ category?: string, query?: string }} [filter]
  */
 export function listComponents(catalog, filter = {}) {
-  const words = (filter.query ?? "").toLowerCase().split(/\s+/).filter(Boolean)
-  const components = catalog.components
-    .filter((/** @type {Json} */ c) => !filter.category || c.category === filter.category)
-    .filter((/** @type {Json} */ c) =>
-      words.every((word) => `${c.name} ${c.title} ${c.summary}`.toLowerCase().includes(word)),
-    )
-    .map((/** @type {Json} */ c) => ({
-      name: c.name,
-      component: c.component,
-      category: c.category,
-      status: c.status,
-      summary: c.summary,
-    }))
+  const words = wordsOf(filter.query)
+  const matches = (/** @type {string} */ text) => {
+    const folded = fold(text)
+    return words.every((word) => folded.includes(word))
+  }
+  const direct = (/** @type {Json} */ c) => matches(`${c.name} ${c.title} ${c.summary}`)
+  // Les mots cherchés dans le nom et le résumé d'abord, puis dans le texte d'usage.
+  const inCategory = catalog.components.filter(
+    (/** @type {Json} */ c) => !filter.category || c.category === filter.category,
+  )
+  const components = [
+    ...inCategory.filter(direct),
+    ...inCategory.filter((/** @type {Json} */ c) => !direct(c) && matches(c.usage)),
+  ].map((/** @type {Json} */ c) => ({
+    name: c.name,
+    component: c.component,
+    category: c.category,
+    status: c.status,
+    summary: c.summary,
+  }))
   return { setup: catalog.setup, rules: catalog.rules, count: components.length, components }
 }
 
@@ -68,7 +85,7 @@ export function getComponent(catalog, name) {
  * @returns {Json}
  */
 export function getTokens(catalog, filter = {}) {
-  const words = (filter.query ?? "").toLowerCase().split(/\s+/).filter(Boolean)
+  const words = wordsOf(filter.query)
   const owner = filter.component ? findComponent(catalog, filter.component) : undefined
   if (filter.component && !owner) return unknown(catalog, filter.component)
   // Pour un composant : les tokens que son CSS consomme, les siens comme les Semantic.
@@ -78,7 +95,7 @@ export function getTokens(catalog, filter = {}) {
     .filter((/** @type {Json} */ t) => !filter.type || t.type === filter.type)
     .filter((/** @type {Json} */ t) => !scope || scope.has(t.cssVar))
     .filter((/** @type {Json} */ t) =>
-      words.every((word) => `${t.name} ${t.cssVar} ${t.value}`.toLowerCase().includes(word)),
+      words.every((word) => fold(`${t.name} ${t.cssVar} ${t.value}`).includes(word)),
     )
   const limit = Math.min(Math.max(filter.limit ?? 60, 1), 400)
   return {
@@ -106,3 +123,12 @@ export function getUsageRules(catalog, name) {
     accessibility: component.a11y?.rules ?? [],
   }
 }
+
+/**
+ * Règles de composition d'un écran : `composition/rules.md`, mot pour mot.
+ * @param {Json} catalog
+ */
+export const getComposition = (catalog) =>
+  catalog.composition
+    ? { rules: catalog.composition }
+    : { error: "Ce catalogue ne contient pas de règles de composition." }

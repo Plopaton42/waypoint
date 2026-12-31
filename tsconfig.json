@@ -14,7 +14,14 @@
     "types": ["node", "vite/client"],
     "resolveJsonModule": true
   },
-  "include": ["components/**/*", "packages/**/*", "apps/**/*", "tools/**/*", "*.config.*"],
+  "include": [
+    "components/**/*",
+    "packages/**/*",
+    "apps/**/*",
+    "composition/**/*",
+    "tools/**/*",
+    "*.config.*"
+  ],
   "exclude": [
     "**/dist/**",
     "**/node_modules/**",

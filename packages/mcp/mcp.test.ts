@@ -1,10 +1,40 @@
+// @vitest-environment jsdom
 import { Client } from "@modelcontextprotocol/sdk/client/index.js"
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js"
+import { mount } from "@vue/test-utils"
 import { resolve } from "node:path"
-import { beforeAll, describe, expect, it } from "vitest"
+import { beforeAll, describe, expect, it, vi } from "vitest"
+import * as Vue from "vue"
+import { compileScript, parse } from "vue/compiler-sfc"
 import { buildCatalog, llmsTxt } from "../../tools/mcp/build.mjs"
 import { getComponent, getTokens, getUsageRules, listComponents } from "./src/catalog.mjs"
 import { createServer } from "./src/server.mjs"
+
+const sources = import.meta.glob<Vue.Component>("../../components/*/*.vue", {
+  eager: true,
+  import: "default",
+})
+const library = Object.fromEntries(
+  Object.entries(sources).map(([file, component]) => [
+    file.split("/").at(-1)!.replace(".vue", ""),
+    component,
+  ]),
+)
+/** Compile et monte un exemple du catalogue, tel qu'un agent le recopierait. */
+const mountExample = (source: string) => {
+  const { descriptor } = parse(source)
+  const { content } = compileScript(descriptor, { id: "example", inlineTemplate: true })
+  const body = content
+    .replace(
+      /import \{([^}]*)\} from ["']([^"']+)["']/g,
+      (_, names: string, from: string) =>
+        `const {${names.replace(/ as /g, ": ")}} = ${from === "vue" ? "Vue" : "library"}`,
+    )
+    .replace("export default", "return")
+  return mount(new Function("Vue", "library", body)(Vue, library) as Vue.Component, {
+    attachTo: document.body,
+  })
+}
 
 const catalog = buildCatalog(resolve(__dirname, "../.."))
 
@@ -35,6 +65,44 @@ describe("catalogue MCP", () => {
         )
       }
     }
+  })
+
+  it("donne des exemples qui se montent sans erreur ni avertissement", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    for (const component of catalog.components) {
+      const example = mountExample(component.example)
+      // Un tiroir attend d'être dans la page pour se rendre.
+      await Vue.nextTick()
+      expect(warn.mock.calls.map(String), component.name).toEqual([])
+      expect(document.body.innerHTML, component.name).toContain("rt-")
+      example.unmount()
+    }
+    warn.mockRestore()
+  })
+
+  it("donne un exemple d'Accordion qui s'ouvre et un arbre qui se déplie", async () => {
+    const example = (name: string) => getComponent(catalog, name).example as string
+    const accordion = mountExample(example("accordion"))
+    await accordion.get("button").trigger("click")
+    expect(accordion.get("button").attributes("aria-expanded")).toBe("true")
+    accordion.unmount()
+    expect(example("tree-view")).not.toContain('"icon": true')
+    expect(example("tooltip")).not.toContain("Contenu libre")
+  })
+
+  it("dit les combinaisons permises et le repli du guide de choix", () => {
+    const button = getComponent(catalog, "button")
+    expect(button.combinations.list[0]).toEqual({
+      when: { intent: "destructive" },
+      allow: { variant: ["primary", "secondary"] },
+    })
+    expect(JSON.stringify(button.chooser)).toContain("ifCombinationMissing")
+  })
+
+  it("n'annonce que des variables CSS qui existent", () => {
+    const names = catalog.tokens.map((t: { cssVar: string }) => t.cssVar)
+    expect(names).toContain("--rt-icon-stroke-md")
+    expect(catalog.tokens.some((t: { type: string }) => t.type === "string")).toBe(false)
   })
 
   it("résout la valeur d'un token à travers ses alias", () => {
@@ -100,6 +168,10 @@ describe("lectures du catalogue", () => {
     expect(
       listComponents(catalog, { query: "tab" }).components.map((c: { name: string }) => c.name),
     ).toContain("tab-bar")
+    const found = (query: string) =>
+      listComponents(catalog, { query }).components.map((c: { name: string }) => c.name)
+    expect(found("declenche")).toContain("button")
+    expect(found("bouton")).toContain("button")
   })
 
   it("get_component accepte toutes les formes du nom", () => {
@@ -144,10 +216,11 @@ describe("serveur MCP", () => {
     return { data: JSON.parse(first!.text), isError: result.isError }
   }
 
-  it("annonce ses quatre outils, en lecture seule", async () => {
+  it("annonce ses cinq outils, en lecture seule", async () => {
     const { tools } = await client.listTools()
     expect(tools.map((tool) => tool.name).sort()).toEqual([
       "get_component",
+      "get_composition_rules",
       "get_tokens",
       "get_usage_rules",
       "list_components",
@@ -160,6 +233,8 @@ describe("serveur MCP", () => {
     expect(list.data.count).toBeGreaterThan(0)
     const component = await call("get_component", { name: "Checkbox" })
     expect(component.data.props.map((prop: { name: string }) => prop.name)).toContain("variant")
+    const composition = await call("get_composition_rules", {})
+    expect(composition.data.rules).toContain("Un seul point focal")
     const tokens = await call("get_tokens", { query: "focus ring" })
     expect(tokens.data.tokens[0].cssVar).toBe("--rt-color-focus-ring")
   })

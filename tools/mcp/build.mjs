@@ -38,6 +38,24 @@ const walk = (tree, tier, component, into, path = []) => {
   }
 }
 
+/**
+ * Un élément de liste tel qu'un agent peut l'écrire : `icon: true` n'a de sens que dans la vitrine
+ * (en code, une icône est un composant), à tous les niveaux d'un arbre.
+ * @param {Json} item
+ * @returns {Json}
+ */
+const cleanItem = (item) =>
+  Object.fromEntries(
+    Object.entries(item)
+      .filter(([, value]) => value !== true)
+      .map(([key, value]) => [
+        key,
+        Array.isArray(value)
+          ? value.map((child) => (child && typeof child === "object" ? cleanItem(child) : child))
+          : value,
+      ]),
+  )
+
 const kebabCase = (/** @type {string} */ s) =>
   s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()
 
@@ -53,16 +71,8 @@ export function exampleOf(component, contract, docs) {
   const props = /** @type {Json[]} */ (contract.props ?? []).filter((p) => p.platform !== "figma")
   const has = (/** @type {string} */ n) => props.find((p) => p.name === n)
   const list = props.find((p) => p.type === "list" && Array.isArray(p.demo))
-  const items = list
-    ? list.demo
-        .slice(0, 3)
-        .map((/** @type {Json} */ item) =>
-          Object.fromEntries(
-            Object.entries(item).filter(([, v]) => typeof v !== "boolean" || v === false),
-          ),
-        )
-    : null
-  const firstValue = items?.[0]?.value ?? items?.[0]?.date
+  const items = list ? list.demo.slice(0, 3).map(cleanItem) : null
+  const firstValue = items?.[0]?.value ?? items?.[0]?.date ?? items?.[0]?.id
   const thumb = docs.thumbnail?.props ?? {}
   const attrs = []
   const script = [`import { ${component} } from "@plopaton42/waypoint-vue"`]
@@ -72,17 +82,17 @@ export function exampleOf(component, contract, docs) {
     const initial =
       model.type === "boolean"
         ? "false"
-        : firstValue === undefined
-          ? ""
-          : JSON.stringify(firstValue)
+        : JSON.stringify(firstValue ?? (model.example || undefined)) || ""
     script.push(`const value = ref(${initial})`)
     attrs.push('v-model="value"')
   }
   const events = /** @type {Json[]} */ (contract.events ?? []).map((e) => e.name)
-  if (has("open") && events.includes("update:open")) {
+  // Un état qui se pilote (open, expanded) se relie toujours : sans v-model, il reste figé.
+  for (const name of ["open", "expanded"]) {
+    if (!has(name) || !events.includes(`update:${name}`)) continue
     if (!script[0]?.startsWith("import { ref }")) script.unshift('import { ref } from "vue"')
-    script.push("const open = ref(false)")
-    attrs.push('v-model:open="open"')
+    script.push(`const ${name} = ref(false)`)
+    attrs.push(`v-model:${name}="${name}"`)
   }
   const label = has("label")
   if (label && !label.required) attrs.push(`label="${thumb.label ?? "Libellé"}"`)
@@ -91,7 +101,7 @@ export function exampleOf(component, contract, docs) {
     const value =
       /date|start/i.test(p.name) && typeof firstValue === "string"
         ? firstValue
-        : (thumb[p.name] ?? "Libellé")
+        : thumb[p.name] || p.example || "Libellé"
     attrs.push(
       typeof value === "string"
         ? `${kebabCase(p.name)}="${value}"`
@@ -110,6 +120,9 @@ export function exampleOf(component, contract, docs) {
       if (slot.name === "trigger")
         return `  <template #trigger><Button label="Ouvrir" /></template>`
       if (slot.name === "footer") return `  <template #footer><Button label="Valider" /></template>`
+      // Le contenu par défaut d'une bulle remplace son `label` : l'exemple garde le `label`.
+      if (slot.name === "default" && label?.required && slots.some((s) => s.name === "trigger"))
+        return null
       if (slot.name === "default") return `  <p>Contenu libre</p>`
       return null
     })
@@ -140,6 +153,8 @@ export function buildCatalog(root) {
   walk(readJson(join(root, "tokens/primitives.tokens.json")), "primitive", undefined, raw)
   walk(readJson(join(root, "tokens/semantic.norauto.tokens.json")), "semantic", undefined, raw)
   walk(readJson(join(root, "tokens/motion.tokens.json")), "motion", undefined, raw)
+  const iconFile = join(root, "tokens/icon.tokens.json")
+  if (existsSync(iconFile)) walk(readJson(iconFile), "semantic", undefined, raw)
   // Les styles d'effet de Figma (élévations, anneaux de focus) : `--rt-effect-*`.
   const effectsFile = join(root, "tokens/styles.tokens.json")
   if (existsSync(effectsFile)) walk(readJson(effectsFile), "style", undefined, raw)
@@ -181,15 +196,18 @@ export function buildCatalog(root) {
     return value
   }
   /** @type {Json[]} */
-  const tokens = [...raw.entries()].map(([name, token]) => ({
-    name,
-    cssVar: cssVarOf(name),
-    tier: token.tier,
-    type: token.type,
-    ...(token.component ? { component: token.component } : {}),
-    ...(aliasOf(token.raw) ? { alias: aliasOf(token.raw) } : {}),
-    value: cssValue(name),
-  }))
+  // Un token `string` n'a pas de variable CSS : le build des tokens l'écarte, le catalogue aussi.
+  const tokens = [...raw.entries()]
+    .filter(([, token]) => token.type !== "string")
+    .map(([name, token]) => ({
+      name,
+      cssVar: cssVarOf(name),
+      tier: token.tier,
+      type: token.type,
+      ...(token.component ? { component: token.component } : {}),
+      ...(aliasOf(token.raw) ? { alias: aliasOf(token.raw) } : {}),
+      value: cssValue(name),
+    }))
   // Les styles de texte de Figma : une variable `font` et une classe `.rt-text-*` par style.
   const stylesFile = join(root, "tokens/figma-styles.txt")
   if (existsSync(stylesFile)) {
@@ -256,6 +274,14 @@ export function buildCatalog(root) {
           description,
           ...(item ? { item } : {}),
         })),
+      ...(contract.combinations
+        ? {
+            combinations: {
+              rule: "Quand `when` est vrai, seules les valeurs de `allow` existent : une autre combinaison n'a pas de style.",
+              list: contract.combinations,
+            },
+          }
+        : {}),
       figmaOnlyProps: props.filter((prop) => prop.platform === "figma").map((prop) => prop.name),
       slots: (contract.slots ?? []).map((/** @type {Json} */ slot) => ({
         name: slot.name,
@@ -271,6 +297,7 @@ export function buildCatalog(root) {
           when: `${option.label}${option.hint ? ` (${option.hint})` : ""}`,
           set: option.set,
           why: option.why,
+          ...(option.fallback ? { ifCombinationMissing: option.fallback } : {}),
         })),
       })),
       doDont: (docs.doDont ?? []).map((/** @type {Json} */ pair) => ({
@@ -292,7 +319,8 @@ export function buildCatalog(root) {
       "Contenu court en props (label, leadingIcon), slot réservé au contenu libre, v-model pour la valeur, disabled en booléen. Pas de prop state en code.",
       "Les différences de marque vivent dans les tokens (attribut data-brand), jamais dans les composants.",
       "Accessibilité WCAG 2.2 AA : tout composant piloté au clavier reçoit un nom (label, ariaLabel ou title).",
-      "Un composant n'annonce que ses événements propres : les écouteurs natifs (@click) et les attributs HTML passent à son élément principal.",
+      "Écouter les événements listés dans `events` : `@update:modelValue` sur une case ou un interrupteur, jamais `@click`. Button et Tag n'ont pas d'événement propre : sur Button, `@click` natif.",
+      "Les attributs HTML vont à l'élément racine du composant, qui n'est pas toujours le contrôle : le `<label>` pour Checkbox et Switch, le panneau pour Popover, Tooltip et Drawer. Le nom accessible passe par les props `label`, `ariaLabel` ou `title`.",
       "Les props attendent du contenu court. Une icône se passe comme un composant Vue (leadingIcon, trailingIcon) : le design system ne livre pas de package d'icônes.",
     ],
     setup: {
@@ -301,6 +329,8 @@ export function buildCatalog(root) {
         "@plopaton42/waypoint-css",
         "@plopaton42/waypoint-vue",
       ],
+      availability:
+        "Packages privés, pas encore publiés sur un registre : on les consomme depuis le repo waypoint (workspace pnpm ou archive de pnpm pack).",
       imports: [
         'import "@plopaton42/waypoint-tokens/tokens.css" // toutes les variables --rt-* et les classes .rt-text-*',
         'import "@plopaton42/waypoint-css/roadtrip.css" // tous les composants ; ou une feuille par composant, listée dans `css` de get_component',
@@ -312,6 +342,9 @@ export function buildCatalog(root) {
       layout:
         "Mise en page hors composant : couleurs Semantic color/scene/* (fonds, textes, bordures), espacements dimension/gap/* et dimension/padding-x|y/*, rayons dimension/radius/*, ombres effect/elevation/*.",
     },
+    composition: existsSync(join(root, "composition/rules.md"))
+      ? readFileSync(join(root, "composition/rules.md"), "utf8").trim()
+      : "",
     components,
     tokens,
   }
@@ -332,7 +365,7 @@ export const llmsTxt = (catalog) =>
     ...catalog.setup.imports,
     "```",
     "",
-    ...["brand", "font", "text", "layout"].map((key) => `- ${catalog.setup[key]}`),
+    ...["availability", "brand", "font", "text", "layout"].map((key) => `- ${catalog.setup[key]}`),
     "",
     "## Règles",
     "",
