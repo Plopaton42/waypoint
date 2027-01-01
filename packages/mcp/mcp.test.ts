@@ -205,10 +205,13 @@ describe("lectures du catalogue", () => {
       { id: "toast", need: "message temporaire", keywords: ["toast", "notification"] },
       { id: "card", need: "carte de contenu", keywords: ["card"] },
     ]
+    // Un catalogue d'essai : le jour où Card existe, la recherche ne doit plus dire qu'elle manque.
+    const trial = {
+      components: catalog.components.filter((c: { name: string }) => c.name === "button"),
+      missing,
+    }
     const needs = (query: string) =>
-      listComponents({ ...catalog, missing }, { query }).missing?.map(
-        (gap: { need: string }) => gap.need,
-      )
+      listComponents(trial, { query }).missing?.map((gap: { need: string }) => gap.need)
     expect(needs("toast notification")).toEqual(["message temporaire"])
     expect(needs("liste carte")).toEqual(["carte de contenu"])
     expect(needs("zzz")).toBeUndefined()
