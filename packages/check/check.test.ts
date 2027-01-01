@@ -259,10 +259,12 @@ describe("mesure de l'usage", () => {
 
   it("met à part une ligne cliquable à plusieurs textes, pas un bouton à icône et compteur", () => {
     const row = `<button><b>{{ hour }}</b><span><i>Client</i><i>Véhicule</i></span></button>`
-    expect(usage(vue(row))).toMatchObject({
-      share: null,
-      withoutEquivalent: [{ tag: "button à plusieurs textes" }],
-    })
+    const result = usage(vue(row))
+    expect(result).toMatchObject({ share: null, rows: [{ file: "App.vue", line: 4 }] })
+    expect(formatUsage(result)).toContain("App.vue:4  <button>")
+    expect(formatUsage(usage(vue(`<Button label="a" />${row}`)))).toContain("serait de 50 %")
+    const label = `<button>Ajouter <b>deux</b> <i>pneus</i> <u>au panier</u></button>`
+    expect(usage(vue(label))).toMatchObject({ compared: { handmade: 1 }, rows: [] })
     expect(usage(vue(`<button><svg /><span>Filtrer</span><b>3</b></button>`)).compared).toEqual({
       roadtrip: 0,
       handmade: 1,

@@ -45,17 +45,22 @@ const attribute = (/** @type {Json} */ node, /** @type {string} */ name) => {
   return found && (found.type === 6 ? (found.value?.content ?? "").trim().toLowerCase() : "?")
 }
 
+// 2 : texte, 5 : interpolation.
+const ownText = (/** @type {Json} */ node) =>
+  (node.children ?? []).some(
+    (/** @type {Json} */ c) => c.type === 5 || (c.type === 2 && c.content.trim()),
+  )
 /**
  * Le nombre d'éléments qui portent du texte à eux, sous un contrôle.
  * @param {Json} node
  * @returns {number}
  */
-const texts = (node) => {
-  const children = /** @type {Json[]} */ (node.children ?? [])
-  // 2 : texte, 5 : interpolation.
-  const own = children.some((c) => c.type === 5 || (c.type === 2 && c.content.trim()))
-  return children.reduce((/** @type {number} */ sum, child) => sum + texts(child), own ? 1 : 0)
-}
+const texts = (node) =>
+  (node.children ?? []).reduce(
+    (/** @type {number} */ sum, /** @type {Json} */ child) => sum + texts(child),
+    ownText(node) ? 1 : 0,
+  )
+// Un texte écrit directement dans le bouton est un libellé, même mis en forme par endroits.
 // À partir de trois textes distincts (une heure, un client, un véhicule), un bouton est une ligne ou
 // une carte cliquable : Button ne porte qu'un libellé, il ne peut pas la remplacer.
 const ROW = 3
@@ -63,7 +68,7 @@ const ROW = 3
 /**
  * Lit un contrôle HTML : `component` s'il a un équivalent Roadtrip, sans lui sinon.
  * @param {Json} node
- * @returns {{ tag: string, component?: string | undefined } | undefined}
+ * @returns {{ tag: string, component?: string | undefined, row?: boolean } | undefined}
  */
 function handmade(node) {
   const role = attribute(node, "role")
@@ -73,7 +78,8 @@ function handmade(node) {
     const type = attribute(node, "type") || "text"
     return type === "hidden" ? undefined : { tag: `input type=${type}`, component: INPUTS[type] }
   }
-  if (node.tag === "button" && texts(node) >= ROW) return { tag: "button à plusieurs textes" }
+  if (node.tag === "button" && !ownText(node) && texts(node) >= ROW)
+    return { tag: node.tag, row: true }
   if (TAGS[node.tag]) return { tag: node.tag, component: TAGS[node.tag] }
   return FIELDS.includes(node.tag) ? { tag: node.tag } : undefined
 }
@@ -90,6 +96,8 @@ export function measureUsage(sources, catalog, { global = false } = {}) {
   const replaceable = []
   /** @type {Place[]} */
   const withoutEquivalent = []
+  /** @type {Place[]} */
+  const rows = []
   /** @type {Map<string, number>} */
   const libraries = new Map()
   /** @type {Map<string, number>} */
@@ -141,7 +149,8 @@ export function measureUsage(sources, catalog, { global = false } = {}) {
         const control = handmade(node)
         if (control) {
           const place = { file, line: node.loc.start.line, tag: control.tag }
-          if (control.component && known.has(control.component))
+          if (control.row) rows.push(place)
+          else if (control.component && known.has(control.component))
             replaceable.push({ ...place, component: control.component })
           else withoutEquivalent.push(place)
         }
@@ -165,6 +174,8 @@ export function measureUsage(sources, catalog, { global = false } = {}) {
     roadtrip: sorted(roadtrip),
     handmade: replaceable,
     withoutEquivalent,
+    /** Boutons pris pour des lignes cliquables, écartés du compte : à relire un par un. */
+    rows,
     libraries: sorted(libraries),
     unknown: sorted(unknown),
     notRead,
@@ -197,6 +208,13 @@ export function formatUsage(usage) {
       ),
     )
   const others = [
+    ...(usage.rows.length
+      ? [
+          "Boutons à plusieurs textes, pris pour des lignes cliquables (à vérifier) :",
+          ...usage.rows.map(({ file, line, tag }) => `  ${file}:${line}  <${tag}>`),
+          `  Comptés comme refaits à la main, l'usage serait de ${Math.round((100 * roadtrip) / (roadtrip + handmade + usage.rows.length))} %.`,
+        ]
+      : []),
     tags.size && `Sans équivalent Roadtrip : ${list(Object.fromEntries(tags))}.`,
     Object.keys(usage.libraries).length && `Autres bibliothèques : ${list(usage.libraries)}.`,
     Object.keys(usage.unknown).length && `Origine inconnue : ${list(usage.unknown)}.`,
