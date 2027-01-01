@@ -241,6 +241,38 @@ describe("FilterSelect", () => {
     expect(document.querySelector(".rt-drawer")).toBeNull()
   })
 
+  describe("zone étroite", () => {
+    const width = window.innerWidth
+    afterEach(() => {
+      window.innerWidth = width
+    })
+
+    it("panel=auto : le focus entre dans le tiroir dès la première ouverture, et revient à la puce", async () => {
+      window.innerWidth = 390
+      const wrapper = mountFilter({ panel: "auto", multiple: true })
+      const trigger = wrapper.find<HTMLElement>(".rt-filter-select__trigger").element
+      for (const opening of ["première", "deuxième"]) {
+        trigger.focus()
+        await userEvent.keyboard("{Enter}")
+        await flush()
+        const drawer = document.querySelector(".rt-drawer")
+        expect(drawer?.contains(document.activeElement), `${opening} ouverture`).toBe(true)
+        await userEvent.keyboard("{Escape}")
+        await flush()
+        expect(document.activeElement, `${opening} fermeture`).toBe(trigger)
+      }
+    })
+
+    it("panel=auto : ouvert dès l'arrivée dans la page, il ne prend pas le focus", async () => {
+      window.innerWidth = 390
+      mountFilter({ panel: "auto", open: true })
+      await flush()
+      const drawer = document.querySelector(".rt-drawer")
+      expect(drawer).not.toBeNull()
+      expect(drawer!.contains(document.activeElement)).toBe(false)
+    })
+  })
+
   describe("clavier", () => {
     const focused = () => document.activeElement as HTMLElement | null
     const panel = () => document.querySelector<HTMLElement>(".rt-filter-select__panel")

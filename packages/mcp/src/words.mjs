@@ -26,7 +26,8 @@ export const wordsOf = (/** @type {string | undefined} */ query) =>
 const TOKENS = [
   [["texte", "ecriture"], /on-surface|(?:^|\/)text\//],
   [["fond", "arriere-plan", "background"], /(?<!on-)surface/],
-  [["bordure", "contour", "trait", "filet"], /border|stroke/],
+  [["bordure", "contour", "trait", "filet", "border"], /border|stroke/],
+  [["epaisseur", "width", "thickness"], /width|stroke/],
   [["ombre", "elevation"], /elevation|shadow|effect\//],
   [["espacement", "espace", "ecart", "gouttiere"], /gap|padding|spacing/],
   [["marge", "retrait"], /gap|padding/],

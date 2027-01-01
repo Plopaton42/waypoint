@@ -42,11 +42,23 @@ export function listComponents(catalog, filter = {}) {
     [c.name, c.title, ...(c.keywords ?? [])].some((name) => matches(name))
   const summed = (/** @type {Json} */ c) =>
     matches(`${c.name} ${c.title} ${(c.keywords ?? []).join(" ")} ${c.summary}`)
-  const gaps = words.length
-    ? (catalog.missing ?? []).filter((/** @type {Json} */ gap) =>
-        [gap.need, ...gap.keywords].some(matches),
-      )
-    : []
+  const gapsWhere = (/** @type {(text: string) => boolean} */ test) =>
+    words.length
+      ? (catalog.missing ?? []).filter((/** @type {Json} */ gap) =>
+          test([gap.need, ...gap.keywords].join(" | ")),
+        )
+      : []
+  let gaps = gapsWhere(matches)
+  // « liste carte » : aucun nom ne porte les deux mots, mais la carte manque bel et bien.
+  const found = inCategory.some((/** @type {Json} */ c) => named(c) || summed(c))
+  if (!gaps.length && !found)
+    gaps = gapsWhere((text) =>
+      words.some((word) =>
+        fold(text)
+          .split(/[^a-z]+/)
+          .includes(word),
+      ),
+    )
   // Le nom d'abord, puis le résumé, puis le texte d'usage. Un besoin connu et sans composant ne va
   // pas chercher ses mots dans l'usage : il en sortirait des composants sans rapport.
   const levels = [
@@ -108,6 +120,7 @@ export function getComponent(catalog, name) {
   }
 }
 
+const BREAKPOINT = /^(?:breakpoint|media|responsive|rupture|viewport)$/
 const TIERS = ["semantic", "style", "motion", "component", "primitive"]
 /** Dans les Semantic, `scene` vient en tête : ce sont les fonds, textes et bordures d'une page. */
 const rank = (/** @type {Json} */ token) =>
@@ -134,6 +147,7 @@ export function getTokens(catalog, filter = {}) {
     })
   // Une recherche montre d'abord ce qui s'écrit dans un écran : une primitive n'y a pas sa place.
   if (tests.length) found.sort((/** @type {Json} */ a, /** @type {Json} */ b) => rank(a) - rank(b))
+  const breakpoint = wordsOf(filter.query).some((word) => BREAKPOINT.test(word))
   const limit = Math.min(Math.max(filter.limit ?? 60, 1), 400)
   return {
     count: found.length,
@@ -143,7 +157,9 @@ export function getTokens(catalog, filter = {}) {
     ...(found.length
       ? {}
       : {
-          note: `Aucun token pour « ${filter.query ?? ""} » avec ces filtres. Essayez un seul mot : couleur, fond, texte, bordure, espacement, arrondi, ombre, taille, titre, durée. Ne pas inventer de variable.`,
+          note: breakpoint
+            ? "Roadtrip n'a pas encore de token de point de rupture. Drawer et FilterSelect passent de la forme mobile à la forme large à 768 px : prendre cette valeur dans les `@media` de l'écran."
+            : `Aucun token pour « ${filter.query ?? ""} » avec ces filtres. Essayez un seul mot : couleur, fond, texte, bordure, épaisseur, espacement, arrondi, ombre, taille, titre, durée. Ne pas inventer de variable.`,
         }),
     tokens: found.slice(0, limit),
   }

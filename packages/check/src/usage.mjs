@@ -46,6 +46,21 @@ const attribute = (/** @type {Json} */ node, /** @type {string} */ name) => {
 }
 
 /**
+ * Le nombre d'éléments qui portent du texte à eux, sous un contrôle.
+ * @param {Json} node
+ * @returns {number}
+ */
+const texts = (node) => {
+  const children = /** @type {Json[]} */ (node.children ?? [])
+  // 2 : texte, 5 : interpolation.
+  const own = children.some((c) => c.type === 5 || (c.type === 2 && c.content.trim()))
+  return children.reduce((/** @type {number} */ sum, child) => sum + texts(child), own ? 1 : 0)
+}
+// À partir de trois textes distincts (une heure, un client, un véhicule), un bouton est une ligne ou
+// une carte cliquable : Button ne porte qu'un libellé, il ne peut pas la remplacer.
+const ROW = 3
+
+/**
  * Lit un contrôle HTML : `component` s'il a un équivalent Roadtrip, sans lui sinon.
  * @param {Json} node
  * @returns {{ tag: string, component?: string | undefined } | undefined}
@@ -58,6 +73,7 @@ function handmade(node) {
     const type = attribute(node, "type") || "text"
     return type === "hidden" ? undefined : { tag: `input type=${type}`, component: INPUTS[type] }
   }
+  if (node.tag === "button" && texts(node) >= ROW) return { tag: "button à plusieurs textes" }
   if (TAGS[node.tag]) return { tag: node.tag, component: TAGS[node.tag] }
   return FIELDS.includes(node.tag) ? { tag: node.tag } : undefined
 }

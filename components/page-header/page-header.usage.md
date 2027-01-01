@@ -22,6 +22,8 @@ Le `title` dit ce qu'on fait sur l'écran. Le `subtitle` ajoute une phrase de co
 
 `md` est la forme mobile : titre de 24 px, marges serrées. `lg` est la forme des grands écrans : titre de 32 px, marges larges, et les actions s'alignent à droite du titre. Le choix suit la largeur de la zone de contenu.
 
+Le bloc porte ses propres marges (20 px sur les côtés en `md`, 32 px en `lg`) : le contenu placé dessous reprend les mêmes pour s'aligner sur le titre. Il porte aussi son fond, `color/scene/default/surface` : sur une page d'une autre couleur, il se voit comme une bande, à étendre sur toute la largeur.
+
 ## Les actions
 
 L'emplacement `actions` reçoit l'action principale de l'écran et, au plus, une action secondaire. Sur une zone étroite, elles passent sous le texte.
