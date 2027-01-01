@@ -257,6 +257,18 @@ describe("mesure de l'usage", () => {
     expect(usage(vue(tabs)).compared).toEqual({ roadtrip: 0, handmade: 1 })
   })
 
+  it("met à part une ligne cliquable à plusieurs textes, pas un bouton à icône et compteur", () => {
+    const row = `<button><b>{{ hour }}</b><span><i>Client</i><i>Véhicule</i></span></button>`
+    expect(usage(vue(row))).toMatchObject({
+      share: null,
+      withoutEquivalent: [{ tag: "button à plusieurs textes" }],
+    })
+    expect(usage(vue(`<button><svg /><span>Filtrer</span><b>3</b></button>`)).compared).toEqual({
+      roadtrip: 0,
+      handmade: 1,
+    })
+  })
+
   it("met à part les champs sans équivalent et ignore un champ caché", () => {
     const result = usage(vue(`<input /><input :type="t" /><select /><input type="hidden" />`))
     expect(result.share).toBeNull()

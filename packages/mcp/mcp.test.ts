@@ -2,6 +2,7 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js"
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js"
 import { mount } from "@vue/test-utils"
+import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { beforeAll, describe, expect, it, vi } from "vitest"
 import * as Vue from "vue"
@@ -197,6 +198,34 @@ describe("lectures du catalogue", () => {
     expect(field.available).toContain("button")
     expect(listComponents(catalog, { query: "zzz" }).note).toContain("zzz")
     expect(getTokens(catalog, { query: "zzz" }).note).toContain("Ne pas inventer")
+  })
+
+  it("une recherche à plusieurs mots trouve aussi ce qui n'existe pas encore", () => {
+    const missing = [
+      { id: "toast", need: "message temporaire", keywords: ["toast", "notification"] },
+      { id: "card", need: "carte de contenu", keywords: ["card"] },
+    ]
+    const needs = (query: string) =>
+      listComponents({ ...catalog, missing }, { query }).missing?.map(
+        (gap: { need: string }) => gap.need,
+      )
+    expect(needs("toast notification")).toEqual(["message temporaire"])
+    expect(needs("liste carte")).toEqual(["carte de contenu"])
+    expect(needs("zzz")).toBeUndefined()
+  })
+
+  it("trouve l'épaisseur d'un trait, et dit qu'un point de rupture n'a pas de token", () => {
+    for (const query of ["épaisseur", "border width", "épaisseur bordure"])
+      expect(
+        getTokens(catalog, { query }).tokens.map((t: { cssVar: string }) => t.cssVar),
+        query,
+      ).toContain("--rt-dimension-stroke-1")
+    expect(getTokens(catalog, { query: "breakpoint" }).note).toContain("768 px")
+    // Le seuil annoncé est celui des composants.
+    for (const file of ["drawer/Drawer.vue", "filter-select/FilterSelect.vue"])
+      expect(readFileSync(resolve(`components/${file}`), "utf8")).toMatch(
+        /const (?:WIDE|NARROW) = 768\n/,
+      )
   })
 
   it("get_component accepte toutes les formes du nom", () => {

@@ -70,7 +70,7 @@
     "element": "span",
     "keyboard": [],
     "rules": [
-      "Le tag n'est pas interactif : il ne reçoit pas le focus et ne se clique pas. Un filtre cliquable est un Chip.",
+      "Le tag n'est pas interactif : il ne reçoit pas le focus et ne se clique pas. Un filtre cliquable est un FilterSelect.",
       "Le sens ne repose pas sur la couleur seule : le texte dit le statut (« En retard », pas un tag rouge vide) (WCAG 1.4.1).",
       "L'icône est décorative et masquée aux lecteurs d'écran (aria-hidden).",
       "Le texte a un contraste d'au moins 4,5:1 sur son fond (WCAG 1.4.3)."

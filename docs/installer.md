@@ -98,4 +98,4 @@ claude mcp add roadtrip -- npx waypoint-mcp
 npx waypoint-check src
 ```
 
-La commande sort en erreur si le code s'écarte de Roadtrip : elle suffit comme étape de CI. Avec `--url`, elle contrôle aussi une page ouverte. Avec `--usage`, elle compte les composants Roadtrip et les contrôles refaits à la main. Le détail est dans [`packages/check`](../packages/check/README.md).
+La commande sort en erreur si le code s'écarte de Roadtrip : elle suffit comme étape de CI. Avec `--url`, elle contrôle aussi une page ouverte. Avec `--usage`, elle compte les composants Roadtrip et les contrôles refaits à la main. Le détail est dans [le README du package](../packages/check/README.md), livré avec lui : `node_modules/@plopaton42/waypoint-check/README.md`.

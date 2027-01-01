@@ -44,6 +44,7 @@ Refaits à la main, avec le composant à prendre :
 **Il ne compte pas**, mais la commande liste à part :
 
 - les champs que Roadtrip ne livre pas encore (`<input>` de texte, `<select>`, `<textarea>`, `<dialog>`) : c'est aussi la liste de ce qui manque aux équipes ;
+- les `<button>` qui portent au moins trois textes distincts, comme une ligne de liste cliquable : Button ne porte qu'un libellé ;
 - les composants d'une autre bibliothèque, icônes comprises, et ceux sans import, dont l'origine est inconnue ;
 - les autres composants Roadtrip (Drawer, Badge, PageHeader), sans équivalent HTML sûr.
 

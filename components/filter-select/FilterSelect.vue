@@ -4,6 +4,7 @@ import {
   computed,
   defineComponent,
   h,
+  nextTick,
   ref,
   watch,
   type Component,
@@ -174,15 +175,28 @@ const draft = ref<string[]>([])
 const pending = ref<string>()
 const walking = ref(false)
 const narrow = ref(false)
+// Les choix s'ouvrent dans un panneau ancré au filtre, ou dans un tiroir : toujours avec
+// `panel="drawer"`, sur une zone étroite seulement avec `panel="auto"`.
+const asDrawer = computed(
+  () => props.panel === "drawer" || (props.panel === "auto" && narrow.value),
+)
+// Un tiroir qui arrive déjà ouvert dans la page ne prend pas le focus (voir Drawer). Quand la mesure
+// vient de remplacer le panneau ancré par un tiroir, il se pose donc fermé, puis s'ouvre.
+const settled = ref(true)
 watch(
   shown,
-  (value) => {
+  async (value, before) => {
     if (!value) return
     draft.value = [...applied.value]
     pending.value = undefined
     boundary.value = root.value?.closest<HTMLElement>("[data-rt-boundary]") ?? undefined
+    const wasDrawer = asDrawer.value
     narrow.value =
       typeof window !== "undefined" && (boundary.value?.clientWidth ?? window.innerWidth) < NARROW
+    if (before === undefined || wasDrawer === asDrawer.value) return
+    settled.value = false
+    await nextTick()
+    settled.value = true
   },
   { immediate: true },
 )
@@ -227,15 +241,10 @@ const apply = () => {
 }
 const clear = () => emit("update:modelValue", props.multiple ? [] : undefined)
 
-// Les choix s'ouvrent dans un panneau ancré au filtre, ou dans un tiroir : toujours avec
-// `panel="drawer"`, sur une zone étroite seulement avec `panel="auto"`.
-const asDrawer = computed(
-  () => props.panel === "drawer" || (props.panel === "auto" && narrow.value),
-)
 const surface = computed(() =>
   asDrawer.value
     ? {
-        open: shown.value,
+        open: shown.value && settled.value,
         title: props.label,
         closeLabel: props.closeLabel,
         "onUpdate:open": setOpen,

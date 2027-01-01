@@ -12,7 +12,7 @@ Après, deux puces « Statut » et « Compagnie » : chacune ouvre ses choix, et
 
 ## Quand ne pas l'utiliser
 
-Pour un critère à deux états (afficher les archivés), prendre un switch. Pour choisir une valeur dans un formulaire, prendre un champ de sélection : un filtre réduit une liste, il ne remplit pas un champ. Pour passer d'une vue à une autre, prendre une tab bar.
+Pour un critère à deux états (afficher les archivés), prendre un switch. Pour choisir une valeur dans un formulaire, prendre une liste déroulante de formulaire : un filtre réduit une liste, il ne remplit pas un champ. Pour passer d'une vue à une autre, prendre une tab bar.
 
 ## Un choix ou plusieurs
 

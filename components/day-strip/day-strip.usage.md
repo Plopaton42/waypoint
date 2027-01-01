@@ -18,7 +18,7 @@ Pour une date lointaine ou quelconque, prendre un champ de date. Pour avancer jo
 
 Le composant calcule tout depuis des dates ISO : `start` donne la première, `count` leur nombre, `v-model` la date active. On ne lui passe ni libellés ni jours déjà écrits : `locale` règle la langue.
 
-Trois à cinq dates tiennent à l'aise. Au-delà, la bande défile à l'horizontale et la date active revient au centre.
+Sur grand écran, trois à cinq dates tiennent à l'aise ; sur un téléphone, deux ou trois. Au-delà, la bande défile à l'horizontale et la date active revient au centre.
 
 `format` règle à la fois ce qu'on lit et le pas : des jours (`day/month/year`, ou `day/month` quand l'année est évidente), des mois (`month/year`) ou des années (`year`). En mois ou en années, le `v-model` renvoie le premier jour de la période.
 

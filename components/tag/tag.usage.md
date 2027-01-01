@@ -12,7 +12,7 @@ Après, un tag `success` « Confirmé » en fin de ligne : le statut se repère 
 
 ## Quand ne pas l'utiliser
 
-Pour filtrer une liste ou retirer un critère, prendre un Chip : le tag n'est pas interactif. Pour un compteur, prendre un Badge. Pour un message qui demande une action, prendre une Alert.
+Pour filtrer une liste ou retirer un critère, prendre un FilterSelect : le tag n'est pas interactif. Pour un compteur, prendre un Badge. Un message qui demande une action s'écrit en phrase dans la page, avec son bouton : un tag ne suffit pas.
 
 ## Le sens
 
